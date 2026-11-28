@@ -1,8 +1,8 @@
 #pragma warning disable RA0002 // Set melee reach to exercise the validated contact path.
 
 using System.Numerics;
+using Content.Server.CMU14.Fob;
 using Content.Shared.ActionBlocker;
-using Content.Shared.CMU14.Fob;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Stunnable;
