@@ -2,6 +2,7 @@ using Content.Client.Body;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Humanoid;
 using Content.Shared._RMC14.Xenonids.Parasite;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Humanoid;
 using Robust.Client.GameObjects;
 
@@ -25,13 +26,13 @@ public sealed class CMUNeomorphSymptomTest : GameTest
         await Server.WaitAssertion(() =>
         {
             patient = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            Server.System<SharedGodmodeSystem>().EnableGodmode(patient);
             patientNet = SEntMan.GetNetEntity(patient);
             Server.PlayerMan.SetAttachedEntity(ServerSession!, patient);
             Assert.That(Server.System<HumanoidOrganAppearanceSystem>().TrySetColors(patient, skin, eyes), Is.True);
             infection = SEntMan.EnsureComponent<VictimInfectedComponent>(patient);
             // Put a regular infection at stage one with several minutes left before the burst.
-            infection.BurstAt = SGameTiming.CurTime + infection.BurstDelay * 0.75;
-            SEntMan.Dirty(patient, infection);
+            Server.System<SharedXenoParasiteSystem>().SetBurstDelay((patient, infection), infection.BurstDelay * 0.75);
         });
         await Pair.RunUntilSynced();
 
@@ -66,12 +67,8 @@ public sealed class CMUNeomorphSymptomTest : GameTest
             Assert.That(nextSymptom - SGameTiming.CurTime, Is.InRange(TimeSpan.FromSeconds(55), TimeSpan.FromMinutes(1)));
         });
         await Pair.RunSeconds(2);
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(infection.NextNeomorphSymptom, Is.EqualTo(nextSymptom));
-            infection.NextNeomorphSymptom = SGameTiming.CurTime;
-        });
-        await Pair.RunSeconds(1);
+        await Server.WaitAssertion(() => Assert.That(infection.NextNeomorphSymptom, Is.EqualTo(nextSymptom)));
+        await Pair.RunSeconds(60);
         await Server.WaitAssertion(() =>
         {
             Assert.That(infection.NextNeomorphSymptom, Is.GreaterThan(nextSymptom));
