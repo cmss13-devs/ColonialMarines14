@@ -84,7 +84,8 @@ public sealed class CMUWarriorLungeSystem : EntitySystem
                 continue;
 
             var end = _transform.GetMapCoordinates(warrior);
-            if (end.MapId != step.Origin.MapId || end.MapId != lunge.Origin.MapId)
+            var origin = lunge.Origin;
+            if (end.MapId != step.Origin.MapId || end.MapId != origin.MapId)
                 continue;
 
             var stepTime = _physics.EffectiveCurTime ?? _timing.CurTime;
@@ -114,7 +115,7 @@ public sealed class CMUWarriorLungeSystem : EntitySystem
 
                 var atHit = new MapCoordinates(Vector2.Lerp(step.Origin.Position, end.Position, fraction), end.MapId);
                 var victimAtHit = new MapCoordinates(Vector2.Lerp(start.Position, targetEnd.Position, fraction), end.MapId);
-                if (!lunge.Origin.InRange(atHit, lunge.Range) ||
+                if (!origin.InRange(atHit, lunge.Range) ||
                     !_lunge.LungePathClear(step.Origin, atHit, warrior, target) ||
                     !_lunge.LungePathClear(atHit, victimAtHit, warrior, target) ||
                     !_lunge.LungePathClear(end, targetEnd, warrior, target))
