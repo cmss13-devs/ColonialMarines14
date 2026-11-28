@@ -1,14 +1,73 @@
+#pragma warning disable RA0002 // Set melee reach to exercise the validated contact path.
+
 using System.Numerics;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Stunnable;
+using Content.Shared.Tag;
+using Content.Shared.Weapons.Melee;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.CMU14.Fob;
 
 public sealed partial class CMUFobDefenseTest
 {
+    [Test]
+    public async Task NeomorphClawContactDischargesAtItsValidatedMeleeReach()
+    {
+        await SetupGuns(ammo: 0);
+        var fence = await DeployEquipment("CMUFobFence", new Vector2(0, 3));
+        await Server.WaitAssertion(() => Assert.That(Reserve.TryActivate(_network), Is.True));
+        await RunSeconds(1);
+        await Server.WaitAssertion(() =>
+        {
+            var position = SEntMan.GetComponent<TransformComponent>(fence).Coordinates;
+            var attacker = SEntMan.SpawnAtPosition("CMU14XenoNeomorph", position.Offset(new Vector2(2.4f, 0)));
+            var claws = SEntMan.GetComponent<MeleeWeaponComponent>(attacker);
+            // Exercise a valid extended-reach attack outside the proximity fallback for anonymous damage.
+            claws.Range = 3;
+            var melee = Server.System<SharedMeleeWeaponSystem>();
+            Assert.That(melee.AttemptLightAttack(attacker, attacker, claws, fence, requireCombatMode: false), Is.True);
+            Assert.That(Damage.GetTotalDamage(fence.Owner), Is.GreaterThan(FixedPoint2.Zero));
+            Assert.That(Damage.GetTotalDamage(attacker), Is.GreaterThan(FixedPoint2.Zero));
+            Assert.That(SEntMan.HasComponent<StunnedComponent>(attacker), Is.True);
+        });
+    }
+
+    [Test]
+    public async Task WeldingADeployedFenceRepairsOneSectionAndIncomingDamageInterrupts()
+    {
+        await SetupGuns(ammo: 0);
+        var fence = await DeployEquipment("CMUFobFence", new Vector2(0, 3));
+        var coords = SEntMan.GetComponent<TransformComponent>(fence).Coordinates;
+        var welder = ToServer(await PlaceInHands("RMCWelderAdmin", enableToggleable: false));
+        await Server.WaitAssertion(() =>
+        {
+            Server.System<TagSystem>().RemoveTag(SPlayer, "InstantDoAfters");
+            Hurt(fence, 100);
+            Assert.That(Equipment.TryStartWork(fence, SPlayer, welder), Is.False, "A cold welder cannot mend mesh.");
+            Assert.That(ItemToggleSys.TryActivate((welder, null), SPlayer), Is.True);
+        });
+
+        await Interact(fence.Owner, coords, awaitDoAfters: false);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(DoAfterSys.IsRunning(fence.Comp.Work), Is.True);
+            Assert.That(Equipment.TryStartWork(fence, SPlayer, welder), Is.False, "Only one repair may run per section.");
+            Hurt(fence, 1);
+        });
+        await RunSeconds(4.2f);
+        await Server.WaitAssertion(() => Assert.That(Damage.GetTotalDamage(fence.Owner), Is.EqualTo(FixedPoint2.New(101))));
+
+        await Interact(fence.Owner, coords);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Damage.GetTotalDamage(fence.Owner), Is.EqualTo(FixedPoint2.New(41)));
+            Assert.That(fence.Comp.Deployed, Is.True);
+        });
+    }
+
     [TestCase("CMMobHuman")]
     [TestCase("CMXenoDrone")]
     public async Task PoweredFenceStunsMeleeAttackersAndRespectsCooldownAndPower(string prototype)
