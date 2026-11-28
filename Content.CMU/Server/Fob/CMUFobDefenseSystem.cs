@@ -38,6 +38,7 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
     [Dependency] private SharedGunSystem _guns = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private CMUFobMissileSystem _missiles = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private CMUFobReserveSystem _reserve = default!;
@@ -56,7 +57,7 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
         SubscribeLocalEvent<CMUFobDefenseNetworkComponent, CMUFobReserveChangedEvent>(OnReserveChanged);
         SubscribeLocalEvent<CMUFobSupportGunComponent, CMUFobFireAuthorizationEvent>(OnAuthorizeFire);
         // Guidance captures the selected target before a successful launch releases the lock.
-        SubscribeLocalEvent<CMUFobSupportGunComponent, AmmoShotEvent>(OnGunFired, after: [typeof(CMUFobMissileSystem)]);
+        SubscribeLocalEvent<CMUFobSupportGunComponent, AmmoShotEvent>(OnGunFired);
         SubscribeLocalEvent<CMUFobSupportGunComponent, CMUSentryBrokenEvent>(OnBroken);
         SubscribeLocalEvent<CMUFobSupportGunComponent, CMUSentryRepairedEvent>(OnRepaired);
         SubscribeLocalEvent<CMUFobSupportGunComponent, CMUSentryStateUpdatedEvent>(OnSentryStateUpdated);
@@ -199,6 +200,8 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
 
     private void OnGunFired(Entity<CMUFobSupportGunComponent> gun, ref AmmoShotEvent args)
     {
+        // Give launched missiles their sensor track before releasing the gun's target.
+        _missiles.AssignGuidance(gun, args.FiredProjectiles);
         if (_firing != gun.Owner || args.FiredProjectiles.Count == 0)
             return;
 
