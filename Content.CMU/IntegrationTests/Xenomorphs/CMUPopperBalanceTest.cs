@@ -3,6 +3,7 @@ using Content.Server.Ghost.Roles.Components;
 using Content.Server.Ghost.Roles.Events;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Rest;
+using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Ghost.Systems;
@@ -44,6 +45,7 @@ public sealed class CMUPopperBalanceTest : GameTest
     {
         var map = await Pair.CreateTestMap();
         EntityUid popper = default;
+        EntityUid hive = default;
         EntityCoordinates weedTile = default;
         float damageAtRest = 0;
         float damageAfterStanding = 0;
@@ -54,12 +56,9 @@ public sealed class CMUPopperBalanceTest : GameTest
             var home = new Vector2i(1, 0);
             maps.SetTile(map.Grid, map.Grid.Comp, home, map.Tile.Tile);
             weedTile = maps.GridTileToLocal(map.Grid, map.Grid.Comp, home);
-            var hive = SEntMan.SpawnEntity("CMUPathogenHive", map.GridCoords);
-            var weeds = SEntMan.SpawnEntity("CMU14XenoMyceliumWeeds", weedTile);
+            hive = SEntMan.SpawnEntity("CMUPathogenHive", map.GridCoords);
             popper = SEntMan.SpawnEntity("CMU14XenoPopper", maps.GridTileToLocal(map.Grid, map.Grid.Comp, Vector2i.Zero));
-            var hives = Server.System<SharedXenoHiveSystem>();
-            hives.SetHive(popper, hive);
-            hives.SetHive(weeds, hive);
+            Server.System<SharedXenoHiveSystem>().SetHive(popper, hive);
         });
 
         await Pair.RunSeconds(4);
@@ -72,6 +71,7 @@ public sealed class CMUPopperBalanceTest : GameTest
         await Pair.RunSeconds(4);
         await Server.WaitAssertion(() =>
         {
+            Assert.That(Server.System<SharedXenoWeedsSystem>().IsOnFriendlyWeeds(popper), Is.False);
             Assert.That(Server.System<DamageableSystem>().GetTotalDamage(popper).Float(), Is.EqualTo(damageAtRest));
             Assert.That(Server.System<XenoRestSystem>().TryRestAction(popper), Is.True);
         });
@@ -80,7 +80,10 @@ public sealed class CMUPopperBalanceTest : GameTest
         {
             damageAfterStanding = Server.System<DamageableSystem>().GetTotalDamage(popper).Float();
             Assert.That(damageAfterStanding, Is.GreaterThan(damageAtRest));
+            var weeds = SEntMan.SpawnEntity("CMU14XenoMyceliumWeeds", weedTile);
+            Server.System<SharedXenoHiveSystem>().SetHive(weeds, hive);
             Server.System<SharedTransformSystem>().SetCoordinates(popper, weedTile);
+            Assert.That(Server.System<SharedXenoWeedsSystem>().IsOnFriendlyWeeds(popper), Is.True);
         });
         await Pair.RunSeconds(4);
         await Server.WaitAssertion(() =>

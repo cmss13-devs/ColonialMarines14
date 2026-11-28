@@ -2,12 +2,14 @@
 
 using System.Numerics;
 using Content.Shared.ActionBlocker;
+using Content.Shared.CMU14.Fob;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
 using Content.Shared.Weapons.Melee;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 
 namespace Content.IntegrationTests.CMU14.Fob;
 
@@ -74,7 +76,12 @@ public sealed partial class CMUFobDefenseTest
     {
         await SetupGuns(ammo: 0);
         var fence = await DeployEquipment("CMUFobFence", new Vector2(0, 3));
+        NetCoordinates attackerCoords = default;
+        await Server.WaitPost(() => attackerCoords = SEntMan.GetNetCoordinates(
+            SEntMan.GetComponent<TransformComponent>(fence).Coordinates.Offset(Vector2.UnitX)));
+        await SetTile(Plating, attackerCoords);
         EntityUid attacker = default;
+        FixedPoint2 ShockDamage() => Damage.GetAllDamage(attacker).DamageDict.GetValueOrDefault("Shock");
         FixedPoint2 shocked = default;
         var hit = new DamageSpecifier { DamageDict = new() { ["Blunt"] = 1 } };
         var blocker = Server.System<ActionBlockerSystem>();
@@ -84,12 +91,13 @@ public sealed partial class CMUFobDefenseTest
         {
             await Server.WaitAssertion(() =>
             {
-                attacker = SEntMan.SpawnAtPosition(prototype,
-                    SEntMan.GetComponent<TransformComponent>(fence).Coordinates.Offset(Vector2.UnitX));
+                var secondGun = SEntMan.GetComponent<CMUFobGunMountComponent>(_secondMount).Gun!.Value;
+                SetAmmo(Magazine(secondGun), 0);
+                attacker = SEntMan.SpawnAtPosition(prototype, SEntMan.GetCoordinates(attackerCoords));
                 Server.PlayerMan.SetAttachedEntity(session, attacker);
                 Assert.That(blocker.CanMove(attacker), Is.True);
                 Damage.TryChangeDamage(fence, hit, origin: attacker);
-                Assert.That(Damage.GetTotalDamage(attacker), Is.EqualTo(FixedPoint2.Zero));
+                Assert.That(ShockDamage(), Is.EqualTo(FixedPoint2.Zero));
                 Assert.That(SEntMan.HasComponent<StunnedComponent>(attacker), Is.False);
                 Assert.That(Reserve.TryActivate(_network), Is.True);
             });
@@ -97,35 +105,35 @@ public sealed partial class CMUFobDefenseTest
             await Server.WaitAssertion(() =>
             {
                 Damage.TryChangeDamage(fence, hit, origin: attacker);
-                shocked = Damage.GetTotalDamage(attacker);
+                shocked = ShockDamage();
                 Assert.That(shocked, Is.GreaterThan(FixedPoint2.Zero), "Powered fences must hurt humans and xenos.");
                 Assert.That(SEntMan.HasComponent<StunnedComponent>(attacker), Is.True);
                 Assert.That(blocker.CanMove(attacker), Is.False, "The shock must actually prevent movement.");
                 Damage.TryChangeDamage(fence, hit, origin: attacker);
-                Assert.That(Damage.GetTotalDamage(attacker), Is.EqualTo(shocked), "Repeated hits share the fence cooldown.");
+                Assert.That(ShockDamage(), Is.EqualTo(shocked), "Repeated hits share the fence cooldown.");
             });
             await RunSeconds(1.2f);
             await Server.WaitAssertion(() =>
             {
                 Assert.That(blocker.CanMove(attacker), Is.True, "The brief stun must expire before another shock is available.");
                 Damage.TryChangeDamage(fence, hit, origin: attacker);
-                Assert.That(Damage.GetTotalDamage(attacker), Is.EqualTo(shocked));
+                Assert.That(ShockDamage(), Is.EqualTo(shocked));
                 Assert.That(SEntMan.HasComponent<StunnedComponent>(attacker), Is.False, "Cooldown blocks another stun too.");
             });
             await RunSeconds(1);
             await Server.WaitAssertion(() =>
             {
                 Damage.TryChangeDamage(fence, hit, origin: attacker);
-                Assert.That(Damage.GetTotalDamage(attacker), Is.GreaterThan(shocked));
+                Assert.That(ShockDamage(), Is.GreaterThan(shocked));
                 Assert.That(blocker.CanMove(attacker), Is.False);
-                shocked = Damage.GetTotalDamage(attacker);
+                shocked = ShockDamage();
                 Assert.That(Reserve.TryDeactivate(_network), Is.True);
             });
             await RunSeconds(2.2f);
             await Server.WaitAssertion(() =>
             {
                 Damage.TryChangeDamage(fence, hit, origin: attacker);
-                Assert.That(Damage.GetTotalDamage(attacker), Is.EqualTo(shocked), "Power loss must disable shocks after cooldown expires.");
+                Assert.That(ShockDamage(), Is.EqualTo(shocked), "Power loss must disable shocks after cooldown expires.");
                 Assert.That(blocker.CanMove(attacker), Is.True);
                 Assert.That(SEntMan.HasComponent<StunnedComponent>(attacker), Is.False);
 
