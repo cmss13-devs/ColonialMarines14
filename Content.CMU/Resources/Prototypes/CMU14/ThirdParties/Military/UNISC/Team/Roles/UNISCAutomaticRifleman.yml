@@ -91,7 +91,7 @@
     pocket1: RMCPouchDrumPMCFilled
     pocket2: AU14PouchIFAKFill
     back: RMCScabbardMacheteSGFilled
-    ears: AU14CMBHeadset
+    ears: CMUHeadsetUNISC
     gloves: AU14PVEHandsInsulatedBlackMarine
     suitstorage: RMCSmartGun
   storage:
