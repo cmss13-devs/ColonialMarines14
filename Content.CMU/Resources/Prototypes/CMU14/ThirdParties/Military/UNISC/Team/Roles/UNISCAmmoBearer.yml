@@ -101,7 +101,7 @@
     - CMUBoxMagazineRifleM54CMK1
     outerClothing:
     - CMMagazineRifleM54CMK1AP
-    - CMEncryptionKeyUNISC
+    - CMMagazineRifleM54CMK1AP
 
 
 - type: playTimeTracker
