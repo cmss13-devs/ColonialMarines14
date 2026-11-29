@@ -97,7 +97,6 @@
   storage:
     outerClothing:
     - CMMRE
-    - CMEncryptionKeyUNISC
 
 
 - type: playTimeTracker
