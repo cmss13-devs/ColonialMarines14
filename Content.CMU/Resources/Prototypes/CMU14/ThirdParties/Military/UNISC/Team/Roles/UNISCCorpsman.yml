@@ -95,8 +95,9 @@
     gloves: CMHandsLatex
     suitstorage: RMCM1984BeltFilled
   storage:
-    outerClothing:
+    head:
     - CMEncryptionKeyUNISC
+    outerClothing:
     - CMMRE
 
 
