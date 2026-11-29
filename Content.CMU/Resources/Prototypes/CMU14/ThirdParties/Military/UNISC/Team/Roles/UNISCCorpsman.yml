@@ -95,10 +95,9 @@
     gloves: CMHandsLatex
     suitstorage: RMCM1984BeltFilled
   storage:
-    head:
-    - CMEncryptionKeyUNISC
     outerClothing:
     - CMMRE
+    - CMEncryptionKeyUNISC
 
 
 - type: playTimeTracker
