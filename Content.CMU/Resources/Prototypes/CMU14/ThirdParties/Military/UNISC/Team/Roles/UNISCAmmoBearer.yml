@@ -95,15 +95,13 @@
     gloves: AU14PVEHandsInsulatedBlackMarine
     suitstorage: RMCWeaponRifleM54CMK1
   storage:
-    head:
-    - CMEncryptionKeyUNISC
     back:
     - CMUBoxMagazineRifleM54CMK1
     - CMUBoxMagazineRifleM54CMK1
     - CMUBoxMagazineRifleM54CMK1
     outerClothing:
     - CMMagazineRifleM54CMK1AP
-    - CMMagazineRifleM54CMK1AP
+    - CMEncryptionKeyUNISC
 
 
 - type: playTimeTracker
