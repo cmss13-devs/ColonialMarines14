@@ -92,7 +92,7 @@
     pocket1: AU14PouchIFAKFill
     pocket2: RMCPouchConstructionFillFull
     back: AU14MolleBackpack
-    ears: AU14CMBHeadset
+    ears: CMUHeadsetUNISC
     gloves: AU14PVEHandsInsulatedBlackMarine
     suitstorage: RMCWeaponRifleM54CMK1
   storage:
