@@ -68,23 +68,15 @@
   - !type:TraitsRequirement
     inverted: true
     traits:
-    - SocialAnxiety
-    - SocialAnxietyHeavy
-    - FrontalLisp
     - NonResuscitable
     - Epilepsy
     - CMUHeartCondition
     - CMUHemophilia
-    - CMUHardOfHearing
     - CMUClaustrophobic
     - CMUFearOfBlood
-    - CMUWeakThrow
-    - NoEnglish
-    - SlowRunner
     - Anemic
     - CMUAlcoholic
     - CMUDrugAddict
-    - CMUBadLeg
   ranks:
     RMCRankCivilian: []
   chevrons:
@@ -155,7 +147,7 @@
   id: AU14GearGOVFOROfficerMedicalDummy
   equipment:
     shoes: CMBootsBlack
-    head: CMHeadCapPeakedFormal
+    head: CMHeadCapCMO
     jumpsuit: CMJumpsuitCMO
     ears: CMUHeadsetGovforMedicalCommand
 
@@ -163,7 +155,7 @@
   id: AU14GearOPFOROfficerMedicalDummy
   equipment:
     shoes: CMBootsBlack
-    head: CMHeadCapPeakedFormal
+    head: CMHeadCapCMO
     jumpsuit: CMJumpsuitCMO
     ears: CMUHeadsetOpforMedicalCommand
 
