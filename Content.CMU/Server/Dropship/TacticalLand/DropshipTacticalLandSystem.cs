@@ -5,6 +5,7 @@ using Content.Server.CMU14.Dropship.Integrity;
 using Content.Server.CMU14.Dropship.MultiDeck;
 using Content.Shared.CMU14.Dropship.MultiDeck;
 using Content.Server.CMU14.ZLevels.Core;
+using Content.Server.CMU14.ZLevelBuilding;
 using Content.Server._RMC14.Dropship;
 using Content.Shared.CMU14.Dropship.GunshipControls;
 using Content.Shared.CMU14.Dropship.TacticalLand;
@@ -46,7 +47,7 @@ namespace Content.Server.CMU14.Dropship.TacticalLand;
 
 public sealed partial class DropshipTacticalLandSystem : SharedDropshipTacticalLandSystem
 {
-    [Dependency] private SharedDropshipSystem _dropship = default!;
+    [Dependency] private DropshipSystem _dropship = default!;
     [Dependency] private SharedEyeSystem _eye = default!;
     [Dependency] private SharedMoverController _mover = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -59,6 +60,7 @@ public sealed partial class DropshipTacticalLandSystem : SharedDropshipTacticalL
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private ITileDefinitionManager _tile = default!;
     [Dependency] private CMUZLevelsSystem _zLevels = default!;
+    [Dependency] private ZLevelBuildingSystem _zBuilding = default!;
     [Dependency] private DropshipIntegritySystem _integrity = default!;
     [Dependency] private MultiDeckDropshipSystem _multiDeck = default!;
     [Dependency] private IConfigurationManager _configuration = default!;
@@ -186,6 +188,13 @@ public sealed partial class DropshipTacticalLandSystem : SharedDropshipTacticalL
         session.InitialMap = Transform(eye).MapUid;
         Dirty(ent, session);
 
+        if (session.InitialMap is { } planet && HasComp<RMCPlanetComponent>(planet))
+        {
+            // Legacy single-level colonies need an empty flight level as well.
+            _zBuilding.EnsureNeighborLevel(planet, 1, Transform(eye).GridUid ?? planet,
+                _transform.GetWorldPosition(eye), out _, out _);
+        }
+
         if (TryComp(pilot, out EyeComponent? pilotEye))
         {
             session.OriginalZoom = pilotEye.Zoom;
@@ -252,6 +261,8 @@ public sealed partial class DropshipTacticalLandSystem : SharedDropshipTacticalL
         var faction = GetConsoleFaction(ent) ?? GetPilotFaction(args.Actor) ?? string.Empty;
 
         var destination = Spawn(null, landingCoords);
+        EntityManager.System<MetaDataSystem>().SetEntityName(destination,
+            Loc.GetString(tacticalHover ? "cmu-tactical-land-hover-point" : "cmu-tactical-land-designated-site"));
         // Headings increase clockwise from north, while engine angles increase counter-clockwise.
         _transform.SetLocalRotation(destination, Angle.FromDegrees(-pilotEye.RotationQuarterTurns * 90));
         EnsureComp<DropshipDestinationComponent>(destination);
@@ -460,6 +471,8 @@ public sealed partial class DropshipTacticalLandSystem : SharedDropshipTacticalL
         }
 
         var allowUnmappedAir = CanHoverOverUnmappedAir(eye.Comp, xform);
+        if (allowUnmappedAir && xform.MapUid is { } sky)
+            EnsureComp<MapGridComponent>(sky);
         var footprintOffsets = GetRotatedFootprintOffsets(eye.Comp);
         var blocked = eye.Comp.BlockedTilesScratch;
         blocked.Clear();
@@ -495,11 +508,14 @@ public sealed partial class DropshipTacticalLandSystem : SharedDropshipTacticalL
                 {
                     blockedThis = true;
                 }
-                else if (!_map.TryGetTileRef(gridUid, grid, t, out var tileRef))
+                else if (!_map.TryGetTileRef(gridUid, grid, t, out var tileRef) || tileRef.Tile.IsEmpty)
                 {
                     // Empty upper maps have no chunks. Hovering must not require an
                     // invisible floor, which would also prevent items falling through.
-                    blockedThis = !allowUnmappedAir;
+                    var world = _map.GridTileToWorld(gridUid, grid, t);
+                    blockedThis = !allowUnmappedAir || xform.MapUid is not { } airMap ||
+                                  !HasFlightWorldBelow(airMap, world.Position) ||
+                                  !_topDownOrdnance.IsOpenToSky(world);
                 }
                 else
                 {
@@ -650,13 +666,13 @@ public sealed partial class DropshipTacticalLandSystem : SharedDropshipTacticalL
             !HasComp<RMCPlanetComponent>(initialMap) ||
             xform.MapUid is not { } map ||
             !TryComp(map, out CMUZLevelMapComponent? level) ||
-            !_zLevels.TryMapOffset(initialMap, TacticalHoverMapOffset, out var upperMap) ||
-            upperMap.Value.Owner != map)
+            !TryComp(initialMap, out CMUZLevelMapComponent? initialLevel) ||
+            level.NetworkUid != initialLevel.NetworkUid)
         {
             return false;
         }
 
-        return level.Depth == 1;
+        return level.Depth > initialLevel.Depth;
     }
 
     private IReadOnlyList<Vector2i> GetRotatedFootprintOffsets(DropshipPilotEyeComponent eye)
@@ -1068,6 +1084,9 @@ public sealed partial class DropshipTacticalLandSystem : SharedDropshipTacticalL
     {
         TeardownEye(session);
         RemCompDeferred<DropshipTacticalLandSessionComponent>(console);
+        // Flight setup refreshed the computer while it was still displaying the designator.
+        if (TryComp<DropshipNavigationComputerComponent>(console, out var nav))
+            _dropship.RefreshNavigationComputer((console, nav));
     }
 
     private void TeardownEye(DropshipTacticalLandSessionComponent session)
@@ -1221,7 +1240,7 @@ public sealed partial class DropshipTacticalLandSystem : SharedDropshipTacticalL
     {
         // Summoned third parties held to their faction's ship land only on its pad.
         if (Transform(console.Owner).GridUid is { } grid &&
-            EntityManager.System<Content.Server._RMC14.Dropship.DropshipSystem>().GetSummonedThirdPartyShipFaction(grid) != null)
+            _dropship.GetSummonedThirdPartyShipFaction(grid) != null)
         {
             return false;
         }

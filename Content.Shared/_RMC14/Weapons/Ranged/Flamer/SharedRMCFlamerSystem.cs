@@ -1,5 +1,7 @@
+// CMU14: using System.Linq;
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
+using Content.Shared.CMU14.Weapons; // CMU14
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Attachable.Components;
 using Content.Shared._RMC14.Chemistry.Reagent;
@@ -18,6 +20,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
+using Content.Shared.Tag; // CMU14
 using Content.Shared.Temperature;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Components;
@@ -55,6 +58,13 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private CMUSharedZLevelsSystem _zLevels = default!;
     [Dependency] private Content.Shared.CMU14.Chemistry.Fuel.CMUFuelProfileSystem _fuelProfile = default!; // CMU14
+    [Dependency] private Content.Shared.CMU14.Weapons.CMUFlameConeSystem _flameCone = default!; // CMU14
+    [Dependency] private CMUFlamerZFalloffSystem _zFalloff = default!; // CMU14
+
+    // CMU14: the magazine slot whitelist on the standard M240.
+    [Dependency] private TagSystem _tags = default!;
+    private static readonly EntProtoId StandardFlamer = "RMCWeaponFlamer";
+    private static readonly ProtoId<TagPrototype> StandardTankTag = "RMCTankFlamer";
 
     public override void Initialize()
     {
@@ -127,7 +137,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
             return;
 
         if (args.ToCoordinates is not { } toCoordinates ||
-            CanShootFlamer(ent, args.FromCoordinates, toCoordinates, out _, out var solution, out _, out _))
+            CanShootFlamer(ent, args.FromCoordinates, toCoordinates, out _, out var solution, out _, out _, out _)) // CMU14
         {
             return;
         }
@@ -242,18 +252,68 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         raw = default;
         effective = default;
         if (!_solution.TryGetSolution(tank.Owner, tank.Comp.SolutionId, out _, out var solution) ||
-            !_fuelProfile.TryCompute(solution, out raw))
+            !_fuelProfile.TryCompute(solution, out raw) ||
+            !_fuelProfile.TryResolveFire(solution, Content.Shared.CMU14.Chemistry.Fuel.CMUFireSource.Flamer, out var spec, tank, GetStreamRange(tank)))
         {
             return false;
         }
 
+        // FLOW-22: the same spec the flamer fires, so non-specialist tanks report the 39 intensity cap.
         effective = raw with
         {
-            Intensity = Math.Min(tank.Comp.MaxIntensity, raw.Intensity),
-            Duration = Math.Min(tank.Comp.MaxDuration, raw.Duration),
-            Radius = tank.Comp.IgnoreReagentRange ? tank.Comp.MaxRange : Math.Min(tank.Comp.MaxRange, raw.Radius),
+            Intensity = spec.Intensity,
+            Duration = spec.Duration,
+            Radius = spec.Radius,
+            FireEntity = spec.BehaviourEntity,
+            FirePenetrating = spec.PenetrationLevel >= 1,
         };
         return true;
+    }
+
+    /// <summary>FLOW-22: the fire spec the tank's current contents fire with, after its caps.</summary>
+    public bool TryGetTankFireSpec(Entity<RMCFlamerTankComponent> tank, out Content.Shared.CMU14.Chemistry.Fuel.CMUFireSpec spec)
+    {
+        spec = default;
+        return _solution.TryGetSolution(tank.Owner, tank.Comp.SolutionId, out _, out var solution) &&
+               _fuelProfile.TryResolveFire(solution, Content.Shared.CMU14.Chemistry.Fuel.CMUFireSource.Flamer, out spec, tank, GetStreamRange(tank));
+    }
+
+    private int GetStreamRange(Entity<RMCFlamerTankComponent> tank)
+    {
+        if (TryComp<RMCFlamerAmmoProviderComponent>(tank, out var provider))
+            return provider.StreamRange;
+        if (_container.TryGetContainingContainer((tank.Owner, null), out var slot) &&
+            TryComp(slot.Owner, out provider))
+            return provider.StreamRange;
+
+        // A loose M240 tank shows its range in the standard gun. A loaded tank uses the fitted nozzle.
+        if (_tags.HasTag(tank, StandardTankTag) &&
+            _prototypes.Index(StandardFlamer).TryGetComponent<RMCFlamerAmmoProviderComponent>(out var standard, EntityManager.ComponentFactory))
+            return standard.StreamRange;
+
+        return 0;
+    }
+
+    /// <summary>Blue fire: 40 max stacks instead of 20, reserved for specialist tanks.</summary>
+    public static readonly EntProtoId BlueFire = "RMCTileFireBlue";
+
+    /// <summary>
+    /// The fire entity <paramref name="tank"/> actually fires for a fuel whose fire is <paramref name="fire"/>:
+    /// blue fire falls back to the tank's <see cref="RMCFlamerTankComponent.FallbackFire"/> unless the tank
+    /// allows it. FLOW-22: this only picks the behaviour entity; colour comes from the fire's intensity tier and
+    /// non-specialist tanks are capped below the blue tier (CMUFuelProfileSystem.TryResolveFire).
+    /// </summary>
+    public EntProtoId GetTankFireEntity(Entity<RMCFlamerTankComponent> tank, EntProtoId fire)
+    {
+        if (tank.Comp.AllowBlueFire || !IsBlueFire(fire))
+            return fire;
+
+        return tank.Comp.FallbackFire;
+    }
+
+    private bool IsBlueFire(EntProtoId fire)
+    {
+        return _fuelProfile.IsBlueFire(fire);
     }
 
     private void AddLoadedFuelExamine(Entity<RMCFlamerTankComponent> tank, FormattedMessage msg)
@@ -387,18 +447,17 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         EntityCoordinates fromCoordinates,
         EntityCoordinates toCoordinates)
     {
-        if (!CanShootFlamer(flamer, fromCoordinates, toCoordinates, out var tiles, out var solution, out var fuel, out var tank)) // CMU14
+        if (!CanShootFlamer(flamer, fromCoordinates, toCoordinates, out var tiles, out var solution, out var spec, out var tank, out var cost)) // CMU14
             return;
+
+        // CMU14: the chain records the tank's primary fuel (read before this shot's fuel is drawn).
+        _fuelProfile.TryCompute(solution.Value.Comp.Solution, out var primaryProfile);
 
         if (!_zLevels.PlayPredictedDirectlyAcrossZ(gun.Comp.SoundGunshotModified, gun, user))
             _audio.PlayPredicted(gun.Comp.SoundGunshotModified, gun, user);
 
-        //  333456
-        // 1233456
-        //  333456
-        var cost = tiles.Count;
-        if (fuel.FireSpread && cost > 2) // CMU14
-            cost = (int)Math.Ceiling(cost / 3.0f);
+        // CMU14: charge once per reachable centre tile, including when all tiles ignite at the same time.
+        // var cost = tiles.Select(tile => tile.At).Distinct().Count();
 
         solution.Value.Comp.Solution.RemoveSolution(flamer.Comp.CostPer * cost);
         _solution.UpdateChemicals(solution.Value);
@@ -408,17 +467,20 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
 
         var chain = Spawn();
         var chainComp = EnsureComp<RMCFlamerChainComponent>(chain);
-        // CMU14 start - size the fire from the blended tank profile
-        chainComp.Spawn = fuel.FireEntity;
+        // CMU14 start - size the fire from the tank fire spec (FLOW-22: caps already applied)
+        chainComp.Spawn = spec.BehaviourEntity;
         chainComp.Tiles = tiles;
         chainComp.Origin = fromCoordinates;
-        chainComp.Reagent = fuel.PrimaryReagent;
-        chainComp.Intensity = fuel.Intensity;
-        chainComp.Duration = fuel.Duration;
-        chainComp.FirePenetrating = fuel.FirePenetrating;
+        chainComp.Reagent = primaryProfile.PrimaryReagent;
+        chainComp.Intensity = spec.Intensity;
+        chainComp.Duration = spec.Duration;
+        chainComp.FirePenetrating = spec.PenetrationLevel >= 1;
+        chainComp.PenetrationLevel = spec.PenetrationLevel;
+        chainComp.SpreadDepth = spec.SpreadDepth;
         // CMU14 end
         chainComp.MaxIntensity = tank.Value.Comp.MaxIntensity;
         chainComp.MaxDuration = tank.Value.Comp.MaxDuration;
+        _zFalloff.CopyToChain(flamer, chain); // CMU14
 
         Dirty(chain, chainComp);
     }
@@ -431,7 +493,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         [NotNullWhen(true)] out List<LineTile>? tiles,
         List<LineTile>? buffer = null)
     {
-        return CanShootFlamer(flamer, fromCoordinates, toCoordinates, out tiles, out _, out _, out _, buffer);
+        return CanShootFlamer(flamer, fromCoordinates, toCoordinates, out tiles, out _, out _, out _, out _, buffer);
     }
 
     public bool TryGetFuelColor(Entity<RMCFlamerAmmoProviderComponent> flamer, out Color color)
@@ -451,13 +513,15 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         EntityCoordinates toCoordinates,
         [NotNullWhen(true)] out List<LineTile>? tiles,
         [NotNullWhen(true)] out Entity<SolutionComponent>? solution,
-        out Content.Shared.CMU14.Chemistry.Fuel.CMUFuelProfile fuel, // CMU14
+        out Content.Shared.CMU14.Chemistry.Fuel.CMUFireSpec spec, // CMU14
         [NotNullWhen(true)] out Entity<RMCFlamerTankComponent>? tank,
+        out int cost, // CMU14
         List<LineTile>? buffer = null)
     {
+        cost = 0; // CMU14
         buffer?.Clear();
         tiles = null;
-        fuel = default; // CMU14
+        spec = default; // CMU14
         if (!TryGetTankSolution(flamer, out solution, out tank))
             return false;
 
@@ -471,23 +535,23 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         if (delta.IsLengthZero())
             return false;
 
-        var normalized = -delta.Normalized();
+        // CMU14 start: DrawLine starts at the centre of the shooter's tile and skips that tile.
+        // var normalized = -delta.Normalized();
+        // fromCoordinates = fromCoordinates.Offset(normalized * 0.23f);
 
-        // to prevent hitting yourself
-        fromCoordinates = fromCoordinates.Offset(normalized * 0.23f);
-
-        // CMU14 start - the whole tank solution decides range, spread and fire type, not the first reagent
-        if (!_fuelProfile.TryCompute(solution.Value.Comp.Solution, out fuel))
+        if (!_fuelProfile.TryResolveFire(solution.Value.Comp.Solution, Content.Shared.CMU14.Chemistry.Fuel.CMUFireSource.Flamer,
+                out spec, tank.Value, flamer.Comp.StreamRange))
             return false;
 
-        var maxRange = tank.Value.Comp.IgnoreReagentRange
-            ? tank.Value.Comp.MaxRange
-            : Math.Min(tank.Value.Comp.MaxRange, fuel.Radius);
-        var range = Math.Min((volume / flamer.Comp.CostPer).Int(), maxRange);
-        if (delta.Length() > maxRange)
-            toCoordinates = fromCoordinates.Offset(normalized * range);
+        var range = Math.Min((volume / flamer.Comp.CostPer).Int(), spec.Radius);
+        // if (delta.Length() > maxRange)
+        //     toCoordinates = fromCoordinates.Offset(normalized * range);
+        tiles = _line.DrawLine(fromCoordinates, toCoordinates, flamer.Comp.DelayPer, range, out _, true,
+            buffer: buffer, stopAtTarget: true);
+        cost = tiles.Count;
+        if (flamer.Comp.StreamRange <= 0 || spec.FireSpread)
+            tiles = _flameCone.WidenToCone(fromCoordinates, tiles, spec.FireSpread, tank.Value.Comp.AllowBlueFire);
 
-        tiles = _line.DrawLine(fromCoordinates, toCoordinates, flamer.Comp.DelayPer, maxRange, out _, true, fuel.FireSpread, buffer: buffer);
         // CMU14 end
         if (tiles.Count == 0)
         {
@@ -783,11 +847,21 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
                     continue;
                 }
 
-                if (!_zLevels.TryProjectToGround(_transform.ToCoordinates(tile.Coordinates), out var fireCoordinates))
+                var aimedCoordinates = _transform.ToCoordinates(tile.Coordinates); // CMU14
+                if (!_zLevels.TryProjectToGround(aimedCoordinates, out var fireCoordinates)) // CMU14
                 {
                     i--;
                     continue;
                 }
+
+                // CMU14 start
+                var zFalloff = _zFalloff.GetMultiplier(uid, aimedCoordinates, fireCoordinates);
+                if (zFalloff <= 0f)
+                {
+                    i--;
+                    continue;
+                }
+                // CMU14 end
 
                 var fire = Spawn(comp.Spawn, fireCoordinates);
 
@@ -796,24 +870,23 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
                         && oldTileFire.Owner.Id != fire.Id)
                     QueueDel(oldTileFire);
 
-                // CMU14 start - prefer the blended profile stored on the chain
+                // CMU14 start - prefer the blended profile stored on the chain. FLOW-22: applied as one fire spec
+                // (intensity/duration, lifetime scaled around napalm UT, penetration, colour tier, max stacks).
                 if (comp.Intensity > 0 && comp.Duration > 0)
                 {
-                    var blendDuration = Math.Min(comp.MaxDuration, comp.Duration);
-                    _rmcFlammable.SetIntensityDuration(fire,
-                        Math.Min(comp.MaxIntensity, comp.Intensity),
-                        blendDuration);
-                    // The fire prototype's lifetime is balanced around napalm UT; longer-burning blends keep
-                    // the tile alight proportionally longer, weaker ones shorter.
-                    _rmcFlammable.ScaleTileFireDuration(fire,
-                        Content.Shared.CMU14.Chemistry.Fuel.CMUFuelProfileSystem.TileLifetimeMultiplier(blendDuration));
-                    if (comp.FirePenetrating)
-                        _rmcFlammable.SetFirePenetrating(fire, true);
+                    var spec = Content.Shared.CMU14.Chemistry.Fuel.CMUFuelProfileSystem.CreateSpec(
+                        CMUFlamerZFalloffSystem.Scale(Math.Min(comp.MaxIntensity, comp.Intensity), zFalloff), // CMU14
+                        Math.Min(comp.MaxDuration, comp.Duration),
+                        0,
+                        comp.Spawn,
+                        Math.Max(comp.PenetrationLevel, comp.FirePenetrating ? 1 : 0),
+                        spreadDepth: comp.SpreadDepth);
+                    _rmcFlammable.ApplyFireSpec(fire, spec);
                 }
                 else if (_reagent.TryIndex(comp.Reagent, out var reagent))
                 // CMU14 end
                 {
-                    var intensity = Math.Min(comp.MaxIntensity, reagent.Intensity);
+                    var intensity = CMUFlamerZFalloffSystem.Scale(Math.Min(comp.MaxIntensity, reagent.Intensity), zFalloff); // CMU14
                     var duration = Math.Min(comp.MaxDuration, reagent.Duration);
                     _rmcFlammable.SetIntensityDuration(fire, intensity, duration);
                 }

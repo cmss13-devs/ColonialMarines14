@@ -40,7 +40,6 @@
   - !type:TraitsRequirement
     inverted: true
     traits:
-    - NoEnglish
     - CMUBadLeg
   icon: "AU14JobIconColonyKellandWarden"
   hasIcon: false
@@ -83,6 +82,7 @@
   groups:
   - CivSatchelAU14
   - CivFootwearAU14
+  - CMUStockings
   - CivJumpsuitAU14
   - PaperworkRMC
   - RecreationalRMC

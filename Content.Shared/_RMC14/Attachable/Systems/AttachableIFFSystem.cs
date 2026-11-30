@@ -21,6 +21,9 @@ using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+//CMU14: added for IFF sound when firing is blocked
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
 
 namespace Content.Shared._RMC14.Attachable.Systems;
 
@@ -34,8 +37,16 @@ public sealed partial class AttachableIFFSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
 
+    // CMU14: CM13's warning for a shot blocked by IFF.
+    [Dependency] private SharedAudioSystem _audio = default!;
+    private static readonly SoundSpecifier FriendlyFireSound =
+        new SoundPathSpecifier("/Audio/CMU14/Weapons/smartgun/smartgun_fail.ogg");
     private const float FallbackProjectileLifetime = 10f;
     private const float FallbackProjectileRadius = 0.1f;
+
+    // CMU14: cap the IFF lane check at view range like CM13's fire prevention did. The full 10s
+    // flight path reached across whole ships and any friendly on a clear lane blocked the shot.
+    private const float IffCheckMaxDistance = 9f;
 
     private readonly HashSet<EntProtoId<IFFFactionComponent>> _factionBuffer = new();
 
@@ -143,6 +154,10 @@ public sealed partial class AttachableIFFSystem : EntitySystem
             {
                 args.Cancelled = true;
                 args.Message = Loc.GetString("rmc-iff-friendly-in-line");
+
+                // CMU14: only the shooter hears the warning when the server blocks the shot.
+                if (_net.IsServer)
+                    _audio.PlayGlobal(FriendlyFireSound, args.User);
             }
 
             RaiseDebugSample(args.User, from, shotEnd, hasHit, hitPosition, blockedByFriendly);
@@ -184,23 +199,29 @@ public sealed partial class AttachableIFFSystem : EntitySystem
         }
     }
 
+    // CMU14: the lane check follows the aim line, not a spread roll: an unwielded rifle's rest
+    // spread (about 95 degrees on an M4SPR) fanned the ray wide enough to miss close friendlies
     private Vector2 GetPredictedShotDirection(Entity<GunComponent> gun, Vector2 initialDirection)
     {
-        var baseAngle = initialDirection.ToAngle();
+        return initialDirection.Normalized();
 
-        var timeSinceLastFire = (_timing.CurTime - gun.Comp.LastFire).TotalSeconds;
-        var newTheta = MathHelper.Clamp(
-            gun.Comp.CurrentAngle.Theta + gun.Comp.AngleIncreaseModified.Theta - gun.Comp.AngleDecayModified.Theta * timeSinceLastFire,
-            gun.Comp.MinAngleModified.Theta,
-            gun.Comp.MaxAngleModified.Theta);
-
-        long tick = _timing.CurTick.Value;
-        tick = tick << 32;
-        tick |= (uint) GetNetEntity(gun.Owner).Id;
-        var random = new Xoroshiro64S(tick).NextFloat(-0.5f, 0.5f);
-
-        var shotAngle = new Angle(baseAngle.Theta + newTheta * random);
-        return shotAngle.ToVec();
+        // CMU14 Begin: spread rolls belong to real shots, not the safety check
+        // var baseAngle = initialDirection.ToAngle();
+        //
+        // var timeSinceLastFire = (_timing.CurTime - gun.Comp.LastFire).TotalSeconds;
+        // var newTheta = MathHelper.Clamp(
+        //     gun.Comp.CurrentAngle.Theta + gun.Comp.AngleIncreaseModified.Theta - gun.Comp.AngleDecayModified.Theta * timeSinceLastFire,
+        //     gun.Comp.MinAngleModified.Theta,
+        //     gun.Comp.MaxAngleModified.Theta);
+        //
+        // long tick = _timing.CurTick.Value;
+        // tick = tick << 32;
+        // tick |= (uint) GetNetEntity(gun.Owner).Id;
+        // var random = new Xoroshiro64S(tick).NextFloat(-0.5f, 0.5f);
+        //
+        // var shotAngle = new Angle(baseAngle.Theta + newTheta * random);
+        // return shotAngle.ToVec();
+        // CMU14 End
     }
 
     private bool IsFriendlyEntity(EntityUid target)
@@ -214,10 +235,9 @@ public sealed partial class AttachableIFFSystem : EntitySystem
         return false;
     }
 
+    // CMU14: IffCheckMaxDistance caps this at CM13 view range
     private float GetIffCheckDistance(Entity<GunComponent> gun)
-    {
-        return gun.Comp.ProjectileSpeedModified * FallbackProjectileLifetime;
-    }
+        => MathF.Min(gun.Comp.ProjectileSpeedModified * FallbackProjectileLifetime, IffCheckMaxDistance);
 
     private float GetIffCheckRadius(Entity<GunComponent> _)
     {

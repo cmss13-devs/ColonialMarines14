@@ -50,10 +50,13 @@
         - ReagentId: RMCNapalmUTTank
           Quantity: 100
   - type: RMCFlamerAmmoProvider
+  - type: CMUFlamerZFalloff # CMU14
+    falloffPerLevel: 0.45
   - type: RMCFlamerTank
     maxIntensity: 30
     maxDuration: 20
     maxRange: 9
+    allowBlueFire: true # CMU14: vehicle flamer keeps its full reach and cone (maxIntensity 30 still keeps it off blue)
     reagentWhitelist:
     - RMCNapalmUTTank
   - type: RMCFlushableSolution

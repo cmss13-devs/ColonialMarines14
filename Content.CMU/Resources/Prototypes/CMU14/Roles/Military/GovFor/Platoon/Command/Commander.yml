@@ -28,6 +28,7 @@
   roundProfiles:
   - AU14RoundJobProfileMilitaryBase
   roundComponents:
+  - type: CMUMutinyLoyalist # command and MPs side with command in a mutiny
   - type: AU14CallsignRole
     suffix: "6"
     commandElement: true
@@ -36,7 +37,7 @@
   - type: ANPRCRadioUser
   - type: ANPRCCryptoAuthority
   - type: Skills
-    preset: AU14SkillPresetPlatoonCommander
+    preset: CMUSkillPresetPlatoonCommanderBattalion
   - type: JobPrefix
     prefix: au14-job-prefix-govforplatco
   - type: AU14SilenceOrderAbility
@@ -73,24 +74,16 @@
   - !type:TraitsRequirement
     inverted: true
     traits:
-    - SocialAnxiety
-    - SocialAnxietyHeavy
-    - FrontalLisp
     - NonResuscitable
     - Epilepsy
     - CMUHeartCondition
     - CMUHemophilia
-    - CMUHardOfHearing
     - CMUClaustrophobic
     - CMUFearOfBlood
-    - CMUWeakThrow
-    - NoEnglish
-    - SlowRunner
     - Anemic
     - Asthmatic
     - CMUAlcoholic
     - CMUDrugAddict
-    - CMUBadLeg
   ranks:
     RMCRankCivilian: []
   chevrons:
@@ -139,6 +132,7 @@
     ears: AU14HeadsetGovforCommand
     pocket1: AU14StampCO
   inhand:
+    - CMUKitPlatoonCommander
     - AU14TabletGovfor
   storage:
     back:
@@ -151,6 +145,7 @@
     ears: AU14HeadsetOpforCommand
     pocket1: AU14StampCO
   inhand:
+    - CMUKitPlatoonCommander
     - AU14TabletOpfor
   storage:
     back:
@@ -170,6 +165,7 @@
   - CannedDrinksAU14
   - SmokablesRMC
   - GOVFORPlatCOSidearmBeltAU14
+  - CMUForceWeylandResetKeyCommand # EW Joe RB-40
 
 - type: startingGear
   id: AU14GearGOVFORPlatCoDummy

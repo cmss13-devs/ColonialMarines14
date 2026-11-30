@@ -39,6 +39,15 @@ public sealed partial class AmmoInFlightComponent : Component
     public int ShotsPerVolley;
 
     [DataField, AutoNetworkedField]
+    public int ImpactsPerVolley = 1;
+
+    [DataField, AutoNetworkedField]
+    public DropshipLaserPattern LaserPattern;
+
+    [DataField, AutoNetworkedField]
+    public Angle? PatternRotation;
+
+    [DataField, AutoNetworkedField]
     public int SoundEveryShots = 3;
 
     [DataField, AutoNetworkedField]
@@ -56,14 +65,30 @@ public sealed partial class AmmoInFlightComponent : Component
     [DataField, AutoNetworkedField]
     public int BulletSpread = 3;
 
+    // CMU14: impact safety is server-only; the source may be deleted before the round finishes.
+    [DataField]
+    public EntityUid? ChinGunSource;
+
+    [DataField, AutoNetworkedField]
+    public float FriendlyImpactRadius = 2f;
+
     [DataField, AutoNetworkedField]
     public int ZLevelPenetration = 0;
 
-    [DataField, AutoNetworkedField]
-    public bool ApplyEffectsOnPenetrationLevels = false;
+    // CMU14: per-level effects and lowest-level targeting removed; a munition never detonates below its target.
+    // [DataField, AutoNetworkedField]
+    // public bool ApplyEffectsOnPenetrationLevels = false;
+    //
+    // [DataField, AutoNetworkedField]
+    // public bool TargetLowestZLevel = false;
 
+    // CMU14: roof breach. Tiles deleted at the first sealed ceiling level by one fire sequence; 0 never breaches.
     [DataField, AutoNetworkedField]
-    public bool TargetLowestZLevel = false;
+    public int BreachRadius = 0;
+
+    // CMU14: tier 4 reach. Passes intact rock and never opens it; depth is still bounded by ZLevelPenetration.
+    [DataField, AutoNetworkedField]
+    public bool PenetratesRock = false;
 
     [DataField, AutoNetworkedField]
     public TimeSpan SoundTravelTime = TimeSpan.FromSeconds(1.1);

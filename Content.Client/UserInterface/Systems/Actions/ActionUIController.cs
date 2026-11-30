@@ -269,8 +269,9 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         if (_actions.Contains(action))
             return;
 
-        // CMU14: swarm commands are selected from their single menu action.
-        if (IsSwarmMenuCommand(action))
+        // CMU14: swarm commands are selected from their single menu action; Early Warning Joe abilities from
+        // their Signal wheel.
+        if (IsSwarmMenuCommand(action) || IsSignalWheelAction(action))
             return;
 
         _actions.Add(action);
@@ -376,6 +377,10 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         int i = 0;
         foreach (var action in actions)
         {
+            // CMU14: the Lesser swarm panel exposes these commands through a single action.
+            if (IsSwarmMenuCommand(action))
+                continue;
+
             if (i < existing.Count)
             {
                 existing[i++].UpdateData(action, _actionsSystem);
@@ -760,6 +765,10 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
             if (EntityManager.HasComponent<VehicleHardpointActionComponent>(assign.ActionId))
                 continue;
 
+            // CMU14: default and saved Queen layouts can both assign swarm panel commands.
+            if (IsSwarmMenuCommand(assign.ActionId))
+                continue;
+
             _actions.Add(assign.ActionId);
         }
 
@@ -830,6 +839,10 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         foreach (var (action, _) in actions)
         {
             if (EntityManager.HasComponent<VehicleHardpointActionComponent>(action))
+                continue;
+
+            // CMU14: Early Warning Joe abilities live in their Signal wheel
+            if (IsSignalWheelAction(action))
                 continue;
 
             if (!_actions.Contains(action))

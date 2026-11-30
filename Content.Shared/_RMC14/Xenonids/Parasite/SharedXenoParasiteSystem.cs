@@ -738,6 +738,10 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         var ev = new XenoParasiteInfectEvent(victim, parasite.Owner);
         RaiseLocalEvent(victim, ev, true);
 
+        // CMU14: the host only shows infected after the hold, so tell the parasite's player the latch landed
+        if (_net.IsServer)
+            _popup.PopupEntity(Loc.GetString("rmc-xeno-infect-attached-self", ("target", victim)), parasite, parasite, PopupType.MediumCaution);
+
         ParasiteLeapHit(parasite);
         return true;
     }
@@ -895,7 +899,8 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
                 RefreshIncubationMultipliers(uid);
             }
 
-            // cmu edit start: no shakes, seizures, messages or sounds until 30 seconds before the burst
+            CMUUpdateNeomorphSymptom((uid, infected), time); // CMU14: an infected host can recognize a recurring early symptom.
+            // cmu edit start: the shared late symptoms begin 30 seconds before the burst
             if (time < infected.BurstAt - TimeSpan.FromSeconds(30))
                 continue;
             // cmu edit end

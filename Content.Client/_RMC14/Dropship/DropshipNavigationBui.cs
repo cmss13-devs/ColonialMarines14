@@ -1,5 +1,6 @@
 using Content.Client.Message;
 using Content.Shared.CMU14.Dropship.DirectFire; // CMU14
+using Content.Shared.CMU14.Dropship.Exchange; // CMU14
 using Content.Shared.CMU14.Dropship; // cmu edit
 using Content.Shared.CMU14.Dropship.TacticalLand;
 using Content.Shared._RMC14.Dropship;
@@ -231,6 +232,23 @@ public sealed partial class DropshipNavigationBui : BoundUserInterface
             _window.DestinationsContainer.AddChild(returnButton);
         }
 
+        // CMU14: trade the parked dynamic gunship for the platoon's standard Mohawk
+        if (destinations.CanExchangeMohawk)
+        {
+            var exchangeButton = new DropshipButton
+            {
+                Text = Loc.GetString(destinations.ExchangeMohawkPending
+                    ? "cmu-dropship-exchange-pending"
+                    : "cmu-dropship-exchange-button"),
+                Disabled = false,
+                BorderColor = Color.FromHex("#6D5E2A"),
+                BorderThickness = new Thickness(1),
+            };
+            exchangeButton.Button.ToggleMode = false;
+            exchangeButton.Button.OnPressed += _ => SendPredictedMessage(new CMUDropshipMohawkExchangeMsg());
+            _window.DestinationsContainer.AddChild(exchangeButton);
+        }
+
         RefreshDoorLockStatus(destinations.DoorLockStatus);
         SetRemoteControl(destinations.RemoteControlStatus);
         RefreshLaunchAlarmStatus(destinations.LaunchAlarmStatus);
@@ -358,7 +376,8 @@ public sealed partial class DropshipNavigationBui : BoundUserInterface
         _window.ProgressBar.Margin = new Thickness(0, 5, 0, 0);
 
         _window.CancelButton.Text = "Cancel";
-        _window.CancelButton.Visible = !_tacticalHoverActive && travelling.Destination == travelling.DepartureLocation;
+        // CMU14: _window.CancelButton.Visible = !_tacticalHoverActive && travelling.Destination == travelling.DepartureLocation;
+        _window.CancelButton.Visible = travelling.CanCancelFlyby;
         _window.CancelButton.Button.Disabled = false;
 
         var time = Math.Ceiling((travelling.Time.End - _timing.CurTime).TotalSeconds);
@@ -552,6 +571,7 @@ public sealed partial class DropshipNavigationBui : BoundUserInterface
         if (_window == null || _window.Disposed)
             return;
 
+        UpdateOpeningDeparture(); // CMU14
         if (State is DropshipNavigationTravellingBuiState s)
             Set(s);
     }

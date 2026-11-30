@@ -1,17 +1,22 @@
 using System.Numerics;
 using Robust.Shared.Map;
+using Robust.Shared.GameStates;
 
 namespace Content.Shared.CMU14.Yautja;
 
 // CMU14: Yautja Leap support. Records the exact collision masks of every fixture so they can be restored when the
 // throw stops, is interrupted, or the component is removed - a leap with altered masks left behind would let the
 // Yautja walk through walls.
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class YautjaLeapingComponent : Component
 {
     public Dictionary<string, int> OriginalCollisionMasks = new();
 
     public MapCoordinates Destination;
+
+    /// <summary>A horizontal leap stays on its launch deck until the throw ends.</summary>
+    [DataField, AutoNetworkedField]
+    public bool SameDeck;
 
     /// <summary>
     /// Unit vector from the leap's origin to its destination, used to detect passing the destination.
@@ -30,4 +35,9 @@ public sealed partial class YautjaLeapingComponent : Component
     /// </summary>
     public bool RiseBeforeThrow;
 
+    /// <summary>
+    /// CMU14: the leaper's throw speed, recorded at launch so the rising path does not need the leaper to
+    /// be a yautja (see <see cref="CMUZLeapComponent"/>).
+    /// </summary>
+    public float ThrowSpeed = 5f;
 }

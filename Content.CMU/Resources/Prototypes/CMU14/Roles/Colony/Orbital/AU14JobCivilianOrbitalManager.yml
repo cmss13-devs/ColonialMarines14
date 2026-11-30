@@ -40,7 +40,6 @@
     inverted: true
     traits:
     - NonResuscitable
-    - NoEnglish
     - CMUAlcoholic
     - CMUDrugAddict
   ranks:
@@ -96,6 +95,7 @@
   groups:
   - CivSatchelAU14
   - CMUCorporateSkirts
+  - CMUStockings
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14

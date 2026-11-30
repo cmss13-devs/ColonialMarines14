@@ -1,60 +1,73 @@
-# CI
+# CM14 CI
 
-`workflows/ci.yml` is the normal build and test pipeline for pull requests,
-merge queues, and pushes to master/staging/stable. Keep `Required Checks` as
-the aggregate merge gate.
+<!-- CMU14: document the current CI workflow and its companion workflows. -->
+[CI](workflows/ci.yml) runs on pushes and pull requests targeting `master`,
+`staging`, or `stable`, and on merge queue entries. New revisions supersede
+active runs for the same non-draft PR. Push runs finish independently.
 
-- Build the YAML linter project and its dependencies once. This includes the
-  client, server, shared code, unit tests, and integration tests without building
-  unrelated tools, benchmarks, or the engine's separate test suites.
-- Run unit tests on the build runner. Share compiled output with the prototype
-  validator and parallel integration jobs; share client/server output in one
-  runtime artifact.
-- The unit test, YAML linter, and integration shard jobs restore the tracked
-  source tree from a `source-tree` artifact (`git archive` of HEAD plus
-  `RobustToolbox/Resources`) instead of fetching the repository: one git fetch
-  per run on Build replaces ~38 simultaneous fetches of the same 1.4G pack,
-  which GitHub's git backend throttles into multi-minute checkout stalls.
-  Asset validation still checks out (it reads `RobustToolbox/Schemas`); Build
-  keeps its recursive submodule checkout because it compiles the engine.
-- Run attribution, map, and RSI validation together when relevant assets change.
-  Both `Resources/` and `Content.CMU/Resources/` are covered.
-- Run CMU chemistry, medical, ship, spatial, and diagnostic tests in separate
-  groups. The `CMU14.` filters cover both `CMU14` and `_CMU14` namespaces.
-  Namespace filters end in a dot to avoid running similarly named root fixtures
-  twice.
+## Checks
 
-Integration tests use four NUnit workers per process, configured in
-`Content.IntegrationTests/AssemblyInfo.cs`. The camera-network, condition-driven
-surgery, field-mixing, wound-foundation, organ-damage, and heart-physiology
-fixtures also allow their methods and parameterized cases to run concurrently.
-These fixtures keep their server/pair and mutable state local to each test.
-Existing non-parallel fixtures remain isolated. Keep this bounded: unrestricted parallel serialization initialization
-has a known JIT contention problem. `NUnit.NumberOfTestWorkers` can override the
-default when comparing concurrency settings. The existing `DOTNET_PROCESSOR_COUNT=1`
-workaround remains in CI to serialize the engine's PLINQ prototype loading; the
-explicit NUnit worker limit still permits test concurrency. Test result artifacts include TRX
-timings, and a test that stops progressing for five minutes aborts its test host.
+| Job | What it does |
+| --- | --- |
+| Build | Compiles once and publishes the source, test assemblies, and runtime artifacts. |
+| Source Guards | Checks source and dependency rules and creates the test plan alongside Build. |
+| YAML Linter | Validates prototypes against the compiled build. |
+| Asset Validation | Checks attribution, maps, and sprites after Build. |
+| Unit Tests and gameplay shards | Run the full suites after Build and Source Guards. They stop if YAML validation fails. |
+| Required Checks | Waits for the jobs and verifies fresh test evidence for every planned group. This is the aggregate verdict. |
 
-The mapping/station/shuttle/round shard uses two workers to bound concurrent
-map and round-start pairs, including replacements for pairs discarded after failures.
-Its test selection and five-minute inactivity watchdog remain unchanged.
+Documentation-only changes run the full suites too. Gameplay selectors live in
+[`ci-shards.json`](../Tools/_CMU14/ci-shards.json). The planner splits long
+groups and uses previous timings and failures to plan and prioritize work.
+The `mapping_and_diagnostics` shard also covers tests outside named groups.
 
-Normal CI sets `NUnit.ExplicitMode=None` for unit and integration tests. Timing
-benchmarks are explicitly selected experiments; deterministic allocation,
-cache, scheduling, and networking regressions still run in normal CI, including
-`Tests.Performance` in the diagnostic group. See [the test audit](CI-test-audit.md)
-for the group-by-group decisions.
+## Gameplay capacity
 
-The following workflows are manual (`workflow_dispatch`):
+<!-- CMU14: distinguish the per-run gameplay limit from shared runner availability. -->
+`max-parallel: 15` lets one CI run execute up to 15 gameplay shards at once.
+It does not allocate runners or guarantee that the shards start together.
+The 20 standard `ubuntu-latest` slots are shared with other runs and jobs.
+If one run is using all 15 gameplay slots, five remain for other jobs. When
+that matrix is idle, other jobs can use all 20. There is no reservation.
 
-- `build-test-debug.yml`: full test suite, including bulk entity/component
-  sweeps, localization policy tests, and upstream content freezes. Those checks
-  are omitted from normal PR CI. Explicit benchmarks still require a separate,
-  explicit test selection; running the full suite does not enable them.
-- `build-map-renderer.yml`: build and run the development map renderer.
-- `test-packaging.yml`: produce client and Windows server test packages.
+With the optional `CMU_GAMEPLAY_RUNNER=cmu-gameplay-14` setting, gameplay uses
+a separate GitHub-hosted larger runner pool with up to 14 concurrent jobs
+across runs.
 
-Publishing, changelog generation, path labels, map checks, and RSI previews keep
-their existing workflows. There is no periodic full-suite rerun or separate
-CRLF, submodule-policy, PR-template, changelog-edit, or source-branch policy gate.
+## Gameplay queue time
+
+<!-- CMU14: separate runner wait from test execution when diagnosing time to green. -->
+Gameplay becomes eligible after Build and Source Guards finish. If a shard
+is queued with no runner assigned and fewer than 15 shards are running,
+the gameplay cap is not the bottleneck. The run shows which jobs are
+waiting, but not whether the shared pool is busy or GitHub is slow to
+provision runners.
+
+To diagnose PR time to green, use the CI run for the current PR revision.
+Record when Build and Source Guards both finished, when the first and last
+shards got runners, and when Required Checks passed. Read shard execution
+time separately from runner wait. Faster tests do not reduce the wait for
+an unassigned runner; queue delay on the last job to finish delays the
+required verdict.
+
+Open the failing job for logs and artifacts. Gameplay checkpoint artifacts
+preserve progress for long-running shards if the final log is unavailable.
+
+<!-- CMU14: document which failures qualify for an automatic retry. -->
+[Retry interrupted CI](workflows/ci-retry-infra.yml) retries eligible
+infrastructure failures and GitHub-confirmed whole-job gameplay timeouts
+once. A failed gameplay step or recorded test failure blocks a whole-job
+timeout retry. Test execution timeouts and superseded PR runs are excluded.
+<!-- CMU14: scheduled cancellation is deferred until retry requests survive between scans.
+A scheduled watchdog requests cancellation if gameplay exceeds 35 minutes or
+its job exceeds 47 minutes. After GitHub confirms cancellation, it restarts the
+whole run once if no other job failed and the PR is still current. A cancellation
+that does not complete within two minutes needs manual attention. The watchdog
+runs from the default branch and needs an available standard runner.
+-->
+The retry starts only after GitHub marks CI complete. A run that remains stuck
+in cancellation needs manual attention.
+Required Checks still requires fresh passing evidence for the retried shard. The
+[queue bouncer](workflows/ci-queue-bouncer.yml) cancels obsolete PR runs.
+[CI Failure Label](workflows/ci-failure-label.yml) tracks the latest completed
+Required Checks verdict for the current PR revision.

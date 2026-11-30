@@ -129,32 +129,35 @@
 - type: cmuMachineRecipe
   id: RUMCMRWiremillCableCoil10
   machine: wiremill
+  autoPriority: 1
   inputs:
-    RUMCKitWiring: 10
+    RUMCKitWiring: 4
     RUMCRubberSheet: 1
-  itemOutputs:
-    RMCCableCoil10: 1
+  outputs:
+    CMUThinCableLV: 10
   duration: 5
 
 - type: cmuMachineRecipe
   id: RUMCMRWiremillCableCoil20
   machine: wiremill
+  autoPriority: 2
   inputs:
-    RUMCKitWiring: 20
+    RUMCKitWiring: 8
     RUMCRubberSheet: 2
-  itemOutputs:
-    RMCCableCoil20: 1
-  duration: 7
+  outputs:
+    CMUThinCableLV: 20
+  duration: 9
 
 - type: cmuMachineRecipe
   id: RUMCMRWiremillCableCoil30
   machine: wiremill
+  autoPriority: 3
   inputs:
-    RUMCKitWiring: 30
+    RUMCKitWiring: 12
     RUMCRubberSheet: 3
-  itemOutputs:
-    RMCCableCoil30: 1
-  duration: 9
+  outputs:
+    CMUThinCableLV: 30
+  duration: 13.5
 
 - type: cmuMachineRecipe
   id: RUMCMRFabricatorHatchet
@@ -310,6 +313,7 @@
 - type: cmuMachineRecipe
   id: RUMCMRCutterBeaker
   machine: cutter
+  circuit: 0
   inputs:
     CMGlass: 1
   itemOutputs:
@@ -319,6 +323,7 @@
 - type: cmuMachineRecipe
   id: RUMCMRCutterBeakerLarge
   machine: cutter
+  circuit: 1
   inputs:
     CMGlass: 2
   itemOutputs:

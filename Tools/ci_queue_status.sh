@@ -1,105 +1,87 @@
 #!/usr/bin/env bash
-# CI queue status: who holds the PR fleet gate, who is waiting, for how long.
-# Read-only. usage: Tools/ci_queue_status.sh [owner/repo]   default AU-14 repo.
+# CMU14: read-only CI status with real job links; no inferred runner capacity.
+# Usage: Tools/ci_queue_status.sh [owner/repo] [--branch BRANCH] [--summary]
 set -euo pipefail
 
-REPO="${1:-AU-14/ColonialMarinesUniverse}"
-# rough drain per gated PR run: ~35 jobs, 20 runners, longest shard dominates
-MIN_PER_RUN=60
-
-runs=$(gh run list --repo "$REPO" --workflow ci.yml --event pull_request --limit 100 \
-  --json databaseId,status,displayTitle,headBranch,createdAt,url)
-# fleet holders: PR-event runs only. push and merge runs get unique concurrency groups
-# and never hold the fleet slot, so counting them says a staging push blocks PRs when it doesn't
-# CMU14: holders were any in-progress run, which misattributed the gate during staging churn
-holders_all=$(gh run list --repo "$REPO" --workflow ci.yml --limit 100 \
-  --json status,event,headBranch,displayTitle,createdAt,url \
-  --jq 'map(select(.status == "in_progress" and .event == "pull_request"))')
-
-age() { # createdAt -> minutes
-  jq -rn --argjson now "$1" --arg t "$2" \
-    '($now - ($t | sub("\\.[0-9]+Z$"; "Z") | fromdate)) / 60 | floor'
-}
-now=$(date +%s)
-
-# branch names with an open PR; a waiting run without one is dead work
-open_heads=$(gh pr list --repo "$REPO" --state open --limit 100 --json headRefName --jq '.[].headRefName')
-
-echo "== PR CI queue: $REPO =="
-
-holders=$(jq -c 'sort_by(.createdAt)' <<<"$holders_all")
-hn=$(jq 'length' <<<"$holders")
-if (( hn == 0 )); then
-  if (( $(jq 'map(select(.status == "queued" or .status == "pending")) | length' <<<"$runs") > 0 )); then
-    echo "HOLDING: nothing. PR runs wait but no CI run is in progress:"
-    echo "         fleet stalled (org runner quota/capacity or platform). check githubstatus.com"
-  else
-    echo "HOLDING: (fleet idle)"
-  fi
-elif (( hn == 1 )); then
-  r=$(jq -c '.[0]' <<<"$holders")
-  echo "HOLDING: $(jq -r .headBranch <<<"$r") for $(age "$now" "$(jq -r .createdAt <<<"$r")") min  ($(jq -r .displayTitle <<<"$r" | cut -c1-50))"
-  echo "         $(jq -r .url <<<"$r")"
-else
-  echo "NOTE: $hn PR runs in progress at once. some lineages are outside the shared"
-  echo "gate (pre-merge or un-rebased ci.yml): the FIFO guarantee does not cover them."
-  while read -r r; do
-    echo "LIVE:    [$(jq -r .event <<<"$r")] $(jq -r .headBranch <<<"$r") for $(age "$now" "$(jq -r .createdAt <<<"$r")") min"
-  done < <(jq -c '.[]' <<<"$holders")
+# CMU14: scope live status to the branch and skip logs in summary mode.
+REPO=cmss13-devs/ColonialMarines14
+if [[ $# -gt 0 && $1 != --* ]]; then
+  REPO=$1
+  shift
 fi
+filters=()
+summary=false
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --branch)
+      if [[ $# -lt 2 || -z $2 || $2 == --* ]]; then
+        echo 'Missing branch name for --branch' >&2
+        exit 2
+      fi
+      filters+=(--branch "$2")
+      shift 2
+      ;;
+    --summary) summary=true; shift ;;
+    *) echo "Unknown option: $1" >&2; exit 2 ;;
+  esac
+done
+runs=$(gh run list --repo "$REPO" --workflow ci.yml --limit 20 "${filters[@]}" \
+  --json databaseId,status,conclusion,headBranch,displayTitle,createdAt,url)
 
-waiting=$(jq -c 'map(select(.status == "queued" or .status == "pending")) | sort_by(.createdAt)' <<<"$runs")
-n=$(jq 'length' <<<"$waiting")
-echo "WAITING: $n"
-while read -r r; do
-  br=$(jq -r .headBranch <<<"$r")
-  dead=""
-  grep -qxF "$br" <<<"$open_heads" || dead="  [no open PR]"
-  echo "  $(age "$now" "$(jq -r .createdAt <<<"$r")") min  $br  ($(jq -r .displayTitle <<<"$r" | cut -c1-45))$dead"
-done < <(jq -c '.[]' <<<"$waiting")
+echo "Recent CI runs ($REPO):"
+# CMU14: a pending workflow can have running jobs. Fetch each detailed run once.
+while IFS= read -r run; do
+  id=$(jq -r '.databaseId' <<<"$run")
+  if [[ $(jq -r '.showJobs' <<<"$run") == true ]]; then
+    gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" --paginate
+  else
+    printf '%s\n' '{"jobs":[]}'
+  fi | jq -sr --argjson run "$run" --argjson summary "$summary" '
+      def elapsed($start; $end):
+        if $start and $end then
+          (($end | fromdateiso8601) - ($start | fromdateiso8601)) as $seconds
+          | "\(($seconds / 60) | floor)m \($seconds % 60)s"
+        else "—" end;
+      [.[].jobs[]] as $jobs
+      | ([$jobs[] | select(.status == "in_progress")] | length) as $running
+      | ([$jobs[] | select(.status != "completed" and .status != "in_progress")] | length) as $waiting
+      | ([$jobs[] | select(.status == "completed")] | length) as $done
+      | (if $run.status == "completed" then $run.conclusion
+         elif $running > 0 then "running · \($running) running, \($waiting) waiting, \($done) finished"
+         elif $waiting > 0 then "waiting · \($waiting) waiting, \($done) finished"
+         else $run.status end) as $status
+      # CMU14: summarize gameplay separately from builds and other gates.
+      | (if $summary and $run.status != "completed" then
+           ([$jobs[] | select(.name | startswith("Tests ("))]) as $shards
+           | if ($shards | length) == 0 then ""
+             else ($shards | group_by(.conclusion // .status)
+               | map({key: (.[0].conclusion // .[0].status), value: length}) | from_entries) as $counts
+             | ([$shards[] | select(.status != "in_progress" and .status != "completed")] | length) as $waiting
+             | "\n  Gameplay: \($counts.in_progress // 0) running, \($waiting) waiting, \($counts.success // 0) passed, \($counts.failure // 0) failed"
+             end
+         else "" end) as $gameplay
+      | "\($run.databaseId) [\($status)] \($run.headBranch) - \($run.displayTitle)\n  \($run.url)\($gameplay)",
+        (
+          select($summary | not)
+          | (now | todateiso8601) as $now
+          | $jobs[]
+          # Pending jobs can have a started_at timestamp before a runner picks them up.
+          | (if .status == "in_progress" or (.status == "completed" and .runner_name)
+             then .started_at else null end) as $started
+          | (if .conclusion == "skipped" then "—"
+             else elapsed(.created_at; $started // .completed_at // $now) end) as $queue
+          | elapsed($started; .completed_at // $now) as $runtime
+          | (if .name == "Required Checks" and .conclusion == "success"
+             then " · Full green \(elapsed($run.createdAt; .completed_at))" else "" end) as $verdict
+          | "  [\(.conclusion // .status)] \(.name)  Queue \($queue) · Run \($runtime)\($verdict)\n    \(.html_url)"
+        )'
+done < <(jq -c --argjson summary "$summary" '([.[] | select(.conclusion == "success")][0].databaseId) as $green |
+  .[] | select(($summary | not) or .status != "completed")
+  | .showJobs = (.status != "completed" or .conclusion == "failure" or .databaseId == $green)' <<<"$runs")
 
-echo "rough drain for the last waiter: ~$((n * MIN_PER_RUN)) min at ~${MIN_PER_RUN} min per run"
-
-# CMU14: checkout health. a slow queue with slow checkouts is degraded git transfer
-# (github-side), not queue pressure, and the two need different responses. 180s splits
-# healthy checkout (~60s for repo plus submodules) from degraded transfer.
-SLOW_CHECKOUT=180
-
-echo ""
-echo "== Recent run health (checkout seconds, $REPO) =="
-recent_runs=$(gh run list --repo "$REPO" --workflow ci.yml --limit 5 \
-  --json number,databaseId,status,conclusion,headBranch)
-
-while read -r r; do
-  if [ -z "$r" ]; then
-    continue
-  fi
-  num=$(jq -r .number <<<"$r")
-  id=$(jq -r .databaseId <<<"$r")
-  status=$(jq -r '.conclusion // .status' <<<"$r")
-  branch=$(jq -r .headBranch <<<"$r")
-
-  # startswith keeps working across checkout action version bumps; in-flight
-  # checkouts have no completed_at and are skipped
-  lines=$(gh api "repos/$REPO/actions/runs/$id/jobs" --paginate \
-    --jq '.jobs[]
-      | (.steps[]? | select((.name | startswith("Run actions/checkout")) and .started_at != null and .completed_at != null)) as $s
-      | ((((($s.completed_at | sub("\\.[0-9]+Z$"; "Z") | fromdate) - ($s.started_at | sub("\\.[0-9]+Z$"; "Z") | fromdate)))) | tostring) + "\t" + .name' \
-    | sort -rn) || lines=""
-
-  if [ -z "$lines" ]; then
-    echo "  #$num $branch [$status]: no completed checkouts yet"
-    continue
-  fi
-
-  total=$(wc -l <<<"$lines" | tr -d ' ')
-  worst=$(head -1 <<<"$lines")
-  worst_secs=${worst%%$'\t'*}
-  worst_job=${worst#*$'\t'}
-  overs=$(awk -F'\t' -v t="$SLOW_CHECKOUT" '$1 > t' <<<"$lines" | wc -l | tr -d ' ')
-  flag=""
-  if (( worst_secs > SLOW_CHECKOUT )); then
-    flag="  [SLOW CHECKOUT]"
-  fi
-  echo "  #$num $branch [$status]: $total jobs, slowest checkout ${worst_secs}s ($worst_job), ${overs} over ${SLOW_CHECKOUT}s$flag"
-done < <(jq -c '.[]' <<<"$recent_runs")
+# CMU14: compare first-attempt failure feedback across the recent run window.
+if [[ $summary == false && ${#filters[@]} -eq 0 ]]; then
+  python3 "$(dirname "$0")/_CMU14/ci_failure_timing.py" "$REPO"
+elif [[ $summary == true && $(jq 'all(.[]; .status == "completed")' <<<"$runs") == true ]]; then
+  echo 'No active CI runs.'
+fi
