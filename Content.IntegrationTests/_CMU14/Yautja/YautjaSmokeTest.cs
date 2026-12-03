@@ -11,6 +11,7 @@ using Content.Server.Humanoid.Systems;
 using Content.Shared._RMC14.MotionDetector;
 using Content.Shared._RMC14.NightVision;
 using Content.Shared._RMC14.Medical.HUD.Components;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
@@ -5516,6 +5517,9 @@ public sealed class YautjaSmokeTest
             var pullable = entMan.GetComponent<PullableComponent>(target);
             Assert.That(pulling.TogglePull((target, pullable), hellhound), Is.True);
             Assert.That(entMan.GetComponent<PullerComponent>(hellhound).Pulling, Is.Null);
+
+            if (entMan.TryGetComponent<MeleeWeaponComponent>(hellhound, out var hellhoundMelee))
+                hellhoundMelee.NextAttack = TimeSpan.Zero;
 
             Assert.That(pulling.TryStartPull(hellhound, target), Is.True);
             var activate = new ActivateInWorldEvent(hellhound, hellhound, true);

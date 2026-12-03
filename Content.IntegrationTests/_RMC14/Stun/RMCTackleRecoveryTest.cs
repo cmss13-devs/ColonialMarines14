@@ -1,3 +1,4 @@
+using System; //cm14
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Gravity;
@@ -43,6 +44,9 @@ public sealed class RMCTackleRecoveryTest : GameTest
             Assert.That(melee.TryGetWeapon(xeno, out var weapon, out var comp), Is.True);
             var range = Server.System<SharedRMCMeleeWeaponSystem>().RMCGetUserDisarmRange(xeno, target, comp);
             Assert.That(range, Is.EqualTo(pulling ? 4f : comp.Range));
+
+            comp.NextAttack = TimeSpan.Zero; //cm14
+
             Assert.That(melee.AttemptDisarmAttack(xeno, weapon, comp, target), Is.True);
             Assert.That(SEntMan.HasComponent<TackledRecentlyByComponent>(target), Is.EqualTo(pulling && distance < 4),
                 "the server must accept the same pull-target tackle range advertised to the client");

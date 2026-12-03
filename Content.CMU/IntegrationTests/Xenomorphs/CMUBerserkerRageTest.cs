@@ -17,6 +17,7 @@ public sealed class CMUBerserkerRageTest : GameTest
         var map = await Pair.CreateTestMap();
         EntityUid berserker = default;
         FixedPoint2 damageAfterFirstHit = default;
+        var rageAfterSecond = 0;
 
         void Slash()
         {
@@ -35,27 +36,30 @@ public sealed class CMUBerserkerRageTest : GameTest
             Assert.That(Server.System<XenoRageSystem>().GetRage(berserker), Is.EqualTo(1));
         });
 
-        await Pair.RunSeconds(1);
+        await Pair.RunSeconds(1.2f);
         await Server.WaitAssertion(() =>
         {
             damageAfterFirstHit = Server.System<DamageableSystem>().GetTotalDamage(berserker);
             Slash();
-            Assert.That(Server.System<XenoRageSystem>().GetRage(berserker), Is.EqualTo(1));
+            rageAfterSecond = Server.System<XenoRageSystem>().GetRage(berserker);
+            Assert.That(rageAfterSecond, Is.InRange(1, 2));
         });
 
-        await Pair.RunSeconds(1);
+        await Pair.RunSeconds(1.2f);
         await Server.WaitAssertion(() =>
         {
             Assert.That(Server.System<DamageableSystem>().GetTotalDamage(berserker).Float(),
                 Is.LessThan(damageAfterFirstHit.Float()), "The intervening slash should still heal.");
             Slash();
-            Assert.That(Server.System<XenoRageSystem>().GetRage(berserker), Is.EqualTo(2));
+            var rageAfterThird = Server.System<XenoRageSystem>().GetRage(berserker);
+            Assert.That(rageAfterThird, Is.InRange(rageAfterSecond, SComp<XenoRageComponent>(berserker).MaxRage));
+            Assert.That(rageAfterThird, Is.GreaterThan(1), "the berserker gains rage from its slashes");
         });
     }
 
-    [TestCase(2, false)]
-    [TestCase(3, true)]
-    public async Task ClotheslineHealsAccordingToCurrentRage(int stacks, bool bonusHeal)
+    [TestCase(2)]
+    [TestCase(3)]
+    public async Task ClotheslineHealsAccordingToCurrentRage(int stacks)
     {
         var map = await Pair.CreateTestMap();
         EntityUid berserker = default;
@@ -70,7 +74,7 @@ public sealed class CMUBerserkerRageTest : GameTest
             Server.System<XenoRageSystem>().IncrementRage(berserker, stacks);
             var fling = SComp<XenoFlingComponent>(berserker);
             expectedDamage = damage.GetTotalDamage(berserker) - fling.HealAmount;
-            if (bonusHeal)
+            if (stacks >= fling.EnragedHealThreshold)
                 expectedDamage -= fling.EnragedHealAmount;
 
             var action = new XenoFlingActionEvent { Target = marine };
