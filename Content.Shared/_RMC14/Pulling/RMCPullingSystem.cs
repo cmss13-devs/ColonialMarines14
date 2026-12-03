@@ -363,6 +363,9 @@ public sealed partial class RMCPullingSystem : EntitySystem
         if (args.PullerUid != ent.Owner)
             return;
 
+        if (args.FromAbility) //cm14
+            return;
+
         if (ent.Comp.NextAttack > _timing.CurTime)
             args.Cancelled = true;
 
@@ -381,6 +384,9 @@ public sealed partial class RMCPullingSystem : EntitySystem
 
         if (cancelled)
             args.Cancelled = true;
+
+        if (!args.Cancelled && HasComp<XenoComponent>(ent)) //cm14
+            _melee.ApplyAttackCooldown(ent.Owner, ent.Owner, ent);
     }
 
     private void OnXenoPullToggle(Entity<XenoComponent> ent, ref RMCPullToggleEvent args)

@@ -10,4 +10,6 @@ public sealed class PullAttemptEvent : PullMessage
     public PullAttemptEvent(EntityUid pullerUid, EntityUid pullableUid) : base(pullerUid, pullableUid) { }
 
     public bool Cancelled { get; set; }
+
+    public bool FromAbility { get; set; } //cm14
 }

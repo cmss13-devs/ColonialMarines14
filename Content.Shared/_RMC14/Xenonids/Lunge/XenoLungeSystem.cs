@@ -326,7 +326,7 @@ public sealed partial class XenoLungeSystem : EntitySystem
         // }
         // CMU14 End
 
-        _pulling.TryStartPull(xeno, targetId);
+        _pulling.TryStartPull(xeno, targetId, fromAbility: true); //cm14
         RemCompDeferred<XenoActiveLungeComponent>(xeno);
         return true;
     }

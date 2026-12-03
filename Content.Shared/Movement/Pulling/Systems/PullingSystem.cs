@@ -643,7 +643,8 @@ public sealed partial class PullingSystem : EntitySystem
 
     public bool TryStartPull(EntityUid pullerUid, EntityUid pullableUid,
         // CMU14: PullerComponent? pullerComp = null, PullableComponent? pullableComp = null)
-        PullerComponent? pullerComp = null, PullableComponent? pullableComp = null, bool restoringPull = false) // CMU14
+        PullerComponent? pullerComp = null, PullableComponent? pullableComp = null, bool restoringPull = false, //cm14
+        bool fromAbility = false)
     {
         var ev = new RMCGetPullTargetEvent(pullerUid, pullableUid);
         RaiseLocalEvent(pullableUid, ref ev);
@@ -693,7 +694,10 @@ public sealed partial class PullingSystem : EntitySystem
                 return false;
         }
 
-        var pullAttempt = new PullAttemptEvent(pullerUid, pullableUid);
+        var pullAttempt = new PullAttemptEvent(pullerUid, pullableUid)
+        {
+            FromAbility = fromAbility || restoringPull, //cm14
+        };
         RaiseLocalEvent(pullerUid, pullAttempt);
 
         if (pullAttempt.Cancelled)

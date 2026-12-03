@@ -357,6 +357,21 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         return DamageSpecifier.ApplyModifierSets(ev.Damage, ev.Modifiers);
     }
 
+    public void ApplyAttackCooldown(EntityUid user, EntityUid weaponUid, Entity<MeleeWeaponComponent> weapon) //cm14
+    {
+        var curTime = Timing.CurTime;
+        var fireRate = TimeSpan.FromSeconds(1f / GetAttackRate(weaponUid, user, weapon));
+
+        if (weapon.Comp.NextAttack < curTime)
+            weapon.Comp.NextAttack = curTime;
+
+        while (weapon.Comp.NextAttack <= curTime)
+            weapon.Comp.NextAttack += fireRate;
+
+        DirtyField(weaponUid, weapon.Comp, nameof(MeleeWeaponComponent.NextAttack));
+        SyncUserMeleeCooldown(user, weaponUid, weapon.Comp.NextAttack);
+    }
+
     public float GetAttackRate(EntityUid uid, EntityUid user, MeleeWeaponComponent? component = null)
     {
         if (!Resolve(uid, ref component))
