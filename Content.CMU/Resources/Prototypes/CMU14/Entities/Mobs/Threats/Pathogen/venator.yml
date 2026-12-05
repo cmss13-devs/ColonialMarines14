@@ -124,8 +124,8 @@
         Slash: 15
         Piercing: 15
   - type: CMArmor
-    explosionArmor: 20
-    xenoArmor: 30
+    explosionArmor: 15
+    xenoArmor: 20
   - type: XenoClaws
     clawType: VerySharp
   - type: Tackle
@@ -232,13 +232,13 @@
         Piercing: 20
     bloodloss: 100
   - type: CMArmor
-    explosionArmor: 20
-    xenoArmor: 25
+    explosionArmor: 10
+    xenoArmor: 15
   - type: XenoLifesteal  
     basePercentage: 0.065  
     maxPercentage: 0.085  
-    minHeal: 30  
-    maxHeal: 60
+    minHeal: 20  
+    maxHeal: 45
   - type: RMCGibOnDeath
     gibChance: 0.1
   - type: RMCSpawnEntitiesOnGib

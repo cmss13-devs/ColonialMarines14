@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      410: Critical
-      510: Dead
+      400: Critical
+      500: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -130,7 +130,7 @@
         Piercing: 11.67
   - type: CMArmor
     explosionArmor: 10
-    xenoArmor: 10
+    xenoArmor: 5
   - type: XenoClaws
     clawType: Sharp
   - type: Tackle

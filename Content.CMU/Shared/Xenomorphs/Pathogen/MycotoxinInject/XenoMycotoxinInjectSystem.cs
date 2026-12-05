@@ -118,6 +118,12 @@ public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("cmu14-mycotoxin-inject-already-infected"), xeno, xeno, PopupType.SmallCaution);
             return false;
         }
+        // burst victims are unable to be raised as walkers
+        if (HasComp<XenoComponent>(target) || HasComp<VictimBurstComponent>(target))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu14-mycotoxin-inject-burst"), xeno, xeno, PopupType.SmallCaution);
+            return false;
+        }
 
         return true;
     }

@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      270: Critical
-      360: Dead
+      250: Critical
+      350: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit

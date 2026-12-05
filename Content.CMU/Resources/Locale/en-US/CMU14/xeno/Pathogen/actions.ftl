@@ -44,6 +44,7 @@ cmu14-blight-core-overmind-died = The Overmind has fallen. Approach the Blight C
 
 # Mycotoxin Inject
 cmu14-mycotoxin-inject-invalid = That target cannot be injected.
+cmu14-mycotoxin-inject-burst = This target cannot be made to stand again.
 cmu14-mycotoxin-inject-not-dead = Your target must be dead or dying!
 cmu14-mycotoxin-inject-self = You skewer {$target} with your tail, injecting mycotoxin!
 cmu14-mycotoxin-inject-target = {$xeno} skewers you with its tail!

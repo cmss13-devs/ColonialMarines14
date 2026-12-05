@@ -88,13 +88,10 @@
   - type: XenoPlasma
     plasma: 2000
     maxPlasma: 2000
-    plasmaRegenOnWeeds: 12
+    plasmaRegenOnWeeds: 10
   - type: XenoPheromones
     pheromonesMultiplier: 4
   - type: CMUXenoBlightWave
-  - type: CMUXenoMycotoxinInject
-    plasmaCost: 150
-    range: 3.0
   - type: CMUXenoOvermind
     eyeFormActions:
     - CMU14ActionXenoPathogenHeal
@@ -150,6 +147,20 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 3.5
     baseSprintSpeed: 6.5
+  - type: SlowOnPull
+    slowdowns:
+    - multiplier: 0.45
+      whitelist:
+        components:
+        - Marine
+    - multiplier: 0.6
+      whitelist:
+        components:
+        - XenoLight
+    - multiplier: 0.4
+      whitelist:
+        components:
+        - XenoHeavy
   - type: MeleeWeapon
     attackRate: 1.5
     damage:
@@ -160,8 +171,8 @@
   - type: XenoClaws
     clawType: VerySharp
   - type: CMArmor
-    explosionArmor: 25
-    xenoArmor: 15
+    explosionArmor: 20
+    xenoArmor: 10
   - type: RMCSize
     size: Immobile
   - type: XenoConstruction
