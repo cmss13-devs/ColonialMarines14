@@ -12,6 +12,8 @@ using Content.Server.CMU14.Threats;
 using Content.Server.CMU14.VendorMarker;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets;
+using Content.Server.Ghost.Roles;
+using Content.Server.Ghost.Roles.Components;
 using Content.Server.CMU14.Roles; // CMU14
 using Content.Server.Preferences.Managers;
 using Content.Shared.CMU14.Dropship.MultiDeck;
@@ -767,12 +769,55 @@ public sealed partial class ThirdPartySystem : EntitySystem
             }
         }
 
+        // Each replacement uses an existing member slot in the announced roster.
+        var replacements = new List<Entity<CMUSurvivorReplacementMarkerComponent>>();
+        if (roundStart && party.AnnounceAsSurvivors && GetGroundMarkerMap() is { } planetMap)
+        {
+            var query = EntityQueryEnumerator<CMUSurvivorReplacementMarkerComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out var marker, out var xform))
+            {
+                if (xform.MapID == planetMap && !TerminatingOrDeleted(uid) && !IsMarkerBlockedByWalls(uid))
+                    replacements.Add((uid, marker));
+            }
+        }
+
+        var assignedMembers = assignedJobs?.Where(pair => pair.Value.Item1 == ThirdPartyMemberJobId)
+            .Select(pair => pair.Key).ToArray();
+        var membersLeft = gruntReq;
+        var replacementsLeft = Math.Min(replacements.Count, (leaderReq + gruntReq) / 2);
         // Spawn grunts
         _sawmill.Debug("[ThirdPartySystem] Spawning grunts...");
         foreach ((string protoId, int count) in gruntBodies)
         {
             for (var i = 0; i < count; i++)
             {
+                if (replacementsLeft > 0 && _random.Next(membersLeft) < replacementsLeft)
+                {
+                    replacements.RemoveAll(marker => TerminatingOrDeleted(marker));
+                    var eligible = replacements;
+                    if (assignedMembers != null && spawnedGrunts.Count < assignedMembers.Length &&
+                        _playerManager.TryGetSessionById(assignedMembers[spawnedGrunts.Count], out var player))
+                    {
+                        eligible = replacements.Where(marker =>
+                            CanAssignSurvivorReplacement(player, marker.Comp.Survivor)).ToList();
+                    }
+
+                    if (eligible.Count > 0)
+                    {
+                        var marker = _random.Pick(eligible);
+                        replacements.Remove(marker);
+                        spawnedGrunts.Add(Spawn(marker.Comp.Survivor, Transform(marker).Coordinates));
+                        Del(marker);
+                        replacementsLeft--;
+                        membersLeft--;
+                        yield return ForceDeploymentStep.Spawned;
+                        continue;
+                    }
+
+                    replacementsLeft = Math.Min(replacementsLeft, replacements.Count);
+                }
+
+                membersLeft--;
                 if (!TrySpawnBuckledInSeat(protoId, dropshipSeats, spawnedGrunts, "grunt", !roundStart)
                     && !TrySpawnAtMarker(protoId, gruntMarkers, unsafeGruntMarkers, reusableGruntMarkers,
                         reusableUnsafeGruntMarkers, spawnedGrunts, parachuteMode, useDropship, "grunt",
@@ -954,6 +999,14 @@ public sealed partial class ThirdPartySystem : EntitySystem
 
         _auRoundSystem.MarkThirdPartySpawned(party);
         yield return ForceDeploymentStep.Completed;
+    }
+
+    private bool CanAssignSurvivorReplacement(ICommonSession player, EntProtoId survivor)
+    {
+        var proto = _prototypeManager.Index(survivor);
+        return proto.TryGetComponent<GhostRoleComponent>(out var role, EntityManager.ComponentFactory)
+            && role.JobProto is { } job
+            && EntityManager.System<GhostRoleSystem>().CanPlayForceJob(player, job);
     }
 
     // announcements are raw English on most parties, a loc id is used when one exists

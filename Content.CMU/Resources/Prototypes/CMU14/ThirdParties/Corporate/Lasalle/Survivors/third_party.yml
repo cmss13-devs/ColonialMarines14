@@ -28,7 +28,7 @@
     - colonyfall
   entrymethod: ground
   weight: 25
-  minplayers: 115
+  minplayers: 100
   maxplayers: 400
   ghostsNeeded: 0
   roundstart: true
@@ -57,8 +57,8 @@
     - colonyfall
   entrymethod: ground
   weight: 25
-  minplayers: 75
-  maxplayers: 114
+  minplayers: 51
+  maxplayers: 99
   ghostsNeeded: 0
   roundstart: true
 
@@ -86,6 +86,6 @@
   entrymethod: ground
   weight: 25
   minplayers: 25
-  maxplayers: 74
+  maxplayers: 50
   ghostsNeeded: 0
   roundstart: true

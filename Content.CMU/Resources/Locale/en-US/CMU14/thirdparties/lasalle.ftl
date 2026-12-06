@@ -28,6 +28,6 @@ cmu-lasalle-surv-rules = You are a survivor. You know of the xenomorph threat. W
 cmu-lasalle-surv-greeting = The colony has fallen. Every Lasalle Bionational employee left on LV-376 is a survivor now.
 
 ## Hazard Intervention Group
-cmu-lasalle-hig-description = You are an operative of Lasalle Bionational's Hazard Intervention Group, sent down from the LBV Vigilance under emergency containment protocols. You are hostile to anyone who is not Lasalle Bionational.
-cmu-lasalle-hig-rules = You are a hostile survivor. You ARE aware of the xenomorph threat. Your orders: liquidate all active biological assets, recover any salvageable project data, secure any inert or recoverable specimens and eliminate any potential intelligence leaks.
-cmu-lasalle-hig-greeting = Your dropship stays locked down under remote command authorization. Your handler watches the operation and holds the dropship until every objective is complete. Complete the mission, or remain planetside - permanently.
+cmu-lasalle-hig-description = You were on hazard-response duty when the Lasalle research site fell. Your team is stranded with the other survivors.
+cmu-lasalle-hig-rules = You are a survivor. You know about the xenomorphs. Help the other survivors reach safety.
+cmu-lasalle-hig-greeting = The colony is lost. Find the other survivors and get your team out.

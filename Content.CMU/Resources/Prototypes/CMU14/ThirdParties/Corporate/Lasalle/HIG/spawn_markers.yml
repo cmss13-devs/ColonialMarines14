@@ -1,0 +1,65 @@
+- type: entity
+  parent: MarkerBase
+  id: CMUSpawnMarkerHIGOperator
+  name: HIG survivor spawn
+  suffix: Operator
+  components:
+  - type: Sprite
+    state: green
+  - type: CMUSurvivorReplacementMarker
+    survivor: CMUJobLasalleHIGOperator
+
+- type: entity
+  parent: MarkerBase
+  id: CMUSpawnMarkerHIGMedicalSpecialist
+  name: HIG survivor spawn
+  suffix: MedicalSpecialist
+  components:
+  - type: Sprite
+    state: green
+  - type: CMUSurvivorReplacementMarker
+    survivor: CMUJobLasalleHIGMedicalSpecialist
+
+- type: entity
+  parent: MarkerBase
+  id: CMUSpawnMarkerHIGTechnicalSpecialist
+  name: HIG survivor spawn
+  suffix: TechnicalSpecialist
+  components:
+  - type: Sprite
+    state: green
+  - type: CMUSurvivorReplacementMarker
+    survivor: CMUJobLasalleHIGTechnicalSpecialist
+
+- type: entity
+  parent: MarkerBase
+  id: CMUSpawnMarkerHIGTeamLeader
+  name: HIG survivor spawn
+  suffix: TeamLeader
+  components:
+  - type: Sprite
+    state: green
+  - type: CMUSurvivorReplacementMarker
+    survivor: CMUJobLasalleHIGTeamLeader
+
+- type: entity
+  parent: MarkerBase
+  id: CMUSpawnMarkerHIGSupportSynthetic
+  name: HIG survivor spawn
+  suffix: SupportSynthetic
+  components:
+  - type: Sprite
+    state: green
+  - type: CMUSurvivorReplacementMarker
+    survivor: CMUJobLasalleHIGSupportSynthetic
+
+- type: entity
+  parent: MarkerBase
+  id: CMUSpawnMarkerHIGOperationsCommander
+  name: HIG survivor spawn
+  suffix: OperationsCommander
+  components:
+  - type: Sprite
+    state: green
+  - type: CMUSurvivorReplacementMarker
+    survivor: CMUJobLasalleHIGOperationsCommander

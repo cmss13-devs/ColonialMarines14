@@ -273,8 +273,9 @@
   - type: Sprite
     sprite: CMU14/Clothing/Lasalle/CMUArmorHIG.rsi
   - type: CMArmor
-    melee: 20
-    bullet: 25
+    melee: 5
+    bullet: 5
+    explosionArmor: 0
     bio: 50
 
 - type: entity
@@ -286,6 +287,11 @@
   components:
   - type: Sprite
     sprite: CMU14/Clothing/Lasalle/CMUArmorHIGSynth.rsi
+  - type: CMArmor
+    melee: 0
+    bullet: 0
+    explosionArmor: 0
+    bio: 10
 
 - type: entity
   parent: RMCArmorM4PMCNoLight
@@ -322,9 +328,14 @@
     sprite: CMU14/Clothing/Lasalle/CMUHelmetHIG.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUHelmetHIG.rsi
+  - type: CMArmor
+    melee: 5
+    bullet: 5
+    explosionArmor: 0
+    bio: 10
 
 - type: entity
-  parent: ArmorHelmetPMC
+  parent: CMUHelmetHIG
   id: CMUHelmetHIGCommander
   name: "HIG Operations Commander Combat Helmet"
   description: "A fully enclosed combat helmet issued to Lasalle Bionational - Hazard Intervention Group operations commanders. It's double blue command markings and intergrated telemetry beacon clearly distinguish the wearer from the other members of an intervention team."
@@ -336,7 +347,7 @@
     sprite: CMU14/Clothing/Lasalle/CMUHelmetHIGCommander.rsi
 
 - type: entity
-  parent: ArmorHelmetPMC
+  parent: CMUHelmetHIG
   id: CMUHelmetHIGEngineer
   name: "HIG Technical Specialist Combat Helmet"
   description: "A fully enclosed combat helmet issued to Lasalle Bionational - Hazard Intervention Group technical specialists. It's enlarged visor provides improved visibility, it also has an integrated deployable welding visor."
@@ -348,7 +359,7 @@
     sprite: CMU14/Clothing/Lasalle/CMUHelmetHIGEngineer.rsi
 
 - type: entity
-  parent: ArmorHelmetPMC
+  parent: CMUHelmetHIG
   id: CMUHelmetHIGLeader
   name: "HIG Team Leader Combat Helmet"
   description: "A fully enclosed combat helmet issued to Lasalle Bionational - Hazard Intervention Group team leaders. It's single blue command markings and intergrated telemetry beacon clearly distinguish the wearer from the other members of an intervention team."
@@ -393,9 +404,10 @@
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUGlovesHIG.rsi
   - type: CMArmor
-    melee: 10
-    bullet: 5
-    explosionArmor: 5
+    melee: 0
+    bullet: 0
+    explosionArmor: 0
+    bio: 0
 
 - type: entity
   parent: RMCBootsCorporate
@@ -418,6 +430,11 @@
     sprite: CMU14/Clothing/Lasalle/CMUBootsHIG.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUBootsHIG.rsi
+  - type: CMArmor
+    melee: 0
+    bullet: 0
+    explosionArmor: 0
+    bio: 0
 
 - type: entity
   parent: RMCBootsPMCFilled

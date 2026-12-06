@@ -21,7 +21,7 @@
     allegiance: Neutral
     camouflage: Classic
     announcement: "An automated distress signal has been received from Lasalle Bionational's Ecological Research Site on the volcanic world of LV-376, also known as 'Charon's Crucible'. All communications with the colony have since been lost. A response force has been dispatched to investigate."
-    # - Nightmare scenario: a Lasalle Bionational HIG kill team is already on site (35% of rounds).
+    # - Nightmare scenario: some survivors are from the Lasalle hazard-response team (25% of rounds).
     nightmareScenarios:
     - scenarioName: lasalle_merc
       scenarioProbability: 0.25
@@ -47,6 +47,9 @@
     survivorjoes: true
     survivorjoehostilechance: 0.5
     thirdparties:
+    - WEYUSurvLarge
+    - WEYUSurvMedium
+    - WEYUSurvSmall
     - CMULasalleSurvLarge
     - CMULasalleSurvMedium
     - CMULasalleSurvSmall
