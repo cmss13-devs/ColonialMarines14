@@ -273,25 +273,23 @@
   - type: Sprite
     sprite: CMU14/Clothing/Lasalle/CMUArmorHIG.rsi
   - type: CMArmor
-    melee: 5
-    bullet: 5
-    explosionArmor: 0
+    # M3-L marine light armor with the HIG vest's chemical protection.
+    melee: 30
+    bullet: 15
+    explosionArmor: 15
     bio: 50
+  - type: RMCArmorSpeedTier
+    speedTier: light
 
 - type: entity
-  parent: RMCArmorM4PMCNoLight
+  parent: CMUArmorHIG
   id: CMUArmorHIGSynth
   name: "M3-LB Synthetic Combat Armor"
-  description: "A heavily modified Lasalle Bionational variant of the Armat Systems M3 armor platform. Designed exclusively for Lasalle Bionational - Hazard Intervention Group synthetic support units, its armor inserts have been removed in favor of reduced weight and unrestricted mobility."
+  description: "A heavily modified Lasalle Bionational variant of the Armat Systems M3 armor platform. Designed exclusively for Lasalle Bionational - Hazard Intervention Group synthetic support units, it uses the same light armor inserts as the rest of the team."
   suffix: "Synthetic"
   components:
   - type: Sprite
     sprite: CMU14/Clothing/Lasalle/CMUArmorHIGSynth.rsi
-  - type: CMArmor
-    melee: 0
-    bullet: 0
-    explosionArmor: 0
-    bio: 10
 
 - type: entity
   parent: RMCArmorM4PMCNoLight
@@ -319,7 +317,7 @@
     explosionArmor: 10
 
 - type: entity
-  parent: ArmorHelmetPMC
+  parent: ArmorHelmetM10
   id: CMUHelmetHIG
   name: "HIG Combat Helmet"
   description: "A fully enclosed combat helmet issued to Lasalle Bionational - Hazard Intervention Group operators. It is reinforced and has an integrated visor. Designed for high-risk operations in hostile environments."
@@ -328,11 +326,8 @@
     sprite: CMU14/Clothing/Lasalle/CMUHelmetHIG.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUHelmetHIG.rsi
-  - type: CMArmor
-    melee: 5
-    bullet: 5
-    explosionArmor: 0
-    bio: 10
+  - type: ItemCamouflage
+    camouflageVariations: { }
 
 - type: entity
   parent: CMUHelmetHIG
