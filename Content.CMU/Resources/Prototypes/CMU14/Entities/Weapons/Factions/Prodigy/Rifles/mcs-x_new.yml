@@ -2,7 +2,7 @@
   parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
   name: MCS-X Pulse Rifle
   id: CMUWeaponProdigyMCSX
-  description: The standard issue rifle of the Prodigy Security Forces. Commonly carried by PSF personnel. Uses 10x20mm caseless ammunition.
+  description: The new standard issue rifle of the Prodigy Security Forces. Commonly carried by PSF personnel. Uses 10x24mm caseless ammunition.
   components:
   - type: CMUAmmoCounter
   - type: Sprite

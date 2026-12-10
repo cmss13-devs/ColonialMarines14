@@ -2342,7 +2342,7 @@
   name: cmu-platoon-prodigysf-name
   # The platoon's own satchel in place of the standard one.
   startingGearOverrides:
-    CMSatchelMarine: RMCSatchelLightpackBlack
+    CMSatchelMarine: CMUProdigySatchel
   startingGearJobOverrides:
     AU14JobGOVFOREngineeringTech: CMUGearProdigyGOVFOREngineeringTech
     AU14JobOPFOREngineeringTech: CMUGearProdigyOPFOREngineeringTech
@@ -2647,7 +2647,7 @@
 
   #platoonflag:  uaflag
   CompatibleDropships:
-  - /Maps/CMU14/Dropships/Mohawk/midway_deployment.yml
+  - /Maps/CMU14/Dropships/Mohawk/omaha_deployment.yml
   - /Maps/_RMC14/Shuttles/dynamic_gunship.yml
   compatibleFighters:
     - /Maps/CMU14/Dropships/f84owl.yml

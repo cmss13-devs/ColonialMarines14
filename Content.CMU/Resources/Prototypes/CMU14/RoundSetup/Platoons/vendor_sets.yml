@@ -230,3 +230,4 @@
     ReqVend: AU14ProdigyRequisitionVendor
     EngiEquipment: AU14EngineeringStaffVendor
     VehicleCrew: AU14VehicleCrewmanVendorProdigy
+    Pilot: CMU14AircrewWeaponsVendorProdigy

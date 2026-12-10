@@ -321,9 +321,9 @@
     - name: Miscellaneous
       entries:
       - id: CMSheetMetal
-        amount: 4
+        amount: 3
       - id: CMSheetPlasteel50
-        amount: 4
+        amount: 2
       - id: RMCEngineerKit
         amount: 1
       #- id: CMMap
@@ -1067,10 +1067,8 @@
       choices: { CMUSpecialAmmo: 2 }
       entries:
       - id: CMUWeaponProdigyMCSXMagazineAP
-      - id: CMUWeaponProdigyMCSXMagazineWP
       - id: CMU14MagazinePistolGlock75AP
       - id: CMU14MagazinePistolGlock75HP
-      - id: CMUMagazineSMGVectorXWP
       - id: CMUMagazineSMGVectorXAP
 
 - type: entity
@@ -1361,14 +1359,10 @@
         amount: 6
       - id: RMCAttachmentLaserSight
         amount: 8
-    - name: Stock Attachments
-      entries:
-      - id: RMCAttachmentM63StockCollapsible
-        amount: 15
-      - id: RMCAttachmentM63Stock
-        amount: 10
-      - id: RMCAttachmentM63ArmBrace
-        amount: 10
+      - id: RMCAttachmentMiniFlamethrower
+        amount: 6
+#    - name: Stock Attachments
+#     entries:
     - name: Load Bearing Equipment
       entries:
       - id: CMUProdigyExternalWebbing
@@ -1896,3 +1890,39 @@
       entries:
       - id: RMCSynthResetKey
         points: 4
+
+- type: entity
+  parent: ColMarTechBase
+  id: CMU14AircrewWeaponsVendorProdigy
+  name: aircrew weapons rack
+  description: An automated rack hooked up to a small storage of weapons.
+  components:
+  - type: CMUVendGunsOnSafety
+  - type: AccessReader
+    access: [ [ "AU14AccessGovforPilot" ], [ "AU14AccessOpforPilot" ] ]
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/guns.rsi
+  - type: CMAutomatedVendor
+    sections:
+    - name: Submachine Guns
+      entries:
+      - id: CMUWeaponProdigyVectorX
+        amount: 6                       #accounting for POs,WSO,DCCs
+    - name: Submachine Gun Ammunition
+      entries:
+      - id: CMUMagazineSMGVectorX
+        amount: 20
+    - name: Handguns
+      entries:
+      - id: CMUWeaponPistolProdigyUSP
+        amount: 2
+    - name: Handgun Ammunition
+      entries:
+      - id: CMUMagazinePistolUSP
+        amount: 20
+    - name: Attachments
+      entries:
+      - id: RMCAttachmentS6ReflexSight
+        amount: 2
+      - id: RMCAttachmentFlashlightGrip
+        amount: 2
