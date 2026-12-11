@@ -344,7 +344,6 @@
         amount: 30
       - id: CMURiotBaton
         amount: 3
-        - name: Hearing Protection
     - name: Optics
       entries:
       - id: RMCLaserDesignatorPVE
