@@ -3,6 +3,9 @@ using Content.Server.Chat.Systems;
 using Content.Server._RMC14.Language.Systems;
 using Content.Server.Polymorph.Components;
 using Content.Server.Polymorph.Systems;
+using Content.Shared._RMC14.Language.Components;
+using Content.Shared._RMC14.Language.Prototypes;
+using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared._RMC14.Xenonids.Parasite;
@@ -255,8 +258,9 @@ public sealed partial class BiomorphMimicSystem : EntitySystem
         Dirty(disguisedUid, tracker);
 
         ApplyProfile(disguisedUid, profile);
-        // Changing bodies preserves the mimic's learned languages, including Primitive.
+        // Preserve learned languages but switch the disguise to colony-common English.
         _language.CopyLanguages(mimic.Owner, disguisedUid);
+        ApplyDisguiseLanguages(disguisedUid, profile);
 
         // Mimics wearing human or animal skin are immune to xeno parasites —
         // the flesh underneath isn't compatible host material.
@@ -410,6 +414,7 @@ public sealed partial class BiomorphMimicSystem : EntitySystem
 
         ApplyFactions(disguised, profile.Factions);
         ApplyIffFactions(disguised, profile.IffFactions);
+        ApplyJobPrefix(disguised, profile);
         CopySkillsFromSource(disguised, profile);
         ApplyAppearance(disguised, profile.Appearance);
 
@@ -417,6 +422,41 @@ public sealed partial class BiomorphMimicSystem : EntitySystem
         // TribalComponent — mimics wearing a tribal's face need to count as
         // tribals for win rules and faction-target picks.
         if (profile.IsTribal) EnsureComp<TribalComponent>(disguised);
+    }
+
+    private void ApplyDisguiseLanguages(EntityUid disguised, BiomorphAssimilationProfile profile)
+    {
+        ProtoId<LanguagePrototype> english = "English";
+        _language.AddLanguage(disguised, english);
+
+        foreach (var language in profile.SpokenLanguages)
+            _language.AddLanguage(disguised, language, addUnderstood: false);
+
+        foreach (var language in profile.UnderstoodLanguages)
+            _language.AddLanguage(disguised, language, addSpoken: false);
+
+        if (profile.CurrentLanguage is { } current)
+            _language.AddLanguage(disguised, current);
+
+        if (profile.DefaultLanguage is { } colonyDefault)
+            _language.AddLanguage(disguised, colonyDefault);
+
+        if (!TryComp(disguised, out LanguageComponent? languages))
+            return;
+
+        _language.SetDefaultLanguage((disguised, languages), english);
+        _language.SetLanguage((disguised, languages), english);
+    }
+
+    private void ApplyJobPrefix(EntityUid disguised, BiomorphAssimilationProfile profile)
+    {
+        if (profile.JobPrefix is not { } prefix)
+            return;
+
+        var jobPrefix = EnsureComp<JobPrefixComponent>(disguised);
+        jobPrefix.Prefix = prefix;
+        jobPrefix.AdditionalPrefix = profile.AdditionalJobPrefix;
+        Dirty(disguised, jobPrefix);
     }
 
     private void ApplyFactions(EntityUid disguised, IEnumerable<string> factions)
