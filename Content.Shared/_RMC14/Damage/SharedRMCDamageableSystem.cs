@@ -299,6 +299,13 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
         args.Damage *= ent.Comp.MeleeMultiplier;
     }
 
+    public void SetDamageReceivedMultiplier(EntityUid uid, FixedPoint2 multiplier)
+    {
+        var modifier = Comp<DamageReceivedModifierComponent>(uid);
+        modifier.Multiplier = multiplier;
+        Dirty(uid, modifier);
+    }
+
     private void OnDamageReceivedDamageModify(Entity<DamageReceivedModifierComponent> ent, ref DamageModifyEvent args)
     {
         foreach (var (type, amount) in args.Damage.DamageDict)

@@ -77,6 +77,7 @@
     - id: CMWrench
     - id: CMWelder
     - id: CMUDroneModuleCombat
+    - id: CMUDroneModuleMelee
     - id: CMUDroneModuleCare
 
 - type: entity
@@ -205,6 +206,27 @@
     skills:
       RMCSkillCqc: 4
       RMCSkillFirearms: 4
+      RMCSkillSpecialistWeapons: 1
+      RMCSkillMeleeWeapons: 3
+      RMCSkillSmartGun: 1
+      RMCSkillEndurance: 3
+
+- type: entity
+  parent: CMUDroneModuleBase
+  id: CMUDroneModuleMelee
+  name: drone melee combat module
+  description: A close-quarters module focusing upon direct melee combat, forgoing the firearm routines it overclocks the androids proccessors. 
+  components:
+  - type: Sprite
+    state: mcontroller
+  - type: CMUDroneModule
+    skills:
+      RMCSkillCqc: 4
+      RMCSkillMeleeWeapons: 4
+      RMCSkillEndurance: 4
+    damageReceivedMultiplier: 0.8
+    severanceChanceMultiplier: 0.5
+    machineGrip: true
 
 - type: entity
   parent: CMUDroneModuleBase
