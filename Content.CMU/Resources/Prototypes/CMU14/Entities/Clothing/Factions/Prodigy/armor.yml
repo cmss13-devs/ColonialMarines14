@@ -134,8 +134,8 @@
   components:
   - type: SmartGunArmor
   - type: ClothingSpeedModifier
-    walkModifier: 0.825
-    sprintModifier: 0.825
+    walkModifier: 0.8
+    sprintModifier: 0.8
   - type: CMArmor
     melee: 20
     bullet: 15
@@ -158,10 +158,10 @@
     walkModifier: 0.64
     sprintModifier: 0.64
   - type: CMArmor
-    melee: 35
-    bullet: 40
-    bio: 25
-    explosionArmor: 35
+    melee: 30
+    bullet: 30
+    bio: 20
+    explosionArmor: 25
   - type: CMHardArmor
 
 - type: entity

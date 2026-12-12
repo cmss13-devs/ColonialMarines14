@@ -228,5 +228,7 @@
     SquadSergeant: AU14prodigysquadleaderequipmentvendor
     MilitaryPolice: AU14MilitaryPolicemanVendorProdigy
     ReqVend: AU14ProdigyRequisitionVendor
-    EngiEquipment: AU14EngineeringStaffVendor
+    EngiEquipment: CMU14EngineeringStaffVendorProdigy
     VehicleCrew: AU14VehicleCrewmanVendorProdigy
+    Pilot: CMU14AircrewWeaponsVendorProdigy
+    Rto: CMU14RTOVendorProdigy
