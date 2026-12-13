@@ -1,0 +1,79 @@
+- type: entity
+  parent: ActionXenoBase
+  id: CMUActionXenoQueenWeedRipple
+  name: Weed Ripple (300)
+  description: After a warning pulse, knocks down, dazes, slows, and pushes hostile marines standing on your hive's weeds. Stronger and wider on hive weeds.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 30
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Actions/Xeno/queen_ovi_actions.rsi
+      state: weed_ripple
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: -1
+  - type: WorldTargetAction
+    event: !type:CMUQueenWeedRippleActionEvent
+  - type: XenoActionPlasma
+    cost: 300
+  - type: RMCDazeableAction
+
+- type: entity
+  parent: CMUActionXenoQueenWeedRipple
+  id: CMUActionXenoQueenClosingBloom
+  name: Closing Bloom (200)
+  description: Grow a temporary resin lattice from a resin structure or weeded wall. Click an open weed tile to auto-route, or click an anchor then an aligned endpoint.
+  components:
+  - type: Action
+    useDelay: 25
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Actions/Xeno/queen_ovi_actions.rsi
+      state: closing_bloom
+      map: ["enum.ActionVisuals.Icon"]
+  - type: WorldTargetAction
+    event: !type:CMUQueenClosingBloomActionEvent
+  - type: XenoActionPlasma
+    cost: 200
+
+- type: entity
+  parent: CMUActionXenoQueenWeedRipple
+  id: CMUActionXenoQueenReclamationPulse
+  name: Reclamation Pulse (300)
+  description: Create a pheromone cloud that speeds up dragging and pulses through all living hive leaders. Stronger and wider on hive weeds.
+  components:
+  - type: Action
+    useDelay: 75
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Actions/Xeno/queen_ovi_actions.rsi
+      state: reclamation_pulse
+      map: ["enum.ActionVisuals.Icon"]
+  - type: WorldTargetAction
+    event: !type:CMUQueenReclamationPulseActionEvent
+  - type: XenoActionPlasma
+    cost: 300
+
+- type: entity
+  parent: ActionXenoBase
+  id: CMUActionXenoQueenBroodAegis
+  name: Brood Aegis (350)
+  description: Place up to three royal nodes that carry your pheromones while on ovipositor and regrow nearby weeds. Click an existing node to dissolve it for free.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 75
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Actions/Xeno/queen_ovi_actions.rsi
+      state: brood_aegis
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: -1
+  - type: WorldTargetAction
+    event: !type:CMUQueenBroodAegisActionEvent
+  - type: RMCDazeableAction

@@ -1,0 +1,94 @@
+- type: entity
+  parent: RMCEffectScreechValkyrie
+  id: CMUQueenWeedRippleShockWaveFx
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.75
+  - type: RMCXenoScreechShockWave
+    waveSpeed: 22
+    waveStrength: 0.30
+    downScale: 2.2
+
+- type: entity
+  parent: CMUQueenWeedRippleShockWaveFx
+  id: CMUQueenWeedRippleHiveShockWaveFx
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCXenoScreechShockWave
+    waveSpeed: 22
+    waveStrength: 0.42
+    downScale: 1.55
+
+- type: entity
+  parent: RMCEffectXenoTelegraphGreen
+  id: CMUQueenClosingBloomTileMarkerFx
+  components:
+  - type: TimedDespawn
+    lifetime: 2
+  - type: Sprite
+    color: "#B176FF"
+    scale: 0.25,0.25
+
+- type: entity
+  parent: RMCEffectXenoTelegraphGreen
+  id: CMUQueenClosingBloomAnchorFx
+  components:
+  - type: TimedDespawn
+    lifetime: 10
+  - type: Sprite
+    sprite: CMU14/Effects/Xeno/queen_ovi_effects.rsi
+    color: "#B176FF"
+    scale: 0.65,0.65
+    state: xeno_telegraph_attack_base
+
+- type: entity
+  parent: RMCEffectXenoTelegraphGreen
+  id: CMUQueenReclamationPulseRelayFx
+  components:
+  - type: TimedDespawn
+    lifetime: 1
+  - type: Sprite
+    sprite: CMU14/Effects/Xeno/queen_ovi_effects.rsi
+    color: "#76FF76"
+    scale: 1.25,1.25
+    state: xeno_telegraph_attack_base
+
+- type: entity
+  id: CMUQueenReclamationPulseTelegraphTile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 9
+  - type: CMUQueenReclamationPulseTile
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  parent: RMCEffectXenoTelegraphGreen
+  id: CMUQueenReclamationPulseFx
+  components:
+  - type: TimedDespawn
+    lifetime: 8
+  - type: Sprite
+    drawdepth: OverMobs
+    sprite: CMU14/Effects/Xeno/queen_ovi_effects.rsi
+    layers:
+    - state: reclamation_pulse
+      shader: unshaded
+      color: "#C4FFC6"
+      noRot: true
+
+- type: entity
+  parent: RMCEffectXenoTelegraphGreen
+  id: CMUQueenBroodAegisFx
+  components:
+  - type: TimedDespawn
+    lifetime: 6
+  - type: Sprite
+    drawdepth: Effects
+    sprite: CMU14/Structures/Xenos/queen_brood_aegis.rsi
+    layers:
+    - state: brood_aegis_construct
+      shader: unshaded

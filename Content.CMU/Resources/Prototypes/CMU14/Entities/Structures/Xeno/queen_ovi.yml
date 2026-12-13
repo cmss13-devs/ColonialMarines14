@@ -1,0 +1,111 @@
+- type: entity
+  parent: CMBaseXenoStructure
+  id: CMUQueenResinLattice
+  name: resin lattice
+  description: A thin resin screen that slows enemies while allowing shots through.
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Sprite
+    sprite: CMU14/Structures/Xenos/queen_closing_bloom.rsi
+    layers:
+    - state: ClosingBloom
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.48,-0.48,0.48,0.48"
+        layer:
+        - MidImpassable
+        - LowImpassable
+        mask:
+        - MobMask
+        density: 1000
+  - type: Damageable
+    damageModifierSet: Resin
+  - type: ExplosionResistance
+    damageCoefficient: 2.0
+  - type: Injurable
+    damageContainer: StructuralXeno
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 40
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: CMUQueenResinLattice
+
+- type: entity
+  id: CMUQueenClosingBloomFx
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.8
+  - type: Sprite
+    drawdepth: Effects
+    sprite: CMU14/Structures/Xenos/queen_closing_bloom.rsi
+    layers:
+    - state: ClosingBloomConstruct
+  - type: EffectVisuals
+
+- type: entity
+  parent: CMUQueenResinLattice
+  id: CMUQueenResinLatticeHive
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 80
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+
+- type: entity
+  parent: BaseHiveStructure
+  id: CMUQueenBroodAegis
+  name: brood aegis
+  description: A royal resin node that carries the Queen's pheromones across the hive.
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Xenos/queen_brood_aegis.rsi
+    layers:
+    - state: brood_aegis
+      map: [ "base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.CMUQueenBroodAegisVisuals.Active:
+        base:
+          True: { state: brood_aegis_idle }
+          False: { state: brood_aegis }
+  - type: PointLight
+    color: "#B176FF"
+    radius: 3
+    energy: 1.5
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 450
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: CMUQueenBroodAegis
+  - type: XenoPheromones
+    pheromonesPlasmaCost: 0
+    pheromonesPlasmaUpkeep: 0
+    pheromonesMultiplier: 2
+    pheromonesRange: 12
+  - type: XenoPheromonesObject
+    pheromones: Recovery
+  - type: XenoStructureMapTracked
+  - type: TacticalMapTracked
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/queen_ovi_blips.rsi
+      state: brood_aegis
