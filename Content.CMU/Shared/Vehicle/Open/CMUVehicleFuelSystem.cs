@@ -4,6 +4,8 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
+using Content.Shared.Interaction;
+using Content.Shared._RMC14.Vehicle;
 using Content.Shared.Popups;
 using Content.Shared.Vehicle;
 using Content.Shared.Vehicle.Components;
@@ -21,6 +23,7 @@ public sealed class CMUVehicleFuelSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedSolutionContainerSystem _solution = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private Content.Shared.Vehicle.Systems.VehicleSystem _vehicles = default!;
 
     public override void Initialize()
     {
@@ -28,6 +31,16 @@ public sealed class CMUVehicleFuelSystem : EntitySystem
         SubscribeLocalEvent<CMUVehicleFuelComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<CMUVehicleFuelComponent, DoAfterAttemptEvent<CMUVehicleRefuelDoAfterEvent>>(OnRefuelAttempt);
         SubscribeLocalEvent<CMUVehicleFuelComponent, CMUVehicleRefuelDoAfterEvent>(OnRefuel);
+        SubscribeLocalEvent<CMUVehicleFuelComponent, InteractUsingEvent>(OnInteractUsing, before: [typeof(HardpointSlotSystem)]);
+    }
+
+    /// <summary>A vehicle without a fuel door is filled by using a fuel can on the vehicle itself.</summary>
+    private void OnInteractUsing(Entity<CMUVehicleFuelComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled || !string.IsNullOrEmpty(ent.Comp.Door) || !IsFuelCan((ent, ent.Comp), args.Used))
+            return;
+
+        args.Handled = TryStartRefuel((ent, ent.Comp), args.User, args.Used);
     }
 
     private void OnCanRun(Entity<CMUVehicleFuelComponent> ent, ref VehicleCanRunEvent args)
@@ -65,7 +78,10 @@ public sealed class CMUVehicleFuelSystem : EntitySystem
             fuel.Pending -= hundredths / 100f;
             _solution.RemoveReagent(tank.Value, fuel.Reagent.Id, FixedPoint2.FromHundredths(hundredths));
             if (!HasFuel((uid, fuel)))
+            {
                 _popup.PopupEntity(Loc.GetString("cmu-vehicle-fuel-empty"), uid, driver, PopupType.MediumCaution);
+                _vehicles.RefreshCanRun((uid, vehicle));
+            }
         }
     }
 
@@ -143,12 +159,18 @@ public sealed class CMUVehicleFuelSystem : EntitySystem
 
     private void OnRefuel(Entity<CMUVehicleFuelComponent> ent, ref CMUVehicleRefuelDoAfterEvent args)
     {
+        // Whatever made it in before the can ran dry or the pour was cut short lets the engine run.
         if (args.Cancelled || args.Handled)
+        {
+            _vehicles.RefreshCanRun(ent.Owner);
             return;
+        }
 
         args.Handled = true;
         if (Pour(ent, args.Used, 1f))
             _popup.PopupClient(Loc.GetString("cmu-vehicle-fuel-full"), ent, args.User);
+
+        _vehicles.RefreshCanRun(ent.Owner);
     }
 
     /// <summary>

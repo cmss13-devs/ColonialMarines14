@@ -421,6 +421,15 @@
   description: An old van used as ambulance for colonial Emergency Medical Service. Still sturdy enough for transport.
   components:
   - type: CMUEmergencyLights
+  # Rolls out with its wheels fitted.
+  - type: ItemSlots
+    slots:
+      wheel-1:
+        startingItem: RMCVanWheel
+        disableEject: true
+        whitelist:
+          components:
+          - VehicleWheelItem
   - type: PointLight
     radius: 6
   - type: Sprite
@@ -458,6 +467,15 @@
   description: An police Mono Supron, produced by Weyland-Yutani. Still sturdy enough for transport.
   components:
   - type: CMUEmergencyLights
+  # Rolls out with its wheels fitted.
+  - type: ItemSlots
+    slots:
+      wheel-1:
+        startingItem: RMCVanWheel
+        disableEject: true
+        whitelist:
+          components:
+          - VehicleWheelItem
   - type: PointLight
     radius: 6
   - type: Sprite
@@ -495,6 +513,15 @@
   description: A van used by the Colonial Marshal Bureau to transport both prisoners and officers alike.
   components:
   - type: CMUEmergencyLights
+  # Rolls out with its wheels fitted.
+  - type: ItemSlots
+    slots:
+      wheel-1:
+        startingItem: RMCVanWheel
+        disableEject: true
+        whitelist:
+          components:
+          - VehicleWheelItem
   - type: PointLight
     radius: 6
   - type: Sprite

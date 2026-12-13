@@ -1,0 +1,47 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/blob/d4b1f9e1c756c4e0b11a88893f7c5435c1d8c9c8/icons/obj/structures/props/vehicles (PR #11875)",
+    "size": {
+        "x": 128,
+        "y": 64
+    },
+    "states": [
+        {
+            "name": "ambulance"
+        },
+        {
+            "name": "ambulance_f"
+        },
+        {
+            "name": "ambulance_damage_1"
+        },
+        {
+            "name": "ambulance_damage_1_f"
+        },
+        {
+            "name": "ambulance_damage_2"
+        },
+        {
+            "name": "ambulance_damage_2_f"
+        },
+        {
+            "name": "ambulance_damage_3"
+        },
+        {
+            "name": "ambulance_damage_3_f"
+        },
+        {
+            "name": "ambulance_damage_4"
+        },
+        {
+            "name": "ambulance_damage_4_f"
+        },
+        {
+            "name": "ambulance_damage_5"
+        },
+        {
+            "name": "ambulance_damage_5_f"
+        }
+    ]
+}

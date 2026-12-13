@@ -63,6 +63,7 @@ public sealed partial class VehicleRideSurfaceSystem : EntitySystem
         SubscribeLocalEvent<VehicleRideSurfaceComponent, PreventCollideEvent>(OnSurfacePreventCollide);
         SubscribeLocalEvent<VehicleRideSurfaceRiderComponent, PreventCollideEvent>(OnRiderPreventCollide);
         SubscribeLocalEvent<VehicleRideSurfaceRiderComponent, ComponentShutdown>(OnRiderShutdown);
+        CMUInitializeThrowOff(); // cmu edit: riders without a free hand, or anyone in a crash, get thrown off
     }
 
     public override void Update(float frameTime)
@@ -166,16 +167,9 @@ public sealed partial class VehicleRideSurfaceSystem : EntitySystem
 
     private static bool CanStartClimbFrom(VehicleRideSurfaceComponent surface, Vector2 localPoint)
     {
-        if (surface.ClimbBounds.Count == 0)
-            return Contains(surface, localPoint, MathF.Max(0f, surface.ClimbRange));
-
-        foreach (var bounds in surface.ClimbBounds)
-        {
-            if (bounds.IsValid() && bounds.Contains(localPoint))
-                return true;
-        }
-
-        return false;
+        // cmu edit start: climb on from any side of the vehicle, not just its climb points
+        return Contains(surface, localPoint, MathF.Max(0f, surface.ClimbRange));
+        // cmu edit end
     }
 
     private static bool TryGetClosestSurfaceLocal(

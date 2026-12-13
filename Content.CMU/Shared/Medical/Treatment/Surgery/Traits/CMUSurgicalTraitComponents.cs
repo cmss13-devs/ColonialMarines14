@@ -24,6 +24,10 @@ public sealed partial class CMUOrganAdhesionComponent : Component;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class CMUOrganHemorrhageComponent : Component;
 
+/// <summary>Dead tissue in a limb left under a tourniquet too long. It keeps rotting the limb until excised.</summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class CMUNecroticTissueComponent : Component;
+
 [ByRefEvent]
 public readonly record struct CMUSurgicalTraitChangedEvent(
     EntityUid Body,

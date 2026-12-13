@@ -4,6 +4,7 @@ ent-CMUSurgeryCloseBoneCavity = Close Bone Cavity
 ent-CMUSurgeryCloseIncision = Close Incision
 ent-CMUSurgeryCloseStump = Close Stump
 ent-CMUSurgeryDebrideContaminatedWound = Debride Contaminated Tissue
+ent-CMUSurgeryExciseNecroticTissue = Excise Necrotic Tissue
 ent-CMUSurgeryExtractForeignBody = Extract Foreign Body
 ent-CMUSurgeryFreeOrganAdhesions = Free Organ Adhesions
 ent-CMUSurgeryOpenBoneCavity = Open Bone Cavity

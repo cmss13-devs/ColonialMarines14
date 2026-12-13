@@ -22,6 +22,7 @@ cmu-medical-tourniquet-no-target = There is no limb to tourniquet.
 cmu-medical-tourniquet-verb-remove = Remove tourniquet
 cmu-medical-tourniquet-verb-remove-stump = Remove tourniquet from stump
 cmu-medical-tourniquet-necrosis = The limb has gone necrotic.
+cmu-medical-tourniquet-necrosis-permanent = The tissue in the limb has died. It will need to be cut away.
 
 cmu-medical-cast-needed = Apply a cast to keep the bone from setting wrong.
 cmu-medical-cast-verb-remove = Remove cast

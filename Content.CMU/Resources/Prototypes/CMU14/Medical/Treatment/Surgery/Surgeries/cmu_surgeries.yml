@@ -549,3 +549,12 @@
     - CMUSurgeryStepClampStumpArtery
     - CMUSurgeryStepCauterizeStump
   - type: CMUOpenStumpSurgeryCondition
+
+- type: entity
+  parent: CMSurgeryBase
+  id: CMUSurgeryExciseNecroticTissue
+  name: Excise Necrotic Tissue
+  components:
+  - type: CMSurgery
+    steps:
+    - CMUSurgeryStepExciseNecroticTissue

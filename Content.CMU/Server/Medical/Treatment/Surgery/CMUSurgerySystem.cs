@@ -310,6 +310,7 @@ public sealed partial class CMUSurgerySystem : SharedCMUSurgerySystem
             RemComp<CMUEscharComponent>(limb);
         if (HasComp<CMUNecroticComponent>(limb))
             RemComp<CMUNecroticComponent>(limb);
+        RemComp<CMUIschemiaComponent>(limb);
     }
 
     protected override bool ApplyLimbRemoval(EntityUid user, EntityUid body, EntityUid part)

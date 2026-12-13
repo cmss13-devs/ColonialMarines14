@@ -16,4 +16,7 @@ public record struct DestructionMomentumQueryEvent(
     public bool HasRemovalThreshold;
     public bool CanDestroy;
     public float RequiredSpeed;
+
+    /// <summary>Total damage at which the target is removed, whatever damage it already has.</summary>
+    public float RemovalDamage;
 }

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared._RMC14.Inventory;
+using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
@@ -108,6 +109,22 @@ public sealed partial class SharedGasMaskSystem : EntitySystem
             return false;
 
         return TryComp<GasTankComponent>(internals.GasTankEntity, out var tank) && tank.Air.TotalMoles > 0;
+    }
+
+    /// <summary>
+    /// True when the entity is breathing oxygen from a connected tank, so it can't drown: water over its head
+    /// doesn't cut off its air.
+    /// </summary>
+    public bool IsBreathingOxygenInternals(EntityUid uid)
+    {
+        if (!IsBreathingInternals(uid) ||
+            !TryComp<InternalsComponent>(uid, out var internals) ||
+            !TryComp<GasTankComponent>(internals.GasTankEntity, out var tank))
+        {
+            return false;
+        }
+
+        return tank.Air.GetMoles(Gas.Oxygen) > 0f;
     }
 
     /// <summary>

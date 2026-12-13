@@ -76,3 +76,54 @@
       colors:
       - "#FF1A1A"
       - "#1A3CFF"
+
+# Red-only lightbar for the fire service: flashes red on and off instead of alternating red and blue.
+- type: entity
+  parent: CMUActionVehicleEmergencyLights
+  id: CMUActionVehicleEmergencyLightsRed
+  description: Cycle the vehicle's red emergency lights between off, slow, medium and fast.
+
+- type: entity
+  parent: CMUEmergencyLightbarBase
+  id: CMUEmergencyLightbarRedSlow
+  components:
+  - type: LightBehaviour
+    behaviours:
+    - !type:ColorCycleBehaviour
+      interpolate: Nearest
+      maxDuration: 1.2
+      isLooped: true
+      enabled: true
+      colors:
+      - "#FF1A1A"
+      - "#000000"
+
+- type: entity
+  parent: CMUEmergencyLightbarBase
+  id: CMUEmergencyLightbarRedMedium
+  components:
+  - type: LightBehaviour
+    behaviours:
+    - !type:ColorCycleBehaviour
+      interpolate: Nearest
+      maxDuration: 0.7
+      isLooped: true
+      enabled: true
+      colors:
+      - "#FF1A1A"
+      - "#000000"
+
+- type: entity
+  parent: CMUEmergencyLightbarBase
+  id: CMUEmergencyLightbarRedFast
+  components:
+  - type: LightBehaviour
+    behaviours:
+    - !type:ColorCycleBehaviour
+      interpolate: Nearest
+      maxDuration: 0.3
+      isLooped: true
+      enabled: true
+      colors:
+      - "#FF1A1A"
+      - "#000000"

@@ -188,6 +188,7 @@ public sealed partial class CMUMedicalRejuvenateSystem : EntitySystem
 
         if (HasComp<CMUNecroticComponent>(part))
             RemComp<CMUNecroticComponent>(part);
+        RemComp<CMUIschemiaComponent>(part);
 
         _splints.ResetTreatment(part);
         _shrapnel.TryClearShrapnel(part);

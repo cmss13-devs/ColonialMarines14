@@ -15,6 +15,24 @@ public sealed partial class VehiclePowerSourceTankComponent : Component
     [DataField, AutoNetworkedField]
     public float MaxFuel = 2000f;
 
+    /// <summary>
+    /// Whether the tank is filled from fuel cans, one unit of fuel per unit of the can's fuel, instead of from fuel
+    /// cells.
+    /// </summary>
+    [DataField]
+    public bool FuelCans;
+
+    /// <summary>The solution on a fuel can that is poured in.</summary>
+    [DataField]
+    public string CanSolution = "fuel";
+
+    [DataField]
+    public Robust.Shared.Prototypes.ProtoId<Content.Shared.Chemistry.Reagent.ReagentPrototype> FuelReagent = "WeldingFuel";
+
+    /// <summary>Units per second poured in from a fuel can.</summary>
+    [DataField]
+    public float PourRate = 15f;
+
     [DataField, AutoNetworkedField]
     public float Battery = 1000f;
 

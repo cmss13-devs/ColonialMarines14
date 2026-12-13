@@ -4,6 +4,24 @@
   name: armored personnel carrier
   description: A rugged armored personnel carrier outfitted for battlefield support.
   components:
+  # cmu edit start: runs on fuel from fuel cans, used straight on the vehicle (about 25 minutes of driving)
+  - type: CMUVehicleFuel
+    door: ""
+    burnRate: 0.16
+  - type: Solution
+    id: fuel
+    solution:
+      maxVol: 240
+      reagents:
+      - ReagentId: WeldingFuel
+        Quantity: 240
+  # cmu edit end
+  # cmu edit start: towing
+  - type: CMUVehicleTowClass
+    class: Medium
+  - type: CMUAevTow
+    towSpeed: 0.5
+  # cmu edit end
   - type: RMCNightVisionVisible # CMU14
     priority: -2
   - type: CMUVehicleBlastPenetration # CMU14: heavy ordnance replicates inside the cabin; grenades can't breach the armour.

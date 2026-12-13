@@ -9,6 +9,10 @@
   id: CMGirder
   name: girder
   components:
+  # cmu edit start: the AEV plows through girders the way vehicles plow through platforms
+  - type: VehicleSmashable
+    requiredVehicleTag: CMUVehicleAev
+  # cmu edit end
   - type: Transform
     anchored: true
   - type: Physics

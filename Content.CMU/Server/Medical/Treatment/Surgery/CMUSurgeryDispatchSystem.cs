@@ -628,6 +628,14 @@ public sealed partial class CMUSurgeryDispatchSystem : EntitySystem
             return true;
         }
 
+        if (site.Access is CMUSurgicalAccess.Shallow or CMUSurgicalAccess.Deep
+            && HasComp<CMUNecroticTissueComponent>(targetPart)
+            && _flowSurgery.ToolMatchesCategory(tool, "scalpel"))
+        {
+            action = new UiLessAccessAction("CMUSurgeryExciseNecroticTissue", 0);
+            return true;
+        }
+
         if (site.Access == CMUSurgicalAccess.Shallow
             && partType is BodyPartType.Head or BodyPartType.Torso
             && _flowSurgery.ToolMatchesCategory(tool, "bone_saw"))

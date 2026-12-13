@@ -4,6 +4,10 @@
   abstract: true
   id: CMUOpenVehicleBase
   components:
+  # towing
+  - type: CMUVehicleTowClass
+    class: Light
+  - type: CMUAevTow
   - type: RMCNightVisionVisible
     priority: -2
   # Can have an IED wired into it as a car bomb.

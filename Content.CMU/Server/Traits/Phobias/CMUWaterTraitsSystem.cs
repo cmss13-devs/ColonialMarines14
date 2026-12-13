@@ -5,6 +5,7 @@ using Content.Shared.CMU14.Medical.Anatomy.Organs.Events;
 using Content.Shared.CMU14.Medical.Anatomy.Organs.Lungs;
 using Content.Shared._RMC14.Water;
 using Content.Shared.Chat.Prototypes;
+using Content.Shared.CMU14.GasMask;
 using Content.Shared.CMU14.Traits.Phobias;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -42,6 +43,7 @@ public sealed class CMUWaterTraitsSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedGasMaskSystem _gasMask = default!;
     [Dependency] private CMUCantSwimSpeedSystem _swimSpeed = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -167,7 +169,8 @@ public sealed class CMUWaterTraitsSystem : EntitySystem
     private void Drown(Entity<CMUCantSwimComponent> ent, TimeSpan now)
     {
         ent.Comp.NextDrown = now + DrownInterval;
-        if (_mobState.IsDead(ent))
+        // Breathing oxygen from internals, the water can't get into their lungs.
+        if (_mobState.IsDead(ent) || _gasMask.IsBreathingOxygenInternals(ent))
             return;
 
         var damage = new DamageSpecifier();

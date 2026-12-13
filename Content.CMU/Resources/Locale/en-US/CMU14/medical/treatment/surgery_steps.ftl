@@ -14,6 +14,7 @@ ent-CMUSurgeryStepClampStumpArtery = Clamp stump artery
 ent-CMUSurgeryStepCloseIncision = Close incision
 ent-CMUSurgeryStepCloseReattach = Close incision
 ent-CMUSurgeryStepDebrideContaminatedWound = Debride contaminated tissue
+ent-CMUSurgeryStepExciseNecroticTissue = Excise necrotic tissue
 ent-CMUSurgeryStepExtractForeignBody = Extract foreign body
 ent-CMUSurgeryStepExtractHeart = Extract heart
 ent-CMUSurgeryStepExtractKidney = Extract kidneys

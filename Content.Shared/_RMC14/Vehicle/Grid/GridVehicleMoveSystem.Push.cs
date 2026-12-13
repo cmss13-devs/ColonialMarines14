@@ -59,6 +59,15 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         out bool pushing)
     {
         pushing = false;
+        // cmu edit start: a vehicle on a taut tow cable is dragged after the vehicle towing it
+        if (CMUTryGetTowInput(uid, movementGrid, out var cmuTowDirection))
+        {
+            pushing = true;
+            _activeXenoPushers.Remove(uid);
+            return new VehicleControlInput(cmuTowDirection, 0f, 0f);
+        }
+        // cmu edit end
+
         if (vehicle.Operator is { } driver && !_actionBlocker.CanConsciouslyPerformAction(driver))
         {
             _activeXenoPushers.Remove(uid);

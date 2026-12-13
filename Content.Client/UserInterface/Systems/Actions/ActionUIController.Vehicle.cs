@@ -287,6 +287,10 @@ public sealed partial class ActionUIController
         if (vehicleShiftDownAction is { } ensuredvehicleShiftDownAction)
             desiredOrdered.Add(ensuredvehicleShiftDownAction);
 
+        // cmu edit start: CMU vehicle actions marked for the vehicle hotbar, like the AEV's driver actions
+        AddCMUVehicleHotbarActions(desiredOrdered);
+        // cmu edit end
+
         // Preserve manual ordering while all current actions still exist.
         var remaining = _cmuRemainingVehicleActions;
         remaining.Clear();

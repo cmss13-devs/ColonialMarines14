@@ -4,6 +4,23 @@
   name: van
   description: A rugged transport van.
   components:
+  # cmu edit start: runs on fuel from fuel cans, used straight on the vehicle (about 25 minutes of driving)
+  - type: CMUVehicleFuel
+    door: ""
+    burnRate: 0.08
+  - type: Solution
+    id: fuel
+    solution:
+      maxVol: 120
+      reagents:
+      - ReagentId: WeldingFuel
+        Quantity: 120
+  # cmu edit end
+  # cmu edit start: towing
+  - type: CMUVehicleTowClass
+    class: Light
+  - type: CMUAevTow
+  # cmu edit end
   - type: CMUVBIEDRiggable # CMU14: civilian vehicles can be rigged as car bombs
   - type: CMUVehicleBlastPenetration # CMU14: soft-skinned cabin, even grenades blast through into the interior.
     defaultIntensity: 10
@@ -235,6 +252,23 @@
   name: box van
   description: A rugged transport van fitted with a box body.
   components:
+  # cmu edit start: runs on fuel from fuel cans, used straight on the vehicle (about 25 minutes of driving)
+  - type: CMUVehicleFuel
+    door: ""
+    burnRate: 0.08
+  - type: Solution
+    id: fuel
+    solution:
+      maxVol: 120
+      reagents:
+      - ReagentId: WeldingFuel
+        Quantity: 120
+  # cmu edit end
+  # cmu edit start: towing
+  - type: CMUVehicleTowClass
+    class: Light
+  - type: CMUAevTow
+  # cmu edit end
   - type: CMUVBIEDRiggable # CMU14: civilian vehicles can be rigged as car bombs
   - type: CMUVehicleBlastPenetration # CMU14: soft-skinned cabin, even grenades blast through into the interior.
     defaultIntensity: 10

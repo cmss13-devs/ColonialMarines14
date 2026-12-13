@@ -111,3 +111,7 @@
 
 - type: Tag
   id: CMUCanOpener
+
+# Marks the armored engineering vehicle, for obstacles only it can plow through (girders).
+- type: Tag
+  id: CMUVehicleAev

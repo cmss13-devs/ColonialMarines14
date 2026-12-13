@@ -4,6 +4,13 @@
   name: M34A2 Longstreet
   description: "An older light tank made for all ground forces of the United Americas, although being phased out due to being outdated by the American Army and the CCAF, the longstreet still remains in service with USCM and LACN detachments in colonial sectors."
   components:
+  # cmu edit start: towing
+  - type: CMUVehicleTowClass
+    class: Heavy
+    tracked: true
+  - type: CMUAevTow
+    towSpeed: 0.55
+  # cmu edit end
   - type: TankCookOff # CMU14
   - type: CMUVehicleBlastPenetration # CMU14: AP ordnance replicates inside the crew cabin; grenades and plain mortars can't breach tank armour.
     extraIntensities:
@@ -196,8 +203,18 @@
         type: VehicleWeaponsBoundUserInterface
   - type: VehicleWeapons
   - type: VehicleHardpointVisuals
+  # cmu edit start: runs on fuel from fuel cans; a full 600u tank lasts about 30 minutes of normal driving
   - type: VehiclePowerSourceTank
+    fuel: 600
+    maxFuel: 600
+    fuelCans: true
   - type: VehiclePowerSourceDrain
+    idleFuelDrain: 0.1
+    reducedFuelDrain: 0.25
+    activeFuelDrain: 0.33
+    overdriveFuelDrain: 1
+    fuelLeakDrain: 0.8
+  # cmu edit end
   # CMU14: fuel drain follows the current mover and gear.
   - type: VehiclePowerSourceStates
   - type: VehicleMovementMode
@@ -443,6 +460,12 @@
   components:
   - type: TankCookOff # CMU14
     enabled: false
+  # cmu edit start: tagged so it can plow through girders
+  - type: Tag
+    tags:
+    - VehicleHeavy
+    - CMUVehicleAev
+  # cmu edit end
   - type: HardpointState
   - type: ContainerContainer
     containers:
@@ -473,6 +496,21 @@
     structureDamageMultiplier: 4
     poweredDemolitionDamagePerSecond: 2000
     poweredDemolitionWarmup: 0.5
+  # cmu edit start: walls take a timed push, the plow clears mines, and the driver can push up berms
+  - type: CMUWallDemolition
+  - type: CMUMinePlow
+  - type: CMUAevBerm
+  # raisable plow blade, service line, smoke dischargers, assault bridge, fire hose and tow cable
+  - type: CMUAevBlade
+  - type: CMUAevService
+  - type: CMUAevSmoke
+  - type: CMUAevBridge
+  - type: CMUAevHoseReel
+  # a recovery vehicle: winch and low towing gears, so it tows far faster than anything else
+  - type: CMUAevTow
+    towSpeed: 0.85
+    fullLoadSpeed: 0.85
+  # cmu edit end
   - type: Sprite
     drawdepth: Mobs
     sprite: _RMC14/Structures/Vehicles/tank.rsi

@@ -4,7 +4,10 @@ using Content.Shared.CMU14.Medical.Anatomy.BodyParts;
 using Content.Shared.CMU14.Medical.Treatment.FirstAid;
 using Content.Shared.CMU14.Medical.Injuries.Wounds;
 using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared._RMC14.Medical.Stasis;
 using Content.Shared._RMC14.Medical.Unrevivable;
+using Content.Shared.CMU14.Medical.Treatment.Surgery.Traits;
+using Content.Shared.FixedPoint;
 using Content.Shared._RMC14.Synth;
 using Content.Shared.Body;
 using Content.Shared.Body.Part;
@@ -39,8 +42,15 @@ public abstract partial class SharedCMUTourniquetSystem : EntitySystem
     [Dependency] protected RMCUnrevivableSystem Unrevivable = default!;
     [Dependency] protected SharedCMUSplintItemSystem Splints = default!;
     [Dependency] protected SharedCMUOpenStumpSystem Stumps = default!;
+    [Dependency] private SharedBodyPartHealthSystem _partHealth = default!;
+    [Dependency] private SharedCMUSurgicalTraitSystem _surgicalTraits = default!;
     private const float TourniquetScanInterval = 0.5f;
     private float _tourniquetScanAccumulator;
+    private const float NecrosisDamageInterval = 3f;
+    private float _necrosisDamageAccumulator;
+    private float _permanentNecrosisMinutes;
+    private float _necrosisDamagePerMinute;
+    private float _ischemiaRecoveryRate;
 
     private bool _medicalEnabled;
     private bool _woundsEnabled;
@@ -57,6 +67,9 @@ public abstract partial class SharedCMUTourniquetSystem : EntitySystem
         Cfg.OnValueChanged(CMUMedicalCCVars.Enabled, v => _medicalEnabled = v, true);
         Cfg.OnValueChanged(CMUMedicalCCVars.WoundsEnabled, v => _woundsEnabled = v, true);
         Cfg.OnValueChanged(CMUMedicalCCVars.TourniquetNecrosisMinutes, v => _necrosisMinutes = v, true);
+        Cfg.OnValueChanged(CMUMedicalCCVars.TourniquetPermanentNecrosisMinutes, v => _permanentNecrosisMinutes = v, true);
+        Cfg.OnValueChanged(CMUMedicalCCVars.TourniquetNecrosisDamagePerMinute, v => _necrosisDamagePerMinute = v, true);
+        Cfg.OnValueChanged(CMUMedicalCCVars.TourniquetIschemiaRecoveryRate, v => _ischemiaRecoveryRate = v, true);
     }
 
     public bool IsLayerEnabled()
@@ -268,9 +281,8 @@ public abstract partial class SharedCMUTourniquetSystem : EntitySystem
             return;
 
         var refundProto = tq.RefundOnRemove;
+        // CMU14: necrosis doesn't clear the moment the tourniquet comes off: the limb's ischemia wears off over time.
         RemComp<CMUTourniquetComponent>(part);
-        if (HasComp<CMUNecroticComponent>(part))
-            RemComp<CMUNecroticComponent>(part);
 
         Popup.PopupBroadcast(Loc.GetString("cmu-medical-tourniquet-removed"), patient.Owner, args.User);
 
@@ -298,7 +310,9 @@ public abstract partial class SharedCMUTourniquetSystem : EntitySystem
             return false;
 
         var now = Timing.CurTime;
-        var necrosisOffset = TimeSpan.FromMinutes(_necrosisMinutes);
+        // CMU14: the limb remembers how long it has already gone without blood.
+        var ischemia = CompOrNull<CMUIschemiaComponent>(part)?.Seconds ?? 0f;
+        var necrosisOffset = TimeSpan.FromSeconds(Math.Max(0f, _necrosisMinutes * 60f - ischemia));
 
         var tq = EnsureComp<CMUTourniquetComponent>(part);
         tq.AppliedAt = now;
@@ -640,27 +654,97 @@ public abstract partial class SharedCMUTourniquetSystem : EntitySystem
         _tourniquetScanAccumulator = 0f;
 
         var now = Timing.CurTime;
-        var query = EntityQueryEnumerator<CMUTourniquetComponent, BodyPartComponent>();
-        while (query.MoveNext(out var partUid, out var tq, out var part))
-        {
-            if (part.Body is not { } body ||
-                Unrevivable.IsUnrevivable(body) ||
-                HasComp<SynthComponent>(body) ||
-                HasComp<CMURoboticLimbComponent>(partUid))
-            {
-                continue;
-            }
+        const float dt = TourniquetScanInterval;
 
-            if (tq.NextUpdate > now)
+        // CMU14: a limb builds up ischemia while a tourniquet is on, and loses it at a slower rate once it's off, so
+        // taking the tourniquet off and putting it straight back on doesn't reset the clock.
+        var query = EntityQueryEnumerator<CMUTourniquetComponent, BodyPartComponent>();
+        while (query.MoveNext(out var partUid, out _, out var part))
+        {
+            if (!IsIschemiaLive(partUid, part))
                 continue;
-            tq.NextUpdate = now + TimeSpan.FromSeconds(1);
-            if (now >= tq.NecrosisAt && !HasComp<CMUNecroticComponent>(partUid))
+
+            EnsureComp<CMUIschemiaComponent>(partUid).Seconds += dt;
+        }
+
+        var necrosisSeconds = _necrosisMinutes * 60f;
+        var permanentSeconds = _permanentNecrosisMinutes * 60f;
+        var ischemiaQuery = EntityQueryEnumerator<CMUIschemiaComponent, BodyPartComponent>();
+        while (ischemiaQuery.MoveNext(out var partUid, out var ischemia, out var part))
+        {
+            if (!IsIschemiaLive(partUid, part) || part.Body is not { } body)
+                continue;
+
+            var tourniquetted = HasComp<CMUTourniquetComponent>(partUid);
+            if (!tourniquetted)
+                ischemia.Seconds = Math.Max(0f, ischemia.Seconds - dt * _ischemiaRecoveryRate);
+
+            var necrotic = HasComp<CMUNecroticComponent>(partUid);
+            if (ischemia.Seconds >= necrosisSeconds && !necrotic)
             {
                 var nec = AddComp<CMUNecroticComponent>(partUid);
                 nec.AppliedAt = now;
                 Dirty(partUid, nec);
+                Popup.PopupEntity(Loc.GetString("cmu-medical-tourniquet-necrosis"), body, body, PopupType.MediumCaution);
             }
+            else if (ischemia.Seconds < necrosisSeconds && necrotic)
+            {
+                RemComp<CMUNecroticComponent>(partUid);
+            }
+
+            if (ischemia.Seconds >= permanentSeconds &&
+                !_surgicalTraits.HasTrait(partUid, CMUSurgicalTrait.NecroticTissue))
+            {
+                _surgicalTraits.EnsureTrait(partUid, CMUSurgicalTrait.NecroticTissue);
+                Popup.PopupEntity(Loc.GetString("cmu-medical-tourniquet-necrosis-permanent"), body, body, PopupType.LargeCaution);
+            }
+
+            if (!tourniquetted && ischemia.Seconds <= 0f)
+                RemComp<CMUIschemiaComponent>(partUid);
         }
+
+        _necrosisDamageAccumulator += dt;
+        if (_necrosisDamageAccumulator < NecrosisDamageInterval)
+            return;
+        _necrosisDamageAccumulator = 0f;
+
+        var damage = (FixedPoint2) (_necrosisDamagePerMinute * NecrosisDamageInterval / 60f);
+        if (damage <= FixedPoint2.Zero)
+            return;
+
+        var necroticQuery = EntityQueryEnumerator<CMUNecroticComponent, BodyPartComponent, BodyPartHealthComponent>();
+        while (necroticQuery.MoveNext(out var partUid, out _, out var part, out var health))
+        {
+            if (IsIschemiaLive(partUid, part))
+                RotLimb((partUid, health), damage);
+        }
+
+        // Dead tissue keeps rotting the limb after the tourniquet is off, until it's cut away.
+        var deadQuery = EntityQueryEnumerator<CMUNecroticTissueComponent, BodyPartComponent, BodyPartHealthComponent>();
+        while (deadQuery.MoveNext(out var partUid, out _, out var part, out var health))
+        {
+            if (!HasComp<CMUNecroticComponent>(partUid) && IsIschemiaLive(partUid, part))
+                RotLimb((partUid, health), damage);
+        }
+    }
+
+    private void RotLimb(Entity<BodyPartHealthComponent> part, FixedPoint2 damage)
+    {
+        if (part.Comp.Current <= FixedPoint2.Zero)
+            return;
+
+        _partHealth.SetCurrent((part.Owner, part.Comp), FixedPoint2.Max(FixedPoint2.Zero, part.Comp.Current - damage));
+    }
+
+    /// <summary>Whether this limb's blood supply is ticking: a living organic limb on a body that isn't in stasis.</summary>
+    private bool IsIschemiaLive(EntityUid partUid, BodyPartComponent part)
+    {
+        return part.Body is { } body &&
+               !Unrevivable.IsUnrevivable(body) &&
+               !HasComp<SynthComponent>(body) &&
+               !HasComp<CMURoboticLimbComponent>(partUid) &&
+               !HasComp<CMInStasisComponent>(body) &&
+               !MetaData(body).EntityPaused;
     }
 }
 

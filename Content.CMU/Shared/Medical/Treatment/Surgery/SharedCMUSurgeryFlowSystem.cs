@@ -84,6 +84,7 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
     private const string RemoveBoneFragmentsSurgery = "CMUSurgeryRemoveBoneFragments";
     private const string FreeOrganAdhesionsSurgery = "CMUSurgeryFreeOrganAdhesions";
     private const string PackOrganBleedSurgery = "CMUSurgeryPackOrganBleed";
+    private const string ExciseNecroticTissueSurgery = "CMUSurgeryExciseNecroticTissue";
     private static readonly EntProtoId<CMSurgeryComponent> OpenBoneCavitySurgery = "CMUSurgeryOpenBoneCavity";
     private static readonly EntProtoId MendRibcageStep = "CMSurgeryStepMendRibcage";
     private static readonly EntProtoId TieVascularTearStep = "CMUSurgeryStepTieVascularTear";
@@ -93,6 +94,7 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
     private static readonly EntProtoId RemoveBoneFragmentsStep = "CMUSurgeryStepRemoveBoneFragments";
     private static readonly EntProtoId FreeOrganAdhesionsStep = "CMUSurgeryStepFreeOrganAdhesions";
     private static readonly EntProtoId PackOrganBleedStep = "CMUSurgeryStepPackOrganBleed";
+    private static readonly EntProtoId ExciseNecroticTissueStep = "CMUSurgeryStepExciseNecroticTissue";
     private static readonly CMUMedicalWorkKey ArmedStepExpiryWork = new("surgery-armed-step-expiry");
     private static readonly CMUMedicalWorkKey SessionTargetValidationWork = new("surgery-session-target-validation");
 
@@ -1741,6 +1743,7 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
             CMUSurgicalTrait.BoneSplintered => RemoveBoneFragmentsSurgery,
             CMUSurgicalTrait.OrganAdhesion => FreeOrganAdhesionsSurgery,
             CMUSurgicalTrait.OrganHemorrhage => PackOrganBleedSurgery,
+            CMUSurgicalTrait.NecroticTissue => ExciseNecroticTissueSurgery,
             _ => null,
         };
     }
@@ -1753,7 +1756,8 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
             or DebrideContaminatedWoundSurgery
             or RemoveBoneFragmentsSurgery
             or FreeOrganAdhesionsSurgery
-            or PackOrganBleedSurgery;
+            or PackOrganBleedSurgery
+            or ExciseNecroticTissueSurgery;
     }
 
     private static bool ShouldInjectSurgicalTraits(string leafSurgeryId, string resolvedSurgeryId)
@@ -1897,6 +1901,8 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
             return Loc.GetString("cmu-medical-surgery-step-remove-bone-fragments-label");
         if (stepProtoId == FreeOrganAdhesionsStep)
             return Loc.GetString("cmu-medical-surgery-step-free-organ-adhesions-label");
+        if (stepProtoId == ExciseNecroticTissueStep)
+            return Loc.GetString("cmu-medical-surgery-step-excise-necrotic-tissue-label");
         if (stepProtoId == PackOrganBleedStep)
             return Loc.GetString("cmu-medical-surgery-step-pack-organ-bleed-label");
 

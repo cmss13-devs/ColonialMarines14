@@ -31,6 +31,11 @@ public sealed partial class VehicleRideSurfaceSystem
                 continue;
             }
 
+            // cmu edit start: no free hand to hold on with, so the moving vehicle throws them off
+            if (CMUTryThrowOffMoving(surface, current, (rider, riderComp), riderXform))
+                continue;
+            // cmu edit end
+
             TryCarryRider(vehicle, surface, previous, current, (rider, riderComp), riderXform);
         }
 

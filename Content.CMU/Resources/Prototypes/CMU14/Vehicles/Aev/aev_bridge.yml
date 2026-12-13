@@ -1,0 +1,14 @@
+- type: entity
+  parent: CMCatwalk
+  id: CMUAevBridgeSection
+  name: bridge span
+  description: A heavy span of an armored engineering vehicle's assault bridge, laid over the water. The vehicle that laid it can pick it back up.
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1500
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]

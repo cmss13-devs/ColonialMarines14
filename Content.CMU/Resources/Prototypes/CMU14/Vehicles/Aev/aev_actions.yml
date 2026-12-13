@@ -1,0 +1,72 @@
+- type: entity
+  id: CMUActionAevBuildBerm
+  parent: BaseAction
+  name: Push up berm
+  description: Lower the plow and push up a dirt berm across the ground just ahead. The vehicle has to stay put while the blade works.
+  components:
+  - type: InstantAction
+    event: !type:CMUAevBuildBermActionEvent
+  - type: CMUVehicleHotbarAction
+  - type: Action
+    itemIconStyle: BigAction
+    useDelay: 20
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/Barricades/barricade.rsi
+    layers:
+    - state: snow
+      color: "#4d3e36"
+      map: ["enum.ActionVisuals.Icon"]
+
+- type: entity
+  id: CMUActionAevToggleBlade
+  parent: BaseAction
+  name: Raise/lower plow
+  description: Lower the plow to push through walls and clear mines, at the cost of speed. Raise it to travel.
+  components:
+  - type: InstantAction
+    event: !type:CMUAevToggleBladeActionEvent
+  - type: CMUVehicleHotbarAction
+  - type: Action
+    itemIconStyle: BigAction
+    useDelay: 1.5
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    layers:
+    - state: snowplow
+      map: ["enum.ActionVisuals.Icon"]
+
+- type: entity
+  id: CMUActionAevSmoke
+  parent: BaseAction
+  name: Fire smoke dischargers
+  description: Fire the built-in smoke dischargers to screen the ground ahead. They reload on their own.
+  components:
+  - type: InstantAction
+    event: !type:CMUAevSmokeActionEvent
+  - type: CMUVehicleHotbarAction
+  - type: Action
+    itemIconStyle: BigAction
+    useDelay: 60
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Grenades/m40smoke.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+
+- type: entity
+  id: CMUActionAevBridge
+  parent: BaseAction
+  name: Lay/recover bridge
+  description: Lay the carried bridge over the water ahead, or pick it back up. The vehicle has to stay put while it works.
+  components:
+  - type: InstantAction
+    event: !type:CMUAevBridgeActionEvent
+  - type: CMUVehicleHotbarAction
+  - type: Action
+    itemIconStyle: BigAction
+    useDelay: 2
+  - type: Sprite
+    sprite: _RMC14/Structures/catwalk.rsi
+    layers:
+    - state: catwalk
+      map: ["enum.ActionVisuals.Icon"]

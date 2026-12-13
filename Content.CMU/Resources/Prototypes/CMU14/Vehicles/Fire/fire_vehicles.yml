@@ -1,0 +1,93 @@
+# Fire truck and fire ambulance from the Hybrisa fire station (cmss13 PR #11875).
+
+# A drivable fire truck with a firefighting line and its own water tank. Take the line off the back, hold the
+# trigger to spray, click open water with the nozzle to refill the tank.
+- type: entity
+  parent: VehicleBoxVanBase
+  id: CMUVehicleFireTruck
+  name: fire truck
+  description: A compact colonial fire engine, ladder racked on top and a firefighting line coiled on a reel at the back, fed from a large water tank.
+  components:
+  - type: CMUEmergencyLights
+    action: CMUActionVehicleEmergencyLightsRed
+    lightPrototypes:
+    - CMUEmergencyLightbarRedSlow
+    - CMUEmergencyLightbarRedMedium
+    - CMUEmergencyLightbarRedFast
+  - type: PointLight
+    radius: 6
+  - type: Sprite
+    sprite: CMU14/Structures/vehicles/hybrisavehicles/small_firetruck_red.rsi
+    offset: "0,0.5"
+    layers:
+    - map: [ base ]
+      state: small_firetruck_red
+    - map: [ rmc-wheels ]
+      state: wheels_0
+  # Same cab as the blue truck.
+  - type: VehicleEnter
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/truck_interior.yml
+    enterDoAfter: 1.0
+    exitDoAfter: 1.0
+    maxPassengers: 4
+    maxXenos: 1
+    entryPoints:
+    - offset: 1,0
+      radius: 0.6
+      interiorCoords: 3.5,-0.5
+    - offset: -1,0
+      radius: 0.6
+      interiorCoords: 3.5,-0.5
+    - offset: -1,-0.25
+      radius: 0.6
+      interiorCoords: 3.5,-0.5
+  # Rolls out with its wheels fitted.
+  - type: ItemSlots
+    slots:
+      wheel-1:
+        startingItem: RMCVanWheel
+        disableEject: true
+        whitelist:
+          components:
+          - VehicleWheelItem
+  # Two hoses in lockers along both sides, so two crew can each run a line, from the sides or the back.
+  - type: CMUAevHoseReel
+    water: 6500
+    maxWater: 6500
+    sideAccess: true
+    hoses: 2
+
+# The fire ambulance only has side views, so like the other ambulances it is a prop that can't be driven.
+- type: entity
+  parent: RMCPropVehicleLargeBase
+  id: CMUPropVehicleFireAmbulance
+  name: fire ambulance
+  description: A fire service ambulance. It's locked and seems to be broken down, forget driving this.
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/vehicles/hybrisavehicles/ambulance_fire.rsi
+    state: ambulance
+
+- type: entity
+  parent: CMUPropVehicleFireAmbulance
+  id: CMUPropVehicleFireAmbulanceF
+  suffix: Flipped
+  components:
+  - type: Sprite
+    state: ambulance_f
+
+- type: entity
+  parent: CMUPropVehicleFireAmbulance
+  id: CMUPropVehicleFireAmbulanceWrecked
+  suffix: Wrecked
+  components:
+  - type: Sprite
+    state: ambulance_damage_3
+
+- type: entity
+  parent: CMUPropVehicleFireAmbulance
+  id: CMUPropVehicleFireAmbulanceWreckedF
+  suffix: Wrecked, Flipped
+  components:
+  - type: Sprite
+    state: ambulance_damage_3_f

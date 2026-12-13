@@ -207,4 +207,23 @@ public sealed partial class CMUMedicalCCVars : CVars
 
     public static readonly CVarDef<float> TourniquetNecrosisMinutes =
         CVarDef.Create("cmu.medical.tourniquet.necrosis_minutes", 5f, CVar.REPLICATED | CVar.SERVER);
+
+    /// <summary>
+    ///     Minutes of tourniquet time after which the limb's tissue is dead for good and needs surgery to excise.
+    /// </summary>
+    public static readonly CVarDef<float> TourniquetPermanentNecrosisMinutes =
+        CVarDef.Create("cmu.medical.tourniquet.permanent_necrosis_minutes", 20f, CVar.REPLICATED | CVar.SERVER);
+
+    /// <summary>
+    ///     Limb health a necrotic limb loses per minute.
+    /// </summary>
+    public static readonly CVarDef<float> TourniquetNecrosisDamagePerMinute =
+        CVarDef.Create("cmu.medical.tourniquet.necrosis_damage_per_minute", 4f, CVar.REPLICATED | CVar.SERVER);
+
+    /// <summary>
+    ///     How fast a limb's built-up ischemia wears off once the tourniquet is off, against how fast it built up.
+    ///     Below 1, taking the tourniquet off and straight back on gains nothing.
+    /// </summary>
+    public static readonly CVarDef<float> TourniquetIschemiaRecoveryRate =
+        CVarDef.Create("cmu.medical.tourniquet.ischemia_recovery_rate", 0.5f, CVar.REPLICATED | CVar.SERVER);
 }

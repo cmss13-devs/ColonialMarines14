@@ -9,6 +9,7 @@ public enum CMUSurgicalTrait : byte
     BoneSplintered,
     OrganAdhesion,
     OrganHemorrhage,
+    NecroticTissue, // CMU14: a limb left under a tourniquet too long
 }
 
 public static class CMUSurgicalTraitMetadata
@@ -24,6 +25,7 @@ public static class CMUSurgicalTraitMetadata
         CMUSurgicalTrait.BoneSplintered,
         CMUSurgicalTrait.OrganAdhesion,
         CMUSurgicalTrait.OrganHemorrhage,
+        CMUSurgicalTrait.NecroticTissue,
     };
 
     public static string ConditionLocId(CMUSurgicalTrait trait)
@@ -37,6 +39,7 @@ public static class CMUSurgicalTraitMetadata
             CMUSurgicalTrait.BoneSplintered => "cmu-medical-surgery-condition-bone-splinters",
             CMUSurgicalTrait.OrganAdhesion => "cmu-medical-surgery-condition-organ-adhesion",
             CMUSurgicalTrait.OrganHemorrhage => "cmu-medical-surgery-condition-organ-hemorrhage",
+            CMUSurgicalTrait.NecroticTissue => "cmu-medical-surgery-condition-necrotic-tissue",
             _ => "cmu-medical-surgery-condition-in-progress",
         };
     }

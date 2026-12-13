@@ -36,7 +36,9 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         float frameTime)
     {
         var previousNetworkState = new MovementNetworkState(mover); // CMU14: avoid replicating unchanged fixed steps.
-        if (vehicle.Operator != null)
+        // cmu edit start: a towed vehicle is dragged whether or not its own engine runs
+        if (vehicle.Operator != null && !CMUIsTowed(uid))
+        // cmu edit end
         {
             var canRunEvent = new VehicleCanRunEvent((uid, vehicle));
             RaiseLocalEvent(uid, ref canRunEvent);
@@ -1366,6 +1368,9 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
 
         var maxSpeed = mover.MaxSpeed * GetSmashSlowdownMultiplier(mover) * GetDamageSpeedMultiplier(uid, mover, false);
         maxSpeed *= CMUTyreSpeed(uid) * CMUResinSpeed(uid); // CMU14: tyres and resin on the running gear
+        // cmu edit start: a lowered AEV blade drags, and deep water bogs vehicles down
+        maxSpeed *= CMUBladeSpeed(uid) * CMUWaterSpeed(uid);
+        // cmu edit end
 
         if (TryComp<VehicleOverchargeComponent>(uid, out var overcharge) && _timing.CurTime < overcharge.ActiveUntil)
             maxSpeed *= overcharge.SpeedMultiplier;
@@ -1391,6 +1396,9 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
 
         var maxSpeed = mover.MaxReverseSpeed * GetSmashSlowdownMultiplier(mover) * GetDamageSpeedMultiplier(uid, mover, true);
         maxSpeed *= CMUTyreSpeed(uid) * CMUResinSpeed(uid); // CMU14: tyres and resin on the running gear
+        // cmu edit start: a lowered AEV blade drags, and deep water bogs vehicles down
+        maxSpeed *= CMUBladeSpeed(uid) * CMUWaterSpeed(uid);
+        // cmu edit end
 
         if (TryComp<VehicleOverchargeComponent>(uid, out var overcharge) && _timing.CurTime < overcharge.ActiveUntil)
             maxSpeed *= overcharge.SpeedMultiplier;

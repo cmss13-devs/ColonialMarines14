@@ -1102,6 +1102,8 @@
         points: 2
     - name: au14-vendor-section-engineering-supplies
       entries:
+      - id: RMCFuelCan # CMU14: vehicles run on fuel cans
+        points: 2
       - id: CMFoldingBarricadesMB6x3
         points: 2
       - id: AU14MaintenanceJack

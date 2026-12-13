@@ -52,6 +52,9 @@ public sealed partial class HardpointSystem
         var message = new FormattedMessage();
         var (current, max) = GetExamineIntegrity(ent);
         AppendIntegrity(message, current, max);
+        // cmu edit start: show how much fuel is left
+        CMUAppendFuel(message, ent.Owner);
+        // cmu edit end
         AppendFailures(message, ent.Owner);
 
         if (TryComp(ent.Owner, out HardpointSlotsComponent? slots) &&

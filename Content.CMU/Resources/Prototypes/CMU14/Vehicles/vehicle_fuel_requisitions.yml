@@ -1,0 +1,12 @@
+# Fuel cans for vehicles, on the colony, GOVFOR and OPFOR requisitions consoles. Every ground vehicle runs on the
+# welding fuel a fuel can holds.
+- type: entity
+  abstract: true
+  id: CMUASRSVehicleFuel
+  components:
+  - type: RequisitionsComputer
+    categories:
+    - name: Vehicle Fuel
+      entries:
+      - cost: 100
+        crate: RMCFuelCan

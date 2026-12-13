@@ -31,9 +31,11 @@ public sealed partial class DestructionMomentumSystem : EntitySystem
 
     private void OnMomentumQuery(ref DestructionMomentumQueryEvent args)
     {
-        args.HasRemovalThreshold = TryGetRemovalThreshold(args.Target, out var damageable, out var remainingDamage);
+        args.HasRemovalThreshold = TryGetRemovalThreshold(args.Target, out var damageable, out var remainingDamage, out var removalDamage);
         if (!args.HasRemovalThreshold)
             return;
+
+        args.RemovalDamage = removalDamage;
 
         if (remainingDamage <= 0f)
         {
@@ -89,7 +91,7 @@ public sealed partial class DestructionMomentumSystem : EntitySystem
     {
         requiredSpeed = 0f;
         if (damageMultiplier <= 0f ||
-            !TryGetRemovalThreshold(obstruction, out var damageable, out var remainingDamage))
+            !TryGetRemovalThreshold(obstruction, out var damageable, out var remainingDamage, out _))
         {
             return false;
         }
@@ -125,9 +127,11 @@ public sealed partial class DestructionMomentumSystem : EntitySystem
     private bool TryGetRemovalThreshold(
         EntityUid obstruction,
         out DamageableComponent damageable,
-        out float remainingDamage)
+        out float remainingDamage,
+        out float removalDamage)
     {
         remainingDamage = 0f;
+        removalDamage = 0f;
         if (!TryComp(obstruction, out damageable!) ||
             !TryComp(obstruction, out DestructibleComponent? destructible))
         {
@@ -138,6 +142,7 @@ public sealed partial class DestructionMomentumSystem : EntitySystem
         if (destroyedAt == FixedPoint2.MaxValue)
             return false;
 
+        removalDamage = destroyedAt.Float();
         remainingDamage = destroyedAt.Float() - _damageable.GetTotalDamage((obstruction, damageable)).Float();
         return true;
     }

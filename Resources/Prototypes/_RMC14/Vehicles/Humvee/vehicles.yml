@@ -4,6 +4,23 @@
   name: humvee
   description: A fast armored utility vehicle outfitted for patrols and support.
   components:
+  # cmu edit start: runs on fuel from fuel cans, used straight on the vehicle (about 24 minutes of driving)
+  - type: CMUVehicleFuel
+    door: ""
+    burnRate: 0.07
+  - type: Solution
+    id: fuel
+    solution:
+      maxVol: 100
+      reagents:
+      - ReagentId: WeldingFuel
+        Quantity: 100
+  # cmu edit end
+  # cmu edit start: towing
+  - type: CMUVehicleTowClass
+    class: Light
+  - type: CMUAevTow
+  # cmu edit end
   - type: RMCNightVisionVisible # CMU14
     priority: -2
   - type: CMUVehicleBlastPenetration # CMU14: heavy ordnance replicates inside the cabin; grenades can't breach the armour.

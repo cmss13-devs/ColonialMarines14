@@ -17,6 +17,7 @@ public sealed partial class SharedCMUSurgicalTraitSystem : EntitySystem
             CMUSurgicalTrait.BoneSplintered => HasComp<CMUBoneSplinteredComponent>(part),
             CMUSurgicalTrait.OrganAdhesion => HasComp<CMUOrganAdhesionComponent>(part),
             CMUSurgicalTrait.OrganHemorrhage => HasComp<CMUOrganHemorrhageComponent>(part),
+            CMUSurgicalTrait.NecroticTissue => HasComp<CMUNecroticTissueComponent>(part),
             _ => false,
         };
     }
@@ -64,6 +65,9 @@ public sealed partial class SharedCMUSurgicalTraitSystem : EntitySystem
             case CMUSurgicalTrait.OrganHemorrhage:
                 EnsureComp<CMUOrganHemorrhageComponent>(part);
                 break;
+            case CMUSurgicalTrait.NecroticTissue:
+                EnsureComp<CMUNecroticTissueComponent>(part);
+                break;
         }
 
         if (!HasTrait(part, trait))
@@ -99,6 +103,12 @@ public sealed partial class SharedCMUSurgicalTraitSystem : EntitySystem
                 break;
             case CMUSurgicalTrait.OrganHemorrhage:
                 RemComp<CMUOrganHemorrhageComponent>(part);
+                break;
+            case CMUSurgicalTrait.NecroticTissue:
+                RemComp<CMUNecroticTissueComponent>(part);
+                // Cutting the dead tissue away starts the limb's blood-loss clock over.
+                RemComp<Content.Shared.CMU14.Medical.Injuries.Wounds.CMUIschemiaComponent>(part);
+                RemComp<Content.Shared.CMU14.Medical.Injuries.Wounds.CMUNecroticComponent>(part);
                 break;
         }
 

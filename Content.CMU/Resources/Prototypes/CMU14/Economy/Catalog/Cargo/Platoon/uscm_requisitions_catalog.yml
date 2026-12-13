@@ -1,7 +1,7 @@
 - type: entity
   abstract: false
   id: USCMCargoCatalog
-  parent: [ CMUASRSInstruments, CMUASRSResearchGoodies, CMUASRSBotanyGoodies, CMUASRSAtmosGoodies, CMUASRSManpad, CMUASRSAntiArmor, CMUASRSJeepKits ]
+  parent: [ CMUASRSInstruments, CMUASRSResearchGoodies, CMUASRSBotanyGoodies, CMUASRSAtmosGoodies, CMUASRSManpad, CMUASRSAntiArmor, CMUASRSJeepKits, CMUASRSVehicleFuel ]
   components:
   - type: RequisitionsComputer
     categories:

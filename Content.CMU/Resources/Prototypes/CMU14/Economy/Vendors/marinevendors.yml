@@ -1298,6 +1298,8 @@
         points: 1
     - name: Engineering Supplies
       entries:
+      - id: RMCFuelCan # CMU14: vehicles run on fuel cans
+        points: 2
       - id: CMUCableThinHVStack
         points: 1
       - id: CMUCableThinMVStack
@@ -2049,6 +2051,8 @@
       - id: RMCPouchElectronics
     - name: Engineering Supplies
       entries:
+      - id: RMCFuelCan # CMU14: vehicles run on fuel cans
+        points: 2
       - id: CMUCableThinHVStack
         points: 1
       - id: CMUCableThinMVStack

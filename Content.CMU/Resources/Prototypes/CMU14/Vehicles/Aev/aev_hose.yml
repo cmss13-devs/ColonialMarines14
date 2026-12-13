@@ -1,0 +1,96 @@
+# The AEV's firefighting line: a nozzle pulled off the reel on the back of the hull, fed from the vehicle's tank.
+# No safety catch: it sprays as soon as it is off the reel. Use it in hand to twist it between a wide spray and a
+# single hard jet that knocks people down.
+- type: entity
+  parent: BaseItem
+  id: CMUAevHoseNozzle
+  name: firefighting line nozzle
+  description: A heavy brass nozzle on a hose run off the back of an armored engineering vehicle. Twist it to throw a wide spray or a single hard jet of water from the vehicle's tank.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUBackpackSprayerNozzle.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUBackpackSprayerNozzle.rsi
+    size: Huge
+  - type: InteractedBlacklist
+    blacklist:
+      components:
+      - Xeno
+  - type: Spray
+    transferAmount: 12
+    sprayedPrototype: CMUAevHoseSpray
+    vaporAmount: 3
+    vaporSpread: 24
+    sprayDistance: 10
+    sprayVelocity: 9
+    pushbackAmount: 0
+    spraySound:
+      path: /Audio/Effects/extinguish.ogg
+  - type: UseDelay
+    delay: 0.3
+  - type: CMUAevHoseNozzle
+  - type: Solution
+    id: spray
+    solution:
+      maxVol: 60
+      reagents: [ ]
+  - type: PhysicalComposition
+    materialComposition: { }
+
+- type: entity
+  parent: RMCExtinguisherSpray
+  id: CMUAevHoseSpray
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCExtinguisherPower
+    power: 24
+
+# The narrowed nozzle's jet: one tight stream that knocks people down and washes them along.
+- type: entity
+  parent: CMUAevHoseSpray
+  id: CMUAevHoseJet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CMUAevHoseJet
+
+# The service line's coupling: carried off the back of an armored engineering vehicle and clipped onto another vehicle.
+- type: entity
+  parent: BaseItem
+  id: CMUAevServiceCoupling
+  name: service line coupling
+  description: The coupling on the end of an armored engineering vehicle's fuel and service line. Clip it onto a parked vehicle to refuel it and patch it up.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Tools/cable-coils.rsi
+    state: coilmv-10
+  - type: Item
+    sprite: Objects/Tools/cable-coils.rsi
+    heldPrefix: coilmv
+    size: Huge
+  # dragging a heavy fuel line behind you
+  - type: HeldSpeedModifier
+    walkModifier: 0.75
+    sprintModifier: 0.7
+
+# The tow cable's hook: carried off the back of an armored engineering vehicle and hooked onto the vehicle to tow.
+- type: entity
+  parent: BaseItem
+  id: CMUAevTowHook
+  name: tow cable hook
+  description: The heavy hook on the end of an armored engineering vehicle's tow cable. Hook it onto a vehicle and it will be dragged along behind.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Tools/cable-coils.rsi
+    state: coilhv-10
+  - type: Item
+    sprite: Objects/Tools/cable-coils.rsi
+    heldPrefix: coilhv
+    size: Huge
+  # dragging a steel tow cable behind you
+  - type: HeldSpeedModifier
+    walkModifier: 0.65
+    sprintModifier: 0.6

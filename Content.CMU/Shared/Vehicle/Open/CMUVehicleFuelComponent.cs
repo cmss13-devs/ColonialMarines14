@@ -24,7 +24,8 @@ public sealed partial class CMUVehicleFuelComponent : Component
     public ProtoId<ReagentPrototype> Reagent = "WeldingFuel";
 
     /// <summary>
-    /// The part that is the fuel door: a fuel can used on it fills the tank while it is open.
+    /// The part that is the fuel door: a fuel can used on it fills the tank while it is open. Empty for vehicles
+    /// without parts, where a fuel can used on the vehicle itself fills the tank.
     /// </summary>
     [DataField]
     public string Door = "fuel_door";

@@ -1,0 +1,23 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/blob/d4b1f9e1c756c4e0b11a88893f7c5435c1d8c9c8/icons/obj/structures/props/vehicles (PR #11875)",
+    "size": {
+        "x": 96,
+        "y": 96
+    },
+    "states": [
+        {
+            "name": "small_firetruck_red",
+            "directions": 4
+        },
+        {
+            "name": "wheels_0",
+            "directions": 4
+        },
+        {
+            "name": "wheels_1",
+            "directions": 4
+        }
+    ]
+}

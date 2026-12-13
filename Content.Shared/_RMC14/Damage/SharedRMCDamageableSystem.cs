@@ -41,6 +41,8 @@ using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.CMU14.GasMask;
+using Content.Shared.CMU14.Traits.Phobias; // CMU14
+using Content.Shared.CMU14.Vehicle.Flood; // CMU14
 using Content.Shared.CMU14.ShipWeapons; // CMU14
 using Content.Shared.CMU14.Yautja;
 using Content.Shared._RMC14.Smoke;
@@ -71,6 +73,7 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
     [Dependency] private SharedContainerSystem _con = default!;
     [Dependency] private ItemSlotsSystem _itemSlot = default!;
     [Dependency] private SharedGasMaskSystem _mask = default!;
+    [Dependency] private CMUSharedDrowningWaterSystem _cmuDrowningWater = default!; // CMU14
 
     private readonly List<(EntityUid, UserDamageOverTimeComponent)> _damagedUsers = new(); // CMU14
 
@@ -753,6 +756,16 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
 
                 if (internalsSealed && HasComp<GasMaskFilterDamageComponent>(contact))
                     continue;
+
+                // CMU14: oxygen from internals keeps you breathing under water, so it doesn't drown you, and the
+                // Can't Swim trait does its own, quicker drowning instead.
+                if (HasComp<CMUDrowningWaterComponent>(contact) &&
+                    (HasComp<CMUCantSwimComponent>(user) ||
+                     _mask.IsBreathingOxygenInternals(user) ||
+                     _cmuDrowningWater.IsBridged(contact)))
+                {
+                    continue;
+                }
 
                 //this is horrible
                 if (TryComp<ContainerManagerComponent>(user, out var uinv))

@@ -3,7 +3,10 @@ using Content.Shared._RMC14.Vehicle;
 using Content.Shared.Actions;
 using Content.Shared.CMU14.Blackfoot;
 using Content.Shared.CMU14.Vehicle.Open;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.DoAfter;
+using Content.Shared.FixedPoint;
+using Content.Shared.Interaction;
 using Content.Shared.Vehicle.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -20,13 +23,16 @@ public sealed partial class VehiclePowerSourceSharedSystem : EntitySystem
     [Dependency] private CMUVehicleEngineSwitchSystem _engineSwitch = default!;
     [Dependency] private HardpointSystem _hardpoints = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private Content.Shared.Popups.SharedPopupSystem _popup = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private Content.Shared.Vehicle.Systems.VehicleSystem _vehicleSystem = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<VehiclePowerSourceTankComponent, VehicleRefuelAttemptEvent>(RefuelFueltank);
         SubscribeLocalEvent<VehiclePowerSourceTankComponent, VehicleRefuelDoAfterEvent>(OnRefuelComplete);
+        SubscribeLocalEvent<VehiclePowerSourceTankComponent, InteractUsingEvent>(OnTankInteractUsing, before: [typeof(HardpointSlotSystem)]);
     }
 
     public void ProcessFuel(Entity<VehiclePowerSourceTankComponent> tank, float frameTime)
@@ -124,6 +130,20 @@ public sealed partial class VehiclePowerSourceSharedSystem : EntitySystem
 
         var enabled = !mode.Enabled && tank.Comp.Fuel > 0 &&
             !(TryComp(tank, out HardpointIntegrityComponent? hull) && hull.MaxIntegrity > 0 && hull.Integrity <= 0);
+
+        // A drowned or waterlogged engine won't turn over.
+        if (enabled)
+        {
+            var attempt = new Content.Shared.CMU14.Vehicle.Flood.CMUVehicleEngineStartAttemptEvent();
+            RaiseLocalEvent(tank.Owner, ref attempt);
+            if (attempt.Cancelled)
+            {
+                if (attempt.Reason is { } reason && vehicle.Operator is { } crew)
+                    _popup.PopupCursor(Loc.GetString(reason), crew, Content.Shared.Popups.PopupType.MediumCaution);
+
+                return;
+            }
+        }
         if (mode.Enabled == enabled)
             return;
 
@@ -138,6 +158,56 @@ public sealed partial class VehiclePowerSourceSharedSystem : EntitySystem
             _engineSwitch.SetSwitched((tank.Owner, sound), enabled);
 
         _vehicleSystem.RefreshCanRun((tank.Owner, vehicle));
+    }
+
+    /// <summary>A tank that runs on fuel cans is filled by using a fuel can on the vehicle, and turns fuel cells away.</summary>
+    private void OnTankInteractUsing(Entity<VehiclePowerSourceTankComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled || !ent.Comp.FuelCans)
+            return;
+
+        if (HasComp<RMCFusionCellComponent>(args.Used))
+        {
+            args.Handled = true;
+            _popup.PopupClient(Loc.GetString("cmu-vehicle-fuel-cells-unsupported"), ent, args.User);
+            return;
+        }
+
+        if (!_solutions.TryGetSolution(args.Used, ent.Comp.CanSolution, out _, out var contents))
+            return;
+
+        args.Handled = true;
+        var available = contents.GetTotalPrototypeQuantity(ent.Comp.FuelReagent).Float();
+        if (available <= 0f)
+        {
+            _popup.PopupClient(Loc.GetString("cmu-vehicle-fuel-can-empty"), ent, args.User);
+            return;
+        }
+
+        var room = ent.Comp.MaxFuel - ent.Comp.Fuel;
+        if (room < 1f)
+        {
+            _popup.PopupClient(Loc.GetString("cmu-vehicle-fuel-full"), ent, args.User);
+            return;
+        }
+
+        var amount = MathF.Min(available, room);
+        var doAfter = new DoAfterArgs(
+            EntityManager,
+            args.User,
+            TimeSpan.FromSeconds(MathF.Max(1f, amount / MathF.Max(ent.Comp.PourRate, 0.01f))),
+            new VehicleRefuelDoAfterEvent(),
+            ent.Owner,
+            ent.Owner,
+            args.Used)
+        {
+            BreakOnMove = true,
+            NeedHand = true,
+            BlockDuplicate = true,
+        };
+
+        if (_doAfter.TryStartDoAfter(doAfter))
+            _audio.PlayPredicted(new SoundPathSpecifier("/Audio/Effects/refill.ogg"), ent, args.User);
     }
 
     private void RefuelFueltank(Entity<VehiclePowerSourceTankComponent> fueltank, ref VehicleRefuelAttemptEvent args)
@@ -163,10 +233,18 @@ public sealed partial class VehiclePowerSourceSharedSystem : EntitySystem
         Entity<VehiclePowerSourceTankComponent> fueltank,
         ref VehicleRefuelDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled || args.Used is not { } cell || !HasComp<RMCFusionCellComponent>(cell))
+        if (args.Cancelled || args.Handled || args.Used is not { } cell)
+            return;
+
+        if (fueltank.Comp.FuelCans)
         {
+            args.Handled = true;
+            PourFuelCan(fueltank, cell);
             return;
         }
+
+        if (!HasComp<RMCFusionCellComponent>(cell))
+            return;
 
         args.Handled = true;
 
@@ -185,4 +263,28 @@ public sealed partial class VehiclePowerSourceSharedSystem : EntitySystem
         _audio.PlayPvs(refuel_audio, fueltank.Owner);
     }
 
+    /// <summary>Pours what the fuel can holds into the tank, as much as fits.</summary>
+    private void PourFuelCan(Entity<VehiclePowerSourceTankComponent> tank, EntityUid can)
+    {
+        if (_net.IsClient ||
+            !_solutions.TryGetSolution(can, tank.Comp.CanSolution, out var canSolution, out _))
+        {
+            return;
+        }
+
+        var room = tank.Comp.MaxFuel - tank.Comp.Fuel;
+        if (room <= 0f)
+            return;
+
+        var moved = _solutions.RemoveReagent(canSolution.Value, tank.Comp.FuelReagent.Id, FixedPoint2.New(room)).Float();
+        if (moved <= 0f)
+            return;
+
+        var before = tank.Comp.Fuel;
+        tank.Comp.Fuel = MathF.Min(tank.Comp.MaxFuel, before + moved);
+        Dirty(tank);
+        PublishLevels(tank, before, tank.Comp.Battery, force: true);
+        if (TryComp(tank, out VehicleComponent? vehicle))
+            _vehicleSystem.RefreshCanRun((tank.Owner, vehicle));
+    }
 }

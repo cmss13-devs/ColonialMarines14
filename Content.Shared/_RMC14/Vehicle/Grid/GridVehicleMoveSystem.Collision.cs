@@ -802,6 +802,10 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
 
         var selfDamageMult = HasPlowInstalled(vehicle) ? mover.WallSmashPlowDamageMultiplier : 1f;
         var hull = mover.MobCollisionHullDamage * selfDamageMult;
+        // cmu edit start: a lowered AEV plow takes the hit, so the vehicle doesn't
+        if (CMUPlowTakesImpact(vehicle))
+            hull = 0f;
+        // cmu edit end
         if (hull > 0f)
             CMUDamageCrashHull(vehicle, hull); // CMU14
     }
@@ -850,6 +854,13 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             return false;
 
         CMUScaleCrash(vehicle, mover, ref wheelDamage, ref hullDamage); // CMU14: crash damage scales with impact speed
+        // cmu edit start: a lowered AEV plow takes the hit, so the vehicle doesn't
+        if (CMUPlowTakesImpact(vehicle))
+        {
+            wheelDamage = 0f;
+            hullDamage = 0f;
+        }
+        // cmu edit end
         if (wheelDamage > 0f)
             _wheels.DamageWheels(vehicle, wheelDamage);
         if (hullDamage > 0f)
@@ -994,6 +1005,22 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             out var poweredRawDamage,
             out var poweredChassis);
 
+        // cmu edit start: AEV wall demolition is a timed push, longer for tougher walls, done with the front only
+        if (CMUWallNeedsFront(vehicle, target, plowImpact, applyEffects))
+            return HeavySmashResult.NotSmashable;
+
+        var cmuWallTick = CMUGetTimedWallTick(vehicle, mover, target, applyEffects);
+        // The AEV pushes a wall over with its front whether or not a plow is fitted and lowered (a working, lowered
+        // blade only makes it quicker), and works every wall the front touches at once rather than one at a time.
+        if (cmuWallTick >= 0f)
+        {
+            poweredDemolition = true;
+            poweredRawDamage = cmuWallTick;
+            if (applyEffects)
+                mover.IsPoweredDemolishing = true;
+        }
+        // cmu edit end
+
         if (_tag.HasTag(target, SmashIgnoreTag) || !HasComp<DamageableComponent>(target))
         {
             if (poweredDemolition)
@@ -1023,6 +1050,10 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         var impactSpeed = MathF.Abs(mover.CurrentSpeed);
         var structureDamageMultiplier = GetStructureDamageMultiplier(vehicle, mover, plowImpact);
         var impactRawDamage = impactSpeed * impactSpeed * structureDamageMultiplier;
+        // cmu edit start: ramming a wall is no faster than the timed push
+        if (cmuWallTick >= 0f)
+            impactRawDamage = MathF.Min(impactRawDamage, cmuWallTick);
+        // cmu edit end
         var availableRawDamage = MathF.Max(impactRawDamage, poweredRawDamage);
         var availableEquivalentSpeed = structureDamageMultiplier > 0f
             ? MathF.Sqrt(availableRawDamage / structureDamageMultiplier)
@@ -1305,6 +1336,10 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
     {
         plow = null;
         plowUid = default;
+        // cmu edit start: a raised AEV blade does no plow work
+        if (CMUIsBladeRaised(vehicle))
+            return false;
+        // cmu edit end
         if (!TryComp(vehicle, out ItemSlotsComponent? itemSlots))
             return false;
 
