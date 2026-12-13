@@ -95,6 +95,8 @@ namespace Content.Server.CMU14.Round
         }
 
         public GamePresetPrototype? SelectedPreset => _state.SelectedPreset;
+        internal int? VehiclePopulation => _state.VehiclePopulation;
+        internal void LockVehiclePopulation(int connectedPlayers) => _state.LockVehiclePopulation(connectedPlayers);
 
         private RMCPlanetMapPrototypeComponent? _selectedPlanet
         {
@@ -591,13 +593,16 @@ namespace Content.Server.CMU14.Round
             return true;
         }
 
+        internal int? GetLockedSurvivorSlots(ThirdPartyPrototype party)
+            => _state.LockedSurvivorSlots.TryGetValue(party.ID, out var slots) ? slots : null;
+
         private bool TryCalculateThirdPartyBodyCount(ThirdPartyPrototype party, int playerCount, out int bodyCount)
         {
             bodyCount = 0;
             if (!_prototypeManager.TryIndex(party.PartySpawn, out PartySpawnPrototype? spawn))
                 return false;
 
-            bodyCount = ThreatVoteSelection.CalculateBodyCount(spawn, playerCount).Total;
+            bodyCount = GetLockedSurvivorSlots(party) ?? ThreatVoteSelection.CalculateBodyCount(spawn, playerCount).Total;
             return true;
         }
 
@@ -747,7 +752,7 @@ namespace Content.Server.CMU14.Round
         public bool TryLockDistressSignalThirdParties(out int survivorCount, bool revalidate = false)
         {
             survivorCount = _state.DistressSignalSurvivorCount;
-            if (_state.DistressSignalThirdPartiesLocked && !revalidate)
+            if (_state.DistressSignalThirdPartiesLocked && (!revalidate || _state.LockedSurvivorSlots.Count > 0))
                 return true;
 
             if (_selectedPreset?.ID.Equals(DistressSignalPresetId, StringComparison.OrdinalIgnoreCase) != true ||
@@ -810,9 +815,8 @@ namespace Content.Server.CMU14.Round
             var bodyCounts = new Dictionary<ThirdPartyPrototype, int>();
             foreach (var party in candidates)
             {
-                bodyCounts[party] = TryCalculateThirdPartyBodyCount(party, playerCount, out var count)
-                    ? count
-                    : 0;
+                TryCalculateThirdPartyBodyCount(party, playerCount, out var count);
+                bodyCounts[party] = party.SurvivorReplacementGroup == null ? count : Math.Min(count, bodyBudget);
             }
 
             var survivorCandidates = candidates.Where(party => party.RoundStart && party.AnnounceAsSurvivors).ToList();
@@ -850,10 +854,18 @@ namespace Content.Server.CMU14.Round
             RollRareThirdPartyArrivals(candidates, selected);
 
             SetSelectedThirdPartiesInSpawnOrder(selected);
+            // Lock zero as well: a later ready-up must not turn an announced empty roster into a deployment.
+            foreach (var id in _selectedPlanet.ThirdParties)
+            {
+                if (_prototypeManager.TryIndex(id, out var party) && party.SurvivorReplacementGroup != null)
+                    _state.LockedSurvivorSlots[party.ID] = selected.Contains(party) ? bodyCounts[party] : 0;
+            }
+
             survivorCount = CalculateAnnouncedSurvivorCount(selected, party => bodyCounts[party]);
             _state.DistressSignalSurvivorCount = survivorCount;
             _state.DistressSignalThirdPartiesLocked = true;
             _state.DistressSignalThirdPartyFillCompleted = false;
+            LockVehiclePopulation(_playerManager.PlayerCount);
 
             _sawmill.Info(
                 $"[AuRoundSystem] Locked Distress Signal third parties before round start: selected={
