@@ -56,6 +56,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private const string DespoilerRoleId = "RMCXenoDespoiler";
     private const string CarrierRoleId = "CMXenoCarrier";
     private const string HedgehogRavagerPrototypeId = "RMCXenoRavagerHedgehog";
+    private const string ValkyriePraetorianPrototypeId = "RMCXenoPraetorianValkyrie";
 
     private static readonly SoundSpecifier WeedRippleCastSound = new SoundCollectionSpecifier("RMCResinBuild");
     private static readonly SoundSpecifier WeedRippleImpactSound = new SoundPathSpecifier("/Audio/CMU14/Xeno/alien_weed_ripple.ogg");
@@ -987,8 +988,11 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 
     private void OnAegisGetArmor(Entity<CMUQueenBroodAegisAuraComponent> ent, ref CMGetArmorEvent args)
     {
-        // CMU14 balance: Crushers (and strains) and Hedgehog Ravagers do not receive the Brood Aegis Warding armor bonus.
-        if (ent.Comp.Pheromones != XenoPheromones.Warding || IsCrusher(ent.Owner) || IsHedgehogRavager(ent.Owner))
+        // CMU14 balance: Crushers (and strains), Hedgehog Ravagers, and Valkyrie Praetorians do not receive the Brood Aegis Warding armor bonus.
+        if (ent.Comp.Pheromones != XenoPheromones.Warding ||
+            IsCrusher(ent.Owner) ||
+            IsHedgehogRavager(ent.Owner) ||
+            IsValkyriePraetorian(ent.Owner))
             return;
 
         // CMU14 balance: Defenders (and strains) and Despoilers receive a flat +5 Brood Aegis Warding armor bonus on normal or hive weeds.
@@ -1036,6 +1040,11 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private bool IsHedgehogRavager(EntityUid uid)
     {
         return Prototype(uid)?.ID == HedgehogRavagerPrototypeId;
+    }
+
+    private bool IsValkyriePraetorian(EntityUid uid)
+    {
+        return Prototype(uid)?.ID == ValkyriePraetorianPrototypeId;
     }
 
     private bool IsCarrier(EntityUid uid)
