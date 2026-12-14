@@ -19,6 +19,7 @@ using Content.Shared._RMC14.Xenonids.Pheromones;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Buckle.Components;
+using Content.Shared.CMU14.Yautja;
 using Content.Shared.Coordinates;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
@@ -315,12 +316,16 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
                         continue;
 
                     var targetHiveWeeds = HasComp<HiveWeedsComponent>(boundWeed);
+                    var isYautja = HasComp<YautjaComponent>(target);
 
                     var immunity = EnsureComp<CMUQueenWeedRippleImmunityComponent>(target);
                     immunity.ExpiresAt = _timing.CurTime + WeedRippleImmunityDuration;
                     Dirty(target, immunity);
 
-                    _stun.TryKnockdown(target, targetHiveWeeds ? WeedRippleHiveKnockdownDuration : WeedRippleKnockdownDuration, true);
+                    // CMU14 balance: Yautja are slowed and dazed by Weed Ripple, but are immune to its knockdown and push.
+                    if (!isYautja)
+                        _stun.TryKnockdown(target, targetHiveWeeds ? WeedRippleHiveKnockdownDuration : WeedRippleKnockdownDuration, true);
+
                     _dazed.TryDaze(target, targetHiveWeeds ? WeedRippleHiveDazeDuration : WeedRippleDazeDuration, refresh: true, stutter: true);
 
                     var slow = EnsureComp<CMUQueenRippleSlowComponent>(target);
@@ -332,7 +337,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 
                     var targetXform = Transform(target);
                     var isBuckled = TryComp<BuckleComponent>(target, out var buckle) && buckle.Buckled;
-                    if (!targetXform.Anchored && !isBuckled)
+                    if (!isYautja && !targetXform.Anchored && !isBuckled)
                     {
                         var targetPos = targetMap.Position;
                         var pushOrigin = origin;

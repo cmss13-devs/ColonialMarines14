@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Pulling;
+using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Tackle;
 using Content.Shared._RMC14.Xenonids.Egg;
 using Content.Shared._RMC14.Xenonids.Hive;
@@ -11,6 +12,8 @@ using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared.CMU14.Xenonids.Queen;
 using Content.Shared.Inventory;
 using Content.Shared.Standing;
+using Content.Shared.Stunnable;
+using NewStatusEffectsSystem = Content.Shared.StatusEffectNew.StatusEffectsSystem;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -60,7 +63,9 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
         var map = await Pair.CreateTestMap();
         EntityUid clearedMarine = default;
         EntityUid survivingMarine = default;
+        EntityUid yautja = default;
         EntityUid clearedWeed = default;
+        Vector2 yautjaStartPos = default;
 
         await Server.WaitAssertion(() =>
         {
@@ -69,14 +74,18 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             var center = map.GridCoords;
             var clearedTile = center.Offset(new Vector2(1, 0));
             var survivingTile = center.Offset(new Vector2(-1, 0));
+            var yautjaTile = center.Offset(new Vector2(0, -1));
 
             var (hive, queen) = SpawnOvipositorQueen(center.Offset(new Vector2(0, 4)));
             SpawnWeeds(hive, center);
             clearedWeed = SpawnWeeds(hive, clearedTile);
             SpawnWeeds(hive, survivingTile);
+            SpawnWeeds(hive, yautjaTile);
 
             clearedMarine = SSpawnAtPosition("CMMobHuman", clearedTile);
             survivingMarine = SSpawnAtPosition("CMMobHuman", survivingTile);
+            yautja = SSpawnAtPosition("CMUMobYautja", yautjaTile);
+            yautjaStartPos = SEntMan.System<SharedTransformSystem>().GetMapCoordinates(yautja).Position;
 
             var ev = new CMUQueenWeedRippleActionEvent
             {
@@ -88,7 +97,7 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
 
             var query = SEntMan.EntityQueryEnumerator<CMUQueenWeedRippleTelegraphComponent>();
             Assert.That(query.MoveNext(out _, out var comp), Is.True);
-            Assert.That(comp.AffectedTiles.Count, Is.EqualTo(3));
+            Assert.That(comp.AffectedTiles.Count, Is.EqualTo(4));
 
             // Clear the weed tile under clearedMarine during the telegraph window.
             SEntMan.DeleteEntity(clearedWeed);
@@ -99,6 +108,10 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
+            var statusEffects = SEntMan.System<NewStatusEffectsSystem>();
+            var standing = SEntMan.System<StandingStateSystem>();
+            var xforms = SEntMan.System<SharedTransformSystem>();
+
             Assert.That(SEntMan.HasComponent<CMUQueenWeedRippleImmunityComponent>(clearedMarine), Is.False,
                 "Clearing the weed tile during telegraph must spare marines standing on that tile.");
             Assert.That(SEntMan.HasComponent<CMUQueenRippleSlowComponent>(clearedMarine), Is.False);
@@ -106,6 +119,20 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             Assert.That(SEntMan.HasComponent<CMUQueenWeedRippleImmunityComponent>(survivingMarine), Is.True,
                 "Marines on surviving weed tiles must still be hit by Weed Ripple.");
             Assert.That(SEntMan.HasComponent<CMUQueenRippleSlowComponent>(survivingMarine), Is.True);
+            Assert.That(statusEffects.HasStatusEffect(survivingMarine, RMCDazedSystem.StatusEffectDazed), Is.True);
+
+            Assert.That(SEntMan.HasComponent<CMUQueenWeedRippleImmunityComponent>(yautja), Is.True,
+                "Yautja on surviving weed tiles must receive Weed Ripple immunity after being hit.");
+            Assert.That(SEntMan.HasComponent<CMUQueenRippleSlowComponent>(yautja), Is.True,
+                "Weed Ripple must still slow Yautja.");
+            Assert.That(statusEffects.HasStatusEffect(yautja, RMCDazedSystem.StatusEffectDazed), Is.True,
+                "Weed Ripple must still daze Yautja.");
+            Assert.That(SEntMan.HasComponent<KnockedDownComponent>(yautja), Is.False,
+                "Weed Ripple must not knock down Yautja.");
+            Assert.That(standing.IsDown(yautja), Is.False,
+                "Yautja must remain standing when hit by Weed Ripple.");
+            Assert.That((xforms.GetMapCoordinates(yautja).Position - yautjaStartPos).Length(), Is.LessThan(0.1f),
+                "Weed Ripple must not knock back Yautja.");
         });
     }
 
