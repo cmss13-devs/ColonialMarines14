@@ -225,9 +225,11 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
         EntityUid node = default;
         EntityUid drone = default;
         EntityUid crusher = default;
+        EntityUid hedgehog = default;
         EntityUid carrier = default;
         var droneArmorWithAegis = 0;
         var crusherArmorWithAegis = 0;
+        var hedgehogArmorWithAegis = 0;
 
         await Server.WaitAssertion(() =>
         {
@@ -247,9 +249,11 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
 
             drone = SSpawnAtPosition("CMXenoDrone", center.Offset(new Vector2(1, 0)));
             crusher = SSpawnAtPosition("RMCXenoCrusher", center.Offset(new Vector2(-1, 0)));
+            hedgehog = SSpawnAtPosition("RMCXenoRavagerHedgehog", center.Offset(new Vector2(2, 0)));
             carrier = SSpawnAtPosition("CMXenoCarrier", center.Offset(new Vector2(0, 1)));
             hives.SetHive(drone, hive);
             hives.SetHive(crusher, hive);
+            hives.SetHive(hedgehog, hive);
             hives.SetHive(carrier, hive);
 
             // 1. Warding: Drone gets armor bonus, Crusher is exempt.
@@ -270,9 +274,12 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             SEntMan.EventBus.RaiseLocalEvent(drone, ref droneArmor);
             var crusherArmor = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(crusher, ref crusherArmor);
+            var hedgehogArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(hedgehog, ref hedgehogArmor);
 
             droneArmorWithAegis = droneArmor.XenoArmor;
             crusherArmorWithAegis = crusherArmor.XenoArmor;
+            hedgehogArmorWithAegis = hedgehogArmor.XenoArmor;
 
             // 2. Frenzy: Drone gets max tackle reduced by 1, Carrier is exempt.
             SEntMan.GetComponent<XenoActivePheromonesComponent>(queen).Pheromones = XenoPheromones.Frenzy;
@@ -308,11 +315,15 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             SEntMan.EventBus.RaiseLocalEvent(drone, ref droneArmorWithoutAegis);
             var crusherArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(crusher, ref crusherArmorWithoutAegis);
+            var hedgehogArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(hedgehog, ref hedgehogArmorWithoutAegis);
 
             Assert.That(droneArmorWithAegis, Is.GreaterThan(droneArmorWithoutAegis.XenoArmor),
                 "Brood Aegis Warding must grant bonus armor to eligible xenos.");
             Assert.That(crusherArmorWithAegis, Is.EqualTo(crusherArmorWithoutAegis.XenoArmor),
                 "Crushers must be exempt from Brood Aegis Warding armor bonus.");
+            Assert.That(hedgehogArmorWithAegis, Is.EqualTo(hedgehogArmorWithoutAegis.XenoArmor),
+                "Hedgehog Ravagers must be exempt from Brood Aegis Warding armor bonus.");
         });
     }
 }

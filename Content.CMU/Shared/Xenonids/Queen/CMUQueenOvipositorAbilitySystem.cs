@@ -53,6 +53,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 {
     private const string CrusherRoleId = "CMXenoCrusher";
     private const string CarrierRoleId = "CMXenoCarrier";
+    private const string HedgehogRavagerPrototypeId = "RMCXenoRavagerHedgehog";
 
     private static readonly SoundSpecifier WeedRippleCastSound = new SoundCollectionSpecifier("RMCResinBuild");
     private static readonly SoundSpecifier WeedRippleImpactSound = new SoundPathSpecifier("/Audio/CMU14/Xeno/alien_weed_ripple.ogg");
@@ -983,8 +984,8 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 
     private void OnAegisGetArmor(Entity<CMUQueenBroodAegisAuraComponent> ent, ref CMGetArmorEvent args)
     {
-        // CMU14 balance: Crushers and Crusher strains do not receive the Brood Aegis Warding armor bonus.
-        if (ent.Comp.Pheromones != XenoPheromones.Warding || IsCrusher(ent.Owner))
+        // CMU14 balance: Crushers (and strains) and Hedgehog Ravagers do not receive the Brood Aegis Warding armor bonus.
+        if (ent.Comp.Pheromones != XenoPheromones.Warding || IsCrusher(ent.Owner) || IsHedgehogRavager(ent.Owner))
             return;
 
         args.XenoArmor += ent.Comp.IsHiveWeeds ? AegisWardingHiveArmorBonus : AegisWardingArmorBonus;
@@ -1010,6 +1011,11 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private bool IsCrusher(EntityUid uid)
     {
         return TryComp<XenoComponent>(uid, out var xeno) && xeno.Role == CrusherRoleId;
+    }
+
+    private bool IsHedgehogRavager(EntityUid uid)
+    {
+        return Prototype(uid)?.ID == HedgehogRavagerPrototypeId;
     }
 
     private bool IsCarrier(EntityUid uid)
