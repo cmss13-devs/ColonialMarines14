@@ -30,10 +30,11 @@ public sealed class CMUGovforVehicleFuelTest : GameTest
                 var computer = SComp<RequisitionsComputerComponent>(govfor);
                 var orders = computer.Categories.SelectMany(category => category.Entries);
                 Assert.That(orders.Single(entry => entry.Crate.Id == "AU14CrateBoxFusionCells").Cost, Is.EqualTo(400));
-                Assert.That(orders.Single(entry => entry.Crate.Id == "RMCFuelCan").Cost, Is.EqualTo(150));
+                Assert.That(orders.Single(entry => entry.Crate.Id == "RMCFuelCan").Cost, Is.EqualTo(100));
                 Assert.That(orders.Single(entry => entry.Crate.Id == "WeldingFuelTankFull").Cost, Is.EqualTo(2500));
+                // every ground vehicle runs on fuel cans, so OPFOR sells them too
                 Assert.That(SComp<RequisitionsComputerComponent>(opfor).Categories
-                    .SelectMany(category => category.Entries).Any(entry => entry.Crate.Id == "RMCFuelCan"), Is.False);
+                    .SelectMany(category => category.Entries).Single(entry => entry.Crate.Id == "RMCFuelCan").Cost, Is.EqualTo(100));
             }
 
             CheckFuel();

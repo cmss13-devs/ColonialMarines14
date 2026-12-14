@@ -11,6 +11,10 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
 
+// cmu edit start
+using Content.IntegrationTests.CMU14;
+// cmu edit end
+
 namespace Content.IntegrationTests._CMU14.Round.Antags;
 
 /// <summary>
@@ -40,6 +44,9 @@ public sealed class EWJoeMeldingDebtTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var map = await pair.CreateTestMap();
+        // cmu edit start: Working Joes only meld in Colony Fall
+        await CMUTestPreset.Set(pair, "ColonyFall");
+        // cmu edit end
         var entities = server.EntMan;
         var player = pair.Player!;
 
@@ -99,6 +106,9 @@ public sealed class EWJoeMeldingDebtTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var map = await pair.CreateTestMap();
+        // cmu edit start: Working Joes only meld in Colony Fall
+        await CMUTestPreset.Set(pair, "ColonyFall");
+        // cmu edit end
         var entities = server.EntMan;
         var timing = server.ResolveDependency<IGameTiming>();
         var player = pair.Player!;
@@ -179,6 +189,9 @@ public sealed class EWJoeMeldingDebtTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var map = await pair.CreateTestMap();
+        // cmu edit start: Working Joes only meld in Colony Fall
+        await CMUTestPreset.Set(pair, "ColonyFall");
+        // cmu edit end
         var entities = server.EntMan;
 
         EntityUid joe = default, doomed = default;
@@ -248,6 +261,9 @@ public sealed class EWJoeMeldingDebtTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var map = await pair.CreateTestMap();
+        // cmu edit start: Working Joes only meld in Colony Fall
+        await CMUTestPreset.Set(pair, "ColonyFall");
+        // cmu edit end
         var entities = server.EntMan;
 
         EntityUid joe = default;

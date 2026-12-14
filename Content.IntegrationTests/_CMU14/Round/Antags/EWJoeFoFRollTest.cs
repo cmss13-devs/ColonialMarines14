@@ -61,14 +61,19 @@ public sealed class EWJoeFoFRollTest
             Assert.That(protos.Index<GamePresetPrototype>(FoFPreset).Rules, Does.Contain(new EntProtoId(FoFRoller)));
             Assert.That(protos.Index<EntityPrototype>(FoFRoller).TryGetComponent(out DistressAntagsRuleComponent? roller, entities.ComponentFactory));
             Assert.That(roller!.Rules, Is.Not.Null);
-            Assert.That(roller.Rules!.ContainsKey(FoFRule), "Force on Force rolls its own ghost-role Joe");
+            // cmu edit start: Early Warning Joes are only rolled in Colony Fall now
+            Assert.That(roller.Rules!.ContainsKey(FoFRule), Is.False, "Force on Force no longer rolls a ghost-role Joe");
+            // cmu edit end
 
-            // Each mode rolls the Joe naturally, and antag demand never raises the Colony Fall chance.
+            // cmu edit start: only Colony Fall rolls the Joe naturally, and antag demand never raises its chance.
+            // cmu edit end
             Assert.Multiple(() =>
             {
                 Assert.That(ColonyAntagsRuleSystem.AntagRulePrototypes.ContainsKey(EWJoeRuleSystem.AntagId));
                 Assert.That(ColonyAntagsRuleSystem.DemandExemptRules, Does.Contain(EWJoeRuleSystem.AntagId));
-                Assert.That(DistressAntagsRuleSystem.AntagRulePrototypes.ContainsKey(EWJoeRuleSystem.DistressAntagId));
+                // cmu edit start
+                Assert.That(DistressAntagsRuleSystem.AntagRulePrototypes.ContainsKey(EWJoeRuleSystem.DistressAntagId), Is.False);
+                // cmu edit end
             });
 
             // the rolled rule is the planet ghost-role Joe on the Distress host specifier, so the rule system's gates match it
@@ -104,6 +109,9 @@ public sealed class EWJoeFoFRollTest
 
             // a table entry that always wins adds the FoF rule
             cfg.SetCVar(CCVars.CMUEWJoeEnabled, true);
+            // cmu edit start: outside Colony Fall only an admin can start it, as the admin verb does
+            using var admin = entities.System<EWJoeRuleSystem>().AdminOverride();
+            // cmu edit end
             var ticker = entities.System<GameTicker>();
             List<EntityUid> FoFRules() => ticker.GetAddedGameRules()
                 .Where(uid => entities.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == FoFRule)

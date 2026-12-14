@@ -23,6 +23,10 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
+// cmu edit start
+using Content.IntegrationTests.CMU14;
+// cmu edit end
+
 namespace Content.IntegrationTests.CMU14.Medical.Anatomy;
 
 [TestFixture]
@@ -43,6 +47,9 @@ public sealed class CardiacSynthRoleResourceTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
+        // cmu edit start: Working Joes only take cultist keys in Colony Fall
+        var preset = await CMUTestPreset.Set(pair, "ColonyFall");
+        // cmu edit end
         var entities = pair.Server.EntMan;
         EntityUid patient = default, user = default, mind = default, first = default, second = default, reset = default;
         string[] transmit = [], receive = [];
@@ -101,6 +108,9 @@ public sealed class CardiacSynthRoleResourceTest
         finally
         {
             await pair.Server.WaitPost(() => Delete(entities, patient, user, first, second, reset, mind));
+            // cmu edit start
+            await CMUTestPreset.Restore(pair, preset);
+            // cmu edit end
         }
         await pair.CleanReturnAsync();
     }
