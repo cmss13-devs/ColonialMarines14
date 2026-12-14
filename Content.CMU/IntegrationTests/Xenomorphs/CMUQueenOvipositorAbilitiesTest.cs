@@ -231,6 +231,7 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
         EntityUid crusher = default;
         EntityUid hedgehog = default;
         EntityUid valkyrie = default;
+        EntityUid auraQueen = default;
         EntityUid carrier = default;
         var droneArmorWithAegis = 0;
         var droneArmorWithHiveAegis = 0;
@@ -241,6 +242,7 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
         var crusherArmorWithAegis = 0;
         var hedgehogArmorWithAegis = 0;
         var valkyrieArmorWithAegis = 0;
+        var queenArmorWithAegis = 0;
 
         await Server.WaitAssertion(() =>
         {
@@ -265,6 +267,7 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             crusher = SSpawnAtPosition("RMCXenoCrusher", center.Offset(new Vector2(-1, 0)));
             hedgehog = SSpawnAtPosition("RMCXenoRavagerHedgehog", center.Offset(new Vector2(2, 0)));
             valkyrie = SSpawnAtPosition("RMCXenoPraetorianValkyrie", center.Offset(new Vector2(0, 2)));
+            auraQueen = SSpawnAtPosition("CMXenoQueen", center.Offset(new Vector2(0, -2)));
             carrier = SSpawnAtPosition("CMXenoCarrier", center.Offset(new Vector2(0, 1)));
             hives.SetHive(drone, hive);
             hives.SetHive(defender, hive);
@@ -272,6 +275,7 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             hives.SetHive(crusher, hive);
             hives.SetHive(hedgehog, hive);
             hives.SetHive(valkyrie, hive);
+            hives.SetHive(auraQueen, hive);
             hives.SetHive(carrier, hive);
 
             // 1. Warding: Drone gets armor bonus, Crusher is exempt.
@@ -300,6 +304,8 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             SEntMan.EventBus.RaiseLocalEvent(hedgehog, ref hedgehogArmor);
             var valkyrieArmor = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(valkyrie, ref valkyrieArmor);
+            var queenArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(auraQueen, ref queenArmor);
 
             droneArmorWithAegis = droneArmor.XenoArmor;
             defenderArmorWithAegis = defenderArmor.XenoArmor;
@@ -307,6 +313,7 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             crusherArmorWithAegis = crusherArmor.XenoArmor;
             hedgehogArmorWithAegis = hedgehogArmor.XenoArmor;
             valkyrieArmorWithAegis = valkyrieArmor.XenoArmor;
+            queenArmorWithAegis = queenArmor.XenoArmor;
 
             // Upgrade weeds under the Brood Aegis to hive weeds and re-check capped armor.
             SEntMan.DeleteEntity(centerWeeds);
@@ -370,6 +377,8 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             SEntMan.EventBus.RaiseLocalEvent(hedgehog, ref hedgehogArmorWithoutAegis);
             var valkyrieArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(valkyrie, ref valkyrieArmorWithoutAegis);
+            var queenArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(auraQueen, ref queenArmorWithoutAegis);
 
             Assert.That(droneArmorWithAegis, Is.EqualTo(droneArmorWithoutAegis.XenoArmor + 10),
                 "Brood Aegis Warding on normal weeds must grant +10 armor to eligible xenos.");
@@ -389,6 +398,8 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
                 "Hedgehog Ravagers must be exempt from Brood Aegis Warding armor bonus.");
             Assert.That(valkyrieArmorWithAegis, Is.EqualTo(valkyrieArmorWithoutAegis.XenoArmor),
                 "Valkyrie Praetorians must be exempt from Brood Aegis Warding armor bonus.");
+            Assert.That(queenArmorWithAegis, Is.EqualTo(queenArmorWithoutAegis.XenoArmor),
+                "Queens must be exempt from Brood Aegis Warding armor bonus.");
         });
     }
 }

@@ -54,6 +54,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private const string CrusherRoleId = "CMXenoCrusher";
     private const string DefenderRoleId = "CMXenoDefender";
     private const string DespoilerRoleId = "RMCXenoDespoiler";
+    private const string QueenRoleId = "CMXenoQueen";
     private const string CarrierRoleId = "CMXenoCarrier";
     private const string HedgehogRavagerPrototypeId = "RMCXenoRavagerHedgehog";
     private const string ValkyriePraetorianPrototypeId = "RMCXenoPraetorianValkyrie";
@@ -988,9 +989,10 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 
     private void OnAegisGetArmor(Entity<CMUQueenBroodAegisAuraComponent> ent, ref CMGetArmorEvent args)
     {
-        // CMU14 balance: Crushers (and strains), Hedgehog Ravagers, and Valkyrie Praetorians do not receive the Brood Aegis Warding armor bonus.
+        // CMU14 balance: Crushers (and strains), Queens, Hedgehog Ravagers, and Valkyrie Praetorians do not receive the Brood Aegis Warding armor bonus.
         if (ent.Comp.Pheromones != XenoPheromones.Warding ||
             IsCrusher(ent.Owner) ||
+            IsQueen(ent.Owner) ||
             IsHedgehogRavager(ent.Owner) ||
             IsValkyriePraetorian(ent.Owner))
             return;
@@ -1035,6 +1037,11 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private bool IsDespoiler(EntityUid uid)
     {
         return TryComp<XenoComponent>(uid, out var xeno) && xeno.Role == DespoilerRoleId;
+    }
+
+    private bool IsQueen(EntityUid uid)
+    {
+        return TryComp<XenoComponent>(uid, out var xeno) && xeno.Role == QueenRoleId;
     }
 
     private bool IsHedgehogRavager(EntityUid uid)
