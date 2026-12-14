@@ -52,6 +52,7 @@ namespace Content.Shared.CMU14.Xenonids.Queen;
 public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 {
     private const string CrusherRoleId = "CMXenoCrusher";
+    private const string DefenderRoleId = "CMXenoDefender";
     private const string CarrierRoleId = "CMXenoCarrier";
     private const string HedgehogRavagerPrototypeId = "RMCXenoRavagerHedgehog";
 
@@ -86,6 +87,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private const int AegisPlasmaCost = 350;
     private const int AegisWardingArmorBonus = 10;
     private const int AegisWardingHiveArmorBonus = 15;
+    private const int AegisWardingCappedArmorBonus = 5;
     private const int AegisWardingExtinguishStacksPerSecond = 2;
     private const float AegisFrenzyDamageMultiplier = 1.2f;
     private const float AegisFrenzyHiveDamageMultiplier = 1.3f;
@@ -988,6 +990,13 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         if (ent.Comp.Pheromones != XenoPheromones.Warding || IsCrusher(ent.Owner) || IsHedgehogRavager(ent.Owner))
             return;
 
+        // CMU14 balance: Defenders (and strains) receive a flat +5 Brood Aegis Warding armor bonus on normal or hive weeds.
+        if (IsDefender(ent.Owner))
+        {
+            args.XenoArmor += AegisWardingCappedArmorBonus;
+            return;
+        }
+
         args.XenoArmor += ent.Comp.IsHiveWeeds ? AegisWardingHiveArmorBonus : AegisWardingArmorBonus;
     }
 
@@ -1011,6 +1020,11 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private bool IsCrusher(EntityUid uid)
     {
         return TryComp<XenoComponent>(uid, out var xeno) && xeno.Role == CrusherRoleId;
+    }
+
+    private bool IsDefender(EntityUid uid)
+    {
+        return TryComp<XenoComponent>(uid, out var xeno) && xeno.Role == DefenderRoleId;
     }
 
     private bool IsHedgehogRavager(EntityUid uid)

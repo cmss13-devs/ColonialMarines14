@@ -221,13 +221,19 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
     public async Task BroodAegisMirrorsPheromonesAndEnforcesCasteExemptions()
     {
         var map = await Pair.CreateTestMap();
+        EntityUid hive = default;
         EntityUid queen = default;
         EntityUid node = default;
+        EntityUid centerWeeds = default;
         EntityUid drone = default;
+        EntityUid defender = default;
         EntityUid crusher = default;
         EntityUid hedgehog = default;
         EntityUid carrier = default;
         var droneArmorWithAegis = 0;
+        var droneArmorWithHiveAegis = 0;
+        var defenderArmorWithAegis = 0;
+        var defenderArmorWithHiveAegis = 0;
         var crusherArmorWithAegis = 0;
         var hedgehogArmorWithAegis = 0;
 
@@ -238,9 +244,10 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(0, 20), map.Tile.Tile);
 
             var center = map.GridCoords;
-            var (hive, q) = SpawnOvipositorQueen(center.Offset(new Vector2(0, 20)));
+            var (h, q) = SpawnOvipositorQueen(center.Offset(new Vector2(0, 20)));
+            hive = h;
             queen = q;
-            SpawnWeeds(hive, center);
+            centerWeeds = SpawnWeeds(hive, center);
 
             var hives = SEntMan.System<SharedXenoHiveSystem>();
             node = SSpawnAtPosition("CMUQueenBroodAegis", center);
@@ -248,10 +255,12 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             SEntMan.GetComponent<CMUQueenBroodAegisComponent>(node).Queen = queen;
 
             drone = SSpawnAtPosition("CMXenoDrone", center.Offset(new Vector2(1, 0)));
+            defender = SSpawnAtPosition("CMXenoDefender", center.Offset(new Vector2(0, -1)));
             crusher = SSpawnAtPosition("RMCXenoCrusher", center.Offset(new Vector2(-1, 0)));
             hedgehog = SSpawnAtPosition("RMCXenoRavagerHedgehog", center.Offset(new Vector2(2, 0)));
             carrier = SSpawnAtPosition("CMXenoCarrier", center.Offset(new Vector2(0, 1)));
             hives.SetHive(drone, hive);
+            hives.SetHive(defender, hive);
             hives.SetHive(crusher, hive);
             hives.SetHive(hedgehog, hive);
             hives.SetHive(carrier, hive);
@@ -272,14 +281,34 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
 
             var droneArmor = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(drone, ref droneArmor);
+            var defenderArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(defender, ref defenderArmor);
             var crusherArmor = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(crusher, ref crusherArmor);
             var hedgehogArmor = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(hedgehog, ref hedgehogArmor);
 
             droneArmorWithAegis = droneArmor.XenoArmor;
+            defenderArmorWithAegis = defenderArmor.XenoArmor;
             crusherArmorWithAegis = crusherArmor.XenoArmor;
             hedgehogArmorWithAegis = hedgehogArmor.XenoArmor;
+
+            // Upgrade weeds under the Brood Aegis to hive weeds and re-check capped armor.
+            SEntMan.DeleteEntity(centerWeeds);
+            SpawnWeeds(hive, map.GridCoords, "XenoHiveWeeds");
+        });
+
+        await Server.WaitRunTicks(35);
+
+        await Server.WaitAssertion(() =>
+        {
+            var droneHiveArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(drone, ref droneHiveArmor);
+            var defenderHiveArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(defender, ref defenderHiveArmor);
+
+            droneArmorWithHiveAegis = droneHiveArmor.XenoArmor;
+            defenderArmorWithHiveAegis = defenderHiveArmor.XenoArmor;
 
             // 2. Frenzy: Drone gets max tackle reduced by 1, Carrier is exempt.
             SEntMan.GetComponent<XenoActivePheromonesComponent>(queen).Pheromones = XenoPheromones.Frenzy;
@@ -313,13 +342,21 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
 
             var droneArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(drone, ref droneArmorWithoutAegis);
+            var defenderArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(defender, ref defenderArmorWithoutAegis);
             var crusherArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(crusher, ref crusherArmorWithoutAegis);
             var hedgehogArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(hedgehog, ref hedgehogArmorWithoutAegis);
 
-            Assert.That(droneArmorWithAegis, Is.GreaterThan(droneArmorWithoutAegis.XenoArmor),
-                "Brood Aegis Warding must grant bonus armor to eligible xenos.");
+            Assert.That(droneArmorWithAegis, Is.EqualTo(droneArmorWithoutAegis.XenoArmor + 10),
+                "Brood Aegis Warding on normal weeds must grant +10 armor to eligible xenos.");
+            Assert.That(droneArmorWithHiveAegis, Is.EqualTo(droneArmorWithoutAegis.XenoArmor + 15),
+                "Brood Aegis Warding on hive weeds must grant +15 armor to eligible xenos.");
+            Assert.That(defenderArmorWithAegis, Is.EqualTo(defenderArmorWithoutAegis.XenoArmor + 5),
+                "Defenders must receive a flat +5 Brood Aegis Warding armor bonus on normal weeds.");
+            Assert.That(defenderArmorWithHiveAegis, Is.EqualTo(defenderArmorWithoutAegis.XenoArmor + 5),
+                "Defenders must remain capped at +5 Brood Aegis Warding armor bonus on hive weeds.");
             Assert.That(crusherArmorWithAegis, Is.EqualTo(crusherArmorWithoutAegis.XenoArmor),
                 "Crushers must be exempt from Brood Aegis Warding armor bonus.");
             Assert.That(hedgehogArmorWithAegis, Is.EqualTo(hedgehogArmorWithoutAegis.XenoArmor),
