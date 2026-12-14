@@ -53,6 +53,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 {
     private const string CrusherRoleId = "CMXenoCrusher";
     private const string DefenderRoleId = "CMXenoDefender";
+    private const string DespoilerRoleId = "RMCXenoDespoiler";
     private const string CarrierRoleId = "CMXenoCarrier";
     private const string HedgehogRavagerPrototypeId = "RMCXenoRavagerHedgehog";
 
@@ -990,8 +991,8 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         if (ent.Comp.Pheromones != XenoPheromones.Warding || IsCrusher(ent.Owner) || IsHedgehogRavager(ent.Owner))
             return;
 
-        // CMU14 balance: Defenders (and strains) receive a flat +5 Brood Aegis Warding armor bonus on normal or hive weeds.
-        if (IsDefender(ent.Owner))
+        // CMU14 balance: Defenders (and strains) and Despoilers receive a flat +5 Brood Aegis Warding armor bonus on normal or hive weeds.
+        if (IsDefender(ent.Owner) || IsDespoiler(ent.Owner))
         {
             args.XenoArmor += AegisWardingCappedArmorBonus;
             return;
@@ -1025,6 +1026,11 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private bool IsDefender(EntityUid uid)
     {
         return TryComp<XenoComponent>(uid, out var xeno) && xeno.Role == DefenderRoleId;
+    }
+
+    private bool IsDespoiler(EntityUid uid)
+    {
+        return TryComp<XenoComponent>(uid, out var xeno) && xeno.Role == DespoilerRoleId;
     }
 
     private bool IsHedgehogRavager(EntityUid uid)
