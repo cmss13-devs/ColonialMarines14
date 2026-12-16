@@ -42,7 +42,6 @@
     background:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_medical
-  - type: MarineOrders
   - type: Skills
     preset: AU14SkillPresetOfficerMedical
   - type: Language
@@ -127,7 +126,6 @@
     background:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_medical
-  - type: MarineOrders
   - type: Skills
     preset: AU14SkillPresetMilitaryDoctor
   - type: Language

@@ -225,11 +225,11 @@
         amount: 1
       - id: CMUCrystallizerMachineCircuitboard
         amount: 2
-      - id: CMUThermomachineHeaterMachineCircuitBoard
+      - id: ThermomachineHeaterMachineCircuitBoard
         amount: 2
-      - id: CMUThermomachineFreezerMachineCircuitBoard
+      - id: ThermomachineFreezerMachineCircuitBoard
         amount: 2
-      - id: CMUCondenserMachineCircuitBoard
+      - id: CondenserMachineCircuitBoard
         amount: 2
 
 - type: entity

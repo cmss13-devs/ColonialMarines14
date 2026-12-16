@@ -497,9 +497,6 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
 
         var hasDoor = TryComp(other, out DoorComponent? door);
         var isBarricade = HasComp<BarricadeComponent>(other);
-        // CMU14: folded barricades are passable even while a door update is pending.
-        if (isBarricade && door?.State == DoorState.Open)
-            return false;
         var isFoldable = HasComp<FoldableComponent>(other);
         var isMob = TryComp(other, out MobStateComponent? mob);
         var isXeno = HasComp<XenoComponent>(other);
@@ -841,8 +838,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         float wheelDamage,
         float hullDamage)
     {
-        // CMU14: blocked contacts and damage probes also reach this path.
-        if (_net.IsClient || CMUIgnoresImpactDamage(vehicle, target) || (wheelDamage <= 0f && hullDamage <= 0f) ||
+        if (_net.IsClient || (wheelDamage <= 0f && hullDamage <= 0f) ||
             MathF.Abs(mover.CurrentSpeed) < MathF.Max(mover.CollisionDamageMinSpeed, mover.WallSmashMinSpeed))
             return false;
 
@@ -2434,8 +2430,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         if (isMob || isXeno)
             return VehicleCollisionClass.SoftMob;
 
-        // CMU14: an upright barricade can block vehicles on its own layer.
-        if (IsNormallyMobPassable(otherFixtures) && !(isBarricade && hardCollidable))
+        if (IsNormallyMobPassable(otherFixtures))
             return VehicleCollisionClass.Ignore;
 
         var isLooseDynamic =

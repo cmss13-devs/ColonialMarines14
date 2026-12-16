@@ -62,23 +62,6 @@
   suffix: Intelligence cover
   components:
   - type: CMUCoverIdCard
-  - type: CMUReplacementColonyID
-
-- type: entity
-  parent: AU14IDCardColonyEngineer
-  id: CMUIDCardIntelCoverEngineer
-  suffix: Intelligence cover
-  components:
-  - type: CMUCoverIdCard
-  - type: CMUReplacementColonyID
-
-- type: entity
-  parent: AU14IDCardColonyCorporateLiaison
-  id: CMUIDCardIntelCoverLiaison
-  suffix: Intelligence cover
-  components:
-  - type: CMUCoverIdCard
-  - type: CMUReplacementColonyID
 
 # ├──[ RADIO ]───────────────────────────────────────────────────────┤
 - type: entity

@@ -353,8 +353,7 @@ public sealed partial class AU14FireSpreadSystem : EntitySystem
             if (flammable.OnFire)
                 continue;
 
-            if (!_random.Prob(sourceChance * MobIgniteChancePerSecond) ||
-                !_rmc.CanBeIgnited(candidate, source, 1))
+            if (!_random.Prob(sourceChance * MobIgniteChancePerSecond))
                 continue;
 
             _rmc.Ignite((candidate, flammable), 1, 30, null);

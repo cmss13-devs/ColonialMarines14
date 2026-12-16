@@ -100,8 +100,7 @@ public sealed partial class ChatSystem
         if (needsSpeech && !_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
             return;
 
-        // CMU14: vocal accents and stutters do not affect gestures.
-        var message = needsSpeech ? TransformSpeech(source, markedMessage) : markedMessage;
+        var message = TransformSpeech(source, markedMessage);
         if (message.Length == 0)
             return;
 
@@ -237,10 +236,7 @@ public sealed partial class ChatSystem
             && !CanWhisperInCrit(source)) // CMU14
             return;
 
-        // CMU14: preserve whisper markup filtering for signed messages.
-        var message = FormattedMessage.RemoveMarkupPermissive(markedMessage);
-        if (needsSpeech)
-            message = TransformSpeech(source, message);
+        var message = TransformSpeech(source, FormattedMessage.RemoveMarkupPermissive(markedMessage));
         if (message.Length == 0)
             return;
 
@@ -584,8 +580,8 @@ public sealed partial class ChatSystem
                 ? speakerMessage
                 // CMU14: : _language.ObfuscateMessageForListener(listener, speakerMessage, language, source);
                 : _language.ObfuscateMessageForListener(YautjaSpeechListener(source, listener), speakerMessage, language, source);
-            // CMU14: hearing loss only affects audible languages.
-            if (!visibleLanguage && listener != source)
+            // cmu edit start: hard of hearing
+            if (listener != source)
                 listenerMessage = CMUApplyHearingLoss(listener, data.Range, listenerMessage);
             // cmu edit end
             var useEmoteSpeechBubble = visibleLanguage && !canUnderstand;

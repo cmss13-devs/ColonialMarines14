@@ -1,4 +1,3 @@
-using Content.Shared.CMU14.Roles.Ranks;
 using System.Linq;
 using Content.Server.Players.PlayTimeTracking;
 using Content.Shared.GameTicking;
@@ -141,7 +140,7 @@ public sealed partial class ChevronSystem : EntitySystem
         var profile = pending.Profile;
         var platoon = ResolvePlatoonFromMobFaction(mob);
         var chevronMap = ResolveChevronMapForPlatoon(jobPrototype, platoon);
-        TrySpawnFirstValidChevron(chevronMap, profile, playTimes, mob, pending.JobId, CMURankPreferences.Agency(jobPrototype) ?? platoon?.ID);
+        TrySpawnFirstValidChevron(chevronMap, profile, playTimes, mob, pending.JobId, platoon?.ID);
         RemComp<ChevronPendingComponent>(mob);
     }
 
@@ -170,7 +169,7 @@ public sealed partial class ChevronSystem : EntitySystem
 
         if (HasEquippedJumpsuit(mob))
         {
-            TrySpawnFirstValidChevron(chevronMap, profile, playTimes, mob, jobId, CMURankPreferences.Agency(jobPrototype) ?? platoon?.ID);
+            TrySpawnFirstValidChevron(chevronMap, profile, playTimes, mob, jobId, platoon?.ID);
         }
         else
         {
@@ -387,8 +386,7 @@ public sealed partial class ChevronSystem : EntitySystem
             return null;
 
         // Try preferred rank first
-        var key = CMURankPreferences.Agency(jobPrototype) ?? platoon?.ID;
-        var preferredRankId = key != null ? profile?.GetRankPreference(jobId, key) : null;
+        var preferredRankId = platoon != null ? profile?.GetRankPreference(jobId, platoon.ID) : null;
         if (preferredRankId != null &&
             chevronMap.TryGetValue(preferredRankId, out var preferredDef) &&
             IsChevronValid(preferredDef, profile, playTimes) &&

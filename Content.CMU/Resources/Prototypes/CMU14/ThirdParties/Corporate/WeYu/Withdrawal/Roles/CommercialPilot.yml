@@ -12,7 +12,6 @@
     background:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_goon
-  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillPilot: 3

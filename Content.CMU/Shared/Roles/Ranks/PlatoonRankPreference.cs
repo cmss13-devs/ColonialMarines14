@@ -1,5 +1,3 @@
-using Content.Shared.CMU14.Round.Roles;
-using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -72,16 +70,5 @@ public sealed class RankOption
         Unlocked = unlocked;
         RequirementsText = requirementsText;
         ChevronEntity = chevronEntity;
-    }
-}
-
-/// <summary>Use the agency in place of the platoon for civilian law enforcement.</summary>
-public static class CMURankPreferences
-{
-    public static string? Agency(JobPrototype job)
-    {
-        return job.RoundSide == RoundJobSide.Civilian && job.RoundForce is "CMB" or "NSPA"
-            ? job.RoundForce
-            : null;
     }
 }

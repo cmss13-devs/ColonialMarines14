@@ -13,8 +13,6 @@
   parent: WeatherBase
   id: WeatherRain
   components:
-  - type: CMURainWash # CMU14
-    unitsPerTick: 6
   - type: WeatherStatusEffect
     sprite:
       sprite: /Textures/Effects/weather.rsi
@@ -169,8 +167,6 @@
   parent: WeatherBase
   id: WeatherStorm
   components:
-  - type: CMURainWash # CMU14
-    unitsPerTick: 6
   - type: WeatherStatusEffect
     sprite:
       sprite: /Textures/Effects/weather.rsi

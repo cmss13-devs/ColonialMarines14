@@ -1,6 +1,5 @@
-<!-- CMU14: use the in-game xenomorph and facehugger names. -->
 <Document>
-  ### Xenomorph Castes
+  ### Xenonid Castes
 
   Strain guides can be found attached to their parent caste.
 
@@ -17,6 +16,6 @@
   - [textlink="Boiler" link="RMCGuideRoleBoiler"]
   - [textlink="Crusher" link="RMCGuideRoleCrusher"]
   - [textlink="Queen" link="RMCGuideRoleQueen"]
-  - [textlink="Facehugger" link="RMCGuideRoleParasite"]
+  - [textlink="Parasite" link="RMCGuideRoleParasite"]
 
 </Document>

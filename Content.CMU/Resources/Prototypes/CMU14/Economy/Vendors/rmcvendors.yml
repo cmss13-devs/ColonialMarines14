@@ -1260,13 +1260,12 @@
       takeAll: CMEngineerSet
       entries:
       - id: AU14VendorBundleCombatTechnicianEssentials
-    - name: Support Equipment
+    - name: Automated Sentry Gun
       choices:  { CMHandheldDefense : 1 }
       entries:
       - id: AU14CaseSentry
       - id: AU14CaseSentryFlamer
       - id: CMUConstructionRobotVendorKit
-      - id: RMCM271A2BruteLauncherRigFilled
       - id: CMUPlantedFlagRoyalMarines # stopgap until a TWE planted flag sprite exists
     - name: Sentry Gun Upgrade Kit
       entries:

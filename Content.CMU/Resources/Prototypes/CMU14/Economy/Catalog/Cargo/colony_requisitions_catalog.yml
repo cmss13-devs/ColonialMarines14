@@ -129,10 +129,6 @@
     - name: Gear
       entries:
       - cost: 150
-        crate: FishingRod
-      - cost: 25
-        crate: CMUWallet
-      - cost: 150
         crate: RMCBeltHolsterPistol
       - cost: 150
         crate: RMCBeltHolsterRevolver

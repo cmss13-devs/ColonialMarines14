@@ -26,7 +26,7 @@
 
 - type: npcFaction
   id: AUBureau
-  name: Colonial Marshal Bureau
+  name: Colonial Marshals Bureau
   allianceTarget: true
   hostile:
   - THREAT

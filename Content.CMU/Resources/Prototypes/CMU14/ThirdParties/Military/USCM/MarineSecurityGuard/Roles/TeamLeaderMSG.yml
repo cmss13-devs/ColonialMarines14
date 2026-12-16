@@ -16,7 +16,6 @@
     whitelist:
       tags:
       - AU14SquadMSG
-  - type: MarineOrders
   - type: Skills
     preset: AU14SkillPresetPlatoonSeniorSergeant
   - type: JobPrefix

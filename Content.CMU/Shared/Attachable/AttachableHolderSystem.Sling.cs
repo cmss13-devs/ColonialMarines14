@@ -72,11 +72,9 @@ public sealed partial class AttachableHolderSystem
 
         if (sling.Mount == CMUSlingMount.Sling)
         {
-            if (slotId != CMUSlingSlot || slot.Locked || !_whitelist.IsWhitelistPass(slot.Whitelist, attachable))
-                return false;
-
-            // A prototype can explicitly provide a carry slot without adding a rail.
-            return !holder.Comp.Slots.TryGetValue(CMUSlingRailSlot, out var railSlot) ||
+            return slotId == CMUSlingSlot &&
+                   !slot.Locked &&
+                   holder.Comp.Slots.TryGetValue(CMUSlingRailSlot, out var railSlot) &&
                    _whitelist.IsWhitelistPass(railSlot.Whitelist, attachable);
         }
 

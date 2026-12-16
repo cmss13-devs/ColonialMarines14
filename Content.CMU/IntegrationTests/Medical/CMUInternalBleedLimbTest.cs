@@ -78,7 +78,6 @@ public sealed class CMUInternalBleedLimbTest : GameTest
             wounds.RecomputeInternalBleed(arm);
             Assert.That(SEntMan.HasComponent<InternalBleedingComponent>(arm), Is.False,
                 "recomputing while medicated must keep the untreated bleed suppressed");
-            Assert.That(wounds.HasSuppressedInternalBleed(arm), Is.True);
         });
 
         await Server.WaitRunTicks(420);
@@ -106,7 +105,6 @@ public sealed class CMUInternalBleedLimbTest : GameTest
             wounds.SeedInternalBleed(arm, "blunt", 0.3f);
             ApplyTranexamic(patient);
             wounds.SuppressInternalBleed(arm);
-            Assert.That(wounds.HasSuppressedInternalBleed(arm), Is.False);
         });
 
         await Server.WaitRunTicks(420);

@@ -6,7 +6,6 @@ using Content.Server.Storage.EntitySystems;
 using Content.Shared._RMC14.Requisitions;
 using Content.Shared._RMC14.Requisitions.Components;
 using Content.Shared.Chat;
-using Content.Shared.CMU14.Requisitions;
 using Content.Shared.CMU14.Threats.Mobs.CLF;
 using Content.Shared.GameTicking;
 using Content.Shared.CMU14.Round.Antags.Rider;
@@ -165,9 +164,6 @@ public sealed partial class CMUColonyMailSystem : EntitySystem
             var name = Name(recipient);
             var (item, description) = MakeMailItem(crate, name);
             var parcel = Spawn(Parcel, MapCoordinates.Nullspace);
-            var address = EnsureComp<CMUColonyMailParcelComponent>(parcel);
-            address.Recipient = name;
-            Dirty(parcel, address);
             if (TryComp(parcel, out WrappedParcelComponent? wrapped))
                 _container.Insert(item, wrapped.Contents);
 

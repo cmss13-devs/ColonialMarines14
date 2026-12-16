@@ -8,7 +8,6 @@
   - type: NpcFactionMember
     factions:
     - AUBureau
-  - type: MarineOrders
   - type: Skills
     skills:
         RMCSkillConstruction: 2

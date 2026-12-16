@@ -128,17 +128,6 @@ public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
             return false;
         }
 
-        if (_net.IsServer)
-        {
-            var capacity = new CMUWalkerCapacityEvent(xeno.Owner);
-            RaiseLocalEvent(ref capacity);
-            if (capacity.Full)
-            {
-                _popup.PopupEntity(Loc.GetString("cmu-walker-hive-full"), xeno, xeno, PopupType.SmallCaution);
-                return false;
-            }
-        }
-
         return true;
     }
 }

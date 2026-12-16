@@ -263,12 +263,7 @@ public sealed partial class CMUAutodocSystem : EntitySystem
         if (podComp.Queue.Count == 0)
             StopPod(pod, podComp);
         else if (podComp.IsRunning && index == 0)
-        {
-            if (SelectNextProcedure(podComp))
-                StartProcedureTimer(pod, patient, podComp, podComp.Queue[0]);
-            else
-                StopPod(pod, podComp);
-        }
+            StartProcedureTimer(pod, patient, podComp, podComp.Queue[0]);
         RefreshLinkedConsoles(pod);
     }
 
@@ -460,20 +455,18 @@ public sealed partial class CMUAutodocSystem : EntitySystem
         if (!OwnsWork())
             return;
 
-        if (!IsCurrent() || !_cmuSurgery.IsSurgeryEnabled())
+        if (!succeeded || !IsCurrent())
         {
             StopPod(pod, comp);
             RefreshLinkedConsoles(pod);
             return;
         }
 
-        // A failed step should not block unrelated work. Do not automatically
-        // retry at this site or eject a patient with outstanding procedures.
-        if (succeeded)
-            comp.Queue.RemoveAt(0);
-        else
-            comp.DeferredSites.Add((queued.Type, queued.Symmetry));
+        comp.Queue.RemoveAt(0);
         comp.StateRevision++;
+        comp.CurrentStep = comp.Queue.Count > 0
+            ? FormatQueuedStep(comp.Queue[0])
+            : null;
 
         if (comp.Queue.Count == 0)
         {
@@ -483,30 +476,8 @@ public sealed partial class CMUAutodocSystem : EntitySystem
             return;
         }
 
-        if (SelectNextProcedure(comp))
-            StartProcedureTimer(pod, patient, comp, comp.Queue[0]);
-        else
-            StopPod(pod, comp);
+        StartProcedureTimer(pod, patient, comp, comp.Queue[0]);
         RefreshLinkedConsoles(pod);
-    }
-
-    public static bool SelectNextProcedure(CMUAutodocPodComponent pod)
-    {
-        for (var i = 0; i < pod.Queue.Count; i++)
-        {
-            var step = pod.Queue[i];
-            if (pod.DeferredSites.Contains((step.Type, step.Symmetry)))
-                continue;
-
-            if (i > 0)
-            {
-                pod.Queue.RemoveAt(i);
-                pod.Queue.Insert(0, step);
-            }
-            return true;
-        }
-
-        return false;
     }
 
     private void StartProcedureTimer(
@@ -647,7 +618,6 @@ public sealed partial class CMUAutodocSystem : EntitySystem
     /// </summary>
     private void StopPod(EntityUid pod, CMUAutodocPodComponent comp)
     {
-        comp.DeferredSites.Clear();
         _scheduler.Cancel(pod, ProcedureStepWork);
         if (comp.IsRunning || comp.CurrentStep != null || comp.NextStepAt != TimeSpan.Zero || comp.Operator.IsValid())
             comp.StateRevision++;

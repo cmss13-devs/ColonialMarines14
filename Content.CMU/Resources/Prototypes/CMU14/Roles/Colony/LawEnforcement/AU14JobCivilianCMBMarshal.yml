@@ -36,7 +36,7 @@
   ranks:
     RMCRankCivilian: []
   chevrons:
-    AU14RankCMBMarshal:
+    Marshal:
       entity: AU14ChevronCMBMarshal
       requirements: []
   startingGear: AU14GearCivilianCMBMarshal
@@ -90,7 +90,6 @@
   id: JobAU14JobCivilianCMBMarshal
   points: 7
   groups:
-  - CMUMarshalCoat
   - CMBMarshalSidearmCMU
   - PaperworkRMC
   - RecreationalRMC

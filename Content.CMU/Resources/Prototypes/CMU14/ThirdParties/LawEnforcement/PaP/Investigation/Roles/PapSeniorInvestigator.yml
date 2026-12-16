@@ -9,7 +9,6 @@
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: spp_sec
-  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillCqc: 3

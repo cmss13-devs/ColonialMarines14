@@ -695,8 +695,6 @@
         amount: 5
     - name: Outerwear
       entries:
-      - id: AU14CivilianBrownTrenchCoat
-        amount: 5
       - id: AU14CMBMarshalWindbreaker
         amount: 5
       - id: RMCArmorM4RMarshallMedium

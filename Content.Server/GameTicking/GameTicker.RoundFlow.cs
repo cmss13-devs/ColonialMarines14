@@ -1044,9 +1044,7 @@ namespace Content.Server.GameTicking
                 presetId,
                 DiscordRoundStatusDistressSignalRole,
                 DiscordRoundStatusColonyFallRole,
-                // CMU14 DiscordRoundStatusInsurgencyRole);
-                DiscordRoundStatusInsurgencyRole,
-                DiscordRoundStatusForceOnForceRole);
+                DiscordRoundStatusInsurgencyRole);
 
             if (role == null)
                 return;
@@ -1140,9 +1138,7 @@ namespace Content.Server.GameTicking
                 DiscordRoundEndRole,
                 DiscordRoundStatusDistressSignalRole,
                 DiscordRoundStatusColonyFallRole,
-                // CMU14 DiscordRoundStatusInsurgencyRole);
-                DiscordRoundStatusInsurgencyRole,
-                DiscordRoundStatusForceOnForceRole);
+                DiscordRoundStatusInsurgencyRole);
         }
 
         private IEnumerable<string> GetRoundEndRoleIds()

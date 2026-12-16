@@ -177,11 +177,13 @@ public sealed partial class YautjaSelfDestructSystem : EntitySystem
         // cancelling someone else's timer is deliberately not on the table.
         if (TryGetPulledDeadVictim(user, out var dragged) && HasFittedBracer(dragged))
         {
-            TryOpenRemoteDeadVictimSelfDestructDialog(bracer, user, dragged);
+            if (CanUseRemoteDeadVictimSelfDestruct(bracer, user, dragged, null, out var draggedBracer))
+                TryRemoteDetonateDeadVictimSelfDestruct(bracer, user, dragged, draggedBracer.Owner);
+
             return;
         }
 
-        TryOpenSelfDestructDialog(bracer, user);
+        TryArmSelfDestruct(bracer, user);
     }
 
     private void OnAnyMobStateChanged(MobStateChangedEvent args)

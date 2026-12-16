@@ -7,18 +7,13 @@
   showSprite: false
   style:
     animation:
-      # CMU14 animation: Glitch
-      animation: Typewriter # CMU14
+      animation: Glitch
       printSpeed: 0.018
-      # CMU14 holdDuration: 10
-      holdDuration: 18 # CMU14
-      # CMU14 flickerChance: 0.01
-      flickerChance: 0 # CMU14
-      # CMU14 glitchChance: 0.035
-      glitchChance: 0 # CMU14
+      holdDuration: 10
+      flickerChance: 0.01
+      glitchChance: 0.035
       animationEnhancements:
-        # CMU14 enableCRT: true
-        enableCRT: false # CMU14
+        enableCRT: true
         cRTSettings:
           # enabled: true
           # showScanlines: true
@@ -49,16 +44,13 @@
       uIScale: 2.6
       titlePosition: Above
     background:
-      # CMU14 showBackground: false
-      showBackground: true # CMU14
-      # CMU14 backgroundAlpha: 0.55
-      backgroundAlpha: 0.85 # CMU14
+      showBackground: false
+      backgroundAlpha: 0.55
       backgroundColor: "#10150d"
     text:
       primaryColor: "#d7ffd0"
       font: "Cozette"
-      # CMU14 fontSize: 20
-      fontSize: 27 # CMU14
+      fontSize: 20
       lineHeight: 46
       showSpeakerName: false
       speakerNameColor: "#b8f2ab"

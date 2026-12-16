@@ -314,7 +314,6 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         var anySlowResin = false;
         var anyFastResin = false;
         var friendlyWeeds = false;
-        var alliedContact = false; // CMU14
         var entriesResin = 0;
         var entriesWeeds = 0;
 
@@ -330,24 +329,16 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
                 _intersecting.Add(anchored);
             }
         }
+        Entity<HiveComponent>? contactHive;
         foreach (var contacting in _intersecting)
         {
-            // CMU14: clients can receive the contact before the hive and its alliances.
-            if (!_slowResinQuery.HasComp(contacting) && !_fastResinQuery.HasComp(contacting) &&
-                !_weedsQuery.HasComp(contacting))
-                continue;
-            var contactHive = _hive.GetHive(contacting);
-            var allied = _net.IsClient && contactHive == null
-                ? ent.Comp.CMUAlliedContact
-                : _hive.IsAllyOfHive(ent, contactHive);
-            alliedContact |= allied;
-            // CMU14 end
+            contactHive = _hive.GetHive(contacting);
             if (_slowResinQuery.TryComp(contacting, out var slowResin))
             {
                 // CMU14: CMUIgnoreResinSlowdown skips sticky resin's outsider slow (always < 1). fast resin below is untouched
-                if (!ignoreWeedSlowdown && !HasComp<Content.Shared.CMU14.Xenos.CMUIgnoreResinSlowdownComponent>(ent) && (stepperHive == null || !_hive.IsMember(contacting, stepperHive.Hive)) && !allied) // CMU14
+                if (!ignoreWeedSlowdown && !HasComp<Content.Shared.CMU14.Xenos.CMUIgnoreResinSlowdownComponent>(ent) && (stepperHive == null || !_hive.IsMember(contacting, stepperHive.Hive)) && !_hive.IsAllyOfHive(ent, contactHive))
                 {
-                    if (HasComp<RMCArmorSpeedTierUserComponent>(ent)) // CMU14: the wearer sets the tier.
+                    if (HasComp<RMCArmorSpeedTierUserComponent>(contacting))
                         speedResin += slowResin.OutsiderSpeedModifierArmor;
                     else
                         speedResin += slowResin.OutsiderSpeedModifier;
@@ -360,7 +351,8 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
             if (_fastResinQuery.TryComp(contacting, out var fastResin))
             {
-                if (isXeno && stepperHive != null && (_hive.IsMember(contacting, stepperHive.Hive) || allied)) // CMU14
+                if (isXeno && stepperHive != null && (_hive.IsMember(contacting, stepperHive.Hive) | _hive.IsAllyOfHive(ent,
+                    contactHive)))
                 {
                     speedResin += fastResin.HiveSpeedModifier;
                     entriesResin++;
@@ -380,11 +372,11 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
                 friendlyWeeds = true;
                 entriesWeeds++;
             }
-            else if ((stepperHive == null || !_hive.IsMember(contacting, stepperHive.Hive)) && !allied) // CMU14
+            else if ((stepperHive == null || !_hive.IsMember(contacting, stepperHive.Hive)) && !_hive.IsAllyOfHive(ent, contactHive))
             {
                 if (!ignoreWeedSlowdown)
                 {
-                    if (HasComp<RMCArmorSpeedTierUserComponent>(ent)) // CMU14: the wearer sets the tier.
+                    if (HasComp<RMCArmorSpeedTierUserComponent>(contacting))
                         speedWeeds += weeds.SpeedMultiplierOutsiderArmor;
                     else
                         speedWeeds += weeds.SpeedMultiplierOutsider;
@@ -420,8 +412,6 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
         ent.Comp.OnXenoWeeds = anyWeeds;
         ent.Comp.OnFriendlyWeeds = friendlyWeeds;
-        if (_net.IsServer) // CMU14
-            ent.Comp.CMUAlliedContact = alliedContact;
         ent.Comp.OnXenoSlowResin = anySlowResin;
         ent.Comp.OnXenoFastResin = anyFastResin;
         Dirty(ent);

@@ -16,7 +16,6 @@
     RMCSkillEndurance: 2
   components:
   - type: StrikeOrganizer
-  - type: MarineOrders
   - type: SynthGunAccess
   mindRoles:
   - MindRoleStrikeOrganizer

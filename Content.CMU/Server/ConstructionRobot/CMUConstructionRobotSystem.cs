@@ -280,11 +280,7 @@ public sealed partial class CMUConstructionRobotSystem : EntitySystem
 
     private void OnRobotExamine(Entity<CMUConstructionRobotComponent> ent, ref ExaminedEvent args)
     {
-        if (!args.IsInDetailsRange)
-            return;
-
-        args.PushMarkup(Loc.GetString("cmu-construction-robot-examine-help"));
-        if (!HasWornVisor(args.Examiner))
+        if (!args.IsInDetailsRange || !HasWornVisor(args.Examiner))
             return;
 
         args.PushMarkup(Loc.GetString(

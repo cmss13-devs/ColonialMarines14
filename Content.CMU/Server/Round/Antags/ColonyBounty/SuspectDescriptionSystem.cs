@@ -10,7 +10,7 @@ namespace Content.Server.CMU14.Round.Antags.ColonyBounty;
 /// <summary>
 /// Builds witness-style physical descriptions of colonists for wanted records, using the same
 /// named colors as the detailed-examine window so marshals can compare them 1:1. Fields are
-/// deliberately fuzzy: one may come from another colonist, because witness statements
+/// deliberately fuzzy: some are swapped for another colonist's, because witness statements
 /// are never a dossier.
 /// </summary>
 public sealed partial class SuspectDescriptionSystem : EntitySystem
@@ -23,26 +23,41 @@ public sealed partial class SuspectDescriptionSystem : EntitySystem
 
     public string Describe(EntityUid subject, EntityUid? witness)
     {
-        Func<EntityUid, string?>[] fields = [SexPart, AgePart, BuildPart, HairPart, EyePart, SkinPart];
-        var parts = new List<string>();
-        var alternatives = new List<(int Index, string Text)>();
-        foreach (var field in fields)
+        var fields = new List<(EntityUid Source, Func<EntityUid, string?> Part)>
         {
-            if (field(subject) is not { } actual)
-                continue;
+            (subject, SexPart),
+            (subject, AgePart),
+            (subject, BuildPart),
+            (subject, HairPart),
+            (subject, EyePart),
+            (subject, SkinPart),
+        };
 
-            if (witness is { } w && field(w) is { } other && actual != other)
-                alternatives.Add((parts.Count, other));
+        if (witness is { } w)
+        {
+            var swapped = false;
+            for (var i = 0; i < fields.Count; i++)
+            {
+                if (!_random.Prob(MisrememberChance))
+                    continue;
 
-            parts.Add(actual);
+                fields[i] = (w, fields[i].Part);
+                swapped = true;
+            }
+
+            // A witness that remembers everything perfectly is no witness at all
+            if (!swapped)
+            {
+                var i = _random.Next(fields.Count);
+                fields[i] = (w, fields[i].Part);
+            }
         }
 
-        // A witness may get one detail wrong. Even a sparse description must
-        // remain predominantly about the suspect, never about the bystander.
-        if (parts.Count >= 3 && alternatives.Count > 0 && _random.Prob(MisrememberChance))
+        var parts = new List<string>();
+        foreach (var (source, part) in fields)
         {
-            var (index, replacement) = _random.Pick(alternatives);
-            parts[index] = replacement;
+            if (part(source) is { } text)
+                parts.Add(text);
         }
 
         return string.Join(", ", parts);

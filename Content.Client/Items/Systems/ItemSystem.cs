@@ -101,21 +101,13 @@ public sealed partial class ItemSystem : SharedItemSystem
             ? defaultKey
             : $"{item.HeldPrefix}-{defaultKey}";
 
-        // CMU14: the alcohol bottle sets use inhand-LEFT and inhand-RIGHT.
-        // Keep the logical layer key stable when falling back to their artwork.
-        var layerKey = state;
-        if (!rsi.TryGetState(state, out _))
-        {
-            var hand = state.LastIndexOf('-') + 1;
-            state = state[..hand] + state[hand..].ToUpperInvariant();
-            if (!rsi.TryGetState(state, out _))
-                return false;
-        }
+        if (!rsi.TryGetState(state, out var _))
+            return false;
 
         var layer = new PrototypeLayerData();
         layer.RsiPath = rsi.Path.ToString();
         layer.State = state;
-        layer.MapKeys = new() { layerKey }; // CMU14
+        layer.MapKeys = new() { state };
 
         result = new() { layer };
         return true;

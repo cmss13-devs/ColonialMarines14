@@ -173,8 +173,7 @@ public readonly record struct CMUInternalBleedReadout(
     BodyPartType Part,
     BodyPartSymmetry Symmetry,
     bool ExactLocationKnown,
-    float BloodlossPerSecond,
-    bool Suppressed = false); // CMU14
+    float BloodlossPerSecond);
 
 [Serializable, NetSerializable]
 public enum CMUPainShockRisk : byte

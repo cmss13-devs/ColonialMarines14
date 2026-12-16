@@ -1,16 +1,15 @@
-<!-- CMU14: use the in-game xenomorph and facehugger names. -->
 <Document>
-  # Xenomorph Tactical Map Icons
-  Every Xenomorph got their own respective map icon, each having a specific color depending on their Tier.
-  - [color=Purple][bold]Purple[/bold][/color] is given to Tier 0 Xenomorphs.
-  - [color=Green][bold]Green[/bold][/color] is given to Tier 1 Xenomorphs.
+  # Xenonid Tactical Map Icons
+  Every Xenonid got their own respective map icon, each having a specific color depending on their Tier.
+  - [color=Purple][bold]Purple[/bold][/color] is given to Tier 0 Xenonids.
+  - [color=Green][bold]Green[/bold][/color] is given to Tier 1 Xenonids.
   - [color=Yellow][bold]Yellow[/bold][/color] is given to Tier 2 Xenoninds.
-  - [color=Red][bold]Red[/bold][/color] is given to Tier 3 Xenomorphs.
+  - [color=Red][bold]Red[/bold][/color] is given to Tier 3 Xenonids.
 
   ## Leader Crown
-  Xenomorphs appointed as a [color=lightblue]Leader[/color] by the [textlink="Queen" link="RMCGuideRoleQueen"], will have a blue crown added to their map icon.
+  Xenonids appointed as a [color=lightblue]Leader[/color] by the [textlink="Queen" link="RMCGuideRoleQueen"], will have a blue crown added to their map icon.
   <GuideEntityEmbed Entity="RMCLeaderMapIcon"/>
-  ## Xenomorph Icons
+  ## Xenonid Icons
   <Box>
     <Box Orientation="Vertical">
       <GuideEntityEmbed Entity="CMXenoLesserDrone" Caption=""/>
@@ -18,7 +17,7 @@
     </Box>
     <Box Orientation="Vertical">
       <GuideEntityEmbed Entity="CMXenoParasite" Caption=""/>
-      <GuideEntityEmbed Entity="RMCParasiteMapIcon" Caption="Child / Facehugger"/>
+      <GuideEntityEmbed Entity="RMCParasiteMapIcon" Caption="Child / Parasite"/>
     </Box>
     <Box Orientation="Vertical">
       <GuideEntityEmbed Entity="CMXenoLarva" Caption=""/>
@@ -100,7 +99,7 @@
       <GuideEntityEmbed Entity="RMCQueenMapIcon"/>
     </Box>
   </Box>
-  ## Xenomorph Structure Icons
+  ## Xenonid Structure Icons
   <Box>
     <Box Orientation="Vertical">
       <GuideEntityEmbed Entity="HiveCoreXeno" Caption=""/>

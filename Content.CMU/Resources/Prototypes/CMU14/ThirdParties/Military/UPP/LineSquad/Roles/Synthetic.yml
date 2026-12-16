@@ -22,10 +22,17 @@
   - type: JobPrefix
     prefix: cmu-uppline-prefix-synthetic
   - type: Language
-    preset: AU14LanguagePresetSynth
-  - type: LanguageLearning
-    preset: AU14LanguageLearningPresetSynth
-  - type: CMUExtraLanguages
+    spokenLanguages:
+    - Russian
+    - English
+    - Mandarin
+    - TacticalSignLanguage
+    understoodLanguages:
+    - Russian
+    - English
+    - Mandarin
+    - TacticalSignLanguage
+    currentLanguage: Russian
     defaultLanguage: Russian
   name: cmu-job-title-uppline-synthetic
   description: cmu-uppline-description-synthetic
@@ -68,14 +75,13 @@
 - type: startingGear
   id: CMUGearUPPLineSynthetic
   equipment:
-    head: CMHeadCapSPPBeret
-    back: RMCSatchelSPP
-    belt: RMCBeltMedicBagSPPCommandoFilled
+    head: ArmorHelmetPMCOfficer
+    back: RMCPMCSyntheticSmartpack
+    belt: RMCBeltMedicBagPMCFilled
     suitstorage: RMCScabbardMacheteFilled
-    jumpsuit: CMJumpsuitSPP
-    outerClothing: RMCArmorSPPSupportSynth
-    shoes: RMCBootsSPPFilled
-    ears: RMCHeadsetGROM
+    jumpsuit: RMCJumpsuitVeteranPMCSynth
+    outerClothing: RMCArmorM4PMCSynthFilled
+    shoes: RMCBootsPMCFilled
     id: CMUIDCardUPPLineSynthetic
     pocket1: RMCPouchToolsSocFilledSynthetic
     pocket2: RMCPouchConstructionFillLowGrade

@@ -37,9 +37,6 @@
         ents: []
   - type: AttachableHolder
     slots:
-      cmu-aslot-sling:
-        whitelist:
-          components: [CMUSling]
       rmc-aslot-barrel:
         whitelist:
           tags:

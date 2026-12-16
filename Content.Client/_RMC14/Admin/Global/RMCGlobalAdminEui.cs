@@ -108,7 +108,7 @@ public sealed partial class RMCGlobalAdminEui : BaseEui
             if (entity.Abstract || !entity.TryComp(out XenoComponent? xeno, _compFactory))
                 continue;
 
-            xenoTiers.GetOrNew(xeno.DisplayTier); // CMU14
+            xenoTiers.GetOrNew(xeno.Tier);
         }
 
         foreach (var xeno in s.Xenos)
@@ -116,7 +116,7 @@ public sealed partial class RMCGlobalAdminEui : BaseEui
             if (_prototypes.TryIndex(xeno.Proto, out var xenoProto) &&
                 xenoProto.TryComp(out XenoComponent? xenoComp, _compFactory))
             {
-                xenoTiers[xenoComp.DisplayTier] = xenoTiers.GetOrNew(xenoComp.DisplayTier) + 1; // CMU14
+                xenoTiers[xenoComp.Tier] = xenoTiers.GetOrNew(xenoComp.Tier) + 1;
             }
         }
 

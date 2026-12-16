@@ -22,7 +22,7 @@ public sealed partial class StationSpawningSystem
             return;
 
         var appearance = EntityManager.System<HumanoidOrganAppearanceSystem>();
-        appearance.TrySetSkinColor(entity, profile.Appearance.SkinColor);
+        appearance.TrySetSkinColor(entity, Color.White);
 
         var eyeColor = profile.Appearance.EyeColor;
         var eyeBehavior = EnsureComp<RMCIntentsEyeColorComponent>(entity);

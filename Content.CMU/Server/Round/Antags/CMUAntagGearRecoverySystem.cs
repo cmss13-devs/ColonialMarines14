@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Server.Antag;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
@@ -33,46 +32,43 @@ public sealed class CMUAntagGearRecoverySystem : EntitySystem
             return;
 
         var antag = args.EntityUid;
-        // Count the original inventory once. A single recovered bundle must
-        // not satisfy both bounty hunter pockets, even when cash stacks merge.
-        var carried = _inventory.GetHandOrInventoryEntities(antag)
-            .SelectMany(Contents)
-            .Select(uid => MetaData(uid).EntityPrototype?.ID)
-            .ToList();
         foreach (var item in gear.Equipment.Values)
         {
-            if (carried.Remove(item.Id))
+            if (Carries(antag, item))
                 continue;
 
             var spawned = Spawn(item, Transform(antag).Coordinates);
-            if (!TryPlace(antag, spawned))
+            if (!TryStow(antag, spawned) && !_hands.TryPickupAnyHand(antag, spawned, checkActionBlocker: false))
                 Del(spawned);
         }
     }
 
-    private IEnumerable<EntityUid> Contents(EntityUid uid)
+    private bool Carries(EntityUid antag, EntProtoId item)
     {
-        yield return uid;
-        if (!TryComp(uid, out ContainerManagerComponent? manager))
-            yield break;
+        foreach (var held in _inventory.GetHandOrInventoryEntities(antag))
+        {
+            if (IsOrContains(held, item))
+                return true;
+        }
 
-        foreach (var container in manager.Containers.Values)
-        foreach (var contained in container.ContainedEntities)
-        foreach (var item in Contents(contained))
-            yield return item;
+        return false;
     }
 
-    private bool TryPlace(EntityUid antag, EntityUid item)
+    private bool IsOrContains(EntityUid uid, EntProtoId item)
     {
-        if (TryStow(antag, item) || _hands.TryPickupAnyHand(antag, item, checkActionBlocker: false))
+        if (MetaData(uid).EntityPrototype?.ID == item.Id)
             return true;
 
-        // An arbiter starts with both hands full and a satchel. Move a small
-        // held item into their own bag so a bulky organizer pack fits in hand.
-        foreach (var held in _hands.EnumerateHeld(antag).ToArray())
+        if (!TryComp(uid, out ContainerManagerComponent? manager))
+            return false;
+
+        foreach (var container in manager.Containers.Values)
         {
-            if (TryStow(antag, held))
-                return _hands.TryPickupAnyHand(antag, item, checkActionBlocker: false);
+            foreach (var contained in container.ContainedEntities)
+            {
+                if (IsOrContains(contained, item))
+                    return true;
+            }
         }
 
         return false;
@@ -80,10 +76,13 @@ public sealed class CMUAntagGearRecoverySystem : EntitySystem
 
     private bool TryStow(EntityUid antag, EntityUid item)
     {
-        foreach (var bag in _inventory.GetHandOrInventoryEntities(antag))
+        if (!_inventory.TryGetContainerSlotEnumerator(antag, out var slots))
+            return false;
+
+        while (slots.NextItem(out var worn))
         {
-            if (bag != item && TryComp(bag, out StorageComponent? storage) &&
-                _storage.Insert(bag, item, out _, user: antag, storageComp: storage, playSound: false))
+            if (TryComp(worn, out StorageComponent? storage) &&
+                _storage.Insert(worn, item, out _, user: antag, storageComp: storage, playSound: false))
             {
                 return true;
             }

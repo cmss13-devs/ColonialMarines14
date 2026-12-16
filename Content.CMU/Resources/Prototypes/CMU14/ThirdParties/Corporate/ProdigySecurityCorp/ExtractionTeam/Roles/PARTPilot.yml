@@ -9,7 +9,6 @@
   roundForce: PSC
   roundRole: PARTPilot
   roundComponents:
-  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillFirearms: 2

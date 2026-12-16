@@ -447,9 +447,7 @@
   id: XenoHardyWeeds
   components:
   - type: Sprite
-    layers: # CMU14: keep the gardener tint when the hive colors the sprite.
-    - state: weed0
-      color: "#a1a1a1"
+    color: "#a1a1a1"
   - type: XenoWeeds
     level: 2
     spawns: XenoHardyWeeds
@@ -477,9 +475,9 @@
   - type: Sprite
     sprite: _RMC14/Structures/Xenos/xeno_weeds.rsi
     drawdepth: FloorTiles
-    layers: # CMU14
+    color: "#a1a1a1"
+    layers:
     - state: weed0
-      color: "#a1a1a1"
     - state: constructionnode
   - type: RMCDeleteAnchoredOnInit
     enabled: true
@@ -515,7 +513,6 @@
   - type: Sprite
     layers:
     - state: weed0
-      color: "#a1a1a1" # CMU14
     - sprite: _RMC14/Markers/landmarks.rsi
       state: weednode
       map: ["enum.RMCGhostVisibleOnlyVisualLayers.Base"]

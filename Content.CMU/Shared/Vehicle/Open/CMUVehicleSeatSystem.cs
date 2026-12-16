@@ -3,7 +3,6 @@ using System.Linq;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Vehicle;
 using Content.Shared.Buckle;
-using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.Buckle.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands;
@@ -29,7 +28,6 @@ namespace Content.Shared.CMU14.Vehicle.Open;
 
 public sealed class CMUVehicleSeatSystem : EntitySystem
 {
-    [Dependency] private CMUSharedZLevelsSystem _exitClearance = default!;
     [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedGunSystem _gun = default!;
@@ -141,7 +139,7 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
             return;
 
         if (_changingSeat != args.Buckle.Owner && ent.Comp.Vehicle is { } vehicle &&
-            !TryFindExit(vehicle, ent.Comp.Exit, out _, args.Buckle.Owner))
+            !TryFindExit(vehicle, ent.Comp.Exit, out _))
         {
             args.Cancelled = true;
             if (args.Popup)
@@ -469,7 +467,7 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
         _exiting.RemoveAll(e => e.Rider == rider);
     }
 
-    public bool TryFindExit(EntityUid vehicle, Vector2 seatExit, out EntityCoordinates exit, EntityUid? rider = null)
+    public bool TryFindExit(EntityUid vehicle, Vector2 seatExit, out EntityCoordinates exit)
     {
         // A jeep floating away from a grid can still be dismounted into open space.
         var inSpace = Transform(vehicle).GridUid == null;
@@ -477,10 +475,6 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
         foreach (var offset in candidates)
         {
             exit = new EntityCoordinates(vehicle, offset);
-            if (rider is { } occupant &&
-                !_exitClearance.HasRoomAt(occupant, _transform.ToMapCoordinates(exit), vehicle))
-                continue;
-
             if (!_turf.TryGetTileRef(exit, out var tile) || tile.Value.Tile.IsEmpty)
             {
                 if (inSpace)
@@ -517,7 +511,7 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
                 continue;
             }
 
-            if (TryFindExit(vehicle, comp.Exit, out var exit, rider))
+            if (TryFindExit(vehicle, comp.Exit, out var exit))
                 _transform.SetCoordinates(rider, exit);
             _transform.AttachToGridOrMap(rider);
         }

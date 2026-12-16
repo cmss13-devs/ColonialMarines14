@@ -25,7 +25,6 @@
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: io
-  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillIntel: 3
@@ -93,7 +92,6 @@
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: io
-  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillIntel: 3

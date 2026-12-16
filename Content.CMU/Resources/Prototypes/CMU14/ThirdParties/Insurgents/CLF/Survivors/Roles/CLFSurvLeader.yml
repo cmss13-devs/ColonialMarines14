@@ -9,7 +9,6 @@
     factions:
     - AUColonist
     - CLF
-  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillCqc: 2

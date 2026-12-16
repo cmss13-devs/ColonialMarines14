@@ -12,7 +12,6 @@
   - type: NpcFactionMember
     factions:
     - AUWeYu
-  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillOverwatch: 1

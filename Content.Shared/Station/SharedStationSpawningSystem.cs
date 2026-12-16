@@ -126,7 +126,7 @@ public abstract partial class SharedStationSpawningSystem : EntitySystem
     /// <param name="entity">Entity to load out.</param>
     /// <param name="startingGear">Starting gear to use.</param>
     /// <param name="raiseEvent">Should we raise the event for equipped. Set to false if you will call this manually</param>
-    /// <param name="keepOnFail">CMU14: on a failed slot equip, hold the item in a free hand or a carried bag. Job gear keeps the default so a loadout selection that already filled the slot does not leave a spare.</param>
+    /// <param name="keepOnFail">CMU14: on a failed slot equip, hold the item in a free hand instead of deleting it; with no free hand it is deleted. Job gear keeps the default so a loadout selection that already filled the slot does not leave a spare.</param>
     public void EquipStartingGear(EntityUid entity, IEquipmentLoadout? startingGear, bool raiseEvent = true, bool keepOnFail = false) // CMU14: keepOnFail
     {
         if (startingGear == null)
@@ -144,17 +144,23 @@ public abstract partial class SharedStationSpawningSystem : EntitySystem
                     // cmu edit start: platoon equipment swaps
                     var equipmentEntity = Spawn(CMUOverrideGear(equipmentStr), xform.Coordinates);
                     // cmu edit end
-                    // CMU14: a job slot already filled by a loadout does not need a spare.
-                    if (!InventorySystem.TryEquip(entity, equipmentEntity, slot.Name, silent: true, force: true) &&
-                        (!keepOnFail || !CMUTryCarryGear(entity, equipmentEntity)))
+                    // cmu edit start: the loadout already filled this slot and keeps it, so don't leave a spare on the floor
+                    // CMU14: a failed loadout item must still reach the player, hand first, then their feet
+                    if (!InventorySystem.TryEquip(entity, equipmentEntity, slot.Name, silent: true, force: true))
                     {
-                        Del(equipmentEntity);
+                        if (keepOnFail
+                            && _handsQuery.TryComp(entity, out var hands)
+                            && _handsSystem.TryGetEmptyHand((entity, hands), out var emptyHand))
+                            _handsSystem.TryPickup(entity, equipmentEntity, emptyHand, checkActionBlocker: false, handsComp: hands);
+                        else
+                            Del(equipmentEntity);
                     }
+                    // cmu edit end
                 }
             }
         }
 
-        if (_handsQuery.HasComp(entity)) // CMU14: the shared carry fallback resolves the available hands.
+        if (_handsQuery.TryComp(entity, out var handsComponent))
         {
             var inhand = startingGear.Inhand;
             var coords = xform.Coordinates;
@@ -162,9 +168,10 @@ public abstract partial class SharedStationSpawningSystem : EntitySystem
             {
                 var inhandEntity = Spawn(CMUOverrideGear(prototype), coords); // cmu edit: platoon equipment swaps
 
-                // CMU14: a full hand or rejected pickup must not leak kit at the spawn marker.
-                if (!CMUTryCarryGear(entity, inhandEntity))
-                    Del(inhandEntity);
+                if (_handsSystem.TryGetEmptyHand((entity, handsComponent), out var emptyHand))
+                {
+                    _handsSystem.TryPickup(entity, inhandEntity, emptyHand, checkActionBlocker: false, handsComp: handsComponent);
+                }
             }
         }
 
@@ -191,25 +198,19 @@ public abstract partial class SharedStationSpawningSystem : EntitySystem
 
                 foreach (var entProto in entProtos)
                 {
-                    var spawnedEntity = Spawn(CMUOverrideGear(entProto), coords); // CMU14 (platoon equipment swaps)
+                    // Spawn only what can actually be placed; an orphaned kit item would
+                    // drop at the player's feet and out a covert antag.
                     if (slotEnt == null || storage == null)
-                    {
-                        if (!CMUTryCarryGear(entity, spawnedEntity))
-                            Del(spawnedEntity);
                         continue;
-                    }
 
+                    var spawnedEntity = Spawn(CMUOverrideGear(entProto), coords); // CMU14 (platoon equipment swaps)
                     if (TryComp(spawnedEntity, out ItemComponent? item))
                     {
                         var ev = new CMStorageItemFillEvent((spawnedEntity, item), storage);
                         RaiseLocalEvent(slotEnt.Value, ref ev);
                     }
 
-                    if (!_storage.Insert(slotEnt.Value, spawnedEntity, out _, storageComp: storage, playSound: false) &&
-                        !CMUTryCarryGear(entity, spawnedEntity))
-                    {
-                        Del(spawnedEntity);
-                    }
+                    _storage.Insert(slotEnt.Value, spawnedEntity, out _, storageComp: storage, playSound: false);
                 }
                 // CMU14 End
             }

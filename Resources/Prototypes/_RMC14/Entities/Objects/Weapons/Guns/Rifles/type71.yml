@@ -204,9 +204,7 @@
     - state: mag-1
       map: ["enum.GunVisualLayers.Mag"]
     - state: ammo_band
-      # CMU14: match the other AP inventory bands
-      # color: "#212121"
-      color: "#1F951F"
+      color: "#212121"
   - type: RefillableByBulletBox
     bulletType: CMUBoxBulletsRifleType71AP
 

@@ -1189,24 +1189,24 @@ public sealed partial class ServerReagentGeneratorSystem : SharedReagentGenerato
                 !prop.Value.Category.HasFlag(ReagentPropertyTypeEnum.Anomalous)) ||
                 prop.Value.ID == "Ciphering")
             {
-                // Pick from nonempty categories with equal probability. A recipe is
-                // matched as a set, so a second occurrence cannot fill another slot.
-                var categories = new[] { "neutral", "positive", "negative" };
-                var cipher = prop.Value.ID == "Ciphering";
-                var count = _legendaryCombineProperties - (cipher ? 1 : 0);
-                while (recipe.Count < count)
+                for (int i = 0; i < 5; i++)
                 {
-                    var available = categories.Select(category => _propertiesList[category]
-                        .Where(id => !recipe.Contains(id) && (!cipher || id != "Encrypted")).ToList())
-                        .Where(pool => pool.Count > 0).ToList();
-                    if (available.Count == 0)
-                        break;
-                    recipe.Add(_random.Pick(_random.Pick(available)));
-                }
+                    for (int j = 0; j < _legendaryCombineProperties; j++) //the hardcoding is parity :godo:
+                    {
+                        List<string> picks = ["neutral", "positive", "negative"];
+                        string pick = _random.Pick(picks);
+                        string toaddpick = _random.Pick(_propertiesList[pick]);
+                        recipe.Add(toaddpick);
+                    }
 
-                if (cipher)
-                    recipe.Add("Encrypted");
-                if (recipe.Count == _legendaryCombineProperties)
+                    if (recipe.Count == _legendaryCombineProperties)
+                    {
+                        if (prop.Value.ID == "Ciphering")
+                            recipe[2] = "Encrypted";
+                        break;
+                    }
+                }
+                if (recipe.Count >= 3)
                     _unfoldedCombinations.TryAdd(prop.Value.ID, recipe);
             }
         }

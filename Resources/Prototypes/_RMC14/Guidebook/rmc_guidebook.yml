@@ -241,7 +241,7 @@
 - type: guideEntry
   parent: RMC
   id: RMCGuideXenonidRoles
-  name: "Xenomorph Castes" # CMU14
+  name: "Xenonid Castes"
   priority: 4
   text: "/ServerInfo/Guidebook/_RMC14/Guides/Xenonid/RMCGuideXenonidRoles.xml"
   children:
@@ -255,7 +255,7 @@
 - type: guideEntry
   parent: RMC
   id: RMCGuideXenonidT1
-  name: "Tier 1 Xenomorphs" # CMU14
+  name: "Tier 1 Xenonids"
   priority: 1
   text: "/ServerInfo/Guidebook/_RMC14/Guides/Xenonid/RMCGuideXenonidRoles.xml"
   children:
@@ -288,7 +288,7 @@
 - type: guideEntry
   parent: RMC
   id: RMCGuideXenonidT2
-  name: "Tier 2 Xenomorphs" # CMU14
+  name: "Tier 2 Xenonids"
   priority: 2
   text: "/ServerInfo/Guidebook/_RMC14/Guides/Xenonid/RMCGuideXenonidRoles.xml"
   children:
@@ -374,7 +374,7 @@
 - type: guideEntry
   parent: RMC
   id: RMCGuideXenonidT3
-  name: "Tier 3 Xenomorphs" # CMU14
+  name: "Tier 3 Xenonids"
   priority: 3
   text: "/ServerInfo/Guidebook/_RMC14/Guides/Xenonid/RMCGuideXenonidRoles.xml"
   children:
@@ -457,14 +457,14 @@
   parent: RMC
   id: RMCGuideRoleParasite
   priority: 5
-  name: "Facehugger Guide" # CMU14
+  name: "Parasite Guide"
   text: "/ServerInfo/Guidebook/_RMC14/Guides/Xenonid/RMCGuideRoleParasite.xml"
 
 # Xenonid structures
 - type: guideEntry
   parent: RMC
   id: RMCGuideXenonidStructures
-  name: "Xenomorph Structures" # CMU14
+  name: "Xenonid Structures"
   text: "/ServerInfo/Guidebook/_RMC14/RMC14.xml"
   priority: 5
   children:
@@ -490,7 +490,7 @@
   parent: RMC
   id: RMCGuideXenonidMap
   priority: 6
-  name: "Xenomorph Map Icons" # CMU14
+  name: "Xenonid Map Icons"
   text: "/ServerInfo/Guidebook/_RMC14/Guides/Xenonid/RMCGuideXenonidMapIcons.xml"
 
 # Cooking
@@ -520,7 +520,7 @@
   text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCChemicals.xml"
   priority: 8
   children:
-  - Elements # CMU14: share the existing category page
+  #  - RMCElements
   - RMCMedicine
   #  - RMCNarcotics
   #  - RMCPyrotechnic
@@ -528,9 +528,8 @@
   #  - RMCFoods
   #  - RMCBotanical
   #  - RMCBiological
+  #  - RMCOthers
   - RMCOrdinanceChemicals
-  #  - RMCOthers # CMU14: replaced by Others
-  - Others # CMU14: load uncategorized reagents separately
   filterEnabled: True
 
 - type: guideEntry
