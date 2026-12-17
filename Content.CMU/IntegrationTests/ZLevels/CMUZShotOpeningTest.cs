@@ -307,6 +307,68 @@ public sealed class CMUZShotOpeningTest : GameTest
             SetUpper(new Vector2i(x, y), "CMURoofDestroyable");
     }
 
+    // cover the direction gate, intermediate floors and actual projectile placement.
+    [Test]
+    public async Task TwoDeckShotUsesTargetMapAndRespectsInterveningFloor()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var maps = Server.System<SharedMapSystem>();
+            var levels = Server.System<CMUZLevelsSystem>();
+            var transform = Server.System<SharedTransformSystem>();
+            var shooting = Server.System<CMUZLevelShootingSystem>();
+            var top = maps.CreateMap(runMapInit: true);
+            try
+            {
+                Assert.That(levels.TryAddMapsIntoZNetwork(_network, new() { [top] = 2 }), Is.True);
+                var (shooter, gun) = CreateShooter(1, new Vector2(0.5f, 0.5f));
+                var from = SEntMan.GetComponent<TransformComponent>(shooter).Coordinates;
+                var to = new EntityCoordinates(top, new Vector2(8.5f, 0.5f));
+                Assert.That(shooting.TryAdjustShotCoordinates(shooter, from, to, out var spawn, out _), Is.True);
+                Assert.That(transform.ToMapCoordinates(spawn).MapId, Is.EqualTo(SEntMan.GetComponent<MapComponent>(top).MapId));
+                Assert.That(transform.ToMapCoordinates(spawn).Position.X, Is.EqualTo(6.5f).Within(0.001f));
+
+                SetUpper(new Vector2i(2, 0), "Plating");
+                Assert.That(shooting.TryAdjustShotCoordinates(shooter, from, to, out _, out _), Is.False);
+                SetUpper(new Vector2i(2, 0), "Space");
+
+                SetAim(shooter, -1);
+                Assert.That(shooting.TryAdjustShotCoordinates(shooter, from, to, out _, out _), Is.False);
+                SetAim(shooter, 1);
+                var gunComp = SEntMan.GetComponent<GunComponent>(gun);
+                gunComp.NextFire = SGameTiming.CurTime;
+                gunComp.ShootCoordinates = to;
+                var projectiles = Server.System<SharedGunSystem>().AttemptShoot(shooter, (gun, gunComp));
+                Assert.That(projectiles, Is.Not.Null.And.Not.Empty);
+                Assert.That(transform.GetMapId(projectiles![0]), Is.EqualTo(SEntMan.GetComponent<MapComponent>(top).MapId));
+
+                var (upperShooter, _) = CreateShooter(-1, new Vector2(8.5f, 0.5f));
+                transform.SetCoordinates(upperShooter, to);
+                Assert.That(shooting.TryAdjustShotCoordinates(upperShooter, to, from, out var lowerSpawn, out _), Is.True);
+                Assert.That(transform.ToMapCoordinates(lowerSpawn).MapId, Is.EqualTo(transform.ToMapCoordinates(from).MapId));
+
+                SetUpper(new Vector2i(2, 0), "Plating");
+                Assert.That(shooting.TryAdjustShotCoordinates(upperShooter, to, from, out _, out _), Is.False);
+                SetUpper(new Vector2i(2, 0), "Space");
+
+                var unrelatedMap = maps.CreateMap(runMapInit: true);
+                try
+                {
+                    var unrelated = new EntityCoordinates(unrelatedMap, new Vector2(8.5f, 0.5f));
+                    Assert.That(shooting.TryAdjustShotCoordinates(shooter, from, unrelated, out _, out _), Is.False);
+                }
+                finally
+                {
+                    SEntMan.DeleteEntity(unrelatedMap);
+                }
+            }
+            finally
+            {
+                SEntMan.DeleteEntity(top);
+            }
+        });
+    }
+
     private (EntityUid Shooter, EntityUid Gun) CreateShooter(int offset, Vector2 position)
     {
         var coordinates = new EntityCoordinates(offset < 0 ? _upper : _lower, position);

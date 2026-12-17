@@ -14,6 +14,7 @@ public abstract partial class SharedGunPredictionSystem : EntitySystem
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private Content.Shared.CMU14.ZLevels.Core.EntitySystems.CMUZLevelShootingSystem _zShooting = default!;
     [Dependency] private VehicleRideSurfaceSystem _rideSurface = default!;
 
     public bool GunPrediction { get; private set; }
@@ -41,10 +42,11 @@ public abstract partial class SharedGunPredictionSystem : EntitySystem
         if (!shootCoordinates.IsValid(EntityManager)) // CMU14: stale client coordinates after their parent entity was deleted
             return null;
         var shootMapCoordinates = _transform.ToMapCoordinates(shootCoordinates);
-        if (!IsSameMap(gun.Owner, shootMapCoordinates))
+        var sameMap = IsSameMap(gun.Owner, shootMapCoordinates);
+        if (!sameMap && !_zShooting.CanSelectShotMap(user.Value, gun.Owner, shootMapCoordinates.MapId))
             return null;
 
-        var targetUid = GetEntity(target);
+        var targetUid = sameMap ? GetEntity(target) : null;
         if (targetUid is { } clickedTarget)
         {
             if (_rideSurface.TryGetRiderAtCoordinates(clickedTarget, shootMapCoordinates, out var rider))

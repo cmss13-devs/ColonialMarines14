@@ -273,7 +273,9 @@ public sealed partial class GunSystem : SharedGunSystem
         var zAim = mousePos;
         var crossZ = !firstPerson &&
             EntityManager.System<CMU14.ZLevels.Core.CMUZLevelAimSystem>().TryGetCrossZAim(entity, mousePos, out zAim);
-        var coordinates = GetAimCoordinates(TransformSystem, coordinateEntity, zAim); // CMU14
+        var coordinates = crossZ && zAim.MapId != mousePos.MapId
+            ? TransformSystem.ToCoordinates(zAim)
+            : GetAimCoordinates(TransformSystem, coordinateEntity, zAim);
 
         // CMU14: preserve special aim paths; only search the fallback when no eligible cursor hit exists.
         var target = crossZ ? null : firstPerson ? GetNetEntity(firstPersonTarget)
