@@ -134,6 +134,7 @@ public sealed partial class CMUMarketsSystem : EntitySystem
         SubscribeLocalEvent<CMUMarketsTerminalComponent, BoundUIOpenedEvent>(OnUiOpened);
         SubscribeLocalEvent<CMUMarketsTerminalComponent, CMUMarketsTradeBuiMsg>(OnTrade);
         InitializeEvents();
+        InitializePagers();
     }
 
     private void Reset()
@@ -213,6 +214,7 @@ public sealed partial class CMUMarketsSystem : EntitySystem
 
             PayDividends();
             UpdateRoundEvents();
+            PageCandleMoves();
             changed = true;
         }
 
@@ -228,10 +230,17 @@ public sealed partial class CMUMarketsSystem : EntitySystem
             UpdateAllUi();
     }
 
+    /// <summary>
+    ///     A trading terminal or a stock pager anywhere in the round.
+    /// </summary>
     private bool AnyTerminal()
     {
         var terminals = EntityQueryEnumerator<CMUMarketsTerminalComponent>();
-        return terminals.MoveNext(out _, out _);
+        if (terminals.MoveNext(out _, out _))
+            return true;
+
+        var pagers = EntityQueryEnumerator<CMUStockPagerComponent>();
+        return pagers.MoveNext(out _, out _);
     }
 
     private TimeSpan NextNewsDelay()
@@ -277,11 +286,18 @@ public sealed partial class CMUMarketsSystem : EntitySystem
         return movesAt;
     }
 
-    private void AddNews(TimeSpan publishedAt, TimeSpan movesAt, string headline, CMUMarketKind kind)
+    /// <summary>
+    ///     Adds a headline. <paramref name="about"/> is the listing for news that's public the moment
+    ///     it breaks, so stock pagers can pass it on; leave it null for news ahead of a move.
+    /// </summary>
+    private void AddNews(TimeSpan publishedAt, TimeSpan movesAt, string headline, CMUMarketKind kind, string? about = null)
     {
         _news.Insert(0, new NewsItem(publishedAt, movesAt, headline, kind));
         if (_news.Count > NewsKept)
             _news.RemoveAt(_news.Count - 1);
+
+        if (about != null)
+            PageNews(about, headline);
     }
 
     /// <summary>

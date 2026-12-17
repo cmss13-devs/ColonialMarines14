@@ -74,6 +74,8 @@
     ears: AU14ColonyWeylandHeadset
   inhand:
   - CMUMobilePhone
+  # Clipped onto the suit at spawn.
+  - CMUStockPager
 
 - type: entity
   parent: CMSpawnPointJobBase

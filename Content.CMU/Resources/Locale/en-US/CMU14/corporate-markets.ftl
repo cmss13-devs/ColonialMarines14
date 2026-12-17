@@ -93,3 +93,15 @@ cmu-markets-setback-withdrawal = is pulling out of the colony.
 cmu-markets-setback-casualties = has suffered mass casualties at its colony site.
 cmu-markets-news-casualty = [color=#ffb454]● {$symbol}[/color] {$company} confirms the first casualties among its staff on the colony.
 cmu-markets-news-earnings = [color=#46ff8e]▲ {$symbol}[/color] {$company} posts strong earnings from its colony operations.
+
+## Stock pager
+
+cmu-stock-pager-alert = [color=#9fd36b]PAGER:[/color] {$moves}
+cmu-stock-pager-rising = [color=#46ff8e]▲ {$symbol} rising {$change}[/color] to ${$price}
+cmu-stock-pager-falling = [color=#ffb454]▼ {$symbol} falling {$change}[/color] to ${$price}
+cmu-stock-pager-crashing = [color=#ff4e5e]▼ {$symbol} CRASHING {$change}[/color] to ${$price}
+cmu-stock-pager-news = [color=#9fd36b]PAGER:[/color] {$headline}
+cmu-stock-pager-examine-offline = The screen reads [color=#ffb454]NO SIGNAL[/color].
+cmu-stock-pager-examine-corporate = The screen shows [color=#9fd36b]{$symbol}[/color] at ${$price} ({$change} this minute).
+cmu-stock-pager-examine-holding = [color=#9fd36b]{$symbol}[/color]: {$held} held at ${$price}, {$gain} on what was paid.
+cmu-stock-pager-examine-no-holdings = No investments on the wearer's account.

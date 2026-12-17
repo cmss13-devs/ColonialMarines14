@@ -1,0 +1,22 @@
+# Clips onto a uniform and pages its wearer about the company's own stock and anything they've
+# invested in: sharp moves at each one-minute close, and stories that make the newswire.
+- type: entity
+  parent: RMCUtilityBase
+  id: CMUStockPager
+  name: stock pager
+  description: A We-Yu issue pager that clips onto a suit. It follows the company's share price and whatever is in the wearer's portfolio, and beeps when something is rising or crashing. Examine it for the latest prices.
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: CMU14/Items/stock_pager.rsi
+    state: icon
+  - type: UniformAccessory
+    # No worn sprite yet, so it doesn't show on the suit.
+    hidden: true
+    playerSprite:
+      sprite: CMU14/Items/stock_pager.rsi
+      state: icon
+  - type: CMUStockPager
+  - type: StaticPrice
+    price: 25
