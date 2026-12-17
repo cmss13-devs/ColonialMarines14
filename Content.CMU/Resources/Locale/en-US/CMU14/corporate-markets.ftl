@@ -100,8 +100,10 @@ cmu-stock-pager-alert = [color=#9fd36b]PAGER:[/color] {$moves}
 cmu-stock-pager-rising = [color=#46ff8e]▲ {$symbol} rising {$change}[/color] to ${$price}
 cmu-stock-pager-falling = [color=#ffb454]▼ {$symbol} falling {$change}[/color] to ${$price}
 cmu-stock-pager-crashing = [color=#ff4e5e]▼ {$symbol} CRASHING {$change}[/color] to ${$price}
-cmu-stock-pager-news = [color=#9fd36b]PAGER:[/color] {$headline}
+cmu-stock-pager-live = [color=#9fd36b]PAGER - LIVE:[/color] {$headline}
+cmu-stock-pager-newswire = [color=#9fd36b]PAGER - NEWSWIRE:[/color] {$headline}
 cmu-stock-pager-examine-offline = The screen reads [color=#ffb454]NO SIGNAL[/color].
 cmu-stock-pager-examine-corporate = The screen shows [color=#9fd36b]{$symbol}[/color] at ${$price} ({$change} this minute).
-cmu-stock-pager-examine-holding = [color=#9fd36b]{$symbol}[/color]: {$held} held at ${$price}, {$gain} on what was paid.
-cmu-stock-pager-examine-no-holdings = No investments on the wearer's account.
+cmu-stock-pager-examine-holding = [color=#9fd36b]{$symbol}[/color]: WY holds {$held} at ${$price}, {$gain} on what was paid.
+cmu-stock-pager-examine-dividends = Dividends: WY is collecting [color=#46ff8e]${$perMinute}[/color] a minute, ${$collected} so far this round.
+cmu-stock-pager-examine-no-holdings = WY holds nothing on the market. Dividends collected this round: ${$collected}.

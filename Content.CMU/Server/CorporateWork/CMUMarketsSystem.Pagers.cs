@@ -1,18 +1,23 @@
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using Content.Server.Popups;
 using Content.Shared._RMC14.Chat;
 using Content.Shared.Chat;
+using Content.Shared.CMU14.CorporateWork;
 using Content.Shared.Examine;
+using Content.Shared.Popups;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Utility;
 
 namespace Content.Server.CMU14.CorporateWork;
 
 /// <summary>
-///     Stock pagers. Each follows the company's own stock and whatever the wearer's bank account
-///     holds, paging a sharp one-minute move or a story that makes the newswire.
+///     Stock pagers. Each follows WY's share price and everything the company holds on the market:
+///     it pages sharp one-minute moves, passes on major news with a pop-up, and shows the dividends
+///     the company is collecting when examined.
 /// </summary>
 public sealed partial class CMUMarketsSystem
 {
@@ -25,9 +30,36 @@ public sealed partial class CMUMarketsSystem
     /// </summary>
     private const int PagerWearerDepth = 4;
 
+    /// <summary>
+    ///     Dividends paid to the company's own account this round.
+    /// </summary>
+    private int _corporateDividends;
+
+    /// <summary>
+    ///     News waiting to go out to pagers, and when.
+    /// </summary>
+    private readonly List<PagerNews> _pagerNews = new();
+
+    /// <param name="Live">From something that happened in the round, rather than the newswire.</param>
+    private sealed record PagerNews(TimeSpan Due, string Commodity, string Headline, bool Live);
+
     private void InitializePagers()
     {
         SubscribeLocalEvent<CMUStockPagerComponent, ExaminedEvent>(OnPagerExamined);
+    }
+
+    private void ResetPagers()
+    {
+        _corporateDividends = 0;
+        _pagerNews.Clear();
+    }
+
+    /// <summary>
+    ///     Dividends paid to the company this round, and what its holdings pay each minute right now.
+    /// </summary>
+    public (int Collected, int PerMinute) GetCorporateDividends()
+    {
+        return (_corporateDividends, (int) MathF.Floor(HoldingsValue(CorporateAccount) * Dividend));
     }
 
     /// <summary>
@@ -51,16 +83,15 @@ public sealed partial class CMUMarketsSystem
     }
 
     /// <summary>
-    ///     The listings a pager worn by <paramref name="wearer"/> follows: the company's own stock
-    ///     first, then everything the wearer's account holds.
+    ///     What every pager follows: WY's own stock first, then everything the company holds.
     /// </summary>
-    public List<string> GetPagerListings(EntityUid? wearer)
+    public List<string> GetPagerListings()
     {
         var listings = new List<string>();
         if (StockFor(CorporateForce) is { } corporate)
             listings.Add(corporate.Commodity.ID);
 
-        if (wearer != null && PagerPortfolio(wearer.Value) is { } portfolio)
+        if (_portfolios.TryGetValue(CorporateAccount, out var portfolio))
         {
             foreach (var (id, position) in portfolio.OrderBy(p => p.Key))
             {
@@ -72,20 +103,13 @@ public sealed partial class CMUMarketsSystem
         return listings;
     }
 
-    private Dictionary<string, Position>? PagerPortfolio(EntityUid wearer)
-    {
-        if (!_idCard.TryFindIdCard(wearer, out var card) || card.Comp.AccountNumber == 0)
-            return null;
-
-        return _portfolios.GetValueOrDefault(BankPrefix + card.Comp.AccountNumber);
-    }
-
     /// <summary>
-    ///     At each candle close, pages every listing a pager follows that moved sharply in it.
+    ///     At each candle close, pages every listing the pagers follow that moved sharply in it.
     /// </summary>
     private void PageCandleMoves()
     {
         var corporate = StockFor(CorporateForce)?.Commodity.ID;
+        var listings = GetPagerListings();
         var query = EntityQueryEnumerator<CMUStockPagerComponent>();
         while (query.MoveNext(out var uid, out var pager))
         {
@@ -93,7 +117,7 @@ public sealed partial class CMUMarketsSystem
                 continue;
 
             var moves = new List<string>();
-            foreach (var id in GetPagerListings(wearer))
+            foreach (var id in listings)
             {
                 if (!_markets.TryGetValue(id, out var market) || market.Candles.Count == 0)
                     continue;
@@ -115,28 +139,59 @@ public sealed partial class CMUMarketsSystem
             }
 
             if (moves.Count > 0)
-                Page((uid, pager), wearer, Loc.GetString("cmu-stock-pager-alert", ("moves", string.Join("; ", moves))));
+                Page((uid, pager), wearer, Loc.GetString("cmu-stock-pager-alert", ("moves", string.Join("; ", moves))), false);
         }
     }
 
     /// <summary>
-    ///     Passes a newswire story on to every pager that follows <paramref name="commodity"/>.
+    ///     Queues a headline for the pagers. News from the round goes out at once; newswire tips go
+    ///     out when the people they're for can read them (the company sees goods news as it breaks,
+    ///     stock news reaches everyone together shortly before the move), so a pager never tips a
+    ///     move early.
     /// </summary>
-    private void PageNews(string commodity, string headline)
+    private void QueuePagerNews(TimeSpan publishedAt, TimeSpan movesAt, string headline, CMUMarketKind kind, string commodity)
     {
+        var live = publishedAt == movesAt;
+        var due = live || kind == CMUMarketKind.Goods ? publishedAt : movesAt - CivilianNewsLead;
+        _pagerNews.Add(new PagerNews(due, commodity, headline, live));
+        PageDueNews(_timing.CurTime);
+    }
+
+    /// <summary>
+    ///     Pages the news that's due. Everything from the round is major news; from the newswire,
+    ///     only stories about what the pagers follow.
+    /// </summary>
+    private void PageDueNews(TimeSpan now)
+    {
+        if (_pagerNews.Count == 0 || _pagerNews.All(n => n.Due > now))
+            return;
+
+        var due = _pagerNews.Where(n => n.Due <= now).ToList();
+        _pagerNews.RemoveAll(n => n.Due <= now);
+        var listings = GetPagerListings();
+
         var query = EntityQueryEnumerator<CMUStockPagerComponent>();
         while (query.MoveNext(out var uid, out var pager))
         {
-            if (GetPagerWearer(uid) is not { } wearer || !GetPagerListings(wearer).Contains(commodity))
+            if (GetPagerWearer(uid) is not { } wearer)
                 continue;
 
-            Page((uid, pager), wearer, Loc.GetString("cmu-stock-pager-news", ("headline", headline)));
+            foreach (var news in due)
+            {
+                if (!news.Live && !listings.Contains(news.Commodity))
+                    continue;
+
+                Page((uid, pager), wearer, Loc.GetString(news.Live ? "cmu-stock-pager-live" : "cmu-stock-pager-newswire", ("headline", news.Headline)), true);
+            }
         }
     }
 
-    private void Page(Entity<CMUStockPagerComponent> pager, EntityUid wearer, string message)
+    private void Page(Entity<CMUStockPagerComponent> pager, EntityUid wearer, string message, bool popup)
     {
         _cmChat.ChatMessageToOne(message, wearer, ChatChannel.Notifications);
+        if (popup)
+            _popup.PopupEntity(FormattedMessage.RemoveMarkupPermissive(message), wearer, wearer, PopupType.Medium);
+
         _audio.PlayPvs(pager.Comp.Sound, pager);
     }
 
@@ -151,39 +206,40 @@ public sealed partial class CMUMarketsSystem
             return;
         }
 
-        var wearer = GetPagerWearer(ent);
-        var portfolio = wearer == null ? null : PagerPortfolio(wearer.Value);
+        var portfolio = _portfolios.GetValueOrDefault(CorporateAccount);
         var corporate = StockFor(CorporateForce)?.Commodity.ID;
         var text = new StringBuilder();
-        foreach (var id in GetPagerListings(wearer))
+        var holdings = false;
+        foreach (var id in GetPagerListings())
         {
             if (!_markets.TryGetValue(id, out var market))
                 continue;
 
-            var open = market.Current.Open;
-            var change = open > 0 ? (market.Price - open) / open : 0;
             if (id == corporate)
             {
+                var open = market.Current.Open;
                 text.AppendLine(Loc.GetString("cmu-stock-pager-examine-corporate",
                     ("symbol", market.Commodity.Symbol),
                     ("price", FormatPrice(market.Price)),
-                    ("change", FormatChange(change))));
+                    ("change", FormatChange(open > 0 ? (market.Price - open) / open : 0))));
             }
 
             if (portfolio?.GetValueOrDefault(id) is not { Held: > 0 } position)
                 continue;
 
+            holdings = true;
             var value = position.Held * market.Price;
-            var gain = position.CostBasis > 0 ? (value - position.CostBasis) / position.CostBasis : 0;
             text.AppendLine(Loc.GetString("cmu-stock-pager-examine-holding",
                 ("symbol", market.Commodity.Symbol),
                 ("held", position.Held),
                 ("price", FormatPrice(market.Price)),
-                ("gain", FormatChange(gain))));
+                ("gain", FormatChange(position.CostBasis > 0 ? (value - position.CostBasis) / position.CostBasis : 0))));
         }
 
-        if (portfolio == null || portfolio.All(p => p.Value.Held <= 0))
-            text.AppendLine(Loc.GetString("cmu-stock-pager-examine-no-holdings"));
+        var (collected, perMinute) = GetCorporateDividends();
+        text.AppendLine(holdings
+            ? Loc.GetString("cmu-stock-pager-examine-dividends", ("perMinute", perMinute), ("collected", collected))
+            : Loc.GetString("cmu-stock-pager-examine-no-holdings", ("collected", collected)));
 
         args.PushMarkup(text.ToString().TrimEnd());
     }

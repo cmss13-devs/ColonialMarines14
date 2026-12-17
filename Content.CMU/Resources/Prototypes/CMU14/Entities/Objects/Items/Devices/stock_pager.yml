@@ -1,10 +1,10 @@
-# Clips onto a uniform and pages its wearer about the company's own stock and anything they've
-# invested in: sharp moves at each one-minute close, and stories that make the newswire.
+# Clips onto a uniform and pages its wearer about WY's stock and everything the company holds on
+# the market: sharp moves at each one-minute close, and major news (from the round and the newswire).
 - type: entity
   parent: RMCUtilityBase
   id: CMUStockPager
   name: stock pager
-  description: A We-Yu issue pager that clips onto a suit. It follows the company's share price and whatever is in the wearer's portfolio, and beeps when something is rising or crashing. Examine it for the latest prices.
+  description: A We-Yu issue pager that clips onto a suit. It follows the company's share price and everything WY holds on the market, beeps when something is rising or crashing, and flashes up major news. Examine it for prices and the dividends WY is collecting.
   components:
   - type: Item
     size: Tiny

@@ -3,15 +3,15 @@ using Robust.Shared.Audio;
 namespace Content.Server.CMU14.CorporateWork;
 
 /// <summary>
-///     A pager that follows the company's own stock and whatever its wearer has invested in, and
-///     beeps when one of them moves sharply or makes the newswire.
+///     A pager that follows WY's stock and everything the company holds on the market. It beeps
+///     when one of them moves sharply, and flashes up major news.
 /// </summary>
 [RegisterComponent]
 [Access(typeof(CMUMarketsSystem))]
 public sealed partial class CMUStockPagerComponent : Component
 {
     /// <summary>
-    ///     A one-minute move in an invested listing at least this big (either way) is paged.
+    ///     A one-minute move in something WY holds at least this big (either way) is paged.
     /// </summary>
     [DataField]
     public float AlertChange = 0.05f;

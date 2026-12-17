@@ -149,6 +149,7 @@ public sealed partial class CMUMarketsSystem : EntitySystem
         _corporateMarketFlow = 0;
         _started = false;
         _civilianNewsShown = 0;
+        ResetPagers();
     }
 
     private void EnsureMarkets()
@@ -226,6 +227,8 @@ public sealed partial class CMUMarketsSystem : EntitySystem
             changed = true;
         }
 
+        PageDueNews(now);
+
         if (changed)
             UpdateAllUi();
     }
@@ -281,23 +284,21 @@ public sealed partial class CMUMarketsSystem : EntitySystem
             ("commodity", Loc.GetString(market.Commodity.Name)),
             ("symbol", market.Commodity.Symbol),
             ("story", Loc.GetString($"cmu-markets-{(market.Commodity.Kind == CMUMarketKind.Stock ? "stock-" : "")}story-{(up ? "up" : "down")}-{_random.Next(1, 5)}")));
-        AddNews(now, movesAt, headline, market.Commodity.Kind);
+        AddNews(now, movesAt, headline, market.Commodity.Kind, market.Commodity.ID);
         UpdateAllUi();
         return movesAt;
     }
 
     /// <summary>
-    ///     Adds a headline. <paramref name="about"/> is the listing for news that's public the moment
-    ///     it breaks, so stock pagers can pass it on; leave it null for news ahead of a move.
+    ///     Adds a headline about <paramref name="about"/>, and queues it for stock pagers.
     /// </summary>
-    private void AddNews(TimeSpan publishedAt, TimeSpan movesAt, string headline, CMUMarketKind kind, string? about = null)
+    private void AddNews(TimeSpan publishedAt, TimeSpan movesAt, string headline, CMUMarketKind kind, string about)
     {
         _news.Insert(0, new NewsItem(publishedAt, movesAt, headline, kind));
         if (_news.Count > NewsKept)
             _news.RemoveAt(_news.Count - 1);
 
-        if (about != null)
-            PageNews(about, headline);
+        QueuePagerNews(publishedAt, movesAt, headline, kind, about);
     }
 
     /// <summary>
@@ -469,8 +470,12 @@ public sealed partial class CMUMarketsSystem : EntitySystem
             if (paid <= 0)
                 continue;
 
-            if (CreditAccount(account, paid))
-                total += paid;
+            if (!CreditAccount(account, paid))
+                continue;
+
+            total += paid;
+            if (account == CorporateAccount)
+                _corporateDividends += paid;
         }
 
         return total;
