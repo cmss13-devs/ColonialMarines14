@@ -25,7 +25,7 @@
     faction: corporate
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYULiaison"], ["AU14AccessCorporateWEYU"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMCargoElevator

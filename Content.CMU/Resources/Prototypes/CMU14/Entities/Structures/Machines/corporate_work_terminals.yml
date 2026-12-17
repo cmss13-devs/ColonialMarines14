@@ -23,7 +23,7 @@
         type: CMUAuditTerminalBui
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
   - type: CMUAuditTerminal
     items: CMUAuditItems
     departments: CMUAuditDepartments
@@ -63,7 +63,7 @@
         type: CMULogisticsTerminalBui
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
   - type: CMULogisticsTerminal
     cargo: CMULogisticsCargo
     tiers:
@@ -99,7 +99,7 @@
         type: CMUTransmissionsTerminalBui
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
   - type: CMUTransmissionsTerminal
     tiers:
     - name: cmu-transmissions-tier-commercial
@@ -142,7 +142,7 @@
         type: CMUMarketsTerminalBui
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
   - type: CMUMarketsTerminal
 
 - type: entity
@@ -167,7 +167,7 @@
         type: CMUReviewDeskBui
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
   - type: CMUReviewDesk
     kind: Claims
     title: cmu-desk-claims-title
@@ -212,7 +212,7 @@
         type: CMUReviewDeskBui
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
   - type: CMUReviewDesk
     kind: Comms
     title: cmu-desk-comms-title
@@ -257,7 +257,7 @@
         type: CMUReviewDeskBui
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
   - type: CMUReviewDesk
     kind: Hiring
     title: cmu-desk-hiring-title
@@ -302,7 +302,7 @@
         type: CMUReviewDeskBui
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
   - type: CMUReviewDesk
     kind: Clearance
     title: cmu-desk-clearance-title
@@ -347,7 +347,7 @@
         type: CMUNegotiationTerminalBui
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
   - type: CMUNegotiationTerminal
     tiers:
     - name: cmu-negotiation-tier-routine

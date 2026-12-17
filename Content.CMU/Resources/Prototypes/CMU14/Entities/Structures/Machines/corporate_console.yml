@@ -45,7 +45,7 @@
     - RMCRankWeYaDirector
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYULiaison"], ["AU14AccessCorporateWEYU"]]
+    access: [["AU14AccessCorporateWEYU"]]
   - type: CMURankLock # Executive Specialist (WYC5) and above
     allowedRanks:
     - RMCRankWeYaExecutiveSpecialist # WYC5

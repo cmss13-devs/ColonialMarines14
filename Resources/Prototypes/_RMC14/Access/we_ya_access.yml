@@ -1,6 +1,8 @@
 - type: accessLevel
   id: AU14AccessCorporateWEYU
-  name: cm-job-name-liaison
+  # CMU14: everyone in WY carries this, not just the Liaison.
+  # name: cm-job-name-liaison
+  name: cmu-access-wy-corporate # CMU14
 
 - type: accessLevel
   id: AU14AccessCorporateWEYUFlight
