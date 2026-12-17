@@ -1,5 +1,5 @@
 # The corporate withdrawal team: a WY Commercial Pilot and a security detail flying the company's
-# own PMC shuttle down to collect corporate staff when WY withdraws from the colony. Called by the
+# own evac shuttle down to collect corporate staff when WY withdraws from the colony. Called by the
 # withdrawal itself (CMUCorporateRelationsSystem.Withdrawal), never by the round scheduler: the
 # player and ghost thresholds can't be met in a real round.
 - type: partySpawn
@@ -15,7 +15,7 @@
   id: CMUWYWithdrawal
   partyspawn: CMUWYWithdrawalSpawn
   entrymethod: shuttle
-  dropshippath: /Maps/CMU14/Dropships/rmc_ert_pmc_shuttle.yml
+  dropshippath: /Maps/CMU14/Dropships/cmu_wy_evac_shuttle.yml
   weight: 1
   minplayers: 500
   maxplayers: 600
