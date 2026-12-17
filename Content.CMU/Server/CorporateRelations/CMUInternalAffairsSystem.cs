@@ -1,5 +1,7 @@
+using System.Linq;
 using Content.Server.Popups;
 using Content.Shared._RMC14.Chat;
+using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CMU14.CorporateRelations;
 using Content.Shared.Database;
@@ -7,14 +9,15 @@ using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Popups;
 using Content.Shared.Roles.Jobs;
-using Content.Shared.Verbs;
+using Content.Shared.UserInterface;
+using Robust.Server.GameObjects;
 
 namespace Content.Server.CMU14.CorporateRelations;
 
 /// <summary>
-///     Internal Affairs auditors can suspend a site's Corporate Liaison while they investigate, and
-///     reinstate them afterwards. A suspended Liaison has no access at all; the auditors, who hold
-///     executive access and rank, run the site in the meantime.
+///     Internal Affairs auditors can suspend any WY staff on the site while they investigate, and
+///     reinstate them afterwards, from their tablet. Suspended staff have no access at all; the
+///     auditors, who hold executive access and rank, run the site in the meantime.
 /// </summary>
 public sealed class CMUInternalAffairsSystem : EntitySystem
 {
@@ -23,11 +26,57 @@ public sealed class CMUInternalAffairsSystem : EntitySystem
     [Dependency] private SharedJobSystem _jobs = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private CMULiaisonSuspensionSystem _suspension = default!;
+    [Dependency] private CMUCorporateSuspensionSystem _suspension = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+
+    /// <summary>
+    ///     The round force whose staff Internal Affairs audits.
+    /// </summary>
+    public const string AuditedForce = "WY";
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<MindContainerComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
+        SubscribeLocalEvent<CMUInternalAffairsTabletComponent, ActivatableUIOpenAttemptEvent>(OnOpenAttempt);
+        SubscribeLocalEvent<CMUInternalAffairsTabletComponent, BoundUIOpenedEvent>(OnOpened);
+        SubscribeLocalEvent<CMUInternalAffairsTabletComponent, CMUInternalAffairsSetSuspendedBuiMsg>(OnSetSuspended);
+    }
+
+    private void OnOpenAttempt(Entity<CMUInternalAffairsTabletComponent> ent, ref ActivatableUIOpenAttemptEvent args)
+    {
+        if (HasComp<CMUInternalAffairsComponent>(args.User))
+            return;
+
+        args.Cancel();
+        if (!args.Silent)
+            _popup.PopupEntity(Loc.GetString("cmu-ia-tablet-refuse"), ent, args.User);
+    }
+
+    private void OnOpened(Entity<CMUInternalAffairsTabletComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        UpdateUi(ent);
+    }
+
+    private void OnSetSuspended(Entity<CMUInternalAffairsTabletComponent> ent, ref CMUInternalAffairsSetSuspendedBuiMsg args)
+    {
+        if (!TryGetEntity(args.Target, out var target))
+            return;
+
+        if (args.Suspend)
+            Suspend(args.Actor, target.Value);
+        else
+            Reinstate(args.Actor, target.Value);
+    }
+
+    /// <summary>
+    ///     Whether <paramref name="uid"/> is WY staff on the site that Internal Affairs can suspend:
+    ///     anyone with a WY job, apart from the auditors' own team.
+    /// </summary>
+    public bool IsAuditable(EntityUid uid)
+    {
+        return !HasComp<CMUInternalAffairsComponent>(uid) &&
+               _mind.TryGetMind(uid, out var mindId, out _) &&
+               _jobs.MindTryGetJob(mindId, out var job) &&
+               job.RoundForce == AuditedForce;
     }
 
     /// <summary>
@@ -35,57 +84,88 @@ public sealed class CMUInternalAffairsSystem : EntitySystem
     /// </summary>
     public bool CanSuspend(EntityUid auditor, EntityUid target)
     {
-        if (auditor == target || !TryComp<CMUInternalAffairsComponent>(auditor, out var ia))
-            return false;
-
-        return _mind.TryGetMind(target, out var mindId, out _) &&
-               _jobs.MindTryGetJobId(mindId, out var job) &&
-               job is { } jobId &&
-               ia.SuspendableJobs.Contains(jobId.Id);
+        return auditor != target && HasComp<CMUInternalAffairsComponent>(auditor) && IsAuditable(target);
     }
 
-    private void OnGetVerbs(Entity<MindContainerComponent> ent, ref GetVerbsEvent<Verb> args)
+    /// <summary>
+    ///     Every WY staff member Internal Affairs could suspend, by name.
+    /// </summary>
+    public List<CMUInternalAffairsStaff> GetStaff()
     {
-        if (!args.CanAccess || !args.CanInteract || !CanSuspend(args.User, ent))
-            return;
-
-        var user = args.User;
-        var target = ent.Owner;
-        var suspended = _suspension.IsSuspended(target);
-        args.Verbs.Add(new Verb
+        var staff = new List<CMUInternalAffairsStaff>();
+        var query = EntityQueryEnumerator<MindContainerComponent>();
+        while (query.MoveNext(out var uid, out _))
         {
-            Text = Loc.GetString(suspended ? "cmu-liaison-reinstate-verb" : "cmu-liaison-suspend-verb"),
-            Act = () =>
+            if (!IsAuditable(uid) ||
+                !_mind.TryGetMind(uid, out var mindId, out _) ||
+                !_jobs.MindTryGetJob(mindId, out var job))
             {
-                if (suspended)
-                    Reinstate(user, target);
-                else
-                    Suspend(user, target);
-            },
-        });
+                continue;
+            }
+
+            staff.Add(new CMUInternalAffairsStaff(
+                GetNetEntity(uid),
+                Name(uid),
+                job.LocalizedName,
+                GetDepartment(uid, job.ID),
+                _suspension.IsSuspended(uid)));
+        }
+
+        return staff.OrderBy(s => s.Name).ToList();
     }
 
-    public void Suspend(EntityUid auditor, EntityUid liaison)
+    /// <summary>
+    ///     The WY department someone works in: their squad (Corporate, Science, Security), or their
+    ///     job's department if they have none.
+    /// </summary>
+    private string GetDepartment(EntityUid uid, string job)
     {
-        if (!CanSuspend(auditor, liaison) || !_suspension.Suspend(liaison, Name(auditor)))
-            return;
+        if (TryComp<SquadMemberComponent>(uid, out var member) && member.Squad is { } squad && !TerminatingOrDeleted(squad))
+            return Name(squad);
 
-        _popup.PopupEntity(Loc.GetString("cmu-liaison-suspend-done", ("liaison", liaison)), liaison, auditor, PopupType.Medium);
-        _popup.PopupEntity(Loc.GetString("cmu-liaison-suspended-notice"), liaison, liaison, PopupType.LargeCaution);
-        _cmChat.ChatMessageToOne(Loc.GetString("cmu-liaison-suspended-message", ("auditor", auditor)), liaison);
-        _adminLog.Add(LogType.Action, LogImpact.Medium,
-            $"{ToPrettyString(auditor):auditor} suspended Corporate Liaison {ToPrettyString(liaison):liaison}");
+        return _jobs.TryGetPrimaryDepartment(job, out var department) || _jobs.TryGetDepartment(job, out department)
+            ? Loc.GetString(department.Name)
+            : Loc.GetString("cmu-ia-tablet-department-other");
     }
 
-    public void Reinstate(EntityUid auditor, EntityUid liaison)
+    public void Suspend(EntityUid auditor, EntityUid target)
     {
-        if (!CanSuspend(auditor, liaison) || !_suspension.Reinstate(liaison))
+        if (!CanSuspend(auditor, target) || !_suspension.Suspend(target, Name(auditor)))
             return;
 
-        _popup.PopupEntity(Loc.GetString("cmu-liaison-reinstate-done", ("liaison", liaison)), liaison, auditor, PopupType.Medium);
-        _popup.PopupEntity(Loc.GetString("cmu-liaison-reinstated-notice"), liaison, liaison, PopupType.Large);
-        _cmChat.ChatMessageToOne(Loc.GetString("cmu-liaison-reinstated-message", ("auditor", auditor)), liaison);
+        _popup.PopupEntity(Loc.GetString("cmu-ia-suspend-done", ("target", target)), auditor, auditor, PopupType.Medium);
+        _popup.PopupEntity(Loc.GetString("cmu-corporate-suspended-notice"), target, target, PopupType.LargeCaution);
+        _cmChat.ChatMessageToOne(Loc.GetString("cmu-corporate-suspended-message", ("auditor", auditor)), target);
         _adminLog.Add(LogType.Action, LogImpact.Medium,
-            $"{ToPrettyString(auditor):auditor} reinstated Corporate Liaison {ToPrettyString(liaison):liaison}");
+            $"{ToPrettyString(auditor):auditor} suspended {ToPrettyString(target):target} for Internal Affairs");
+        UpdateAllUi();
+    }
+
+    public void Reinstate(EntityUid auditor, EntityUid target)
+    {
+        if (!CanSuspend(auditor, target) || !_suspension.Reinstate(target))
+            return;
+
+        _popup.PopupEntity(Loc.GetString("cmu-ia-reinstate-done", ("target", target)), auditor, auditor, PopupType.Medium);
+        _popup.PopupEntity(Loc.GetString("cmu-corporate-reinstated-notice"), target, target, PopupType.Large);
+        _cmChat.ChatMessageToOne(Loc.GetString("cmu-corporate-reinstated-message", ("auditor", auditor)), target);
+        _adminLog.Add(LogType.Action, LogImpact.Medium,
+            $"{ToPrettyString(auditor):auditor} reinstated {ToPrettyString(target):target} for Internal Affairs");
+        UpdateAllUi();
+    }
+
+    private void UpdateAllUi()
+    {
+        var query = EntityQueryEnumerator<CMUInternalAffairsTabletComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (_ui.IsUiOpen(uid, CMUInternalAffairsTabletUi.Key))
+                UpdateUi((uid, comp));
+        }
+    }
+
+    private void UpdateUi(Entity<CMUInternalAffairsTabletComponent> ent)
+    {
+        _ui.SetUiState(ent.Owner, CMUInternalAffairsTabletUi.Key, new CMUInternalAffairsTabletBuiState(GetStaff()));
     }
 }
