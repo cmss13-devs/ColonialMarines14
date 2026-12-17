@@ -27,8 +27,18 @@ cmu-wyia-name-auditor = WY Internal Affairs Auditor
 cmu-wyia-description-auditor = An auditor from the Office of Internal Affairs. Check the books, interview the staff and find what doesn't add up.
 cmu-wyia-prefix-auditor = IA. Aud.
 cmu-wyia-supervisors-senior = The Internal Affairs Senior Auditor
-cmu-wyia-greeting = You are with the Weyland-Yutani Office of Internal Affairs, sent to audit a Company site. Examine its records, accounts and staff conduct. Staff found in breach of Company policy may be relieved of duty and held for review. Report your findings to head office.
+cmu-wyia-greeting = You are with the Weyland-Yutani Office of Internal Affairs, sent because this site let the Company's share price collapse. Examine its records, accounts and staff conduct. You may suspend the Corporate Liaison (right-click them) and run the site yourself while you investigate. Staff found in breach of Company policy may be relieved of duty and held for review. Report your findings to head office.
 cmu-wyia-rules = You are a WY Internal Affairs auditor or protection officer. You investigate. You are not an execution squad. Any staff member you relieve of duty is detained, not harmed, unless they resist with force.
+
+cmu-liaison-suspend-verb = Suspend Liaison
+cmu-liaison-reinstate-verb = Reinstate Liaison
+cmu-liaison-suspend-done = You suspend {THE($liaison)} pending your investigation. Their access is revoked.
+cmu-liaison-reinstate-done = You reinstate {THE($liaison)}. Their access is restored.
+cmu-liaison-suspended-notice = You have been suspended by Internal Affairs!
+cmu-liaison-suspended-message = [color=#ff4e5e]You have been suspended by {$auditor} of WY Internal Affairs pending an investigation. All your access is revoked until you are reinstated.[/color]
+cmu-liaison-reinstated-notice = You have been reinstated.
+cmu-liaison-reinstated-message = [color=#46ff8e]{$auditor} of WY Internal Affairs has reinstated you. Your access is restored.[/color]
+cmu-liaison-suspended-examine = [color=#ff4e5e]Suspended by {$by} of WY Internal Affairs.[/color]
 
 ## WY Asset Recovery Team
 

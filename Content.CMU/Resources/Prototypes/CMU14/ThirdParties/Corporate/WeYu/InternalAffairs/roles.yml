@@ -1,8 +1,8 @@
 # WY Internal Affairs Team: an audit from head office, sent when a site's books, its share price or its
 # people don't add up. A senior auditor and an auditor with the authority of the Directorate's Office of
 # Internal Affairs, with a Personal Protection detail: the same Protection Specialist and Personal
-# Protection Officer roles as the executive detail (Executives/Roles). Called in through the corporate
-# affairs console, and as easily sent against the people who called it.
+# Protection Officer roles as the executive detail (Executives/Roles). Head office sends it when the site
+# lets WY's share price collapse. The auditors can suspend the Corporate Liaison while they investigate.
 
 - type: job
   parent: CMJobBase
@@ -16,6 +16,7 @@
     factions:
     - AUWeYu
   - type: MarineOrders
+  - type: CMUInternalAffairs
   - type: Skills
     skills:
       RMCSkillOverwatch: 1
@@ -81,6 +82,7 @@
     factions:
     - AUWeYu
   - type: MarineOrders
+  - type: CMUInternalAffairs
   - type: Skills
     skills:
       RMCSkillOverwatch: 1

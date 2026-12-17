@@ -1,4 +1,5 @@
-# WY Internal Affairs Team, called in through the corporate affairs console. A senior auditor, an auditor
+# WY Internal Affairs Team, sent by head office when WY's share price falls too far from its high
+# (CMUCorporateRelationsSystem.InternalAffairs); never bought from the console. A senior auditor, an auditor
 # and a Personal Protection detail: a Protection Specialist and two Personal Protection Officers, the
 # executive detail's roles from Executives/Roles. The auditors' jobs are in roles.yml.
 - type: partySpawn

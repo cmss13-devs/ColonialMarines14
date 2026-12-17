@@ -93,6 +93,7 @@ cmu-markets-setback-withdrawal = is pulling out of the colony.
 cmu-markets-setback-casualties = has suffered mass casualties at its colony site.
 cmu-markets-news-casualty = [color=#ffb454]● {$symbol}[/color] {$company} confirms the first casualties among its staff on the colony.
 cmu-markets-news-earnings = [color=#46ff8e]▲ {$symbol}[/color] {$company} posts strong earnings from its colony operations.
+cmu-markets-news-internal-affairs = [color=#ff4e5e]▼ WY[/color] Weyland-Yutani sends Internal Affairs to audit its colony site after its share price falls {$percent}% from the high.
 
 ## Stock pager
 

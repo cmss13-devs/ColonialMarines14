@@ -70,11 +70,11 @@
     state: terminal1_old
   - type: CorporateConsole
     # The site's own support options. The executive detail isn't here: its leader sits on the
-    # Directorate, and the Directorate isn't summoned by a site.
+    # Directorate, and the Directorate isn't summoned by a site. Nor is Internal Affairs: head
+    # office sends it when the site lets WY's share price collapse.
     callableParties:
       CMUWYSecurityTeam: 6600
       CMUWYRiotControlTeam: 7700
-      CMUWYInternalAffairsTeam: 4400
       CMUWYAssetRecoveryTeam: 9900
       CMUWYBiohazardUnit: 11000
       WYHT: 6600
