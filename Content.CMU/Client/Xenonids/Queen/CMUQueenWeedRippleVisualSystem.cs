@@ -9,7 +9,7 @@ namespace Content.Client.CMU14.Xenonids.Queen;
 
 /// <summary>
 /// Emulates CMSS13's Weed Ripple shift_weeds() animation by cycling floor weed variants every 0.2s
-/// during the 2-second telegraph, and registers the Weed Ripple perimeter/reticle/shockwave overlay.
+/// during the telegraph, and registers the Weed Ripple perimeter/reticle/shockwave overlay.
 /// </summary>
 public sealed partial class CMUQueenWeedRippleVisualSystem : EntitySystem
 {

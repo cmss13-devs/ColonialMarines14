@@ -2,7 +2,7 @@
   parent: CMBaseXenoStructure
   id: CMUQueenResinLattice
   name: resin lattice
-  description: A thin resin screen that slows enemies while allowing shots through.
+  description: A temporary resin screen that blocks enemy movement and gunfire while letting friendly xenonids, xeno projectiles, and hooked prey through.
   components:
   - type: Transform
     anchored: true
@@ -21,20 +21,21 @@
         layer:
         - MidImpassable
         - LowImpassable
+        - BulletImpassable
         mask:
         - MobMask
         density: 1000
   - type: Damageable
     damageModifierSet: Resin
   - type: ExplosionResistance
-    damageCoefficient: 2.0
+    damageCoefficient: 1.25
   - type: Injurable
     damageContainer: StructuralXeno
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 40
+        damage: 140
       behaviors:
       - !type:DoActsBehavior
         acts: ["Destruction"]
@@ -61,7 +62,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 80
+        damage: 240
       behaviors:
       - !type:DoActsBehavior
         acts: ["Destruction"]

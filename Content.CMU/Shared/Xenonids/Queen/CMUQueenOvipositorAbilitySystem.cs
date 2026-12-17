@@ -10,31 +10,52 @@ using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Tackle;
+using Content.Shared._RMC14.Tether;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Abduct;
 using Content.Shared._RMC14.Xenonids.Construction;
+using Content.Shared._RMC14.Xenonids.Construction.Nest;
 using Content.Shared._RMC14.Xenonids.Egg;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.HiveLeader;
+using Content.Shared._RMC14.Xenonids.Hook;
 using Content.Shared._RMC14.Xenonids.Pheromones;
 using Content.Shared._RMC14.Xenonids.Plasma;
+using Content.Shared._RMC14.Xenonids.Projectile;
+using Content.Shared._RMC14.Xenonids.TailSeize;
 using Content.Shared._RMC14.Xenonids.Weeds;
+using Content.Shared.Actions;
 using Content.Shared.Buckle.Components;
+using Content.Shared.CMU14.Blackfoot;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared.Coordinates;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
+using Content.Shared.GameTicking;
+using Content.Shared.Hands;
+using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Jittering;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
+using Content.Shared.Projectiles;
 using Content.Shared.Standing;
 using Content.Shared.Stunnable;
 using Content.Shared.Weapons.Melee.Events;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
@@ -62,28 +83,63 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 
     private static readonly SoundSpecifier WeedRippleCastSound = new SoundCollectionSpecifier("RMCResinBuild");
     private static readonly SoundSpecifier WeedRippleImpactSound = new SoundPathSpecifier("/Audio/CMU14/Xeno/alien_weed_ripple.ogg");
-    private static readonly TimeSpan WeedRippleTelegraphDuration = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan WeedRippleTelegraphDuration = TimeSpan.FromSeconds(1.5);
+    private static readonly TimeSpan WeedRipplePreSnareWindow = TimeSpan.FromSeconds(0.75);
     private static readonly TimeSpan WeedRippleActiveDuration = TimeSpan.FromSeconds(0.2);
     private static readonly TimeSpan WeedRippleShockwaveDuration = TimeSpan.FromSeconds(0.45);
-    private static readonly TimeSpan WeedRippleKnockdownDuration = TimeSpan.FromSeconds(0.5);
-    private static readonly TimeSpan WeedRippleHiveKnockdownDuration = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan WeedRippleLingeringDuration = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan WeedRippleHiveLingeringDuration = TimeSpan.FromSeconds(6);
+    private static readonly TimeSpan WeedRippleZoneSlowRefreshDuration = TimeSpan.FromSeconds(0.25);
+    private static readonly TimeSpan WeedRippleKnockdownDuration = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan WeedRippleHiveKnockdownDuration = TimeSpan.FromSeconds(1.5);
+    private static readonly TimeSpan WeedRippleCenterKnockdownBonus = TimeSpan.FromSeconds(0.25);
     private static readonly TimeSpan WeedRippleDazeDuration = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan WeedRippleHiveDazeDuration = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan WeedRippleSlowDuration = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan WeedRippleHiveSlowDuration = TimeSpan.FromSeconds(4);
+    private static readonly TimeSpan WeedRippleXenoSurgeDuration = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan WeedRippleHiveXenoSurgeDuration = TimeSpan.FromSeconds(4);
     private static readonly TimeSpan WeedRippleImmunityDuration = TimeSpan.FromSeconds(4);
 
     private const int WeedRippleRegularRadius = 2;
     private const int WeedRippleHiveRadius = 3;
+    private const float WeedRipplePreSnareSpeedMultiplier = 0.85f;
+    private const float WeedRippleLingeringSpeedMultiplier = 0.75f;
+    private const float WeedRippleHitSpeedMultiplier = 0.60f;
+    private const float WeedRippleHiveHitSpeedMultiplier = 0.55f;
+    private const float WeedRipplePullDistance = 1.25f;
+    private const float WeedRippleHivePullDistance = 1.5f;
+    private const float WeedRippleMinPullDistance = 0.25f;
+    private const float WeedRippleXenoSurgeSpeedMultiplier = 1.15f;
+    private const int WeedRippleXenoSurgeHeal = 20;
+    private const int WeedRippleHiveXenoSurgeHeal = 35;
 
-    private const int ReclamationPulseRegularRadius = 3;
-    private const int ReclamationPulseHiveRadius = 4;
-    private const float ReclamationRegularSlowdownReduction = 0.50f;
-    private const float ReclamationHiveSlowdownReduction = 0.75f;
-    private static readonly TimeSpan ReclamationPulseTelegraphDuration = TimeSpan.FromSeconds(1);
+    private const int ReclamationPulseRegularRadius = 4;
+    private const int ReclamationPulseHiveRadius = 5;
+    private const float ReclamationRegularSlowdownReduction = 0.75f;
+    private const float ReclamationHiveSlowdownReduction = 1.0f;
+    private const float ReclamationBaseSpeedMultiplier = 1.08f;
+    private const float ReclamationPullingSpeedMultiplier = 1.10f;
+    private const int ReclamationRegularPullArmorBonus = 10;
+    private const int ReclamationHivePullArmorBonus = 15;
+    private const int ReclamationRegularPullHealPerSecond = 12;
+    private const int ReclamationHivePullHealPerSecond = 16;
+    private const float ReclamationAegisDeliveryHealthRatioThreshold = 0.40f;
+    private const int ReclamationAegisDeliveryBurstHeal = 45;
+    private const int ReclamationAegisDeliveryRescuerPlasma = 50;
+    private static readonly TimeSpan ReclamationAegisDeliveryQueenCooldownRefund = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan ReclamationAegisDeliveryTargetCooldown = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan ReclamationBloomDeliveryCarryBonus = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan ReclamationBloomDeliveryQueenCooldownRefund = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ReclamationPullAuraDuration = TimeSpan.FromSeconds(2.5);
+    private static readonly TimeSpan ReclamationPulseTelegraphDuration = TimeSpan.FromSeconds(0.5);
     private static readonly TimeSpan ReclamationPulseDuration = TimeSpan.FromSeconds(8);
     private static readonly TimeSpan ReclamationPulseHiveDuration = TimeSpan.FromSeconds(12);
+    private static readonly TimeSpan ReclamationRegularCarryDuration = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ReclamationHiveCarryDuration = TimeSpan.FromSeconds(8);
     private static readonly TimeSpan ReclamationLeaderBurstDuration = TimeSpan.FromSeconds(6);
+    private static readonly TimeSpan ReclamationHiveLeaderBurstDuration = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan ReclamationPullHealInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan ReclamationNoticeCooldown = TimeSpan.FromSeconds(12);
     private static readonly Color ReclamationOutlineColor = Color.FromHex("#76FF76");
 
@@ -108,6 +164,22 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private static readonly TimeSpan AegisBuildTelegraphDuration = TimeSpan.FromSeconds(6);
     private static readonly TimeSpan AegisWeedRegrowthInterval = TimeSpan.FromSeconds(60);
 
+    private const int ClosingBloomRegularMaxLength = 5;
+    private const int ClosingBloomHiveMaxLength = 7;
+    private const float ClosingBloomBaseDelaySeconds = 0.9f;
+    private const float ClosingBloomStepDelaySeconds = 0.05f;
+    private static readonly TimeSpan ClosingBloomRegularLifetime = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan ClosingBloomHiveLifetime = TimeSpan.FromSeconds(22);
+    private static readonly TimeSpan ClosingBloomSnagDuration = TimeSpan.FromSeconds(2.5);
+    private static readonly TimeSpan ClosingBloomSnagDazeDuration = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan ClosingBloomSnagTriggerCooldown = TimeSpan.FromSeconds(1.5);
+    private static readonly TimeSpan ClosingBloomSnagOppressorCooldownRefund = TimeSpan.FromSeconds(2);
+    private const float ClosingBloomSnagSpeedMultiplier = 0.55f;
+    private const float ClosingBloomOppressorBuffRange = 2.5f;
+    private static readonly TimeSpan ClosingBloomOppressorBuffDuration = TimeSpan.FromSeconds(1.5);
+    private const float ClosingBloomOppressorBuffSpeedMultiplier = 1.10f;
+    private static readonly TimeSpan ClosingBloomOppressorBuffUpdateInterval = TimeSpan.FromSeconds(0.25);
+
     private static readonly (Vector2i DirA, Vector2i DirB)[] ClosingBloomAxes =
     [
         (new Vector2i(1, 0), new Vector2i(-1, 0)),
@@ -122,13 +194,17 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         new(0, -1),
     ];
 
+    [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private CMArmorSystem _armor = default!;
     [Dependency] private SharedAuraSystem _aura = default!;
     [Dependency] private RMCCameraShakeSystem _cameraShake = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private RMCDazedSystem _dazed = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedRMCFlammableSystem _flammable = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private MobThresholdSystem _mobThresholds = default!;
@@ -158,18 +234,52 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private readonly HashSet<EntityUid> _aegisAuraTargets = new();
     private readonly HashSet<EntityUid> _aegisPassiveRegenTargets = new();
     private readonly Dictionary<EntityUid, (XenoPheromones Pheromones, bool IsHive)> _aegisBestAura = new();
+    private readonly List<(EntityUid Lattice, EntityUid Target, EntityUid Hooker)> _pendingBloomSnags = new();
+    private readonly List<(EntityUid Lattice, EntityUid Victim, EntityUid Puller)> _pendingBloomReclaimDeliveries = new();
+    private readonly HashSet<uint> _aegisDeliveredCasts = new();
+    private readonly HashSet<uint> _bloomDeliveredCasts = new();
+    private uint _nextReclamationCastId = 1;
     private TimeSpan _nextAegisBuffUpdate;
+    private TimeSpan _nextBloomOppressorBuffUpdate;
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         SubscribeLocalEvent<CMUQueenOvipositorAbilityComponent, CMUQueenWeedRippleActionEvent>(OnWeedRipple);
         SubscribeLocalEvent<CMUQueenOvipositorAbilityComponent, CMUQueenClosingBloomActionEvent>(OnClosingBloom);
         SubscribeLocalEvent<CMUQueenOvipositorAbilityComponent, CMUQueenReclamationPulseActionEvent>(OnReclamationPulse);
         SubscribeLocalEvent<CMUQueenOvipositorAbilityComponent, CMUQueenBroodAegisActionEvent>(OnBroodAegis);
         SubscribeLocalEvent<CMUQueenReclamationPulseComponent, PullSlowdownAttemptEvent>(OnPulsePullSlowdown);
+        SubscribeLocalEvent<CMUQueenReclamationPulseComponent, RefreshMovementSpeedModifiersEvent>(OnPulseMovementSpeed);
+        SubscribeLocalEvent<CMUQueenReclamationPulseComponent, CMGetArmorEvent>(OnPulseGetArmor);
+        SubscribeLocalEvent<CMUQueenReclamationPulseComponent, PreventCollideEvent>(OnPulsePullerPreventCollide);
+        SubscribeLocalEvent<CMUQueenReclamationPulseComponent, ComponentStartup>(OnPulseStartup);
+        SubscribeLocalEvent<CMUQueenReclamationPulseComponent, AfterAutoHandleStateEvent>(OnPulseStateHandled);
+        SubscribeLocalEvent<CMUQueenReclamationPulseComponent, PullStartedMessage>(OnPulsePullStarted);
+        SubscribeLocalEvent<CMUQueenReclamationPulseComponent, PullStoppedMessage>(OnPulsePullStopped);
         SubscribeLocalEvent<CMUQueenReclamationPulseComponent, ComponentRemove>(OnPulseRemoved);
+        SubscribeLocalEvent<CMUQueenReclamationPulledComponent, PreventCollideEvent>(OnPulsePulledPreventCollide);
         SubscribeLocalEvent<CMUQueenRippleSlowComponent, RefreshMovementSpeedModifiersEvent>(OnRippleSlowSpeed);
+        SubscribeLocalEvent<CMUQueenRippleSlowComponent, ComponentStartup>(OnRippleSlowStartup);
+        SubscribeLocalEvent<CMUQueenRippleSlowComponent, AfterAutoHandleStateEvent>(OnRippleSlowStateHandled);
         SubscribeLocalEvent<CMUQueenRippleSlowComponent, ComponentRemove>(OnRippleSlowRemoved);
+        SubscribeLocalEvent<CMUQueenRippleXenoSurgeComponent, RefreshMovementSpeedModifiersEvent>(OnRippleXenoSurgeSpeed);
+        SubscribeLocalEvent<CMUQueenRippleXenoSurgeComponent, ComponentStartup>(OnRippleXenoSurgeStartup);
+        SubscribeLocalEvent<CMUQueenRippleXenoSurgeComponent, AfterAutoHandleStateEvent>(OnRippleXenoSurgeStateHandled);
+        SubscribeLocalEvent<CMUQueenRippleXenoSurgeComponent, ComponentRemove>(OnRippleXenoSurgeRemoved);
+        SubscribeLocalEvent<CMUQueenRippleScatterComponent, GunRefreshModifiersEvent>(OnRippleScatterRefresh);
+        SubscribeLocalEvent<CMUQueenRippleDisorientComponent, ComponentStartup>(OnRippleDisorientStartup);
+        SubscribeLocalEvent<CMUQueenRippleDisorientComponent, ComponentShutdown>(OnRippleDisorientShutdown);
+        SubscribeLocalEvent<CMUQueenRippleDisorientComponent, DidEquipHandEvent>(OnRippleDisorientEquipHand);
+        SubscribeLocalEvent<CMUQueenRippleDisorientComponent, DidUnequipHandEvent>(OnRippleDisorientUnequipHand);
+        SubscribeLocalEvent<CMUQueenBloomSnagComponent, RefreshMovementSpeedModifiersEvent>(OnBloomSnagSpeed);
+        SubscribeLocalEvent<CMUQueenBloomSnagComponent, ComponentStartup>(OnBloomSnagStartup);
+        SubscribeLocalEvent<CMUQueenBloomSnagComponent, AfterAutoHandleStateEvent>(OnBloomSnagStateHandled);
+        SubscribeLocalEvent<CMUQueenBloomSnagComponent, ComponentRemove>(OnBloomSnagRemoved);
+        SubscribeLocalEvent<CMUQueenBloomOppressorBuffComponent, RefreshMovementSpeedModifiersEvent>(OnBloomOppressorBuffSpeed);
+        SubscribeLocalEvent<CMUQueenBloomOppressorBuffComponent, ComponentStartup>(OnBloomOppressorBuffStartup);
+        SubscribeLocalEvent<CMUQueenBloomOppressorBuffComponent, AfterAutoHandleStateEvent>(OnBloomOppressorBuffStateHandled);
+        SubscribeLocalEvent<CMUQueenBloomOppressorBuffComponent, ComponentRemove>(OnBloomOppressorBuffRemoved);
         SubscribeLocalEvent<CMUQueenResinLatticeComponent, PreventCollideEvent>(OnLatticePreventCollide);
         SubscribeLocalEvent<CMUQueenResinLatticeComponent, ExaminedEvent>(OnLatticeExamined);
         SubscribeLocalEvent<CMUQueenBroodAegisComponent, ExaminedEvent>(OnBroodAegisExamined);
@@ -178,6 +288,15 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         SubscribeLocalEvent<CMUQueenBroodAegisAuraComponent, CMGetArmorEvent>(OnAegisGetArmor);
         SubscribeLocalEvent<CMUQueenBroodAegisAuraComponent, GetMeleeDamageEvent>(OnAegisGetMeleeDamage);
         SubscribeLocalEvent<CMUQueenBroodAegisAuraComponent, RMCGetTackleEvent>(OnAegisGetTackle);
+    }
+
+    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
+    {
+        _pendingBloomSnags.Clear();
+        _pendingBloomReclaimDeliveries.Clear();
+        _aegisDeliveredCasts.Clear();
+        _bloomDeliveredCasts.Clear();
+        _nextReclamationCastId = 1;
     }
 
     public override void Update(float frameTime)
@@ -192,8 +311,29 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
             if (abilities.ClosingBloomAnchor == null || _timing.CurTime < abilities.ClosingBloomAnchorExpiresAt)
                 continue;
 
-            abilities.ClosingBloomAnchor = null;
-            abilities.ClosingBloomAnchorExpiresAt = TimeSpan.Zero;
+            ClearClosingBloomAnchor((queen, abilities));
+        }
+
+        if (_pendingBloomSnags.Count > 0)
+        {
+            for (var i = 0; i < _pendingBloomSnags.Count; i++)
+            {
+                var (lattice, target, hooker) = _pendingBloomSnags[i];
+                ApplyBloomWebSnag(lattice, target, hooker);
+            }
+
+            _pendingBloomSnags.Clear();
+        }
+
+        if (_pendingBloomReclaimDeliveries.Count > 0)
+        {
+            for (var i = 0; i < _pendingBloomReclaimDeliveries.Count; i++)
+            {
+                var (lattice, victim, puller) = _pendingBloomReclaimDeliveries[i];
+                ApplyBloomPreyClaimed(lattice, victim, puller);
+            }
+
+            _pendingBloomReclaimDeliveries.Clear();
         }
 
         var bloomGrowths = EntityQueryEnumerator<CMUQueenClosingBloomGrowthComponent>();
@@ -215,7 +355,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
             var growthCoords = growthEntity.ToCoordinates();
             if (!IsTileBlockedByImpassable(growthCoords))
             {
-                var lattice = SpawnAtPosition(growth.Lifetime.TotalSeconds > 10 ? "CMUQueenResinLatticeHive" : "CMUQueenResinLattice", growthCoords);
+                var lattice = SpawnAtPosition(growth.IsHiveWeeds ? "CMUQueenResinLatticeHive" : "CMUQueenResinLattice", growthCoords);
                 EnsureComp<CMUQueenResinLatticeComponent>(lattice);
                 EnsureComp<TimedDespawnComponent>(lattice).Lifetime = (float) growth.Lifetime.TotalSeconds;
                 _hive.SetSameHive(growth.Queen, lattice);
@@ -265,23 +405,31 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
                 continue;
             }
 
-            if (_timing.CurTime < ripple.ResolvesAt)
-                continue;
-
             var coords = SnapToTileCenter(uid.ToCoordinates());
             var origin = _transform.GetMapCoordinates(uid);
             var tileRadius = ripple.IsHiveWeeds ? WeedRippleHiveRadius : WeedRippleRegularRadius;
 
+            if (_timing.CurTime < ripple.ResolvesAt)
+            {
+                if (_timing.CurTime >= ripple.ResolvesAt - WeedRipplePreSnareWindow)
+                    ApplyWeedRippleZoneSlow(ripple, coords, origin, tileRadius, WeedRipplePreSnareSpeedMultiplier);
+
+                continue;
+            }
+
             if (!ripple.Activated)
             {
                 ripple.Activated = true;
+                ripple.ImpactTile = ripple.BoundWeeds.ContainsKey(ripple.CenterTile)
+                    ? ripple.CenterTile
+                    : FindNearestSurvivingRippleTile(ripple);
                 Dirty(uid, ripple);
 
-                if (ripple.BoundWeeds.ContainsKey(ripple.CenterTile))
-                {
-                    SpawnAtPosition(ripple.IsHiveWeeds ? "CMUQueenWeedRippleHiveShockWaveFx" : "CMUQueenWeedRippleShockWaveFx", coords);
-                    _audio.PlayPvs(WeedRippleImpactSound, coords);
-                }
+                var impactCoords = GetRippleTileCoordinates(coords, ripple.ImpactTile);
+                SpawnAtPosition(ripple.IsHiveWeeds ? "CMUQueenWeedRippleHiveShockWaveFx" : "CMUQueenWeedRippleShockWaveFx", impactCoords);
+                _audio.PlayPvs(WeedRippleImpactSound, impactCoords);
+
+                ApplyWeedRippleFriendlySurge(ripple, coords, origin, tileRadius);
             }
 
             if (_timing.CurTime <= ripple.ExpiresAt &&
@@ -294,7 +442,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
                 _lookup.GetEntitiesInRange(coords, tileRadius * 1.5f + 0.5f, _nearby);
                 foreach (var target in _nearby)
                 {
-                    if (!HasComp<MarineComponent>(target) || _mobState.IsDead(target))
+                    if (!IsWeedRippleHostileTarget(ripple.Queen, target))
                         continue;
 
                     if (TryComp<CMUQueenWeedRippleImmunityComponent>(target, out var existingImmunity) &&
@@ -316,22 +464,29 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
                         continue;
 
                     var targetHiveWeeds = HasComp<HiveWeedsComponent>(boundWeed);
+                    var isCenterTile = targetTile == ripple.CenterTile;
                     var isYautja = HasComp<YautjaComponent>(target);
 
                     var immunity = EnsureComp<CMUQueenWeedRippleImmunityComponent>(target);
                     immunity.ExpiresAt = _timing.CurTime + WeedRippleImmunityDuration;
                     Dirty(target, immunity);
 
-                    // CMU14 balance: Yautja are slowed and dazed by Weed Ripple, but are immune to its knockdown and push.
+                    // CMU14 balance: Yautja are slowed, dazed, and disoriented by Weed Ripple, but are immune to its knockdown and pull.
                     if (!isYautja)
-                        _stun.TryKnockdown(target, targetHiveWeeds ? WeedRippleHiveKnockdownDuration : WeedRippleKnockdownDuration, true);
+                    {
+                        var knockdownDuration = (targetHiveWeeds ? WeedRippleHiveKnockdownDuration : WeedRippleKnockdownDuration) +
+                                                (isCenterTile ? WeedRippleCenterKnockdownBonus : TimeSpan.Zero);
+                        _stun.TryKnockdown(target, knockdownDuration, true);
+                    }
 
-                    _dazed.TryDaze(target, targetHiveWeeds ? WeedRippleHiveDazeDuration : WeedRippleDazeDuration, refresh: true, stutter: true);
+                    var dazeDuration = targetHiveWeeds ? WeedRippleHiveDazeDuration : WeedRippleDazeDuration;
+                    _dazed.TryDaze(target, dazeDuration, refresh: true, stutter: true);
+                    ApplyRippleDisorient(target, dazeDuration);
 
-                    var slow = EnsureComp<CMUQueenRippleSlowComponent>(target);
-                    slow.ExpiresAt = _timing.CurTime + (targetHiveWeeds ? WeedRippleHiveSlowDuration : WeedRippleSlowDuration);
-                    Dirty(target, slow);
-                    _movement.RefreshMovementSpeedModifiers(target);
+                    ApplyRippleSlow(
+                        target,
+                        targetHiveWeeds ? WeedRippleHiveSlowDuration : WeedRippleSlowDuration,
+                        targetHiveWeeds ? WeedRippleHiveHitSpeedMultiplier : WeedRippleHitSpeedMultiplier);
 
                     _cameraShake.ShakeCamera(target, targetHiveWeeds ? 10 : 6, 1);
 
@@ -340,20 +495,28 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
                     if (!isYautja && !targetXform.Anchored && !isBuckled)
                     {
                         var targetPos = targetMap.Position;
-                        var pushOrigin = origin;
-                        if ((targetPos - origin.Position).LengthSquared() < 0.001f)
+                        var toCenter = origin.Position - targetPos;
+                        var distToCenter = toCenter.Length();
+                        if (distToCenter >= WeedRippleMinPullDistance)
                         {
-                            var fallbackDir = _random.NextAngle().ToVec();
-                            pushOrigin = new MapCoordinates(targetPos - fallbackDir, origin.MapId);
+                            var pullDist = MathF.Min(distToCenter, targetHiveWeeds ? WeedRippleHivePullDistance : WeedRipplePullDistance);
+                            var pullFrom = new MapCoordinates(targetPos - toCenter / distToCenter, origin.MapId);
+                            _obstacleSlamming.MakeImmune(target);
+                            _sizeStun.KnockBack(target, pullFrom, pullDist, pullDist, 8f, ignoreSize: true);
                         }
-
-                        _obstacleSlamming.MakeImmune(target);
-                        _sizeStun.KnockBack(target, pushOrigin, 1f, 1f, 8f, ignoreSize: true);
                     }
                 }
             }
+            else if (_timing.CurTime > ripple.ExpiresAt &&
+                     _timing.CurTime < ripple.LingeringExpiresAt &&
+                     Exists(ripple.Queen) &&
+                     PruneClearedRippleTiles(uid, ripple))
+            {
+                ApplyWeedRippleZoneSlow(ripple, coords, origin, tileRadius, WeedRippleLingeringSpeedMultiplier);
+            }
 
-            if (_timing.CurTime >= ripple.VisualExpiresAt)
+            if (_timing.CurTime >= ripple.VisualExpiresAt &&
+                (_timing.CurTime >= ripple.LingeringExpiresAt || ripple.AffectedTiles.Count == 0))
             {
                 RemComp<CMUQueenWeedRippleTelegraphComponent>(uid);
                 QueueDel(uid);
@@ -402,10 +565,11 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
                 }
 
                 _audio.PlayPvs(new SoundCollectionSpecifier("XenoMove"), zoneCoords);
-                ReleaseMapWideLeaderBursts(zone.Queen, zoneOrigin.MapId);
+                ReleaseMapWideRelayBursts(zone.Queen, zone.CastId, zoneOrigin.MapId);
             }
 
             var reduction = zone.IsHiveWeeds ? ReclamationHiveSlowdownReduction : ReclamationRegularSlowdownReduction;
+            var carryDuration = zone.IsHiveWeeds ? ReclamationHiveCarryDuration : ReclamationRegularCarryDuration;
             _nearby.Clear();
             _lookup.GetEntitiesInRange(zoneCoords, zone.Radius * 1.5f + 0.5f, _nearby);
             foreach (var target in _nearby)
@@ -425,17 +589,52 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
                 if (IsRippleLineBlocked(zoneOrigin, _transform.GetMapCoordinates(target), zone.Queen))
                     continue;
 
-                ApplyReclamationBuff(target, TimeSpan.FromSeconds(0.35), reduction);
+                ApplyReclamationBuff(target, zone.Queen, zone.CastId, carryDuration, reduction, zone.IsHiveWeeds);
             }
         }
 
         var pulseTargets = EntityQueryEnumerator<CMUQueenReclamationPulseComponent>();
         while (pulseTargets.MoveNext(out var target, out var pulse))
         {
-            if (_timing.CurTime < pulse.ExpiresAt)
+            if (_timing.CurTime >= pulse.ExpiresAt || _mobState.IsDead(target))
+            {
+                ClearReclamationPulledTarget((target, pulse));
+                RemComp<CMUQueenReclamationPulseComponent>(target);
+                continue;
+            }
+
+            var pullingNow = IsActivelyPullingMob(target, out var pulled);
+            if (pulse.CurrentPulledTarget is { } tracked && (!pullingNow || tracked != pulled))
+                ClearReclamationPulledTarget((target, pulse));
+
+            if (pullingNow &&
+                !pulse.AegisDeliveryUsed &&
+                pulse.PullStartedOutsideAegis &&
+                !_aegisDeliveredCasts.Contains(pulse.CastId) &&
+                IsEligibleForAegisDelivery(target, pulled) &&
+                IsInsideFriendlyAegisAura(target, pulled))
+            {
+                TryTriggerAegisBroodReclaimed((target, pulse), pulled);
+            }
+
+            if (_timing.CurTime < pulse.NextPullHealAt)
                 continue;
 
-            RemComp<CMUQueenReclamationPulseComponent>(target);
+            pulse.NextPullHealAt = _timing.CurTime + ReclamationPullHealInterval;
+            if (pullingNow)
+            {
+                _aura.GiveAura(target, ReclamationOutlineColor, ReclamationPullAuraDuration, outlineWidth: 1, flash: true, flashFrequency: 1, flashMinAlpha: 0.25f, flashMaxAlpha: 1f);
+
+                if (HasComp<XenoComponent>(pulled) &&
+                    !_mobState.IsDead(pulled) &&
+                    _hive.FromSameHive(target, pulled) &&
+                    !_flammable.IsOnFire(pulled) &&
+                    _xeno.CanHeal(pulled))
+                {
+                    var heal = pulse.IsHiveWeeds ? ReclamationHivePullHealPerSecond : ReclamationRegularPullHealPerSecond;
+                    _xeno.HealDamage(pulled, heal);
+                }
+            }
         }
 
         var slowTargets = EntityQueryEnumerator<CMUQueenRippleSlowComponent>();
@@ -445,11 +644,45 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
                 RemComp<CMUQueenRippleSlowComponent>(target);
         }
 
+        var disorientTargets = EntityQueryEnumerator<CMUQueenRippleDisorientComponent>();
+        while (disorientTargets.MoveNext(out var target, out var disorient))
+        {
+            if (_timing.CurTime >= disorient.ExpiresAt)
+                RemComp<CMUQueenRippleDisorientComponent>(target);
+        }
+
+        var surgeTargets = EntityQueryEnumerator<CMUQueenRippleXenoSurgeComponent>();
+        while (surgeTargets.MoveNext(out var target, out var surge))
+        {
+            if (_timing.CurTime >= surge.ExpiresAt)
+                RemComp<CMUQueenRippleXenoSurgeComponent>(target);
+        }
+
         var immuneTargets = EntityQueryEnumerator<CMUQueenWeedRippleImmunityComponent>();
         while (immuneTargets.MoveNext(out var target, out var immunity))
         {
             if (_timing.CurTime >= immunity.ExpiresAt)
                 RemComp<CMUQueenWeedRippleImmunityComponent>(target);
+        }
+
+        var snaggedTargets = EntityQueryEnumerator<CMUQueenBloomSnagComponent>();
+        while (snaggedTargets.MoveNext(out var target, out var snag))
+        {
+            if (_timing.CurTime >= snag.ExpiresAt)
+                RemComp<CMUQueenBloomSnagComponent>(target);
+        }
+
+        var oppressorBuffs = EntityQueryEnumerator<CMUQueenBloomOppressorBuffComponent>();
+        while (oppressorBuffs.MoveNext(out var target, out var buff))
+        {
+            if (_timing.CurTime >= buff.ExpiresAt)
+                RemComp<CMUQueenBloomOppressorBuffComponent>(target);
+        }
+
+        if (_timing.CurTime >= _nextBloomOppressorBuffUpdate)
+        {
+            _nextBloomOppressorBuffUpdate = _timing.CurTime + ClosingBloomOppressorBuffUpdateInterval;
+            UpdateBloomOppressorBuffs();
         }
 
         var aegises = EntityQueryEnumerator<CMUQueenBroodAegisComponent, XenoPheromonesObjectComponent>();
@@ -534,8 +767,10 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         component.ResolvesAt = _timing.CurTime + WeedRippleTelegraphDuration;
         component.ExpiresAt = component.ResolvesAt + WeedRippleActiveDuration;
         component.VisualExpiresAt = component.ResolvesAt + WeedRippleShockwaveDuration;
+        component.LingeringExpiresAt = component.ResolvesAt + (hiveWeeds ? WeedRippleHiveLingeringDuration : WeedRippleLingeringDuration);
         component.Radius = tileRadius;
         PopulateWeedRippleTiles(queen, target, tileRadius, component);
+        component.ImpactTile = component.CenterTile;
         Dirty(telegraph, component);
         _audio.PlayPvs(WeedRippleCastSound, target);
         _popup.PopupCoordinates(Loc.GetString("cmu-xeno-queen-ovi-ripple-warning"), target, queen, PopupType.LargeCaution);
@@ -549,7 +784,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         var target = SnapToTileCenter(args.Target);
         if (queen.Comp.ClosingBloomAnchor is not { } anchor || _timing.CurTime >= queen.Comp.ClosingBloomAnchorExpiresAt)
         {
-            queen.Comp.ClosingBloomAnchor = null;
+            ClearClosingBloomAnchor(queen);
 
             // Single-click auto-routing when targeting an open weed tile (matches PR #13511).
             if (!IsClosingBloomAnchor(queen, target))
@@ -569,7 +804,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
             queen.Comp.ClosingBloomAnchor = target;
             queen.Comp.ClosingBloomAnchorExpiresAt = _timing.CurTime + TimeSpan.FromSeconds(10);
             if (!_net.IsClient)
-                SpawnAtPosition("CMUQueenClosingBloomAnchorFx", target);
+                queen.Comp.ClosingBloomAnchorFx = SpawnAtPosition("CMUQueenClosingBloomAnchorFx", target);
             _popup.PopupCoordinates(Loc.GetString("cmu-xeno-queen-ovi-bloom-select-end"), target, queen, PopupType.Medium);
             return;
         }
@@ -604,12 +839,18 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
             return;
         }
 
-        var hiveWeeds = OnSameHiveWeeds(queen, anchor) && OnHiveWeeds(anchor);
-        var maxLength = hiveWeeds ? 7 : 5;
+        var axis = Math.Abs(delta.X) > Math.Abs(delta.Y)
+            ? new Vector2(Math.Sign(delta.X), 0)
+            : new Vector2(0, Math.Sign(delta.Y));
         var length = (int) MathF.Round(delta.Length());
         var secondIsAnchor = IsClosingBloomAnchor(queen, target);
         if (secondIsAnchor)
             length--;
+
+        var hiveWeeds = OnSameHiveHiveWeeds(queen, anchor) ||
+                        OnSameHiveHiveWeeds(queen, target) ||
+                        HasSameHiveHiveWeedsOnLine(queen, anchor, axis, Math.Min(Math.Max(length, 1), ClosingBloomHiveMaxLength));
+        var maxLength = hiveWeeds ? ClosingBloomHiveMaxLength : ClosingBloomRegularMaxLength;
 
         if (length < 1 || length > maxLength)
         {
@@ -617,9 +858,6 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
             return;
         }
 
-        var axis = Math.Abs(delta.X) > Math.Abs(delta.Y)
-            ? new Vector2(Math.Sign(delta.X), 0)
-            : new Vector2(0, Math.Sign(delta.Y));
         var segments = new List<EntityCoordinates>(length);
         for (var i = 1; i <= length; i++)
         {
@@ -652,12 +890,12 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        var lifetime = TimeSpan.FromSeconds(hiveWeeds ? 15 : 10);
+        var lifetime = hiveWeeds ? ClosingBloomHiveLifetime : ClosingBloomRegularLifetime;
         _audio.PlayPvs(new SoundCollectionSpecifier("RMCResinBuild"), anchor);
         for (var i = 0; i < segments.Count; i++)
         {
             var coordinates = segments[i];
-            var delay = 2f + i * 0.1f;
+            var delay = ClosingBloomBaseDelaySeconds + i * ClosingBloomStepDelaySeconds;
             var marker = SpawnAtPosition("CMUQueenClosingBloomTileMarkerFx", coordinates);
             EnsureComp<TimedDespawnComponent>(marker).Lifetime = delay;
 
@@ -666,6 +904,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
             growth.Queen = queen;
             growth.ResolvesAt = _timing.CurTime + TimeSpan.FromSeconds(delay);
             growth.Lifetime = lifetime;
+            growth.IsHiveWeeds = hiveWeeds;
             growth.MarkerFx = marker;
             Dirty(growthEntity, growth);
         }
@@ -684,13 +923,25 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         }
 
         var canCast = OnSameHiveWeeds(queen, target);
+        var relayHivePowered = false;
         if (!canCast)
         {
             _nearby.Clear();
             _lookup.GetEntitiesInRange(target, 8f, _nearby);
-            canCast = _nearby.Any(ent => _hive.FromSameHive(queen.Owner, ent) &&
-                                         ((HasComp<HiveLeaderComponent>(ent) && !_mobState.IsDead(ent)) ||
-                                          HasComp<CMUQueenBroodAegisComponent>(ent)));
+            foreach (var ent in _nearby)
+            {
+                if (!_hive.FromSameHive(queen.Owner, ent))
+                    continue;
+
+                var isRelay = (HasComp<HiveLeaderComponent>(ent) && !_mobState.IsDead(ent)) ||
+                              HasComp<CMUQueenBroodAegisComponent>(ent);
+                if (!isRelay)
+                    continue;
+
+                canCast = true;
+                if (OnSameHiveHiveWeeds(queen, SnapToTileCenter(_transform.GetMoverCoordinates(ent))))
+                    relayHivePowered = true;
+            }
         }
         if (!canCast)
         {
@@ -705,7 +956,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        var hiveWeeds = OnSameHiveWeeds(queen, target) && OnHiveWeeds(target);
+        var hiveWeeds = OnSameHiveHiveWeeds(queen, target) || relayHivePowered;
         var tileRadius = hiveWeeds ? ReclamationPulseHiveRadius : ReclamationPulseRegularRadius;
         var duration = hiveWeeds ? ReclamationPulseHiveDuration : ReclamationPulseDuration;
         var totalLifetime = (float) (ReclamationPulseTelegraphDuration + duration).TotalSeconds;
@@ -713,6 +964,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         var zoneEntity = SpawnAtPosition(null, target);
         var zone = EnsureComp<CMUQueenReclamationPulseZoneComponent>(zoneEntity);
         zone.Queen = queen;
+        zone.CastId = _nextReclamationCastId++;
         zone.Radius = tileRadius;
         zone.IsHiveWeeds = hiveWeeds;
         zone.ActivatesAt = _timing.CurTime + ReclamationPulseTelegraphDuration;
@@ -840,22 +1092,597 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         args.SlowdownReduction = MathF.Max(args.SlowdownReduction, ent.Comp.SlowdownReduction);
     }
 
-    private void OnPulseRemoved(Entity<CMUQueenReclamationPulseComponent> ent, ref ComponentRemove args)
+    private void OnPulseMovementSpeed(Entity<CMUQueenReclamationPulseComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
+    {
+        var mult = IsActivelyPullingMob(ent.Owner, out _)
+            ? MathF.Max(ent.Comp.BaseSpeedMultiplier, ent.Comp.PullingSpeedMultiplier)
+            : ent.Comp.BaseSpeedMultiplier;
+
+        args.ModifySpeed(mult, mult);
+    }
+
+    private void OnPulseGetArmor(Entity<CMUQueenReclamationPulseComponent> ent, ref CMGetArmorEvent args)
+    {
+        if (!IsActivelyPullingMob(ent.Owner, out _))
+            return;
+
+        if (IsCrusher(ent.Owner) || IsHedgehogRavager(ent.Owner) || IsValkyriePraetorian(ent.Owner) || IsQueen(ent.Owner))
+            return;
+
+        var bonus = ent.Comp.IsHiveWeeds ? ReclamationHivePullArmorBonus : ReclamationRegularPullArmorBonus;
+        if (IsDefender(ent.Owner) || IsDespoiler(ent.Owner))
+            bonus = Math.Min(bonus, AegisWardingCappedArmorBonus);
+
+        // Do not stack additively with Warding Brood Aegis armor; apply only the delta above any active Aegis bonus.
+        if (TryComp<CMUQueenBroodAegisAuraComponent>(ent.Owner, out var aegisAura) &&
+            aegisAura.Pheromones == XenoPheromones.Warding)
+        {
+            var aegisBonus = aegisAura.IsHiveWeeds ? AegisWardingHiveArmorBonus : AegisWardingArmorBonus;
+            if (IsDefender(ent.Owner) || IsDespoiler(ent.Owner))
+                aegisBonus = Math.Min(aegisBonus, AegisWardingCappedArmorBonus);
+
+            bonus = Math.Max(0, bonus - aegisBonus);
+        }
+
+        args.XenoArmor += bonus;
+    }
+
+    private void OnPulseStartup(Entity<CMUQueenReclamationPulseComponent> ent, ref ComponentStartup args)
     {
         _movement.RefreshMovementSpeedModifiers(ent.Owner);
+        _armor.UpdateArmorValue(ent.Owner);
+    }
+
+    private void OnPulseStateHandled(Entity<CMUQueenReclamationPulseComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+        _armor.UpdateArmorValue(ent.Owner);
+    }
+
+    private void OnPulsePullStarted(Entity<CMUQueenReclamationPulseComponent> ent, ref PullStartedMessage args)
+    {
+        if (args.PullerUid != ent.Owner)
+            return;
+
+        HandleReclamationPullStart(ent, args.PulledUid);
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+        _armor.UpdateArmorValue(ent.Owner);
+    }
+
+    private void OnPulsePullStopped(Entity<CMUQueenReclamationPulseComponent> ent, ref PullStoppedMessage args)
+    {
+        if (args.PullerUid != ent.Owner)
+            return;
+
+        ClearReclamationPulledTarget(ent);
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+        _armor.UpdateArmorValue(ent.Owner);
+    }
+
+    private void OnPulseRemoved(Entity<CMUQueenReclamationPulseComponent> ent, ref ComponentRemove args)
+    {
+        ClearReclamationPulledTarget(ent);
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+        _armor.UpdateArmorValue(ent.Owner);
 
         if (_net.IsServer && !TerminatingOrDeleted(ent.Owner) && !_mobState.IsDead(ent.Owner))
             _popup.PopupEntity(Loc.GetString("cmu-xeno-queen-ovi-pulse-wearoff"), ent.Owner, ent.Owner, PopupType.Small);
     }
 
+    private void OnPulsePullerPreventCollide(Entity<CMUQueenReclamationPulseComponent> ent, ref PreventCollideEvent args)
+    {
+        if (!IsActivelyPullingMob(ent.Owner, out _))
+            return;
+
+        if (HasComp<XenoComponent>(args.OtherEntity) && _hive.FromSameHive(ent.Owner, args.OtherEntity))
+            args.Cancelled = true;
+    }
+
+    private void OnPulsePulledPreventCollide(Entity<CMUQueenReclamationPulledComponent> ent, ref PreventCollideEvent args)
+    {
+        var puller = ent.Comp.Puller;
+        if (!Exists(puller) || !HasComp<CMUQueenReclamationPulseComponent>(puller))
+            return;
+
+        if (HasComp<XenoComponent>(args.OtherEntity) && _hive.FromSameHive(puller, args.OtherEntity))
+            args.Cancelled = true;
+    }
+
+    private void HandleReclamationPullStart(Entity<CMUQueenReclamationPulseComponent> ent, EntityUid pulled)
+    {
+        if (!HasComp<MobStateComponent>(pulled) || _mobState.IsDead(pulled))
+            return;
+
+        var isFriendlyXeno = HasComp<XenoComponent>(pulled) && _hive.FromSameHive(ent.Owner, pulled);
+        var isLivingHostile = !isFriendlyXeno && _xeno.CanAbilityAttackTarget(ent.Owner, pulled);
+        if (!isFriendlyXeno && !isLivingHostile)
+            return;
+
+        if (ent.Comp.CurrentPulledTarget is { } oldPulled && oldPulled != pulled)
+            ClearReclamationPulledTarget(ent);
+
+        ent.Comp.CurrentPulledTarget = pulled;
+        ent.Comp.PullStartedOutsideAegis = !IsInsideFriendlyAegisAura(ent.Owner, pulled);
+
+        if (!_net.IsClient)
+        {
+            var pulledComp = EnsureComp<CMUQueenReclamationPulledComponent>(pulled);
+            pulledComp.Puller = ent.Owner;
+            Dirty(pulled, pulledComp);
+        }
+
+        var isFriendlyWoundedOrCrit = isFriendlyXeno &&
+                                      (_mobState.IsCritical(pulled) ||
+                                       (TryComp<DamageableComponent>(pulled, out var damage) && _damageable.GetTotalDamage((pulled, damage)) > FixedPoint2.Zero));
+        if (!ent.Comp.GrabRefreshUsed && (isFriendlyWoundedOrCrit || isLivingHostile))
+        {
+            ent.Comp.GrabRefreshUsed = true;
+            var carryDuration = ent.Comp.IsHiveWeeds ? ReclamationHiveCarryDuration : ReclamationRegularCarryDuration;
+            ent.Comp.ExpiresAt = _timing.CurTime + carryDuration;
+
+            if (!_net.IsClient)
+            {
+                _aura.GiveAura(ent.Owner, ReclamationOutlineColor, ReclamationPullAuraDuration, outlineWidth: 1, flash: true, flashFrequency: 1, flashMinAlpha: 0.25f, flashMaxAlpha: 1f);
+                _audio.PlayPvs(new SoundCollectionSpecifier("XenoMove"), ent.Owner);
+                _popup.PopupEntity(Loc.GetString("cmu-xeno-queen-ovi-pulse-grab-surge"), ent.Owner, ent.Owner, PopupType.Small);
+            }
+        }
+
+        Dirty(ent.Owner, ent.Comp);
+    }
+
+    private void ClearReclamationPulledTarget(Entity<CMUQueenReclamationPulseComponent> ent)
+    {
+        var tracked = ent.Comp.CurrentPulledTarget;
+        ent.Comp.CurrentPulledTarget = null;
+        ent.Comp.PullStartedOutsideAegis = false;
+
+        if (!_net.IsClient &&
+            tracked is { } pulled &&
+            Exists(pulled) &&
+            TryComp<CMUQueenReclamationPulledComponent>(pulled, out var pulledComp) &&
+            pulledComp.Puller == ent.Owner)
+        {
+            RemComp<CMUQueenReclamationPulledComponent>(pulled);
+        }
+    }
+
+    private bool IsEligibleForAegisDelivery(EntityUid rescuer, EntityUid target)
+    {
+        if (!HasComp<XenoComponent>(target) ||
+            _mobState.IsDead(target) ||
+            !_hive.FromSameHive(rescuer, target))
+        {
+            return false;
+        }
+
+        if (_mobState.IsCritical(target))
+            return true;
+
+        if (!TryComp<DamageableComponent>(target, out var damage) ||
+            !TryComp<MobThresholdsComponent>(target, out var thresholds) ||
+            !_mobThresholds.TryGetIncapThreshold(target, out var threshold, thresholds) ||
+            threshold.Value <= FixedPoint2.Zero)
+        {
+            return false;
+        }
+
+        var totalDamage = _damageable.GetTotalDamage((target, damage));
+        var remainingFraction = 1f - (float) totalDamage / (float) threshold.Value;
+        return remainingFraction <= ReclamationAegisDeliveryHealthRatioThreshold;
+    }
+
+    private bool IsInsideFriendlyAegisAura(EntityUid xeno, EntityUid subject)
+    {
+        var subjectMap = _transform.GetMapCoordinates(subject);
+        var nodes = EntityQueryEnumerator<CMUQueenBroodAegisComponent, XenoPheromonesComponent, TransformComponent>();
+        while (nodes.MoveNext(out var node, out _, out var pheromones, out var nodeXform))
+        {
+            if (nodeXform.MapID != subjectMap.MapId || !_hive.FromSameHive(xeno, node))
+                continue;
+
+            var nodeMap = _transform.GetMapCoordinates(node, nodeXform);
+            var range = MathF.Max(1f, pheromones.PheromonesRange);
+            if ((subjectMap.Position - nodeMap.Position).LengthSquared() <= range * range)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void TryTriggerAegisBroodReclaimed(Entity<CMUQueenReclamationPulseComponent> rescuer, EntityUid ally)
+    {
+        var targetCooldown = EnsureComp<CMUQueenReclamationDeliveryCooldownComponent>(ally);
+        if (_timing.CurTime < targetCooldown.NextAegisDeliveryAt)
+            return;
+
+        targetCooldown.NextAegisDeliveryAt = _timing.CurTime + ReclamationAegisDeliveryTargetCooldown;
+        rescuer.Comp.AegisDeliveryUsed = true;
+        _aegisDeliveredCasts.Add(rescuer.Comp.CastId);
+        Dirty(rescuer.Owner, rescuer.Comp);
+
+        if (!_flammable.IsOnFire(ally) && _xeno.CanHeal(ally))
+            _xeno.HealDamage(ally, ReclamationAegisDeliveryBurstHeal);
+
+        _plasma.RegenPlasma(rescuer.Owner, ReclamationAegisDeliveryRescuerPlasma);
+        ReduceQueenReclamationCooldown(rescuer.Comp.Queen, ReclamationAegisDeliveryQueenCooldownRefund);
+
+        SpawnAtPosition("CMUQueenReclamationPulseRelayFx", ally.ToCoordinates());
+        _audio.PlayPvs(new SoundCollectionSpecifier("XenoMove"), ally);
+        _popup.PopupEntity(Loc.GetString("cmu-xeno-queen-ovi-pulse-aegis-delivered"), rescuer.Owner, rescuer.Owner, PopupType.Medium);
+    }
+
+    private void ApplyBloomPreyClaimed(EntityUid lattice, EntityUid victim, EntityUid puller)
+    {
+        if (!Exists(lattice) || !Exists(victim) || !Exists(puller))
+            return;
+
+        if (!TryComp<CMUQueenReclamationPulseComponent>(puller, out var pulse) ||
+            pulse.BloomDeliveryUsed ||
+            _bloomDeliveredCasts.Contains(pulse.CastId))
+        {
+            return;
+        }
+
+        if (_mobState.IsDead(victim) ||
+            _hive.FromSameHive(puller, victim) ||
+            !_xeno.CanAbilityAttackTarget(puller, victim))
+        {
+            return;
+        }
+
+        pulse.BloomDeliveryUsed = true;
+        _bloomDeliveredCasts.Add(pulse.CastId);
+        pulse.ExpiresAt += ReclamationBloomDeliveryCarryBonus;
+        Dirty(puller, pulse);
+
+        ReduceQueenReclamationCooldown(pulse.Queen, ReclamationBloomDeliveryQueenCooldownRefund);
+        SpawnAtPosition("CMUQueenClosingBloomFx", victim.ToCoordinates());
+        _popup.PopupEntity(Loc.GetString("cmu-xeno-queen-ovi-pulse-bloom-claimed"), puller, puller, PopupType.Medium);
+    }
+
+    private void ReduceQueenReclamationCooldown(EntityUid queen, TimeSpan reduction)
+    {
+        if (reduction <= TimeSpan.Zero || !Exists(queen))
+            return;
+
+        foreach (var action in _actions.GetActions(queen))
+        {
+            if (_actions.GetEvent(action) is CMUQueenReclamationPulseActionEvent &&
+                action.Comp.Cooldown is { } cooldown)
+            {
+                var cooldownEnd = cooldown.End - reduction;
+                if (cooldownEnd <= _timing.CurTime || cooldownEnd < cooldown.Start)
+                    _actions.ClearCooldown(action.AsNullable());
+                else
+                    _actions.SetCooldown(action.AsNullable(), cooldown.Start, cooldownEnd);
+            }
+        }
+    }
+
+    private bool IsActivelyPullingMob(EntityUid puller, out EntityUid pulled)
+    {
+        pulled = default;
+        if (!TryComp<PullerComponent>(puller, out var pullerComp) ||
+            pullerComp.Pulling is not { } target ||
+            !HasComp<MobStateComponent>(target) ||
+            _mobState.IsDead(target))
+        {
+            return false;
+        }
+
+        pulled = target;
+        return true;
+    }
+
     private void OnRippleSlowSpeed(Entity<CMUQueenRippleSlowComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
-        args.ModifySpeed(0.75f, 0.75f);
+        args.ModifySpeed(ent.Comp.SpeedMultiplier, ent.Comp.SpeedMultiplier);
+    }
+
+    private void OnRippleSlowStartup(Entity<CMUQueenRippleSlowComponent> ent, ref ComponentStartup args)
+    {
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+    }
+
+    private void OnRippleSlowStateHandled(Entity<CMUQueenRippleSlowComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
     }
 
     private void OnRippleSlowRemoved(Entity<CMUQueenRippleSlowComponent> ent, ref ComponentRemove args)
     {
         _movement.RefreshMovementSpeedModifiers(ent.Owner);
+    }
+
+    private void OnRippleXenoSurgeSpeed(Entity<CMUQueenRippleXenoSurgeComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
+    {
+        args.ModifySpeed(ent.Comp.SpeedMultiplier, ent.Comp.SpeedMultiplier);
+    }
+
+    private void OnRippleXenoSurgeStartup(Entity<CMUQueenRippleXenoSurgeComponent> ent, ref ComponentStartup args)
+    {
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+    }
+
+    private void OnRippleXenoSurgeStateHandled(Entity<CMUQueenRippleXenoSurgeComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+    }
+
+    private void OnRippleXenoSurgeRemoved(Entity<CMUQueenRippleXenoSurgeComponent> ent, ref ComponentRemove args)
+    {
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+    }
+
+    private void OnBloomSnagSpeed(Entity<CMUQueenBloomSnagComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
+    {
+        args.ModifySpeed(ent.Comp.SpeedMultiplier, ent.Comp.SpeedMultiplier);
+    }
+
+    private void OnBloomSnagStartup(Entity<CMUQueenBloomSnagComponent> ent, ref ComponentStartup args)
+    {
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+    }
+
+    private void OnBloomSnagStateHandled(Entity<CMUQueenBloomSnagComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+    }
+
+    private void OnBloomSnagRemoved(Entity<CMUQueenBloomSnagComponent> ent, ref ComponentRemove args)
+    {
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+    }
+
+    private void OnBloomOppressorBuffSpeed(Entity<CMUQueenBloomOppressorBuffComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
+    {
+        args.ModifySpeed(ent.Comp.SpeedMultiplier, ent.Comp.SpeedMultiplier);
+    }
+
+    private void OnBloomOppressorBuffStartup(Entity<CMUQueenBloomOppressorBuffComponent> ent, ref ComponentStartup args)
+    {
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+    }
+
+    private void OnBloomOppressorBuffStateHandled(Entity<CMUQueenBloomOppressorBuffComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+    }
+
+    private void OnBloomOppressorBuffRemoved(Entity<CMUQueenBloomOppressorBuffComponent> ent, ref ComponentRemove args)
+    {
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
+    }
+
+    private void OnRippleScatterRefresh(Entity<CMUQueenRippleScatterComponent> ent, ref GunRefreshModifiersEvent args)
+    {
+        args.MinAngle += ent.Comp.AngleIncrease;
+        args.MaxAngle += ent.Comp.AngleIncrease;
+    }
+
+    private void OnRippleDisorientStartup(Entity<CMUQueenRippleDisorientComponent> ent, ref ComponentStartup args)
+    {
+        AddRippleScatterToTrackedGuns(ent.Owner, ent.Comp);
+    }
+
+    private void OnRippleDisorientShutdown(Entity<CMUQueenRippleDisorientComponent> ent, ref ComponentShutdown args)
+    {
+        RemoveRippleScatterFromTrackedGuns(ent.Comp);
+    }
+
+    private void OnRippleDisorientEquipHand(Entity<CMUQueenRippleDisorientComponent> ent, ref DidEquipHandEvent args)
+    {
+        AddRippleScatterToTrackedGuns(ent.Owner, ent.Comp);
+    }
+
+    private void OnRippleDisorientUnequipHand(Entity<CMUQueenRippleDisorientComponent> ent, ref DidUnequipHandEvent args)
+    {
+        if (ent.Comp.ModifiedGuns.Remove(args.Unequipped) && RemComp<CMUQueenRippleScatterComponent>(args.Unequipped))
+            _gun.RefreshModifiers(args.Unequipped);
+    }
+
+    private void AddRippleScatterToTrackedGuns(EntityUid user, CMUQueenRippleDisorientComponent disorient)
+    {
+        if (!TryComp<HandsComponent>(user, out var hands))
+            return;
+
+        foreach (var held in _hands.EnumerateHeld((user, hands)))
+        {
+            if (!HasComp<GunComponent>(held))
+                continue;
+
+            if (!HasComp<CMUQueenRippleScatterComponent>(held))
+            {
+                EnsureComp<CMUQueenRippleScatterComponent>(held);
+                disorient.ModifiedGuns.Add(held);
+            }
+
+            _gun.RefreshModifiers(held);
+        }
+    }
+
+    private void RemoveRippleScatterFromTrackedGuns(CMUQueenRippleDisorientComponent disorient)
+    {
+        foreach (var gun in disorient.ModifiedGuns)
+        {
+            if (TerminatingOrDeleted(gun))
+                continue;
+
+            if (RemComp<CMUQueenRippleScatterComponent>(gun))
+                _gun.RefreshModifiers(gun);
+        }
+
+        disorient.ModifiedGuns.Clear();
+    }
+
+    private bool IsWeedRippleHostileTarget(EntityUid queen, EntityUid target)
+    {
+        return _xeno.CanAbilityAttackTarget(queen, target) && !HasComp<BlackfootFlightComponent>(target);
+    }
+
+    private void ApplyRippleSlow(EntityUid target, TimeSpan duration, float speedMultiplier)
+    {
+        var hadSlow = TryComp<CMUQueenRippleSlowComponent>(target, out var existing);
+        var slow = hadSlow ? existing! : EnsureComp<CMUQueenRippleSlowComponent>(target);
+        var targetExpiry = _timing.CurTime + duration;
+        var changed = !hadSlow;
+
+        if (!hadSlow || _timing.CurTime >= slow.ExpiresAt)
+        {
+            slow.SpeedMultiplier = speedMultiplier;
+            slow.ExpiresAt = targetExpiry;
+            changed = true;
+        }
+        else if (speedMultiplier < slow.SpeedMultiplier)
+        {
+            slow.SpeedMultiplier = speedMultiplier;
+            if (slow.ExpiresAt < targetExpiry)
+                slow.ExpiresAt = targetExpiry;
+            changed = true;
+        }
+        else if (MathF.Abs(speedMultiplier - slow.SpeedMultiplier) < 0.001f && slow.ExpiresAt < targetExpiry)
+        {
+            slow.ExpiresAt = targetExpiry;
+            changed = true;
+        }
+
+        if (changed)
+        {
+            Dirty(target, slow);
+            _movement.RefreshMovementSpeedModifiers(target);
+        }
+    }
+
+    private void ApplyRippleDisorient(EntityUid target, TimeSpan duration)
+    {
+        var hadComp = TryComp<CMUQueenRippleDisorientComponent>(target, out var existing);
+        var disorient = hadComp ? existing! : EnsureComp<CMUQueenRippleDisorientComponent>(target);
+        var targetExpiry = _timing.CurTime + duration;
+        if (!hadComp || disorient.ExpiresAt < targetExpiry)
+        {
+            disorient.ExpiresAt = targetExpiry;
+            Dirty(target, disorient);
+        }
+
+        AddRippleScatterToTrackedGuns(target, disorient);
+    }
+
+    private void ApplyWeedRippleZoneSlow(
+        CMUQueenWeedRippleTelegraphComponent ripple,
+        EntityCoordinates coords,
+        MapCoordinates origin,
+        int tileRadius,
+        float speedMultiplier)
+    {
+        if (_transform.GetGrid(coords) is not { } rippleGridUid ||
+            !TryComp<MapGridComponent>(rippleGridUid, out var rippleGrid))
+        {
+            return;
+        }
+
+        _nearby.Clear();
+        _lookup.GetEntitiesInRange(coords, tileRadius * 1.5f + 0.5f, _nearby);
+        foreach (var target in _nearby)
+        {
+            if (!IsWeedRippleHostileTarget(ripple.Queen, target))
+                continue;
+
+            var targetCoords = SnapToTileCenter(_transform.GetMoverCoordinates(target));
+            if (targetCoords.EntityId != rippleGridUid)
+                continue;
+
+            var targetTile = _map.CoordinatesToTile(rippleGridUid, rippleGrid, targetCoords);
+            if (!ripple.BoundWeeds.ContainsKey(targetTile))
+                continue;
+
+            if (IsRippleLineBlocked(origin, _transform.GetMapCoordinates(target), ripple.Queen))
+                continue;
+
+            ApplyRippleSlow(target, WeedRippleZoneSlowRefreshDuration, speedMultiplier);
+        }
+    }
+
+    private void ApplyWeedRippleFriendlySurge(
+        CMUQueenWeedRippleTelegraphComponent ripple,
+        EntityCoordinates coords,
+        MapCoordinates origin,
+        int tileRadius)
+    {
+        if (_transform.GetGrid(coords) is not { } rippleGridUid ||
+            !TryComp<MapGridComponent>(rippleGridUid, out var rippleGrid))
+        {
+            return;
+        }
+
+        _nearby.Clear();
+        _lookup.GetEntitiesInRange(coords, tileRadius * 1.5f + 0.5f, _nearby);
+        foreach (var target in _nearby)
+        {
+            if (!HasComp<XenoComponent>(target) ||
+                _mobState.IsDead(target) ||
+                !_hive.FromSameHive(ripple.Queen, target) ||
+                HasComp<XenoAttachedOvipositorComponent>(target))
+            {
+                continue;
+            }
+
+            var targetCoords = SnapToTileCenter(_transform.GetMoverCoordinates(target));
+            if (targetCoords.EntityId != rippleGridUid)
+                continue;
+
+            var targetTile = _map.CoordinatesToTile(rippleGridUid, rippleGrid, targetCoords);
+            if (!ripple.BoundWeeds.TryGetValue(targetTile, out var boundWeed))
+                continue;
+
+            if (IsRippleLineBlocked(origin, _transform.GetMapCoordinates(target), ripple.Queen))
+                continue;
+
+            var tileHiveWeeds = HasComp<HiveWeedsComponent>(boundWeed);
+            var duration = tileHiveWeeds ? WeedRippleHiveXenoSurgeDuration : WeedRippleXenoSurgeDuration;
+            var hadSurge = TryComp<CMUQueenRippleXenoSurgeComponent>(target, out var existing);
+            var surge = hadSurge ? existing! : EnsureComp<CMUQueenRippleXenoSurgeComponent>(target);
+            var targetExpiry = _timing.CurTime + duration;
+            if (!hadSurge || surge.ExpiresAt < targetExpiry)
+            {
+                surge.SpeedMultiplier = WeedRippleXenoSurgeSpeedMultiplier;
+                surge.ExpiresAt = targetExpiry;
+                Dirty(target, surge);
+                _movement.RefreshMovementSpeedModifiers(target);
+            }
+
+            if (!_flammable.IsOnFire(target) && _xeno.CanHeal(target))
+                _xeno.HealDamage(target, tileHiveWeeds ? WeedRippleHiveXenoSurgeHeal : WeedRippleXenoSurgeHeal);
+
+            _popup.PopupEntity(Loc.GetString("cmu-xeno-queen-ovi-ripple-surge"), target, target, PopupType.Small);
+        }
+    }
+
+    private Vector2i FindNearestSurvivingRippleTile(CMUQueenWeedRippleTelegraphComponent ripple)
+    {
+        var bestTile = ripple.CenterTile;
+        var bestDistSq = int.MaxValue;
+        foreach (var tile in ripple.AffectedTiles)
+        {
+            var dx = tile.X - ripple.CenterTile.X;
+            var dy = tile.Y - ripple.CenterTile.Y;
+            var distSq = dx * dx + dy * dy;
+            if (distSq < bestDistSq)
+            {
+                bestDistSq = distSq;
+                bestTile = tile;
+            }
+        }
+
+        return bestTile;
+    }
+
+    private EntityCoordinates GetRippleTileCoordinates(EntityCoordinates fallback, Vector2i tile)
+    {
+        if (_transform.GetGrid(fallback) is not { } gridUid)
+            return fallback;
+
+        return new EntityCoordinates(gridUid, new Vector2(tile.X + 0.5f, tile.Y + 0.5f));
     }
 
     private void UpdateAegisAuraBuffs()
@@ -1090,19 +1917,60 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         return _turf.IsTileBlocked(gridUid, indices, CollisionGroup.Impassable, grid);
     }
 
+    private bool OnSameHiveHiveWeeds(EntityUid queen, EntityCoordinates coordinates)
+    {
+        return OnSameHiveWeeds(queen, coordinates) && OnHiveWeeds(coordinates);
+    }
+
+    private bool HasSameHiveHiveWeedsOnLine(EntityUid queen, EntityCoordinates anchor, Vector2 axis, int scanLength)
+    {
+        for (var i = 1; i <= scanLength; i++)
+        {
+            var coords = new EntityCoordinates(anchor.EntityId, anchor.Position + axis * i);
+            if (IsTileBlockedByImpassable(coords))
+                break;
+
+            if (OnSameHiveHiveWeeds(queen, coords))
+                return true;
+        }
+
+        return false;
+    }
+
     private bool IsClosingBloomAnchor(EntityUid queen, EntityCoordinates coordinates)
     {
-        // Weeded walls/windows count as anchors; plain open floor weeds do not.
+        // Floor-weeded impassable tiles count as anchors; plain open floor weeds do not.
         if (OnSameHiveWeeds(queen, coordinates) && IsTileBlockedByImpassable(coordinates))
             return true;
 
-        // Keep the lookup strictly inside the target tile so adjacent full-tile resin walls do not bleed over.
+        // Weeded walls/windows/frames carry same-hive XenoWallWeedsComponent (or XenoNestSurfaceComponent),
+        // and same-hive resin constructs carry XenoConstructionSupportComponent / XenoConstructComponent.
+        if (_transform.GetGrid(coordinates) is { } gridUid &&
+            TryComp<MapGridComponent>(gridUid, out var grid))
+        {
+            var indices = _map.CoordinatesToTile(gridUid, grid, coordinates);
+            var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, indices);
+            while (anchored.MoveNext(out var ent))
+            {
+                if (IsClosingBloomAnchorEntity(queen, ent.Value))
+                    return true;
+            }
+        }
+
+        // Keep the fallback lookup strictly inside the target tile so adjacent full-tile resin walls do not bleed over.
         _nearby.Clear();
         _lookup.GetEntitiesInRange(coordinates, 0.35f, _nearby);
-        return _nearby.Any(entity =>
-            !HasComp<CMUQueenResinLatticeComponent>(entity) &&
-            _hive.FromSameHive(queen, entity) &&
-            (HasComp<XenoConstructionSupportComponent>(entity) || HasComp<XenoConstructComponent>(entity)));
+        return _nearby.Any(entity => IsClosingBloomAnchorEntity(queen, entity));
+    }
+
+    private bool IsClosingBloomAnchorEntity(EntityUid queen, EntityUid entity)
+    {
+        return !HasComp<CMUQueenResinLatticeComponent>(entity) &&
+               _hive.FromSameHive(queen, entity) &&
+               (HasComp<XenoWallWeedsComponent>(entity) ||
+                HasComp<XenoNestSurfaceComponent>(entity) ||
+                HasComp<XenoConstructionSupportComponent>(entity) ||
+                HasComp<XenoConstructComponent>(entity));
     }
 
     private bool TryFindClosingBloomAutoRoute(
@@ -1131,7 +1999,14 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 
             var totalDist = (int) MathF.Round((anchorB.Value.Position - anchorA.Value.Position).Length());
             var pathLength = totalDist - 1;
-            var maxLength = OnSameHiveWeeds(queen, anchorA.Value) && OnHiveWeeds(anchorA.Value) ? 7 : 5;
+            var axis = Math.Abs(anchorB.Value.Position.X - anchorA.Value.Position.X) > Math.Abs(anchorB.Value.Position.Y - anchorA.Value.Position.Y)
+                ? new Vector2(Math.Sign(anchorB.Value.Position.X - anchorA.Value.Position.X), 0)
+                : new Vector2(0, Math.Sign(anchorB.Value.Position.Y - anchorA.Value.Position.Y));
+            var hiveWeeds = OnSameHiveHiveWeeds(queen, target) ||
+                            OnSameHiveHiveWeeds(queen, anchorA.Value) ||
+                            OnSameHiveHiveWeeds(queen, anchorB.Value) ||
+                            HasSameHiveHiveWeedsOnLine(queen, anchorA.Value, axis, Math.Min(Math.Max(pathLength, 1), ClosingBloomHiveMaxLength));
+            var maxLength = hiveWeeds ? ClosingBloomHiveMaxLength : ClosingBloomRegularMaxLength;
             if (pathLength < 1 || pathLength > maxLength || totalDist >= bestBracketDist)
                 continue;
 
@@ -1156,7 +2031,11 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
                 if (!IsClosingBloomAnchor(queen, candidate))
                     continue;
 
-                var maxLength = OnSameHiveWeeds(queen, candidate) && OnHiveWeeds(candidate) ? 7 : 5;
+                var axis = new Vector2(-dir.X, -dir.Y);
+                var hiveWeeds = OnSameHiveHiveWeeds(queen, target) ||
+                                OnSameHiveHiveWeeds(queen, candidate) ||
+                                HasSameHiveHiveWeedsOnLine(queen, candidate, axis, Math.Min(dist, ClosingBloomHiveMaxLength));
+                var maxLength = hiveWeeds ? ClosingBloomHiveMaxLength : ClosingBloomRegularMaxLength;
                 if (dist > maxLength)
                     continue;
 
@@ -1213,10 +2092,14 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         return checkSteps >= 1;
     }
 
-    private static void ClearClosingBloomAnchor(Entity<CMUQueenOvipositorAbilityComponent> queen)
+    private void ClearClosingBloomAnchor(Entity<CMUQueenOvipositorAbilityComponent> queen)
     {
+        if (!_net.IsClient && queen.Comp.ClosingBloomAnchorFx is { } fx && Exists(fx))
+            QueueDel(fx);
+
         queen.Comp.ClosingBloomAnchor = null;
         queen.Comp.ClosingBloomAnchorExpiresAt = TimeSpan.Zero;
+        queen.Comp.ClosingBloomAnchorFx = null;
     }
 
     private void PopulateReclamationPulseTiles(
@@ -1259,7 +2142,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         }
     }
 
-    private void ReleaseMapWideLeaderBursts(EntityUid queen, MapId mapId)
+    private void ReleaseMapWideRelayBursts(EntityUid queen, uint castId, MapId mapId)
     {
         var leaders = EntityQueryEnumerator<HiveLeaderComponent, TransformComponent>();
         while (leaders.MoveNext(out var leader, out _, out var leaderXform))
@@ -1268,18 +2151,42 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
                 continue;
 
             var leaderCoordinates = SnapToTileCenter(_transform.GetMoverCoordinates(leader));
-            var hiveBurst = OnSameHiveWeeds(queen, leaderCoordinates) && OnHiveWeeds(leaderCoordinates);
+            var hiveBurst = OnSameHiveHiveWeeds(queen, leaderCoordinates);
             var burstRadius = hiveBurst ? ReclamationPulseHiveRadius : ReclamationPulseRegularRadius;
             var reduction = hiveBurst ? ReclamationHiveSlowdownReduction : ReclamationRegularSlowdownReduction;
+            var burstDuration = hiveBurst ? ReclamationHiveLeaderBurstDuration : ReclamationLeaderBurstDuration;
 
             SpawnAtPosition("CMUQueenReclamationPulseRelayFx", leaderCoordinates);
             _aura.GiveAura(leader, ReclamationOutlineColor, TimeSpan.FromSeconds(1), outlineWidth: 1, flash: true, flashFrequency: 1, flashMinAlpha: 0.1f, flashMaxAlpha: 1f);
             _jitter.DoJitter(leader, TimeSpan.FromSeconds(1), true);
-            ApplyReclamationPulse(queen, leaderCoordinates, burstRadius, ReclamationLeaderBurstDuration, reduction);
+            ApplyReclamationPulse(queen, castId, leaderCoordinates, burstRadius, burstDuration, reduction, hiveBurst);
+        }
+
+        var aegises = EntityQueryEnumerator<CMUQueenBroodAegisComponent, TransformComponent>();
+        while (aegises.MoveNext(out var node, out _, out var nodeXform))
+        {
+            if (nodeXform.MapID != mapId || !_hive.FromSameHive(queen, node))
+                continue;
+
+            var nodeCoordinates = SnapToTileCenter(_transform.GetMoverCoordinates(node));
+            var hiveBurst = OnSameHiveHiveWeeds(queen, nodeCoordinates);
+            var burstRadius = hiveBurst ? ReclamationPulseHiveRadius : ReclamationPulseRegularRadius;
+            var reduction = hiveBurst ? ReclamationHiveSlowdownReduction : ReclamationRegularSlowdownReduction;
+            var burstDuration = hiveBurst ? ReclamationHiveLeaderBurstDuration : ReclamationLeaderBurstDuration;
+
+            SpawnAtPosition("CMUQueenReclamationPulseRelayFx", nodeCoordinates);
+            ApplyReclamationPulse(queen, castId, nodeCoordinates, burstRadius, burstDuration, reduction, hiveBurst);
         }
     }
 
-    private void ApplyReclamationPulse(EntityUid queen, EntityCoordinates origin, float radius, TimeSpan duration, float slowdownReduction)
+    private void ApplyReclamationPulse(
+        EntityUid queen,
+        uint castId,
+        EntityCoordinates origin,
+        float radius,
+        TimeSpan duration,
+        float slowdownReduction,
+        bool isHiveWeeds)
     {
         var originMap = _transform.ToMapCoordinates(origin);
         _nearby.Clear();
@@ -1301,16 +2208,27 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
             if (IsRippleLineBlocked(originMap, _transform.GetMapCoordinates(target), queen))
                 continue;
 
-            ApplyReclamationBuff(target, duration, slowdownReduction);
+            ApplyReclamationBuff(target, queen, castId, duration, slowdownReduction, isHiveWeeds);
         }
     }
 
-    private void ApplyReclamationBuff(EntityUid target, TimeSpan duration, float slowdownReduction)
+    private void ApplyReclamationBuff(EntityUid target, EntityUid queen, uint castId, TimeSpan duration, float slowdownReduction, bool isHiveWeeds)
     {
         var hadPulse = HasComp<CMUQueenReclamationPulseComponent>(target);
         var pulse = EnsureComp<CMUQueenReclamationPulseComponent>(target);
+        var isNewCast = !hadPulse || pulse.CastId != castId;
         var targetExpiry = _timing.CurTime + duration;
-        var changed = !hadPulse;
+        var changed = isNewCast;
+
+        if (isNewCast)
+        {
+            pulse.Queen = queen;
+            pulse.CastId = castId;
+            pulse.GrabRefreshUsed = false;
+            pulse.AegisDeliveryUsed = false;
+            pulse.BloomDeliveryUsed = false;
+            pulse.NextPullHealAt = _timing.CurTime + ReclamationPullHealInterval;
+        }
 
         if (pulse.ExpiresAt < targetExpiry)
         {
@@ -1324,11 +2242,33 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
             changed = true;
         }
 
+        if (!pulse.IsHiveWeeds && isHiveWeeds)
+        {
+            pulse.IsHiveWeeds = true;
+            changed = true;
+        }
+
+        if (MathF.Abs(pulse.BaseSpeedMultiplier - ReclamationBaseSpeedMultiplier) > 0.001f)
+        {
+            pulse.BaseSpeedMultiplier = ReclamationBaseSpeedMultiplier;
+            changed = true;
+        }
+
+        if (MathF.Abs(pulse.PullingSpeedMultiplier - ReclamationPullingSpeedMultiplier) > 0.001f)
+        {
+            pulse.PullingSpeedMultiplier = ReclamationPullingSpeedMultiplier;
+            changed = true;
+        }
+
         if (changed)
         {
             Dirty(target, pulse);
             _movement.RefreshMovementSpeedModifiers(target);
+            _armor.UpdateArmorValue(target);
         }
+
+        if (isNewCast && IsActivelyPullingMob(target, out var alreadyPulled))
+            HandleReclamationPullStart((target, pulse), alreadyPulled);
 
         var notice = EnsureComp<CMUQueenReclamationNoticeCooldownComponent>(target);
         if (_timing.CurTime >= notice.NextNoticeAt)
@@ -1362,9 +2302,6 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
                     continue;
 
                 var dist = Math.Max(Math.Abs(x), Math.Abs(y));
-                if (dist > WeedRippleRegularRadius && !HasComp<HiveWeedsComponent>(weeds.Value.Owner))
-                    continue;
-
                 if (dist > 0 && IsRippleLineBlocked(centerMap, _transform.ToMapCoordinates(coordinates), queen))
                     continue;
 
@@ -1377,6 +2314,13 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 
     private bool PruneClearedRippleTiles(EntityUid uid, CMUQueenWeedRippleTelegraphComponent ripple)
     {
+        Entity<MapGridComponent>? gridEnt = null;
+        if (_transform.GetGrid(uid.ToCoordinates()) is { } gridUid &&
+            TryComp<MapGridComponent>(gridUid, out var grid))
+        {
+            gridEnt = new Entity<MapGridComponent>(gridUid, grid);
+        }
+
         var changed = false;
         for (var i = ripple.AffectedTiles.Count - 1; i >= 0; i--)
         {
@@ -1387,6 +2331,21 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
                 _hive.FromSameHive(ripple.Queen, boundWeed))
             {
                 continue;
+            }
+
+            // Preserve tiles whose regular weeds were upgraded in-place to same-hive hive weeds
+            // rather than cleared to bare floor.
+            if (gridEnt is { } resolvedGrid)
+            {
+                var tileCoords = new EntityCoordinates(resolvedGrid.Owner, new Vector2(tile.X + 0.5f, tile.Y + 0.5f));
+                var currentWeeds = _weeds.GetWeedsOnFloor(resolvedGrid, tileCoords);
+                if (currentWeeds != null &&
+                    HasComp<HiveWeedsComponent>(currentWeeds.Value.Owner) &&
+                    _hive.FromSameHive(ripple.Queen, currentWeeds.Value.Owner))
+                {
+                    ripple.BoundWeeds[tile] = currentWeeds.Value.Owner;
+                    continue;
+                }
             }
 
             ripple.AffectedTiles.RemoveAt(i);
@@ -1519,11 +2478,160 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 
     private void OnLatticePreventCollide(Entity<CMUQueenResinLatticeComponent> ent, ref PreventCollideEvent args)
     {
-        if (HasComp<XenoComponent>(args.OtherEntity) ||
-            HasComp<KnockedDownComponent>(args.OtherEntity) ||
-            _standing.IsDown(args.OtherEntity))
+        var other = args.OtherEntity;
+
+        if (HasComp<XenoComponent>(other) && _hive.FromSameHive(ent.Owner, other))
         {
             args.Cancelled = true;
+            return;
+        }
+
+        if (IsFriendlyXenoProjectile(ent.Owner, other))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
+        if (TryGetFriendlyHooker(ent.Owner, other, out var hooker))
+        {
+            args.Cancelled = true;
+            if (!_net.IsClient)
+                _pendingBloomSnags.Add((ent.Owner, other, hooker));
+            return;
+        }
+
+        // Allow xeno-dragged victims through (and trigger Brood Sanctuary Prey Claimed when a
+        // Reclamation-buffed xeno pulls a living hostile through a friendly Closing Bloom).
+        if (TryComp<PullableComponent>(other, out var pullable) &&
+            pullable.Puller is { } puller &&
+            HasComp<XenoComponent>(puller) &&
+            _hive.FromSameHive(ent.Owner, puller))
+        {
+            args.Cancelled = true;
+            if (!_net.IsClient &&
+                TryComp<CMUQueenReclamationPulseComponent>(puller, out var pullerPulse) &&
+                !pullerPulse.BloomDeliveryUsed &&
+                !_hive.FromSameHive(puller, other))
+            {
+                _pendingBloomReclaimDeliveries.Add((ent.Owner, other, puller));
+            }
+            return;
+        }
+
+        // Allow knocked-down or incapacitated victims through without letting
+        // healthy standing/prone hostiles casually crawl through the cutoff.
+        if (HasComp<KnockedDownComponent>(other) || _mobState.IsIncapacitated(other))
+        {
+            args.Cancelled = true;
+        }
+    }
+
+    private bool IsFriendlyXenoProjectile(EntityUid lattice, EntityUid other)
+    {
+        if (!HasComp<XenoProjectileComponent>(other) && !HasComp<XenoHookOnHitComponent>(other))
+            return false;
+
+        if (_hive.FromSameHive(lattice, other))
+            return true;
+
+        return TryComp<ProjectileComponent>(other, out var projectile) &&
+               projectile.Shooter is { } shooter &&
+               _hive.FromSameHive(lattice, shooter);
+    }
+
+    private bool TryGetFriendlyHooker(EntityUid lattice, EntityUid target, out EntityUid hooker)
+    {
+        hooker = default;
+        if (!HasComp<XenoHookedComponent>(target) && !HasComp<VictimTailSeizedComponent>(target))
+            return false;
+
+        if (TryComp<RMCTetherComponent>(target, out var tether) &&
+            tether.TetherOrigin is { } origin &&
+            Exists(origin) &&
+            HasComp<XenoHookComponent>(origin) &&
+            _hive.FromSameHive(lattice, origin))
+        {
+            hooker = origin;
+            return true;
+        }
+
+        return false;
+    }
+
+    private void ApplyBloomWebSnag(EntityUid lattice, EntityUid target, EntityUid hooker)
+    {
+        if (!Exists(lattice) || !Exists(target) || !Exists(hooker))
+            return;
+
+        if (!_xeno.CanAbilityAttackTarget(hooker, target) || _mobState.IsDead(target))
+            return;
+
+        var snag = EnsureComp<CMUQueenBloomSnagComponent>(target);
+        if (_timing.CurTime < snag.NextTriggerAt)
+            return;
+
+        snag.SpeedMultiplier = ClosingBloomSnagSpeedMultiplier;
+        snag.ExpiresAt = _timing.CurTime + ClosingBloomSnagDuration;
+        snag.NextTriggerAt = _timing.CurTime + ClosingBloomSnagTriggerCooldown;
+        Dirty(target, snag);
+        _movement.RefreshMovementSpeedModifiers(target);
+
+        _dazed.TryDaze(target, ClosingBloomSnagDazeDuration, refresh: true);
+        SpawnAtPosition("CMUQueenClosingBloomFx", target.ToCoordinates());
+        _popup.PopupEntity(Loc.GetString("cmu-xeno-queen-ovi-bloom-snag"), target, target, PopupType.MediumCaution);
+
+        ReduceOppressorBloomCooldowns(hooker, ClosingBloomSnagOppressorCooldownRefund);
+    }
+
+    private void ReduceOppressorBloomCooldowns(EntityUid oppressor, TimeSpan reduction)
+    {
+        if (reduction <= TimeSpan.Zero || !Exists(oppressor))
+            return;
+
+        foreach (var action in _actions.GetActions(oppressor))
+        {
+            var actionEvent = _actions.GetEvent(action);
+            if ((actionEvent is XenoTailSeizeActionEvent || actionEvent is XenoAbductActionEvent) &&
+                action.Comp.Cooldown is { } cooldown)
+            {
+                var cooldownEnd = cooldown.End - reduction;
+                if (cooldownEnd <= _timing.CurTime || cooldownEnd < cooldown.Start)
+                    _actions.ClearCooldown(action.AsNullable());
+                else
+                    _actions.SetCooldown(action.AsNullable(), cooldown.Start, cooldownEnd);
+            }
+        }
+    }
+
+    private void UpdateBloomOppressorBuffs()
+    {
+        var lattices = EntityQueryEnumerator<CMUQueenResinLatticeComponent>();
+        while (lattices.MoveNext(out var latticeUid, out _))
+        {
+            _nearby.Clear();
+            _lookup.GetEntitiesInRange(latticeUid.ToCoordinates(), ClosingBloomOppressorBuffRange, _nearby);
+            foreach (var candidate in _nearby)
+            {
+                if (!HasComp<XenoHookComponent>(candidate) ||
+                    _mobState.IsDead(candidate) ||
+                    !_hive.FromSameHive(latticeUid, candidate))
+                {
+                    continue;
+                }
+
+                var hadBuff = HasComp<CMUQueenBloomOppressorBuffComponent>(candidate);
+                var buff = EnsureComp<CMUQueenBloomOppressorBuffComponent>(candidate);
+                var targetExpiry = _timing.CurTime + ClosingBloomOppressorBuffDuration;
+                var speedChanged = !hadBuff || MathF.Abs(buff.SpeedMultiplier - ClosingBloomOppressorBuffSpeedMultiplier) > 0.001f;
+
+                buff.SpeedMultiplier = ClosingBloomOppressorBuffSpeedMultiplier;
+                if (buff.ExpiresAt < targetExpiry)
+                    buff.ExpiresAt = targetExpiry;
+
+                Dirty(candidate, buff);
+                if (speedChanged)
+                    _movement.RefreshMovementSpeedModifiers(candidate);
+            }
         }
     }
 }

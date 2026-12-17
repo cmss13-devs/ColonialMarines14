@@ -22,6 +22,8 @@ public sealed partial class CMUQueenOvipositorAbilityComponent : Component
     public EntityCoordinates? ClosingBloomAnchor;
 
     public TimeSpan ClosingBloomAnchorExpiresAt;
+
+    public EntityUid? ClosingBloomAnchorFx;
 }
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
@@ -41,6 +43,9 @@ public sealed partial class CMUQueenWeedRippleTelegraphComponent : Component
     public TimeSpan VisualExpiresAt;
 
     [DataField, AutoNetworkedField]
+    public TimeSpan LingeringExpiresAt;
+
+    [DataField, AutoNetworkedField]
     public bool Activated;
 
     [DataField, AutoNetworkedField]
@@ -56,6 +61,9 @@ public sealed partial class CMUQueenWeedRippleTelegraphComponent : Component
     public Vector2i CenterTile;
 
     [DataField, AutoNetworkedField]
+    public Vector2i ImpactTile;
+
+    [DataField, AutoNetworkedField]
     public List<Vector2i> AffectedTiles = new();
 
     /// <summary>
@@ -65,15 +73,62 @@ public sealed partial class CMUQueenWeedRippleTelegraphComponent : Component
     public Dictionary<Vector2i, EntityUid> BoundWeeds = new();
 }
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
 [Access(typeof(CMUQueenOvipositorAbilitySystem))]
 public sealed partial class CMUQueenReclamationPulseComponent : Component
 {
     [DataField, AutoNetworkedField]
+    public EntityUid Queen;
+
+    [DataField, AutoNetworkedField]
+    public uint CastId;
+
+    [DataField, AutoNetworkedField]
     public TimeSpan ExpiresAt;
 
     [DataField, AutoNetworkedField]
-    public float SlowdownReduction = 0.5f;
+    public float SlowdownReduction = 0.75f;
+
+    [DataField, AutoNetworkedField]
+    public bool IsHiveWeeds;
+
+    [DataField, AutoNetworkedField]
+    public float BaseSpeedMultiplier = 1.08f;
+
+    [DataField, AutoNetworkedField]
+    public float PullingSpeedMultiplier = 1.10f;
+
+    [DataField, AutoNetworkedField]
+    public bool GrabRefreshUsed;
+
+    [DataField, AutoNetworkedField]
+    public bool AegisDeliveryUsed;
+
+    [DataField, AutoNetworkedField]
+    public bool BloomDeliveryUsed;
+
+    [DataField, AutoNetworkedField]
+    public bool PullStartedOutsideAegis;
+
+    [DataField, AutoNetworkedField]
+    public EntityUid? CurrentPulledTarget;
+
+    public TimeSpan NextPullHealAt;
+}
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(CMUQueenOvipositorAbilitySystem))]
+public sealed partial class CMUQueenReclamationPulledComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public EntityUid Puller;
+}
+
+[RegisterComponent]
+[Access(typeof(CMUQueenOvipositorAbilitySystem))]
+public sealed partial class CMUQueenReclamationDeliveryCooldownComponent : Component
+{
+    public TimeSpan NextAegisDeliveryAt;
 }
 
 [RegisterComponent, NetworkedComponent]
@@ -92,6 +147,9 @@ public sealed partial class CMUQueenReclamationPulseZoneComponent : Component
 {
     [DataField, AutoNetworkedField]
     public EntityUid Queen;
+
+    [DataField, AutoNetworkedField]
+    public uint CastId;
 
     [DataField, AutoNetworkedField]
     public int Radius = 3;
@@ -153,15 +211,75 @@ public sealed partial class CMUQueenClosingBloomGrowthComponent : Component
     [DataField, AutoNetworkedField]
     public TimeSpan Lifetime;
 
+    [DataField, AutoNetworkedField]
+    public bool IsHiveWeeds;
+
     public EntityUid? MarkerFx;
 }
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
+[Access(typeof(CMUQueenOvipositorAbilitySystem))]
+public sealed partial class CMUQueenBloomSnagComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public TimeSpan ExpiresAt;
+
+    [DataField, AutoNetworkedField]
+    public float SpeedMultiplier = 0.55f;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan NextTriggerAt;
+}
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
+[Access(typeof(CMUQueenOvipositorAbilitySystem))]
+public sealed partial class CMUQueenBloomOppressorBuffComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public TimeSpan ExpiresAt;
+
+    [DataField, AutoNetworkedField]
+    public float SpeedMultiplier = 1.10f;
+}
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
 [Access(typeof(CMUQueenOvipositorAbilitySystem))]
 public sealed partial class CMUQueenRippleSlowComponent : Component
 {
     [DataField, AutoNetworkedField]
     public TimeSpan ExpiresAt;
+
+    [DataField, AutoNetworkedField]
+    public float SpeedMultiplier = 0.60f;
+}
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(CMUQueenOvipositorAbilitySystem))]
+public sealed partial class CMUQueenRippleDisorientComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public TimeSpan ExpiresAt;
+
+    public readonly HashSet<EntityUid> ModifiedGuns = new();
+}
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(CMUQueenOvipositorAbilitySystem))]
+public sealed partial class CMUQueenRippleScatterComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public Angle AngleIncrease = Angle.FromDegrees(25);
+}
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
+[Access(typeof(CMUQueenOvipositorAbilitySystem))]
+public sealed partial class CMUQueenRippleXenoSurgeComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public TimeSpan ExpiresAt;
+
+    [DataField, AutoNetworkedField]
+    public float SpeedMultiplier = 1.15f;
 }
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]

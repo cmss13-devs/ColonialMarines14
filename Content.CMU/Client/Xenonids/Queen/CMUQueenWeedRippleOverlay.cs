@@ -1,6 +1,9 @@
 using System.Numerics;
+using Content.Shared._RMC14.Mobs;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared.CMU14.Xenonids.Queen;
 using Robust.Client.Graphics;
+using Robust.Client.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -8,17 +11,22 @@ using Robust.Shared.Timing;
 namespace Content.Client.CMU14.Xenonids.Queen;
 
 /// <summary>
-/// Renders CMSS13-style Weed Ripple visuals: purple dashed perimeter with inward corner chevrons,
-/// bright green center target reticle during the 2s telegraph, and an expanding shockwave ring on detonation.
+/// Renders CMSS13-style Weed Ripple visuals: purple dashed perimeter with inward corner chevrons
+/// (always visible to xenonids/xeno-HUD observers, revealed to others in the final 0.5s),
+/// bright green center target reticle during the telegraph, an expanding shockwave ring on detonation,
+/// and a subtle dark-purple tint over lingering churned weeds.
 /// </summary>
 public sealed partial class CMUQueenWeedRippleOverlay : Overlay
 {
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
+    private static readonly TimeSpan MarinePerimeterRevealLeadTime = TimeSpan.FromSeconds(0.5);
 
     // CMSS13 PR #13511 purple queen telegraph palette (aliens.dm)
     private static readonly Color PurpleOuter = Color.FromHex("#4C266D").WithAlpha(0.95f);
     private static readonly Color PurpleMid = Color.FromHex("#8651AC");
     private static readonly Color PurpleCore = Color.FromHex("#B176FF");
+    private static readonly Color LingeringFillBase = Color.FromHex("#5B2A86");
+    private static readonly Color LingeringEdgeBase = Color.FromHex("#9D65D0");
 
     // Bright green center target reticle palette
     private static readonly Color GreenOuter = Color.FromHex("#004D1C").WithAlpha(0.95f);
@@ -31,6 +39,7 @@ public sealed partial class CMUQueenWeedRippleOverlay : Overlay
     private static readonly float[] DotOffsets = [0.125f, 0.375f, 0.625f, 0.875f];
 
     [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IGameTiming _timing = default!;
 
@@ -54,6 +63,9 @@ public sealed partial class CMUQueenWeedRippleOverlay : Overlay
     {
         var curTime = _timing.CurTime;
         var handle = args.WorldHandle;
+        var local = _players.LocalEntity;
+        var seesFullTelegraph = _entity.HasComponent<XenoComponent>(local) ||
+                                _entity.HasComponent<CMGhostXenoHudComponent>(local);
 
         var ripples = _entity.AllEntityQueryEnumerator<CMUQueenWeedRippleTelegraphComponent, TransformComponent>();
         while (ripples.MoveNext(out _, out var ripple, out var xform))
@@ -65,13 +77,20 @@ public sealed partial class CMUQueenWeedRippleOverlay : Overlay
 
             if (curTime < ripple.ResolvesAt)
             {
-                handle.UseShader(_shader);
-                DrawTelegraph(handle, ripple, curTime);
-                handle.UseShader(null);
+                if (seesFullTelegraph || ripple.ResolvesAt - curTime <= MarinePerimeterRevealLeadTime)
+                {
+                    handle.UseShader(_shader);
+                    DrawTelegraph(handle, ripple, curTime);
+                    handle.UseShader(null);
+                }
             }
-            else if (curTime < ripple.VisualExpiresAt)
+            else
             {
-                DrawShockwaveRing(handle, ripple, curTime);
+                if (curTime < ripple.LingeringExpiresAt)
+                    DrawLingeringWeeds(handle, ripple, curTime);
+
+                if (curTime < ripple.VisualExpiresAt)
+                    DrawShockwaveRing(handle, ripple, curTime);
             }
         }
 
@@ -132,19 +151,42 @@ public sealed partial class CMUQueenWeedRippleOverlay : Overlay
             DrawCenterReticle(handle, ripple.CenterTile, curTime);
     }
 
+    private void DrawLingeringWeeds(DrawingHandleWorld handle, CMUQueenWeedRippleTelegraphComponent ripple, TimeSpan curTime)
+    {
+        if (ripple.AffectedTiles.Count == 0)
+            return;
+
+        var total = (ripple.LingeringExpiresAt - ripple.ResolvesAt).TotalSeconds;
+        if (total <= 0)
+            return;
+
+        var remainingFraction = Math.Clamp((float) ((ripple.LingeringExpiresAt - curTime).TotalSeconds / total), 0f, 1f);
+        var pulse = 0.85f + 0.15f * MathF.Sin((float) curTime.TotalSeconds * 5f);
+        var fillColor = LingeringFillBase.WithAlpha(0.18f * remainingFraction * pulse);
+        var edgeColor = LingeringEdgeBase.WithAlpha(0.35f * remainingFraction * pulse);
+
+        _affectedSet.Clear();
+        foreach (var tile in ripple.AffectedTiles)
+            _affectedSet.Add(tile);
+
+        foreach (var tile in _affectedSet)
+        {
+            handle.DrawRect(new Box2(tile.X, tile.Y, tile.X + 1f, tile.Y + 1f), fillColor);
+
+            if (!_affectedSet.Contains(tile + new Vector2i(0, 1)))
+                handle.DrawRect(new Box2(tile.X, tile.Y + 1f - 2f * Pixel, tile.X + 1f, tile.Y + 1f), edgeColor);
+            if (!_affectedSet.Contains(tile + new Vector2i(0, -1)))
+                handle.DrawRect(new Box2(tile.X, tile.Y, tile.X + 1f, tile.Y + 2f * Pixel), edgeColor);
+            if (!_affectedSet.Contains(tile + new Vector2i(1, 0)))
+                handle.DrawRect(new Box2(tile.X + 1f - 2f * Pixel, tile.Y, tile.X + 1f, tile.Y + 1f), edgeColor);
+            if (!_affectedSet.Contains(tile + new Vector2i(-1, 0)))
+                handle.DrawRect(new Box2(tile.X, tile.Y, tile.X + 2f * Pixel, tile.Y + 1f), edgeColor);
+        }
+    }
+
     private void DrawShockwaveRing(DrawingHandleWorld handle, CMUQueenWeedRippleTelegraphComponent ripple, TimeSpan curTime)
     {
-        var hasCenter = false;
-        foreach (var tile in ripple.AffectedTiles)
-        {
-            if (tile == ripple.CenterTile)
-            {
-                hasCenter = true;
-                break;
-            }
-        }
-
-        if (!hasCenter)
+        if (ripple.AffectedTiles.Count == 0)
             return;
 
         var total = (ripple.VisualExpiresAt - ripple.ResolvesAt).TotalSeconds;
@@ -157,7 +199,7 @@ public sealed partial class CMUQueenWeedRippleOverlay : Overlay
         var outerRadius = MathHelper.Lerp(0.45f, maxRadius, eased);
         var ringThickness = MathHelper.Lerp(0.42f, 0.22f, progress);
         var innerRadius = MathF.Max(0.05f, outerRadius - ringThickness);
-        var center = new Vector2(ripple.CenterTile.X + 0.5f, ripple.CenterTile.Y + 0.5f);
+        var center = new Vector2(ripple.ImpactTile.X + 0.5f, ripple.ImpactTile.Y + 0.5f);
 
         var outerAlpha = (1f - progress) * 0.34f;
         var innerAlpha = (1f - progress) * 0.22f;

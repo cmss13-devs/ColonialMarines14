@@ -1,12 +1,12 @@
 - type: entity
   parent: ActionXenoBase
   id: CMUActionXenoQueenWeedRipple
-  name: Weed Ripple (300)
-  description: After a warning pulse, knocks down, dazes, slows, and pushes hostile marines standing on your hive's weeds. Stronger and wider on hive weeds.
+  name: Weed Ripple (200)
+  description: After a warning pulse that snares hostiles, knocks down, dazes, scatters gunfire, slows, and pulls hostile targets inward on your hive's weeds while leaving sticky churned weeds and surging nearby friendly xenonids. Stronger and wider on hive weeds.
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 30
+    useDelay: 20
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/Xeno/queen_ovi_actions.rsi
@@ -18,14 +18,14 @@
   - type: WorldTargetAction
     event: !type:CMUQueenWeedRippleActionEvent
   - type: XenoActionPlasma
-    cost: 300
+    cost: 200
   - type: RMCDazeableAction
 
 - type: entity
   parent: CMUActionXenoQueenWeedRipple
   id: CMUActionXenoQueenClosingBloom
   name: Closing Bloom (200)
-  description: Grow a temporary resin lattice from a resin structure or weeded wall. Click an open weed tile to auto-route, or click an anchor then an aligned endpoint.
+  description: Grow a temporary resin lattice from a resin structure or weeded wall that blocks enemy movement and gunfire while letting friendly xenonids, xeno projectiles, and hooked prey through. Click an open weed tile to auto-route, or click an anchor then an aligned endpoint.
   components:
   - type: Action
     useDelay: 25
@@ -42,11 +42,11 @@
 - type: entity
   parent: CMUActionXenoQueenWeedRipple
   id: CMUActionXenoQueenReclamationPulse
-  name: Reclamation Pulse (300)
-  description: Create a pheromone cloud that speeds up dragging and pulses through all living hive leaders. Stronger and wider on hive weeds.
+  name: Reclamation Pulse (200)
+  description: Create a pheromone cloud that grants lingering drag speed, friendly-xeno phase-through, extraction armor, pulled-ally stabilization, and Brood Aegis / Closing Bloom delivery bonuses, pulsing through living hive leaders and brood aegis nodes. Stronger and wider on hive weeds.
   components:
   - type: Action
-    useDelay: 75
+    useDelay: 45
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/Xeno/queen_ovi_actions.rsi
@@ -55,7 +55,7 @@
   - type: WorldTargetAction
     event: !type:CMUQueenReclamationPulseActionEvent
   - type: XenoActionPlasma
-    cost: 300
+    cost: 200
 
 - type: entity
   parent: ActionXenoBase

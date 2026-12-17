@@ -25,7 +25,7 @@
   id: CMUQueenClosingBloomTileMarkerFx
   components:
   - type: TimedDespawn
-    lifetime: 2
+    lifetime: 1
   - type: Sprite
     color: "#B176FF"
     scale: 0.25,0.25

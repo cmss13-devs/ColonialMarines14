@@ -1,7 +1,9 @@
 using System.Numerics;
 using Content.Shared._RMC14.Mobs;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.CMU14.Xenonids.Queen;
+using Content.Shared.Movement.Pulling.Components;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared.Enums;
@@ -11,7 +13,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Client.CMU14.Xenonids.Queen;
 
 /// <summary>
-/// Renders CMSS13-style glowing pale-green dotted perimeter borders around Reclamation Pulse zones for xenonids.
+/// Renders CMSS13-style glowing pale-green dotted perimeter borders around Reclamation Pulse zones for xenonids,
+/// and a xeno-only directional beacon toward the nearest friendly Brood Aegis while rescuing an ally.
 /// </summary>
 public sealed partial class CMUQueenReclamationPulseOverlay : Overlay
 {
@@ -28,6 +31,7 @@ public sealed partial class CMUQueenReclamationPulseOverlay : Overlay
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
+    private readonly SharedXenoHiveSystem _hive;
     private readonly SharedMapSystem _map;
     private readonly SharedTransformSystem _transform;
     private readonly ShaderInstance _shader;
@@ -41,6 +45,7 @@ public sealed partial class CMUQueenReclamationPulseOverlay : Overlay
     {
         IoCManager.InjectDependencies(this);
 
+        _hive = _entity.System<SharedXenoHiveSystem>();
         _map = _entity.System<SharedMapSystem>();
         _transform = _entity.System<SharedTransformSystem>();
         _shader = _prototypes.Index(UnshadedShader).Instance();
@@ -78,7 +83,8 @@ public sealed partial class CMUQueenReclamationPulseOverlay : Overlay
             gridSet.Add(tilePos);
         }
 
-        if (_gridTiles.Count == 0)
+        var hasBeaconTarget = TryGetNearestBroodAegisBeacon(local, args.MapId, out var playerWorldPos, out var aegisWorldPos);
+        if (_gridTiles.Count == 0 && !hasBeaconTarget)
             return;
 
         var handle = args.WorldHandle;
@@ -133,7 +139,78 @@ public sealed partial class CMUQueenReclamationPulseOverlay : Overlay
         }
 
         handle.SetTransform(Matrix3x2.Identity);
+
+        if (hasBeaconTarget)
+            DrawAegisBeacon(handle, playerWorldPos, aegisWorldPos);
+
         handle.UseShader(null);
+    }
+
+    private bool TryGetNearestBroodAegisBeacon(
+        EntityUid? local,
+        Robust.Shared.Map.MapId mapId,
+        out Vector2 playerWorldPos,
+        out Vector2 aegisWorldPos)
+    {
+        playerWorldPos = Vector2.Zero;
+        aegisWorldPos = Vector2.Zero;
+
+        if (local is not { } player ||
+            !_entity.HasComponent<CMUQueenReclamationPulseComponent>(player) ||
+            !_entity.TryGetComponent<PullerComponent>(player, out var puller) ||
+            puller.Pulling is not { } pulled ||
+            !_entity.HasComponent<XenoComponent>(pulled) ||
+            !_hive.FromSameHive(player, pulled) ||
+            !_entity.TryGetComponent<TransformComponent>(player, out var playerXform) ||
+            playerXform.MapID != mapId)
+        {
+            return false;
+        }
+
+        playerWorldPos = _transform.GetWorldPosition(playerXform);
+        var bestDistSq = float.MaxValue;
+        var found = false;
+
+        var nodes = _entity.AllEntityQueryEnumerator<CMUQueenBroodAegisComponent, TransformComponent>();
+        while (nodes.MoveNext(out var nodeUid, out _, out var nodeXform))
+        {
+            if (nodeXform.MapID != mapId || !_hive.FromSameHive(player, nodeUid))
+                continue;
+
+            var nodePos = _transform.GetWorldPosition(nodeXform);
+            var distSq = Vector2.DistanceSquared(playerWorldPos, nodePos);
+            if (distSq < bestDistSq)
+            {
+                bestDistSq = distSq;
+                aegisWorldPos = nodePos;
+                found = true;
+            }
+        }
+
+        return found;
+    }
+
+    private static void DrawAegisBeacon(DrawingHandleWorld handle, Vector2 playerPos, Vector2 aegisPos)
+    {
+        var delta = aegisPos - playerPos;
+        var dist = delta.Length();
+        if (dist > 1.25f)
+        {
+            var dir = delta / dist;
+            var perp = new Vector2(-dir.Y, dir.X);
+            var tip = playerPos + dir * 1.05f;
+            var left = tip - dir * 0.28f + perp * 0.22f;
+            var right = tip - dir * 0.28f - perp * 0.22f;
+
+            handle.DrawLine(left, tip, OuterColor);
+            handle.DrawLine(right, tip, OuterColor);
+            handle.DrawLine(left + dir * (0.5f * Pixel), tip - dir * (0.5f * Pixel), CoreColor);
+            handle.DrawLine(right + dir * (0.5f * Pixel), tip - dir * (0.5f * Pixel), CoreColor);
+            DrawCornerDot(handle, tip.X, tip.Y);
+        }
+
+        handle.DrawCircle(aegisPos, 0.72f, OuterColor.WithAlpha(0.55f), filled: false);
+        handle.DrawCircle(aegisPos, 0.68f, CoreColor.WithAlpha(0.85f), filled: false);
     }
 
     private static void DrawHorizontalEdge(DrawingHandleWorld handle, float tileX, float edgeY)
