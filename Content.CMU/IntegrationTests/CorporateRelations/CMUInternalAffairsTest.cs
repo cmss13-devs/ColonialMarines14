@@ -112,10 +112,15 @@ public sealed class CMUInternalAffairsTest
             entities.EnsureComponent<CMUInternalAffairsComponent>(auditor);
             var terminal = entities.SpawnEntity("CMUCorporateMarketsTerminal", map.GridCoords);
 
+            // Nobody playing them yet (or spawned in by an admin): their ID says who they work for.
+            var unplayed = entities.SpawnEntity("CMMobHuman", map.GridCoords);
+            gear.EquipStartingGear(unplayed, server.ProtoMan.Index<StartingGearPrototype>("CMUGearCorporateExecutive"));
+            hired.Add(unplayed);
+
             // The tablet lists WY staff with their job, not colonists or the auditors themselves.
             var staff = ia.GetStaff();
             var listed = staff.Select(s => entities.GetEntity(s.Entity)).ToList();
-            Assert.That(listed, Does.Contain(liaison).And.Contain(officeWorker));
+            Assert.That(listed, Does.Contain(liaison).And.Contain(officeWorker).And.Contain(unplayed));
             Assert.That(listed, Does.Not.Contain(colonist).And.Not.Contain(auditor));
             Assert.That(staff.All(s => s.Job.Length > 0 && s.Department.Length > 0), "A listed staff member has no job or department.");
 

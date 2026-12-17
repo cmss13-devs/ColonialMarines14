@@ -1,16 +1,21 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Server.Access.Components;
 using Content.Server.Popups;
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Marines.Squads;
+using Content.Shared.Access.Systems;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CMU14.CorporateRelations;
 using Content.Shared.Database;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Popups;
+using Content.Shared.Roles;
 using Content.Shared.Roles.Jobs;
 using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.CMU14.CorporateRelations;
 
@@ -23,9 +28,11 @@ public sealed class CMUInternalAffairsSystem : EntitySystem
 {
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
     [Dependency] private SharedCMChatSystem _cmChat = default!;
+    [Dependency] private SharedIdCardSystem _idCard = default!;
     [Dependency] private SharedJobSystem _jobs = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private CMUCorporateSuspensionSystem _suspension = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
 
@@ -74,9 +81,25 @@ public sealed class CMUInternalAffairsSystem : EntitySystem
     public bool IsAuditable(EntityUid uid)
     {
         return !HasComp<CMUInternalAffairsComponent>(uid) &&
-               _mind.TryGetMind(uid, out var mindId, out _) &&
-               _jobs.MindTryGetJob(mindId, out var job) &&
+               TryGetJob(uid, out var job) &&
                job.RoundForce == AuditedForce;
+    }
+
+    /// <summary>
+    ///     Someone's job: the one their mind holds, or, with no mind (nobody playing them yet, or
+    ///     spawned in by an admin), the one on their ID card.
+    /// </summary>
+    private bool TryGetJob(EntityUid uid, [NotNullWhen(true)] out JobPrototype? job)
+    {
+        if (_mind.TryGetMind(uid, out var mindId, out _) && _jobs.MindTryGetJob(mindId, out job))
+            return true;
+
+        job = null;
+        if (!_idCard.TryFindIdCard(uid, out var card))
+            return false;
+
+        var id = card.Comp.JobPrototype ?? CompOrNull<PresetIdCardComponent>(card)?.JobName;
+        return id != null && _prototypes.TryIndex(id.Value, out job);
     }
 
     /// <summary>
@@ -96,12 +119,8 @@ public sealed class CMUInternalAffairsSystem : EntitySystem
         var query = EntityQueryEnumerator<MindContainerComponent>();
         while (query.MoveNext(out var uid, out _))
         {
-            if (!IsAuditable(uid) ||
-                !_mind.TryGetMind(uid, out var mindId, out _) ||
-                !_jobs.MindTryGetJob(mindId, out var job))
-            {
+            if (!IsAuditable(uid) || !TryGetJob(uid, out var job))
                 continue;
-            }
 
             staff.Add(new CMUInternalAffairsStaff(
                 GetNetEntity(uid),
