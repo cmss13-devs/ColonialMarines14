@@ -927,7 +927,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 180
+    useDelay: 300
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -1133,7 +1133,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 8
+    useDelay: 10
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi

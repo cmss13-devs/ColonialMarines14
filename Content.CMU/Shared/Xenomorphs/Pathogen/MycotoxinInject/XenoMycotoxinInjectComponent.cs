@@ -18,7 +18,7 @@ public sealed partial class CMUXenoMycotoxinInjectComponent : Component
 
     /// <summary>How long the tail-stab channel takes before the target reanimates.</summary>
     [DataField, AutoNetworkedField]
-    public TimeSpan Delay = TimeSpan.FromSeconds(2);
+    public TimeSpan Delay = TimeSpan.FromSeconds(3);
 
     /// <summary>Maximum time a corpse can be dead before it is too degraded to reanimate.</summary>
     [DataField, AutoNetworkedField]

@@ -1068,7 +1068,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 22
+    useDelay: 26
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
