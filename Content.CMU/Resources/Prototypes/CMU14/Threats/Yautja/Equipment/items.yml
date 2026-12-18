@@ -720,6 +720,15 @@
   - type: Fixtures
     fixtures:
       fix1:
+        # fixtures need a shape, and fix1 replaces BaseItem's whole
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.25,0.25,0.25"
+        density: 20
+        mask:
+        - ItemMask
+        restitution: 0.3
+        friction: 0.2
         hard: false
   - type: Clothing
     slots:

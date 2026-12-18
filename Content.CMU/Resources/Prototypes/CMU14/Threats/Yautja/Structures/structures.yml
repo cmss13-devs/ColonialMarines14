@@ -3646,6 +3646,16 @@
     - type: Fixtures
       fixtures:
         fix1:
+          # fixtures need a shape, and fix1 replaces BaseStructure's whole
+          shape:
+            !type:PhysShapeAabb
+            bounds: "-0.45,-0.45,0.45,0.45"
+          density: 60
+          mask:
+          - MachineMask
+          layer:
+          - MidImpassable
+          - LowImpassable
           hard: false
 
 - type: entity

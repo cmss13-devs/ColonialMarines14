@@ -30,7 +30,12 @@
   # At least one fixture is needed for the CanCollide field of the PhysicsComponent to not always be false.
   - type: Fixtures
     fixtures:
-      fix1: {}
+      # cmu edit start: fixtures need a shape now; this is the unit box they used to default to
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+      # cmu edit end
 
 - type: entity
   name: lightning
