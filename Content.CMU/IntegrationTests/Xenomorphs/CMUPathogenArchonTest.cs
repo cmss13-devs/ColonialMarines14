@@ -32,6 +32,7 @@ using Content.Shared.CMU14.Xenomorphs.Pathogen.Overmind;
 using Content.Shared._RMC14.BlurredVision;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Xenonids.Construction;
+using Content.Shared._RMC14.Xenonids.Construction.Events;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Slowing;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Mycotoxin;
@@ -766,6 +767,63 @@ public sealed class CMUPathogenArchonTest : GameTest
         {
             Assert.That(SEntMan.Count<CMUPathogenFogPillarCloudComponent>(), Is.EqualTo(0),
                 "All Fog Pillar clouds must be cleaned up when the pillar is destroyed");
+        });
+    }
+
+    [Test]
+    public async Task FogPillarConstructionNodeCompletesInOpenSpace()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid hive = default;
+        EntityUid builder = default;
+        EntityUid node = default;
+
+        await Server.WaitAssertion(() =>
+        {
+            var maps = Server.System<SharedMapSystem>();
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                    maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
+            }
+
+            var hiveSys = Server.System<SharedXenoHiveSystem>();
+            var plasmaSys = Server.System<XenoPlasmaSystem>();
+            var doAfterSys = Server.System<SharedDoAfterSystem>();
+            hive = SSpawnAtPosition("CMUPathogenHive", map.GridCoords);
+
+            var weeds = SSpawnAtPosition("CMU14XenoMyceliumHiveWeeds", map.GridCoords);
+            hiveSys.SetHive(weeds, hive);
+
+            node = SSpawnAtPosition("CMU14PathogenFogPillarConstructionNode", map.GridCoords);
+            hiveSys.SetHive(node, hive);
+
+            builder = SSpawnAtPosition("CMU14XenoConditor", map.GridCoords.Offset(new Vector2(1, 0)));
+            hiveSys.SetHive(builder, hive);
+
+            var plasma = SComp<XenoPlasmaComponent>(builder);
+            plasmaSys.RegenPlasma((builder, plasma), plasma.MaxPlasma);
+
+            var started = doAfterSys.TryStartDoAfter(new DoAfterArgs(
+                SEntMan,
+                builder,
+                TimeSpan.FromSeconds(0.1f),
+                new XenoConstructionAddPlasmaDoAfterEvent(),
+                builder,
+                node));
+            Assert.That(started, Is.True, "DoAfter to add plasma to Fog Pillar construction node must start");
+        });
+
+        await Pair.RunSeconds(0.5f);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.Deleted(node), Is.True,
+                "Fog Pillar construction node must be consumed upon completion in open space (must not self-block on HiveConstructionLimited)");
+            Assert.That(SEntMan.Count<CMUPathogenFogPillarComponent>(), Is.EqualTo(1),
+                "Completing the Fog Pillar construction node must spawn the finished Fog Pillar");
+            Assert.That(SEntMan.Count<CMUPathogenFogPillarCloudComponent>(), Is.GreaterThan(0),
+                "Finished Fog Pillar must emit fog clouds");
         });
     }
 }

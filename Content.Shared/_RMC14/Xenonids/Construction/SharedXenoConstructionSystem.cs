@@ -130,6 +130,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
     private readonly HashSet<EntityUid> _intersectingResin = new();
     private readonly List<Entity<XenoWeedsComponent>> _adjacentNodes = new();
     private readonly HashSet<EntityUid> _upgradingStructures = new();
+    private readonly HashSet<Entity<HiveConstructionLimitedComponent>> _nearbyLimitedStructures = new(); // CMU14
 
     public override void Initialize()
     {
@@ -1192,7 +1193,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         if (HasComp<HiveConstructionRequiresSpaceComponent>(target))
         {
             var mapCoords = _transform.GetMapCoordinates(target);
-            if (!CanPlaceSpaceRequiringStructurePopup(mapCoords, (gridId, grid), xeno.Owner, MetaData(target).EntityName))
+            if (!CanPlaceSpaceRequiringStructurePopup(mapCoords, (gridId, grid), xeno.Owner, MetaData(target).EntityName, ignoredEntity: target)) // CMU14
             {
                 return;
             }
@@ -2166,11 +2167,21 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         return supported;
     }
 
-    private bool CanPlaceSpaceRequiringStructurePopup(MapCoordinates mapCoords, Entity<MapGridComponent> map, EntityUid user, string structName, bool popup = true)
+    private bool CanPlaceSpaceRequiringStructurePopup(MapCoordinates mapCoords, Entity<MapGridComponent> map, EntityUid user, string structName, bool popup = true, EntityUid? ignoredEntity = null) // CMU14
     {
         var mapId = mapCoords.MapId;
         var aabbRange = new Box2(mapCoords.X - 1.5F, mapCoords.Y - 1.5F, mapCoords.X + 1.5F, mapCoords.Y + 1.5F); // CMU14: fix inverted bottom/top Box2 args
-        var nearHiveLimitedStructure = _entityLookup.AnyComponentsIntersecting(typeof(HiveConstructionLimitedComponent), mapId, aabbRange);
+        _nearbyLimitedStructures.Clear(); // CMU14
+        _entityLookup.GetEntitiesIntersecting(mapId, aabbRange, _nearbyLimitedStructures); // CMU14
+        var nearHiveLimitedStructure = false; // CMU14
+        foreach (var limited in _nearbyLimitedStructures) // CMU14
+        {
+            if (limited.Owner == ignoredEntity)
+                continue;
+
+            nearHiveLimitedStructure = true;
+            break;
+        }
         var centerTile = _mapSystem.GetTileRef(map, mapCoords);
         // var userCoords = _transform.ToCoordinates(user, mapCoords); // CMU14: the queen may order through her eye on another map.
         var userCoords = _transform.ToCoordinates(map.Owner, mapCoords); // CMU14
