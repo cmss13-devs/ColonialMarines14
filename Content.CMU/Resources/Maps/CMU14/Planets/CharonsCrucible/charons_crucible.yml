@@ -221097,7 +221097,7 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 29.5,174.5
-- proto: CMUWYCMWindoorSecure
+- proto: CMUWYRMCWindoorSecureRed
   entities:
   - uid: 187
     components:
@@ -221135,6 +221135,8 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 160.5,82.5
+- proto: CMUWYRMCWindoorSecureTeal
+  entities:
   - uid: 39900
     components:
     - type: Transform
