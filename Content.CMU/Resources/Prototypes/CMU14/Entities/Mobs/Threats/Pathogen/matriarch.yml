@@ -123,9 +123,9 @@
         - BulletImpassable
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.0
-    baseSprintSpeed: 4.0
+    baseSprintSpeed: 3.5
   - type: MeleeWeapon
-    attackRate: 1.4
+    attackRate: 1.1
     damage:
       types:
         Blunt: 18.33

@@ -35,7 +35,7 @@
   - type: Prying
     pryPowered: true
     force: false
-    speedModifier: 1.67
+    speedModifier: 0.45
     pryingAlertProtoId: null
   - type: CMUPathogenWalkerClaws
     dazeDuration: 2

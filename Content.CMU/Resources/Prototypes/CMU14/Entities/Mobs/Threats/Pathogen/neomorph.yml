@@ -100,7 +100,7 @@
         Slash: 16.67
         Piercing: 16.67
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.0
   - type: XenoPlasma
     plasma: 1000
@@ -146,10 +146,10 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 4.5
-    baseSprintSpeed: 8.5
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 6.0
   - type: MeleeWeapon
-    attackRate: 1.5
+    attackRate: 1.2
     damage:
       types:
         Blunt: 11.66

@@ -87,7 +87,7 @@
     - CMU14PathogenPlasmaTreeConstructionNode
     - CMU14PathogenRecoveryNodeConstructionNode
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.0
   - type: XenoPlasma
     plasma: 600
@@ -127,8 +127,8 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 4.25
-    baseSprintSpeed: 7.0
+    baseWalkSpeed: 3.25
+    baseSprintSpeed: 5.0
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.6
@@ -144,7 +144,7 @@
         components:
         - XenoHeavy
   - type: MeleeWeapon
-    attackRate: 1.5
+    attackRate: 1.0
     damage:
       types:
         Blunt: 8

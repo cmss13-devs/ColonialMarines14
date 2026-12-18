@@ -102,8 +102,8 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2.5
-    baseSprintSpeed: 4
+    baseWalkSpeed: 2.25
+    baseSprintSpeed: 3.5
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.7

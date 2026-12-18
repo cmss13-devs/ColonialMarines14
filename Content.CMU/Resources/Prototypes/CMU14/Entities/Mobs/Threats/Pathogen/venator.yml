@@ -68,7 +68,7 @@
     paralyzeTime: 1
     slowTime: 2
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.1
   - type: XenoPlasma
     plasma: 300
@@ -99,8 +99,8 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 3.0
-    baseSprintSpeed: 6.0
+    baseWalkSpeed: 2.75
+    baseSprintSpeed: 4.75
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.6
@@ -118,7 +118,7 @@
   - type: RMCSize
     size: Big
   - type: MeleeWeapon
-    attackRate: 1.5
+    attackRate: 1.2
     damage:
       types:
         Blunt: 15
@@ -207,10 +207,10 @@
       Dead: XenoDead
     displayDamageInAlert: true
   - type: MovementSpeedModifier
-    baseWalkSpeed: 3.5
-    baseSprintSpeed: 6.25
+    baseWalkSpeed: 3.0
+    baseSprintSpeed: 5.0
   - type: MeleeWeapon
-    attackRate: 1.5
+    attackRate: 1.2
     damage:
       types:
         Slash: 40

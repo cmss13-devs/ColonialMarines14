@@ -87,7 +87,7 @@
     - CMU14ActionXenoPathogenDirectSporeInfect
     - ActionXenoManageHive
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 2.0
   - type: XenoPlasma
     plasma: 2000
@@ -150,10 +150,10 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 3.5
-    baseSprintSpeed: 6.5
+    baseWalkSpeed: 2.75
+    baseSprintSpeed: 4.5
   - type: MeleeWeapon
-    attackRate: 1.5
+    attackRate: 1.2
     damage:
       types:
         Blunt: 10

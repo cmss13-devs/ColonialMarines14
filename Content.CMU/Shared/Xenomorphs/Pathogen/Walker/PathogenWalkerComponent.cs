@@ -15,6 +15,10 @@ public sealed partial class CMUPathogenWalkerComponent : Component
     [DataField, AutoNetworkedField]
     public TimeSpan ReviveDelay = TimeSpan.FromSeconds(60);
 
+    /// <summary>Total damage threshold on a dead Walker that destroys the fungal host and cancels revival (CM13 -300 parity).</summary>
+    [DataField, AutoNetworkedField]
+    public float PermanentDeathDamageThreshold = 300f;
+
     [DataField]
     public EntityUid? Hive;
 

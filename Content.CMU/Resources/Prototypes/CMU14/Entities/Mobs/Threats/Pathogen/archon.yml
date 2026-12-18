@@ -107,7 +107,7 @@
   - type: XenoGut
   - type: XenoTailSweep
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.4
   - type: XenoPlasma
     plasma: 1000
@@ -155,7 +155,7 @@
         - BulletImpassable
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.5
-    baseSprintSpeed: 4.0
+    baseSprintSpeed: 3.25
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.505
@@ -171,7 +171,7 @@
         components:
         - XenoHeavy
   - type: MeleeWeapon
-    attackRate: 1.5
+    attackRate: 1.2
     damage:
       types:
         Slash: 28

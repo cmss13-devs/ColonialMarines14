@@ -97,6 +97,7 @@ public sealed class CMUPathogenWalkerTest : GameTest
     {
         var map = await Pair.CreateTestMap();
         EntityUid walkerUid = default;
+        EntityUid harbinger = default;
         FixedPoint2 damageAfterHits = FixedPoint2.Zero;
 
         await Server.WaitAssertion(() =>
@@ -109,7 +110,7 @@ public sealed class CMUPathogenWalkerTest : GameTest
             var status = Server.System<StatusEffectsSystem>();
 
             var hive = SSpawnAtPosition("CMUPathogenHive", map.GridCoords);
-            var harbinger = SSpawnAtPosition("CMU14XenoHarbinger", map.GridCoords);
+            harbinger = SSpawnAtPosition("CMU14XenoHarbinger", map.GridCoords);
             hives.SetHive(harbinger, hive);
 
             walkerUid = SSpawnAtPosition("CMMobHuman", map.GridCoords.Offset(new Vector2(1, 0)));
@@ -170,6 +171,7 @@ public sealed class CMUPathogenWalkerTest : GameTest
     {
         var map = await Pair.CreateTestMap();
         EntityUid walkerUid = default;
+        EntityUid harbinger = default;
 
         await Server.WaitAssertion(() =>
         {
@@ -178,7 +180,7 @@ public sealed class CMUPathogenWalkerTest : GameTest
             var timing = Server.ResolveDependency<IGameTiming>();
 
             var hive = SSpawnAtPosition("CMUPathogenHive", map.GridCoords);
-            var harbinger = SSpawnAtPosition("CMU14XenoHarbinger", map.GridCoords);
+            harbinger = SSpawnAtPosition("CMU14XenoHarbinger", map.GridCoords);
             hives.SetHive(harbinger, hive);
 
             var freshCorpse = SSpawnAtPosition("CMMobHuman", map.GridCoords.Offset(new Vector2(1, 0)));
@@ -236,6 +238,17 @@ public sealed class CMUPathogenWalkerTest : GameTest
             Assert.That(walker.RevivesUsed, Is.EqualTo(1));
             Assert.That(walker.ReviveAt, Is.Null, "Walker must stay permanently dead after using its revive");
             Assert.That(SEntMan.HasComponent<GhostTakeoverAvailableComponent>(walkerUid), Is.False);
+
+            // Overkill damage (>= 300) on a reviving Walker cancels revival permanently
+            var overkillVictim = SSpawnAtPosition("CMMobHuman", map.GridCoords.Offset(new Vector2(2, 0)));
+            mobState.ChangeMobState(overkillVictim, MobState.Dead);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new CMUMycotoxinInjectDoReanimateEvent(overkillVictim, harbinger));
+            var overkillWalker = SComp<CMUPathogenWalkerComponent>(overkillVictim);
+            mobState.ChangeMobState(overkillVictim, MobState.Dead);
+            Assert.That(overkillWalker.ReviveAt, Is.Not.Null, "Freshly dead Walker should schedule its revive");
+
+            Server.System<DamageableSystem>().TryChangeDamage(overkillVictim, new DamageSpecifier { DamageDict = { ["Blunt"] = 600 } }, ignoreResistances: true);
+            Assert.That(overkillWalker.ReviveAt, Is.Null, "Overkill damage (>= 300) must cancel revival and permanently kill the Walker");
         });
     }
 
@@ -359,7 +372,7 @@ public sealed class CMUPathogenWalkerTest : GameTest
             var blThresholds = SComp<MobThresholdsComponent>(bloodletter);
             Assert.That(blThresholds.Thresholds[FixedPoint2.New(500)], Is.EqualTo(MobState.Critical));
             Assert.That(blThresholds.Thresholds[FixedPoint2.New(600)], Is.EqualTo(MobState.Dead));
-            Assert.That(SComp<MovementSpeedModifierComponent>(bloodletter).BaseSprintSpeed, Is.EqualTo(6.25f));
+            Assert.That(SComp<MovementSpeedModifierComponent>(bloodletter).BaseSprintSpeed, Is.EqualTo(5.0f));
             Assert.That(SComp<CMArmorComponent>(bloodletter).XenoArmor, Is.EqualTo(15));
 
             Assert.That(SComp<MobThresholdsComponent>(harbinger).Thresholds[FixedPoint2.New(575)], Is.EqualTo(MobState.Critical));
@@ -373,7 +386,7 @@ public sealed class CMUPathogenWalkerTest : GameTest
             Assert.That(SComp<MobThresholdsComponent>(brute).Thresholds[FixedPoint2.New(700)], Is.EqualTo(MobState.Critical));
             Assert.That(SComp<CMArmorComponent>(brute).XenoArmor, Is.EqualTo(25));
             Assert.That(SComp<XenoRegenComponent>(brute).HealOffWeeds, Is.False);
-            Assert.That(SComp<MovementSpeedModifierComponent>(brute).BaseSprintSpeed, Is.EqualTo(4.0f));
+            Assert.That(SComp<MovementSpeedModifierComponent>(brute).BaseSprintSpeed, Is.EqualTo(3.5f));
             Assert.That(SComp<MeleeWeaponComponent>(brute).AttackRate, Is.EqualTo(0.75f).Within(0.01f));
 
             Assert.That(SComp<MobThresholdsComponent>(blight).Thresholds[FixedPoint2.New(380)], Is.EqualTo(MobState.Critical));

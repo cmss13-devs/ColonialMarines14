@@ -61,7 +61,7 @@
     knockdownTime: 2
     leapSound: /Audio/CMU14/Xeno/Pathogen/pathogen_pounce1.ogg
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.4
   - type: XenoPlasma
     plasma: 100
@@ -103,8 +103,8 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 5.55
-    baseSprintSpeed: 10.0
+    baseWalkSpeed: 4.75
+    baseSprintSpeed: 8.5
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.5
@@ -120,7 +120,7 @@
         components:
         - XenoHeavy
   - type: MeleeWeapon
-    attackRate: 1.5
+    attackRate: 1.3
     damage:
       types:
         Blunt: 8.33

@@ -106,8 +106,8 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 3.0
-    baseSprintSpeed: 6.0
+    baseWalkSpeed: 2.75
+    baseSprintSpeed: 4.5
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.6
@@ -123,7 +123,7 @@
         components:
         - XenoHeavy
   - type: MeleeWeapon
-    attackRate: 1.4
+    attackRate: 1.1
     damage:
       types:
         Blunt: 15

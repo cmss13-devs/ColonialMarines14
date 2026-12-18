@@ -114,6 +114,7 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         SubscribeLocalEvent<CMUWalkerCapacityEvent>(OnCheckCapacity);
         SubscribeLocalEvent<CMUMycotoxinInjectDoReanimateEvent>(OnReanimate);
         SubscribeLocalEvent<CMUPathogenWalkerComponent, MobStateChangedEvent>(OnWalkerDeath);
+        SubscribeLocalEvent<CMUPathogenWalkerComponent, DamageChangedEvent>(OnWalkerDamageChanged);
         SubscribeLocalEvent<CMUPathogenWalkerComponent, ExaminedEvent>(OnWalkerExamined);
         SubscribeLocalEvent<CMUPathogenWalkerComponent, MindAddedMessage>(OnWalkerOccupied);
         SubscribeNetworkEvent<CMUPathogenWalkerAcceptNetEvent>(OnAcceptNet);
@@ -249,7 +250,7 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         var prying = EnsureComp<PryingComponent>(target);
         prying.PryPowered = true;
         prying.Force = false;
-        prying.SpeedModifier = 1.67f;
+        prying.SpeedModifier = 0.45f;
         prying.PryingAlertProtoId = null;
 
         _movementSpeed.RefreshMovementSpeedModifiers(target);
@@ -377,6 +378,9 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         var locUser = ("user", Identity.Entity(walker, EntityManager));
 
         args.PushMarkup($"[color=red][bold]{Loc.GetString("cmu14-walker-examine-fungal-growth", locUser)}[/bold][/color]");
+
+        if (walker.Comp.ReviveAt != null && _mobState.IsDead(walker))
+            args.PushMarkup($"[color=orange][bold]{Loc.GetString("cmu14-walker-examine-reviving")}[/bold][/color]");
     }
 
     private void EquipMarker(EntityUid target, CMUPathogenWalkerComponent walker)
@@ -413,6 +417,12 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
             return;
         }
 
+        if (ShouldPermanentlyDieFromTrauma(walker, walker.Comp))
+        {
+            MakePermanentlyDead(walker, walker.Comp);
+            return;
+        }
+
         if (walker.Comp.RevivesUsed >= walker.Comp.MaxRevives)
         {
             MakePermanentlyDead(walker, walker.Comp);
@@ -425,6 +435,30 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         Dirty(walker);
 
         _popup.PopupEntity(Loc.GetString("cmu14-walker-death-reviving"), walker, PopupType.Medium);
+    }
+
+    private void OnWalkerDamageChanged(Entity<CMUPathogenWalkerComponent> walker, ref DamageChangedEvent args)
+    {
+        if (walker.Comp.ReviveAt == null || !_mobState.IsDead(walker))
+            return;
+
+        if (ShouldPermanentlyDieFromTrauma(walker, walker.Comp))
+            MakePermanentlyDead(walker, walker.Comp);
+    }
+
+    private bool ShouldPermanentlyDieFromTrauma(EntityUid uid, CMUPathogenWalkerComponent walker)
+    {
+        if (_flammable.IsOnFire(uid))
+            return true;
+
+        if (walker.PermanentDeathDamageThreshold > 0f &&
+            TryComp<DamageableComponent>(uid, out var damageable) &&
+            _damageable.GetTotalDamage((uid, damageable)) >= FixedPoint2.New(walker.PermanentDeathDamageThreshold))
+        {
+            return true;
+        }
+
+        return false;
     }
 
     public override void Update(float frameTime)
@@ -448,6 +482,12 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
 
             if (walker.ReviveAt == null)
                 continue;
+
+            if (mobState.CurrentState == MobState.Dead && ShouldPermanentlyDieFromTrauma(uid, walker))
+            {
+                MakePermanentlyDead(uid, walker);
+                continue;
+            }
 
             if (!walker.PreReviveJitterPlayed &&
                 mobState.CurrentState == MobState.Dead &&
