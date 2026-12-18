@@ -84,9 +84,9 @@
     struggleDuration: 1.5
   - type: Tackle
     marineStunDuration: 6
-    chance: 0.45
-    stunMin: 5
-    stunMax: 6
+    chance: 0.35
+    stunMin: 3
+    stunMax: 4
   - type: Fixtures
     fixtures:
       fix1:

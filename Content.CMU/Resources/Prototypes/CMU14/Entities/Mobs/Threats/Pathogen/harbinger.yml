@@ -147,8 +147,8 @@
   - type: Tackle
     marineStunDuration: 5
     min: 2
-    max: 5
-    chance: 0.45
+    max: 6
+    chance: 0.35
     stunMin: 3
     stunMax: 4
   - type: TacticalMapIcon

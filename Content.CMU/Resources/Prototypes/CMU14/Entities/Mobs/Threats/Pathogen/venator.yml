@@ -136,7 +136,7 @@
     marineStunDuration: 6
     min: 2
     max: 5
-    chance: 0.45
+    chance: 0.40
     stunMin: 3
     stunMax: 4
   - type: TacticalMapIcon

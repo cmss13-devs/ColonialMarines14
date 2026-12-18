@@ -198,9 +198,9 @@
     marineStunDuration: 6
     min: 2
     max: 6
-    chance: 0.55
-    stunMin: 5
-    stunMax: 6
+    chance: 0.45
+    stunMin: 4
+    stunMax: 5
   - type: RMCFireArmorDebuffModifier
     debuffModifier: 1.25
   - type: InnateCommandSpeech
