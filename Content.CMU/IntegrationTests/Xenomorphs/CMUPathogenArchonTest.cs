@@ -862,9 +862,9 @@ public sealed class CMUPathogenArchonTest : GameTest
             Assert.That(currentPlasma, Is.GreaterThan(FixedPoint2.New(500)),
                 "Overmind in Eye form must gain bonus plasma regen");
 
-            // Drop plasma to 50 and switch into Physical form away from the core
+            // Drop plasma to 30 and switch into Physical form away from the core
             var plasmaSys = Server.System<XenoPlasmaSystem>();
-            plasmaSys.TryRemovePlasma((overmindUid, plasma), plasma.Plasma - FixedPoint2.New(50));
+            plasmaSys.TryRemovePlasma((overmindUid, plasma), plasma.Plasma - FixedPoint2.New(30));
 
             var appearance = SComp<CMUXenoOvermindAppearanceComponent>(overmindUid);
             appearance.Incorporeal = false;
