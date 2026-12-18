@@ -122,8 +122,8 @@ public sealed class CMUPathogenWalkerTest : GameTest
             Assert.That(SComp<RMCStunResistanceComponent>(walkerUid).Resistance, Is.EqualTo(10f));
 
             var speed = SComp<MovementSpeedModifierComponent>(walkerUid);
-            Assert.That(speed.SprintSpeedModifier, Is.EqualTo(0.98f).Within(0.01f));
-            Assert.That(speed.WalkSpeedModifier, Is.EqualTo(0.98f).Within(0.01f));
+            Assert.That(speed.SprintSpeedModifier, Is.EqualTo(1.05f).Within(0.01f));
+            Assert.That(speed.WalkSpeedModifier, Is.EqualTo(1.05f).Within(0.01f));
 
             // 0.6x Brute and 0.8x Burn modifiers (CM13 parity)
             var bruteResult = damageable.TryChangeDamage(walkerUid, new DamageSpecifier { DamageDict = { ["Slash"] = 50 } });
@@ -314,28 +314,16 @@ public sealed class CMUPathogenWalkerTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var overmind = SComp<CMUXenoOvermindComponent>(overmindUid);
-            var appearance = SComp<CMUXenoOvermindAppearanceComponent>(overmindUid);
             Assert.That(overmind.Strengthened, Is.True);
-            Assert.That(overmind.PhysicalFormActionEntities.ContainsKey("CMU14ActionXenoPathogenMycotoxinInjectOvermind"), Is.True,
-                "Strengthened Overmind in physical form must unlock Mycotoxin Injection");
+            Assert.That(SEntMan.HasComponent<CMUXenoMycotoxinInjectComponent>(overmindUid), Is.False,
+                "Overmind must not have Mycotoxin Injection (Harbinger is the dedicated Walker creator)");
+            Assert.That(overmind.PhysicalFormActionEntities.ContainsKey("CMU14ActionXenoPathogenMycotoxinInjectOvermind"), Is.False,
+                "Strengthened Overmind must not unlock Mycotoxin Injection");
 
-            // Swapping to eye form revokes it and blocks injection
-            appearance.Incorporeal = true;
-            var toEye = new CMUXenoOvermindFormChangedEvent(true);
-            SEntMan.EventBus.RaiseLocalEvent(overmindUid, ref toEye);
-            Assert.That(overmind.PhysicalFormActionEntities.ContainsKey("CMU14ActionXenoPathogenMycotoxinInjectOvermind"), Is.False);
-            var eyeEv = new CMUXenoMycotoxinInjectActionEvent { Target = corpseUid };
-            SEntMan.EventBus.RaiseLocalEvent(overmindUid, eyeEv);
-            Assert.That(eyeEv.Handled, Is.False, "Overmind must not inject mycotoxin while in eye form");
-
-            // Swapping back to physical form restores it and allows injecting dead corpses
-            appearance.Incorporeal = false;
-            var backToPhysical = new CMUXenoOvermindFormChangedEvent(false);
-            SEntMan.EventBus.RaiseLocalEvent(overmindUid, ref backToPhysical);
-            Assert.That(overmind.PhysicalFormActionEntities.ContainsKey("CMU14ActionXenoPathogenMycotoxinInjectOvermind"), Is.True);
-            var allowedEv = new CMUXenoMycotoxinInjectActionEvent { Target = corpseUid };
-            SEntMan.EventBus.RaiseLocalEvent(overmindUid, allowedEv);
-            Assert.That(allowedEv.Handled, Is.True, "Strengthened Overmind in physical form must be able to inject a dead corpse");
+            var blockedEv2 = new CMUXenoMycotoxinInjectActionEvent { Target = corpseUid };
+            SEntMan.EventBus.RaiseLocalEvent(overmindUid, blockedEv2);
+            Assert.That(blockedEv2.Handled, Is.False,
+                "Overmind must not be able to inject mycotoxin even when Strengthened in physical form");
         });
     }
 

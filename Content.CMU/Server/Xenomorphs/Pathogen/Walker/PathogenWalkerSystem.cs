@@ -145,7 +145,7 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
     {
         var remaining = _config.GetCVar(CMUWalkerCVars.MaxWalkersPerHive);
         if (remaining <= 0)
-            return true;
+            return false;
 
         // Pending offers and scheduled revivals reserve a slot. Permanently dead bodies do not.
         var walkers = AllEntityQuery<CMUPathogenWalkerComponent, MobStateComponent>();

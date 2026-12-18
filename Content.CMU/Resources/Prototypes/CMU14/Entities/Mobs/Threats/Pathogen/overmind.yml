@@ -96,9 +96,6 @@
   - type: XenoPheromones
     pheromonesMultiplier: 4
   - type: CMUXenoBlightWave
-  - type: CMUXenoMycotoxinInject
-    plasmaCost: 150
-    range: 3.0
   - type: CMUXenoOvermind
     eyeFormActions:
     - CMU14ActionXenoPathogenHeal
@@ -109,8 +106,6 @@
     physicalFormActions:
     - CMU14ActionXenoPathogenParalyzingSlash
     - CMU14ActionXenoPathogenBlightWave
-    strengthenedPhysicalFormActions:
-    - CMU14ActionXenoPathogenMycotoxinInjectOvermind
   # Needed for heal action logic
   - type: XenoHeal
   # Needed for leader granting

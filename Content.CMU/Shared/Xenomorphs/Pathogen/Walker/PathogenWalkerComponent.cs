@@ -37,9 +37,9 @@ public sealed partial class CMUPathogenWalkerComponent : Component
     [DataField, AutoNetworkedField]
     public float BurnDamageMultiplier = 0.8f;
 
-    /// <summary>Walk/sprint speed multiplier (just shy of unarmored human speed so Walkers pressure without outrunning unarmored targets).</summary>
+    /// <summary>Walk/sprint speed multiplier (slightly faster than base human to offset retained armor slowdown and keep melee Walkers threatening).</summary>
     [DataField, AutoNetworkedField]
-    public float MoveSpeedMultiplier = 0.98f;
+    public float MoveSpeedMultiplier = 1.05f;
 
     /// <summary>CM13 stun_reduction / knock_down_reduction = 10.</summary>
     [DataField, AutoNetworkedField]
