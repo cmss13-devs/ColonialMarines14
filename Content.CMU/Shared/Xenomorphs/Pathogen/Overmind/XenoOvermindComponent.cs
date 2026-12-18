@@ -52,9 +52,9 @@ public sealed partial class CMUXenoOvermindComponent : Component
     [DataField, AutoNetworkedField]
     public bool PhysicalFormAnnounced;
 
-    /// <summary>Plasma regenerated per second while anchored in Eye form (rewards active macro play).</summary>
+    /// <summary>Plasma regenerated per second while anchored in Eye form (matches previous 120/s baseline).</summary>
     [DataField, AutoNetworkedField]
-    public float EyeBonusPlasmaPerSecond = 150f;
+    public float EyeBonusPlasmaPerSecond = 120f;
 
     /// <summary>Plasma drained per second while manifested in Physical form (~1m 21s max window at 2000 plasma); hitting 0 snaps back to Eye form at the linked core.</summary>
     [DataField, AutoNetworkedField]

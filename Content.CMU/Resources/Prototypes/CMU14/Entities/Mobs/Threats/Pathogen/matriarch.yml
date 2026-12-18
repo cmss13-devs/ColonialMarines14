@@ -139,7 +139,7 @@
         Piercing: 18
   - type: CMArmor
     explosionArmor: 50
-    xenoArmor: 30
+    xenoArmor: 25
   - type: CMUNeoCapture
     struggleSpeed: 0.45
     struggleDuration: 1.5

@@ -64,7 +64,7 @@ public sealed class CMUPathogenWalkerTest : GameTest
             SEntMan.EventBus.RaiseEvent(EventSource.Local, new CMUMycotoxinInjectDoReanimateEvent(victim, harbinger));
 
             Assert.That(SEntMan.TryGetComponent<CMUPathogenWalkerComponent>(victim, out var walker), Is.True);
-            Assert.That(walker!.MaxRevives, Is.EqualTo(2));
+            Assert.That(walker!.MaxRevives, Is.EqualTo(1));
             Assert.That(skills.GetSkill(victim, "RMCSkillFirearms"), Is.EqualTo(0),
                 "Walkers should be melee-only and not gain firearms skill");
 
@@ -122,8 +122,8 @@ public sealed class CMUPathogenWalkerTest : GameTest
             Assert.That(SComp<RMCStunResistanceComponent>(walkerUid).Resistance, Is.EqualTo(10f));
 
             var speed = SComp<MovementSpeedModifierComponent>(walkerUid);
-            Assert.That(speed.SprintSpeedModifier, Is.EqualTo(1.05f).Within(0.01f));
-            Assert.That(speed.WalkSpeedModifier, Is.EqualTo(1.05f).Within(0.01f));
+            Assert.That(speed.SprintSpeedModifier, Is.EqualTo(0.95f).Within(0.01f));
+            Assert.That(speed.WalkSpeedModifier, Is.EqualTo(0.95f).Within(0.01f));
 
             // 0.6x Brute and 0.8x Burn modifiers (CM13 parity)
             var bruteResult = damageable.TryChangeDamage(walkerUid, new DamageSpecifier { DamageDict = { ["Slash"] = 50 } });
@@ -166,7 +166,7 @@ public sealed class CMUPathogenWalkerTest : GameTest
     }
 
     [Test]
-    public async Task WalkerAllowsTwoRevivesAndRejectsCorpsesDeadTenMinutes()
+    public async Task WalkerAllowsOneReviveAndRejectsCorpsesDeadTenMinutes()
     {
         var map = await Pair.CreateTestMap();
         EntityUid walkerUid = default;
@@ -208,11 +208,11 @@ public sealed class CMUPathogenWalkerTest : GameTest
             SEntMan.EventBus.RaiseEvent(EventSource.Local, new CMUMycotoxinInjectDoReanimateEvent(tenMinCorpse, harbinger));
             Assert.That(SEntMan.HasComponent<CMUPathogenWalkerComponent>(tenMinCorpse), Is.False);
 
-            // Reanimate freshCorpse for the 2-revive lifecycle check
+            // Reanimate freshCorpse for the 1-revive lifecycle check
             walkerUid = freshCorpse;
             SEntMan.EventBus.RaiseEvent(EventSource.Local, new CMUMycotoxinInjectDoReanimateEvent(walkerUid, harbinger));
             var walker = SComp<CMUPathogenWalkerComponent>(walkerUid);
-            Assert.That(walker.MaxRevives, Is.EqualTo(2));
+            Assert.That(walker.MaxRevives, Is.EqualTo(1));
             Assert.That(walker.RevivesUsed, Is.EqualTo(0));
 
             // Death 1 -> schedules revive #1
@@ -227,31 +227,14 @@ public sealed class CMUPathogenWalkerTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var mobState = Server.System<MobStateSystem>();
-            var timing = Server.ResolveDependency<IGameTiming>();
             var walker = SComp<CMUPathogenWalkerComponent>(walkerUid);
 
             Assert.That(mobState.IsAlive(walkerUid), Is.True, "Walker should rise after 1st death");
 
-            // Death 2 -> schedules revive #2
+            // Death 2 -> permanent death, no revive scheduled, ghost takeover cleared
             mobState.ChangeMobState(walkerUid, MobState.Dead);
-            Assert.That(walker.RevivesUsed, Is.EqualTo(2));
-            Assert.That(walker.ReviveAt, Is.Not.Null);
-            walker.ReviveAt = timing.CurTime;
-        });
-
-        await Server.WaitRunTicks(3);
-
-        await Server.WaitAssertion(() =>
-        {
-            var mobState = Server.System<MobStateSystem>();
-            var walker = SComp<CMUPathogenWalkerComponent>(walkerUid);
-
-            Assert.That(mobState.IsAlive(walkerUid), Is.True, "Walker should rise after 2nd death");
-
-            // Death 3 -> permanent death, no revive scheduled, ghost takeover cleared
-            mobState.ChangeMobState(walkerUid, MobState.Dead);
-            Assert.That(walker.RevivesUsed, Is.EqualTo(2));
-            Assert.That(walker.ReviveAt, Is.Null, "Walker must stay permanently dead after using both revives");
+            Assert.That(walker.RevivesUsed, Is.EqualTo(1));
+            Assert.That(walker.ReviveAt, Is.Null, "Walker must stay permanently dead after using its revive");
             Assert.That(SEntMan.HasComponent<GhostTakeoverAvailableComponent>(walkerUid), Is.False);
         });
     }
@@ -371,30 +354,30 @@ public sealed class CMUPathogenWalkerTest : GameTest
             Assert.That(venatorFling.ParalyzeTime, Is.EqualTo(TimeSpan.FromSeconds(1)));
             Assert.That(venatorFling.SlowTime, Is.EqualTo(TimeSpan.FromSeconds(2)));
             Assert.That(SComp<MobThresholdsComponent>(venator).Thresholds[FixedPoint2.New(550)], Is.EqualTo(MobState.Critical));
-            Assert.That(SComp<CMArmorComponent>(venator).XenoArmor, Is.EqualTo(25));
+            Assert.That(SComp<CMArmorComponent>(venator).XenoArmor, Is.EqualTo(20));
 
             var blThresholds = SComp<MobThresholdsComponent>(bloodletter);
             Assert.That(blThresholds.Thresholds[FixedPoint2.New(500)], Is.EqualTo(MobState.Critical));
             Assert.That(blThresholds.Thresholds[FixedPoint2.New(600)], Is.EqualTo(MobState.Dead));
             Assert.That(SComp<MovementSpeedModifierComponent>(bloodletter).BaseSprintSpeed, Is.EqualTo(6.25f));
-            Assert.That(SComp<CMArmorComponent>(bloodletter).XenoArmor, Is.EqualTo(20));
+            Assert.That(SComp<CMArmorComponent>(bloodletter).XenoArmor, Is.EqualTo(15));
 
             Assert.That(SComp<MobThresholdsComponent>(harbinger).Thresholds[FixedPoint2.New(575)], Is.EqualTo(MobState.Critical));
-            Assert.That(SComp<CMArmorComponent>(harbinger).XenoArmor, Is.EqualTo(20));
+            Assert.That(SComp<CMArmorComponent>(harbinger).XenoArmor, Is.EqualTo(15));
             Assert.That(SComp<XenoRegenComponent>(harbinger).HealOffWeeds, Is.False);
 
             Assert.That(SComp<MobThresholdsComponent>(conditor).Thresholds[FixedPoint2.New(475)], Is.EqualTo(MobState.Critical));
-            Assert.That(SComp<CMArmorComponent>(conditor).XenoArmor, Is.EqualTo(15));
+            Assert.That(SComp<CMArmorComponent>(conditor).XenoArmor, Is.EqualTo(10));
             Assert.That(SComp<XenoRegenComponent>(conditor).HealOffWeeds, Is.False);
 
             Assert.That(SComp<MobThresholdsComponent>(brute).Thresholds[FixedPoint2.New(700)], Is.EqualTo(MobState.Critical));
-            Assert.That(SComp<CMArmorComponent>(brute).XenoArmor, Is.EqualTo(30));
+            Assert.That(SComp<CMArmorComponent>(brute).XenoArmor, Is.EqualTo(25));
             Assert.That(SComp<XenoRegenComponent>(brute).HealOffWeeds, Is.False);
-            Assert.That(SComp<MovementSpeedModifierComponent>(brute).BaseSprintSpeed, Is.EqualTo(4.5f));
-            Assert.That(SComp<MeleeWeaponComponent>(brute).AttackRate, Is.EqualTo(0.9f).Within(0.01f));
+            Assert.That(SComp<MovementSpeedModifierComponent>(brute).BaseSprintSpeed, Is.EqualTo(4.0f));
+            Assert.That(SComp<MeleeWeaponComponent>(brute).AttackRate, Is.EqualTo(0.75f).Within(0.01f));
 
             Assert.That(SComp<MobThresholdsComponent>(blight).Thresholds[FixedPoint2.New(380)], Is.EqualTo(MobState.Critical));
-            Assert.That(SComp<CMArmorComponent>(blight).XenoArmor, Is.EqualTo(10));
+            Assert.That(SComp<CMArmorComponent>(blight).XenoArmor, Is.EqualTo(5));
             Assert.That(SComp<MobThresholdsComponent>(neophyte).Thresholds[FixedPoint2.New(325)], Is.EqualTo(MobState.Critical));
             Assert.That(SComp<MobThresholdsComponent>(hazeHealer).Thresholds[FixedPoint2.New(350)], Is.EqualTo(MobState.Critical));
 
@@ -427,7 +410,7 @@ public sealed class CMUPathogenWalkerTest : GameTest
     }
 
     [Test]
-    public async Task WalkersReceiveHalfStrengthFriendlyPheromones()
+    public async Task WalkersDoNotReceiveFriendlyPheromoneBuffsByDefault()
     {
         var map = await Pair.CreateTestMap();
         EntityUid hive = default;
@@ -452,8 +435,6 @@ public sealed class CMUPathogenWalkerTest : GameTest
             SEntMan.EventBus.RaiseEvent(EventSource.Local, new CMUMycotoxinInjectDoReanimateEvent(walkerUid, harbinger));
 
             baseSprint = SComp<MovementSpeedModifierComponent>(walkerUid).SprintSpeedModifier;
-
-            // Activate Frenzy on friendly Haze (multiplier 2 -> 1.0 effective on Walker)
             Server.System<SharedXenoPheromonesSystem>().SetActivePheromones(emitter, XenoPheromones.Frenzy);
         });
 
@@ -462,37 +443,9 @@ public sealed class CMUPathogenWalkerTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var walker = SComp<CMUPathogenWalkerComponent>(walkerUid);
-            Assert.That(walker.FrenzyMultiplier, Is.GreaterThan(0f));
-            Assert.That(SComp<MovementSpeedModifierComponent>(walkerUid).SprintSpeedModifier, Is.GreaterThan(baseSprint));
-
-            // Switch to Warding and confirm damage reduction runs cleanly without exceptions
-            Server.System<SharedXenoPheromonesSystem>().SetActivePheromones(emitter, XenoPheromones.Warding);
-        });
-
-        await Pair.RunSeconds(1.5f);
-
-        float damagedAfterWarding = 0f;
-        await Server.WaitAssertion(() =>
-        {
-            var walker = SComp<CMUPathogenWalkerComponent>(walkerUid);
-            Assert.That(walker.WardingMultiplier, Is.GreaterThan(0f));
+            Assert.That(walker.PheromoneEffectScale, Is.EqualTo(0f));
             Assert.That(walker.FrenzyMultiplier, Is.EqualTo(0f));
-
-            Server.System<DamageableSystem>().TryChangeDamage(walkerUid, new DamageSpecifier { DamageDict = { ["Blunt"] = 50 } }, false);
-            damagedAfterWarding = Server.System<DamageableSystem>().GetTotalDamage(walkerUid).Float();
-            // 50 * 0.6 brute = 30, then reduced further by warding
-            Assert.That(damagedAfterWarding, Is.LessThan(30f));
-
-            // Switch to Recovery and confirm light healing
-            Server.System<SharedXenoPheromonesSystem>().SetActivePheromones(emitter, XenoPheromones.Recovery);
-        });
-
-        await Pair.RunSeconds(2.5f);
-
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(SComp<CMUPathogenWalkerComponent>(walkerUid).RecoveryMultiplier, Is.GreaterThan(0f));
-            Assert.That(Server.System<DamageableSystem>().GetTotalDamage(walkerUid).Float(), Is.LessThan(damagedAfterWarding));
+            Assert.That(SComp<MovementSpeedModifierComponent>(walkerUid).SprintSpeedModifier, Is.EqualTo(baseSprint).Within(0.001f));
         });
     }
 

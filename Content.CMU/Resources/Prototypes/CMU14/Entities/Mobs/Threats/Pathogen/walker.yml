@@ -24,12 +24,12 @@
   - type: Unremoveable
     deleteOnDrop: true
   - type: MeleeWeapon
-    attackRate: 1.2
+    attackRate: 1.0
     wideAnimationRotation: -135
     damage:
       types:
-        Slash: 30
-        Piercing: 15
+        Slash: 25
+        Piercing: 10
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
   - type: Prying

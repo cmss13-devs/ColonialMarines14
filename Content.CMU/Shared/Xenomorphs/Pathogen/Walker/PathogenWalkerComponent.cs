@@ -7,7 +7,7 @@ namespace Content.Shared.CMU14.Xenomorphs.Pathogen.Walker;
 public sealed partial class CMUPathogenWalkerComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public int MaxRevives = 2;
+    public int MaxRevives = 1;
 
     [DataField, AutoNetworkedField]
     public int RevivesUsed;
@@ -37,9 +37,9 @@ public sealed partial class CMUPathogenWalkerComponent : Component
     [DataField, AutoNetworkedField]
     public float BurnDamageMultiplier = 0.8f;
 
-    /// <summary>Walk/sprint speed multiplier (slightly faster than base human to offset retained armor slowdown and keep melee Walkers threatening).</summary>
+    /// <summary>Walk/sprint speed multiplier (slightly slower than an unarmored human).</summary>
     [DataField, AutoNetworkedField]
-    public float MoveSpeedMultiplier = 1.05f;
+    public float MoveSpeedMultiplier = 0.95f;
 
     /// <summary>CM13 stun_reduction / knock_down_reduction = 10.</summary>
     [DataField, AutoNetworkedField]
@@ -73,9 +73,9 @@ public sealed partial class CMUPathogenWalkerComponent : Component
     [DataField, AutoNetworkedField]
     public float PoweredPryTimeMultiplier = 1.5f;
 
-    /// <summary>Scale applied to friendly Pathogen pheromone multipliers (half strength on Walkers).</summary>
+    /// <summary>Scale applied to friendly Pathogen pheromone multipliers (0 = disabled on Walkers).</summary>
     [DataField, AutoNetworkedField]
-    public float PheromoneEffectScale = 0.5f;
+    public float PheromoneEffectScale = 0f;
 
     /// <summary>Effective Frenzy multiplier currently received from nearby friendly emitters.</summary>
     [DataField, AutoNetworkedField]

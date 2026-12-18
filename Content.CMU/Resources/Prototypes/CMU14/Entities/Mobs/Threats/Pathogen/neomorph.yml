@@ -163,7 +163,7 @@
         Piercing: 18
   - type: CMArmor
     explosionArmor: 10
-    xenoArmor: 15
+    xenoArmor: 10
   - type: XenoClaws
     clawType: Sharp
   - type: CMUNeoCapture

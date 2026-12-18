@@ -146,7 +146,7 @@
     size: Big
   - type: CMArmor
     explosionArmor: 10
-    xenoArmor: 15
+    xenoArmor: 10
   - type: CMUNeoCapture
     struggleSpeed: 0.3
     struggleDuration: 2

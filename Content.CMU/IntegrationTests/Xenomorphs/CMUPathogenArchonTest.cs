@@ -84,7 +84,7 @@ public sealed class CMUPathogenArchonTest : GameTest
             Assert.That(SEntMan.HasComponent<XenoLifestealComponent>(archon), Is.False);
 
             var armor = SEntMan.GetComponent<CMArmorComponent>(archon);
-            Assert.That(armor.XenoArmor, Is.EqualTo(30));
+            Assert.That(armor.XenoArmor, Is.EqualTo(25));
             Assert.That(armor.ExplosionArmor, Is.EqualTo(100));
 
             var plasma = SEntMan.GetComponent<XenoPlasmaComponent>(archon);
