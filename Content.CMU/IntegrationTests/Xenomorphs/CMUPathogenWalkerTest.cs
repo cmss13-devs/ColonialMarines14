@@ -495,4 +495,58 @@ public sealed class CMUPathogenWalkerTest : GameTest
             Assert.That(Server.System<DamageableSystem>().GetTotalDamage(walkerUid).Float(), Is.LessThan(damagedAfterWarding));
         });
     }
+
+    [Test]
+    public async Task WalkerHiveCapLimitsConcurrentWalkersToFiveAndFreesOnPermanentDeath()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var hives = Server.System<SharedXenoHiveSystem>();
+            var mobState = Server.System<MobStateSystem>();
+
+            var hive = SSpawnAtPosition("CMUPathogenHive", map.GridCoords);
+            var harbinger = SSpawnAtPosition("CMU14XenoHarbinger", map.GridCoords);
+            hives.SetHive(harbinger, hive);
+
+            var victims = new List<EntityUid>();
+            for (var i = 0; i < 6; i++)
+            {
+                var victim = SSpawnAtPosition("CMMobHuman", map.GridCoords.Offset(new Vector2(1, 0)));
+                mobState.ChangeMobState(victim, MobState.Dead);
+                victims.Add(victim);
+            }
+
+            // First 5 Walkers succeed
+            for (var i = 0; i < 5; i++)
+            {
+                SEntMan.EventBus.RaiseEvent(EventSource.Local, new CMUMycotoxinInjectDoReanimateEvent(victims[i], harbinger));
+                Assert.That(SEntMan.HasComponent<CMUPathogenWalkerComponent>(victims[i]), Is.True,
+                    $"Walker #{i + 1} should be created within the 5-Walker cap");
+            }
+
+            // 6th is blocked by the 5-Walker cap
+            var capEv = new CMUWalkerCapacityEvent(harbinger);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, ref capEv);
+            Assert.That(capEv.Full, Is.True, "Hive should report full at 5 concurrent Walkers");
+
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new CMUMycotoxinInjectDoReanimateEvent(victims[5], harbinger));
+            Assert.That(SEntMan.HasComponent<CMUPathogenWalkerComponent>(victims[5]), Is.False,
+                "6th Walker must be rejected when hive is at the 5-Walker cap");
+
+            // Permanently kill Walker #1 (exhaust both revives) -> frees a slot
+            var firstWalker = SComp<CMUPathogenWalkerComponent>(victims[0]);
+            firstWalker.RevivesUsed = firstWalker.MaxRevives;
+            mobState.ChangeMobState(victims[0], MobState.Dead);
+            Assert.That(firstWalker.ReviveAt, Is.Null);
+
+            var capAfterDeath = new CMUWalkerCapacityEvent(harbinger);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, ref capAfterDeath);
+            Assert.That(capAfterDeath.Full, Is.False, "Permanent death of a Walker must free a hive slot");
+
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new CMUMycotoxinInjectDoReanimateEvent(victims[5], harbinger));
+            Assert.That(SEntMan.HasComponent<CMUPathogenWalkerComponent>(victims[5]), Is.True,
+                "6th Walker should succeed once a slot is freed");
+        });
+    }
 }

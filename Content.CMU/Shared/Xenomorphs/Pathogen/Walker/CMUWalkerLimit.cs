@@ -10,7 +10,7 @@ public sealed partial class CMUWalkerCVars : CVars
     /// Maximum concurrent Walkers per hive. 0 or less means unlimited.
     /// </summary>
     public static readonly CVarDef<int> MaxWalkersPerHive =
-        CVarDef.Create("cmu.max_walkers_per_hive", 0, CVar.SERVERONLY);
+        CVarDef.Create("cmu.max_walkers_per_hive", 5, CVar.SERVERONLY);
 }
 
 [ByRefEvent]
