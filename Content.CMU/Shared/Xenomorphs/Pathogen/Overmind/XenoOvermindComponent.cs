@@ -56,9 +56,9 @@ public sealed partial class CMUXenoOvermindComponent : Component
     [DataField, AutoNetworkedField]
     public float EyeBonusPlasmaPerSecond = 150f;
 
-    /// <summary>Plasma drained per second while manifested in Physical form (~2m 5s max window at 2000 plasma); hitting 0 snaps back to Eye form at the linked core.</summary>
+    /// <summary>Plasma drained per second while manifested in Physical form (~1m 21s max window at 2000 plasma); hitting 0 snaps back to Eye form at the linked core.</summary>
     [DataField, AutoNetworkedField]
-    public float PhysicalPlasmaDrainPerSecond = 16f;
+    public float PhysicalPlasmaDrainPerSecond = 24.7f;
 
     /// <summary>Minimum banked plasma required to manifest Physical form.</summary>
     [DataField, AutoNetworkedField]
