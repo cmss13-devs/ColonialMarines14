@@ -92,7 +92,8 @@
   - type: XenoPlasma
     plasma: 2000
     maxPlasma: 2000
-    plasmaRegenOnWeeds: 12
+    plasmaRegenOnWeeds: 0
+    plasmaRegenOffWeeds: 0
   - type: XenoPheromones
     pheromonesMultiplier: 4
   - type: CMUXenoBlightWave

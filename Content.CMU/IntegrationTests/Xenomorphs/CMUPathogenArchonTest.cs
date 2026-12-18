@@ -826,4 +826,76 @@ public sealed class CMUPathogenArchonTest : GameTest
                 "Finished Fog Pillar must emit fog clouds");
         });
     }
+
+    [Test]
+    public async Task OvermindEyeSurgesPlasmaAndPhysicalDrainsToCollapse()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid overmindUid = default;
+        EntityUid coreUid = default;
+
+        await Server.WaitAssertion(() =>
+        {
+            var hives = Server.System<SharedXenoHiveSystem>();
+            var plasmaSys = Server.System<XenoPlasmaSystem>();
+            var hive = SSpawnAtPosition("CMUPathogenHive", map.GridCoords);
+            coreUid = SSpawnAtPosition("CMU14PathogenBlightCore", map.GridCoords);
+            hives.SetHive(coreUid, hive);
+
+            overmindUid = SSpawnAtPosition("CMU14XenoOvermind", map.GridCoords.Offset(new Vector2(3, 0)));
+            hives.SetHive(overmindUid, hive);
+
+            var overmind = SComp<CMUXenoOvermindComponent>(overmindUid);
+            overmind.LinkedCore = coreUid;
+            overmind.PhysicalFormUnlockAt = TimeSpan.Zero;
+
+            var plasma = SComp<XenoPlasmaComponent>(overmindUid);
+            plasmaSys.TryRemovePlasma((overmindUid, plasma), plasma.Plasma - FixedPoint2.New(500));
+        });
+
+        await Pair.RunSeconds(2.2f);
+
+        await Server.WaitAssertion(() =>
+        {
+            var plasma = SComp<XenoPlasmaComponent>(overmindUid);
+            var currentPlasma = plasma.Plasma;
+            Assert.That(currentPlasma, Is.GreaterThan(FixedPoint2.New(500)),
+                "Overmind in Eye form must gain bonus plasma regen");
+
+            // Drop plasma to 50 and switch into Physical form away from the core
+            var plasmaSys = Server.System<XenoPlasmaSystem>();
+            plasmaSys.TryRemovePlasma((overmindUid, plasma), plasma.Plasma - FixedPoint2.New(50));
+
+            var appearance = SComp<CMUXenoOvermindAppearanceComponent>(overmindUid);
+            appearance.Incorporeal = false;
+            var toPhysical = new CMUXenoOvermindFormChangedEvent(false);
+            SEntMan.EventBus.RaiseLocalEvent(overmindUid, ref toPhysical);
+        });
+
+        await Pair.RunSeconds(3.2f);
+
+        await Server.WaitAssertion(() =>
+        {
+            var appearance = SComp<CMUXenoOvermindAppearanceComponent>(overmindUid);
+            var overmind = SComp<CMUXenoOvermindComponent>(overmindUid);
+            var plasma = SComp<XenoPlasmaComponent>(overmindUid);
+            var xform = Server.System<SharedTransformSystem>();
+
+            Assert.That(appearance.Incorporeal, Is.True,
+                "Overmind must automatically collapse back into Eye form when Physical form drains plasma to 0");
+            Assert.That(
+                (xform.GetWorldPosition(overmindUid) - xform.GetWorldPosition(coreUid)).Length(),
+                Is.LessThan(0.5f),
+                "Collapsing out of Physical form must return the Overmind to its linked Blight Core");
+            Assert.That(overmind.NextPhysicalFormAt, Is.GreaterThan(Server.ResolveDependency<IGameTiming>().CurTime),
+                "Collapsing out of Physical form must start the manifest cooldown");
+
+            // Give plasma back and verify cooldown still blocks immediate re-manifest
+            Server.System<XenoPlasmaSystem>().RegenPlasma((overmindUid, plasma), 500);
+            var ev = new CMUXenoOvermindChangeFormActionEvent();
+            SEntMan.EventBus.RaiseLocalEvent(overmindUid, ev);
+            Assert.That(ev.Handled, Is.False,
+                "Manifest cooldown must prevent immediately re-entering Physical form");
+        });
+    }
 }

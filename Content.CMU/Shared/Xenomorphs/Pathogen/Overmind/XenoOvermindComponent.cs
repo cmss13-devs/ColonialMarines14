@@ -52,6 +52,38 @@ public sealed partial class CMUXenoOvermindComponent : Component
     [DataField, AutoNetworkedField]
     public bool PhysicalFormAnnounced;
 
+    /// <summary>Plasma regenerated per second while anchored in Eye form (rewards active macro play).</summary>
+    [DataField, AutoNetworkedField]
+    public float EyeBonusPlasmaPerSecond = 150f;
+
+    /// <summary>Plasma drained per second while manifested in Physical form; hitting 0 snaps back to Eye form at the linked core.</summary>
+    [DataField, AutoNetworkedField]
+    public float PhysicalPlasmaDrainPerSecond = 45f;
+
+    /// <summary>Minimum banked plasma required to manifest Physical form.</summary>
+    [DataField, AutoNetworkedField]
+    public float PhysicalFormMinPlasma = 200f;
+
+    /// <summary>Plasma threshold that triggers a one-time destabilization warning in Physical form.</summary>
+    [DataField, AutoNetworkedField]
+    public float PhysicalLowPlasmaWarning = 250f;
+
+    /// <summary>Cooldown after leaving Physical form before manifesting again.</summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan PhysicalFormCooldown = TimeSpan.FromSeconds(45);
+
+    [DataField]
+    public TimeSpan NextPhysicalFormAt;
+
+    [DataField]
+    public TimeSpan NextPlasmaTickAt;
+
+    [DataField]
+    public bool HasManifestedOnce;
+
+    [DataField]
+    public bool LowPlasmaWarned;
+
     /// <summary>
     /// How long after round start the Overmind must wait before
     /// gaining enhanced cross-map heal abilities.

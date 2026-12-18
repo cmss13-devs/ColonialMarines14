@@ -4,6 +4,8 @@ using Content.Shared._RMC14.Dialog;
 using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Maturing;
 using Content.Shared._RMC14.Xenonids.Name;
+using Content.Shared._RMC14.Xenonids.Plasma;
+using Content.Shared.FixedPoint;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -58,6 +60,8 @@ public sealed partial class CMUXenoOvermindSystem : EntitySystem
     [Dependency] private XenoAnnounceSystem _xenoAnnounce = default!;
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private GameTicker _gameTicker = default!;
+    [Dependency] private XenoPlasmaSystem _plasma = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
 
     private static readonly ProtoId<TagPrototype> DoorBumpOpenerTag = "DoorBumpOpener";
@@ -100,6 +104,47 @@ public sealed partial class CMUXenoOvermindSystem : EntitySystem
                 Dirty(uid, comp);
                 if (TryComp<CMUXenoOvermindAppearanceComponent>(uid, out var physAppearance) && physAppearance.Incorporeal)
                     _popup.PopupEntity(Loc.GetString("cmu14-overmind-physical-unlocked"), uid, uid, PopupType.LargeCaution);
+            }
+
+            if (now >= comp.NextPlasmaTickAt &&
+                TryComp<CMUXenoOvermindAppearanceComponent>(uid, out var formApp) &&
+                TryComp<XenoPlasmaComponent>(uid, out var plasma))
+            {
+                comp.NextPlasmaTickAt = now + TimeSpan.FromSeconds(1);
+
+                if (formApp.Incorporeal)
+                {
+                    if (comp.EyeBonusPlasmaPerSecond > 0f)
+                        _plasma.RegenPlasma((uid, plasma), comp.EyeBonusPlasmaPerSecond);
+                }
+                else if (!formApp.InTransition && comp.PhysicalPlasmaDrainPerSecond > 0f)
+                {
+                    var drain = FixedPoint2.Min(plasma.Plasma, comp.PhysicalPlasmaDrainPerSecond);
+                    if (drain > FixedPoint2.Zero)
+                        _plasma.TryRemovePlasma((uid, plasma), drain);
+
+                    if (plasma.Plasma <= FixedPoint2.Zero)
+                    {
+                        if (comp.LinkedCore is { } linkedCore && !TerminatingOrDeleted(linkedCore))
+                            _transform.SetCoordinates(uid, Transform(linkedCore).Coordinates);
+
+                        _popup.PopupEntity(
+                            Loc.GetString("cmu14-overmind-physical-collapsed"),
+                            uid,
+                            uid,
+                            PopupType.LargeCaution);
+                        _appearance.ForceIncorporeal((uid, formApp));
+                    }
+                    else if (!comp.LowPlasmaWarned && plasma.Plasma <= comp.PhysicalLowPlasmaWarning)
+                    {
+                        comp.LowPlasmaWarned = true;
+                        _popup.PopupEntity(
+                            Loc.GetString("cmu14-overmind-physical-low-plasma"),
+                            uid,
+                            uid,
+                            PopupType.MediumCaution);
+                    }
+                }
             }
 
             if (comp.Strengthened || comp.StrengthenAt is not { } strengthenAt || now < strengthenAt)
@@ -298,6 +343,12 @@ public sealed partial class CMUXenoOvermindSystem : EntitySystem
     {
         if (args.Incorporeal)
         {
+            if (ent.Comp.HasManifestedOnce && ent.Comp.PhysicalFormCooldown > TimeSpan.Zero)
+                ent.Comp.NextPhysicalFormAt = _timing.CurTime + ent.Comp.PhysicalFormCooldown;
+
+            ent.Comp.LowPlasmaWarned = false;
+            ent.Comp.NextPlasmaTickAt = _timing.CurTime + TimeSpan.FromSeconds(1);
+
             EnterEyeForm(ent);
 
             // Swap actions: remove physical, grant eye
@@ -313,7 +364,17 @@ public sealed partial class CMUXenoOvermindSystem : EntitySystem
         }
         else
         {
+            ent.Comp.HasManifestedOnce = true;
+            ent.Comp.LowPlasmaWarned = false;
+            ent.Comp.NextPlasmaTickAt = _timing.CurTime + TimeSpan.FromSeconds(1);
+
             EnterPhysicalForm(ent);
+
+            _popup.PopupEntity(
+                Loc.GetString("cmu14-overmind-physical-entered"),
+                ent.Owner,
+                ent.Owner,
+                PopupType.MediumCaution);
 
             // Swap actions: remove eye, grant physical (plus strengthened physical actions if unlocked)
             RevokeFormActions(ent.Owner, ent.Comp.EyeFormActionEntities);
@@ -418,6 +479,29 @@ public sealed partial class CMUXenoOvermindSystem : EntitySystem
                 var seconds = remaining.Seconds;
                 _popup.PopupEntity(
                     Loc.GetString("cmu14-overmind-physical-locked", ("minutes", minutes), ("seconds", seconds)),
+                    ent.Owner,
+                    ent.Owner,
+                    PopupType.SmallCaution);
+                return;
+            }
+
+            if (_timing.CurTime < ent.Comp.NextPhysicalFormAt)
+            {
+                var cdSeconds = Math.Max(1, (int) Math.Ceiling((ent.Comp.NextPhysicalFormAt - _timing.CurTime).TotalSeconds));
+                _popup.PopupEntity(
+                    Loc.GetString("cmu14-overmind-physical-cooldown", ("seconds", cdSeconds)),
+                    ent.Owner,
+                    ent.Owner,
+                    PopupType.SmallCaution);
+                return;
+            }
+
+            if (ent.Comp.PhysicalFormMinPlasma > 0f &&
+                TryComp<XenoPlasmaComponent>(ent.Owner, out var plasma) &&
+                plasma.Plasma < ent.Comp.PhysicalFormMinPlasma)
+            {
+                _popup.PopupEntity(
+                    Loc.GetString("cmu14-overmind-physical-need-plasma", ("plasma", (int) ent.Comp.PhysicalFormMinPlasma)),
                     ent.Owner,
                     ent.Owner,
                     PopupType.SmallCaution);
