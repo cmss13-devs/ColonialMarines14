@@ -122,8 +122,8 @@ public sealed class CMUPathogenWalkerTest : GameTest
             Assert.That(SComp<RMCStunResistanceComponent>(walkerUid).Resistance, Is.EqualTo(10f));
 
             var speed = SComp<MovementSpeedModifierComponent>(walkerUid);
-            Assert.That(speed.SprintSpeedModifier, Is.EqualTo(0.82f).Within(0.01f));
-            Assert.That(speed.WalkSpeedModifier, Is.EqualTo(0.82f).Within(0.01f));
+            Assert.That(speed.SprintSpeedModifier, Is.EqualTo(0.98f).Within(0.01f));
+            Assert.That(speed.WalkSpeedModifier, Is.EqualTo(0.98f).Within(0.01f));
 
             // 0.6x Brute and 0.8x Burn modifiers (CM13 parity)
             var bruteResult = damageable.TryChangeDamage(walkerUid, new DamageSpecifier { DamageDict = { ["Slash"] = 50 } });

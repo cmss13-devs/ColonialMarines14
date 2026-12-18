@@ -37,9 +37,9 @@ public sealed partial class CMUPathogenWalkerComponent : Component
     [DataField, AutoNetworkedField]
     public float BurnDamageMultiplier = 0.8f;
 
-    /// <summary>Walk/sprint speed multiplier matching CM13 walker slowdown.</summary>
+    /// <summary>Walk/sprint speed multiplier (just shy of unarmored human speed so Walkers pressure without outrunning unarmored targets).</summary>
     [DataField, AutoNetworkedField]
-    public float MoveSpeedMultiplier = 0.82f;
+    public float MoveSpeedMultiplier = 0.98f;
 
     /// <summary>CM13 stun_reduction / knock_down_reduction = 10.</summary>
     [DataField, AutoNetworkedField]
@@ -68,6 +68,10 @@ public sealed partial class CMUPathogenWalkerComponent : Component
     /// <summary>Whether the offer was already resolved (accepted/declined/timed out).</summary>
     [DataField, AutoNetworkedField]
     public bool OfferResolved;
+
+    /// <summary>Extra pry time multiplier when Walkers pry powered airlocks (unpowered doors stay fast).</summary>
+    [DataField, AutoNetworkedField]
+    public float PoweredPryTimeMultiplier = 1.5f;
 
     /// <summary>Scale applied to friendly Pathogen pheromone multipliers (half strength on Walkers).</summary>
     [DataField, AutoNetworkedField]

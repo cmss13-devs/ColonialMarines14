@@ -10,12 +10,14 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Events;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Doors.Components;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Prying.Components;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -56,6 +58,18 @@ public sealed partial class CMUPathogenWalkerSharedSystem : EntitySystem
         SubscribeLocalEvent<HiveMemberComponent, DamageModifyEvent>(OnHiveMemberDamageModifyFromWalkerClaws);
         SubscribeLocalEvent<CMUPathogenWalkerClawsComponent, MeleeHitEvent>(OnWalkerClawsMeleeHit);
         SubscribeLocalEvent<CMUPathogenWalkerClawsComponent, GetMeleeDamageEvent>(OnWalkerClawsGetMeleeDamage);
+        SubscribeLocalEvent<TransformComponent, GetPryTimeModifierEvent>(OnAirlockGetPryTimeModifier);
+    }
+
+    private void OnAirlockGetPryTimeModifier(Entity<TransformComponent> ent, ref GetPryTimeModifierEvent args)
+    {
+        if (!TryComp<AirlockComponent>(ent.Owner, out var airlock) || !airlock.Powered)
+            return;
+
+        if (!TryComp<CMUPathogenWalkerComponent>(args.User, out var walker))
+            return;
+
+        args.PryTimeModifier *= walker.PoweredPryTimeMultiplier;
     }
 
     private void OnMobStateChanged(MobStateChangedEvent args)

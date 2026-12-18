@@ -24,7 +24,7 @@
   - type: Unremoveable
     deleteOnDrop: true
   - type: MeleeWeapon
-    attackRate: 1.0
+    attackRate: 1.2
     wideAnimationRotation: -135
     damage:
       types:
