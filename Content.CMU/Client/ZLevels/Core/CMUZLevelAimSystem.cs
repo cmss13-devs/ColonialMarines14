@@ -85,7 +85,7 @@ public sealed partial class CMUZLevelAimSystem : EntitySystem
     public bool TryGetCrossZAim(EntityUid user, MapCoordinates cursor, out MapCoordinates aim)
     {
         var level = ResolveAim(user, cursor, out aim);
-        if (level != 0 && _shooting.GetShotOffset(user) == level)
+        if (level != 0 && _shooting.GetShotOffset(user) == Math.Sign(level))
             return true;
 
         aim = cursor;
@@ -107,19 +107,19 @@ public sealed partial class CMUZLevelAimSystem : EntitySystem
             return 0;
         }
 
-        // hotkey already said down, just line the aim up with what's drawn there
+        // select a visible deck while preserving the adjacent empty-space aim.
         if (_shooting.IsShootDownEnabled(user))
-            return TryAimAtLevel(user, map, -1, cursor, out aim, out _) ? -1 : 0;
+            return ResolveStackAim(user, map, -1, cursor, out aim, out _);
 
-        // looking up draws the level above over everything, same as the old look-up shots
         if (TryComp<CMUZLevelViewerComponent>(user, out var viewer) && viewer.LookUp)
-            return TryAimAtLevel(user, map, 1, cursor, out aim, out _) ? 1 : 0;
+            return ResolveStackAim(user, map, 1, cursor, out aim, out _);
 
+        var level = 0;
         if (!_config.GetCVar(CMUZLevelsCVars.LookAim) ||
             _config.GetCVar(CMUZLevelsCVars.MaxRenderDepth) <= 0 ||
             !_zLevels.IsZShotPathOpen(map, cursor.Position, cursor.Position, blockRoofs: true) ||
             GetShootableUnderCursor(user, cursor) != null ||
-            !TryAimAtLevel(user, map, -1, cursor, out aim, out var snapped))
+            (level = ResolveStackAim(user, map, -1, cursor, out aim, out var snapped)) == 0)
         {
             aim = cursor;
             return 0;
@@ -136,7 +136,35 @@ public sealed partial class CMUZLevelAimSystem : EntitySystem
             return 0;
         }
 
-        return -1;
+        return level;
+    }
+
+    // deeper decks need a visible target rather than an empty cursor position.
+    private int ResolveStackAim(EntityUid user, EntityUid map, int direction, MapCoordinates cursor,
+        out MapCoordinates aim, out bool snapped)
+    {
+        if (!TryAimAtLevel(user, map, direction, cursor, out aim, out snapped))
+            return 0;
+
+        if (snapped)
+            return direction;
+
+        var maxDepth = Math.Clamp(_config.GetCVar(CMUZLevelsCVars.MaxRenderDepth), 1,
+            CMUSharedZLevelsSystem.MaxZLevelsBelowRendering);
+        for (var depth = 2; depth <= maxDepth; depth++)
+        {
+            var offset = depth * direction;
+            if (!TryAimAtLevel(user, map, offset, cursor, out var candidate, out var hit))
+                break;
+            if (!hit || !_zLevels.HasClearZShotColumn(map, offset, candidate.Position))
+                continue;
+
+            aim = candidate;
+            snapped = true;
+            return offset;
+        }
+
+        return direction;
     }
 
     private bool KeepAimingDown(EntityUid user)
@@ -176,7 +204,8 @@ public sealed partial class CMUZLevelAimSystem : EntitySystem
         var levelCursor = new MapCoordinates(position, levelMap.MapId);
         if ((GetShootableUnderCursor(user, levelCursor) ?? GetLivingTargetNear(user, map, offset, shift, levelCursor)) is { } target)
         {
-            aim = new MapCoordinates(_transform.GetWorldPosition(target), cursor.MapId);
+            aim = new MapCoordinates(_transform.GetWorldPosition(target),
+                offset is < -1 or > 1 ? levelMap.MapId : cursor.MapId);
             snapped = true;
         }
 

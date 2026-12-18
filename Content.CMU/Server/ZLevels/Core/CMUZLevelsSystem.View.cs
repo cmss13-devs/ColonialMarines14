@@ -467,7 +467,7 @@ public sealed partial class CMUZLevelsSystem
         var stairPreviewUp = CanPreviewUpperZFromStair((ent.Owner, ent.Comp), xform, map.Value, globalPos,
             _stairPreviewPositions, out var previewGrid);
         SetStairPreviewUp(ent, stairPreviewUp, _stairPreviewPositions, previewGrid);
-        BuildWantedProbeDepths(map.Value, probeGlobalPos, _wantedProbeDepths, stairPreviewUp);
+        BuildWantedProbeDepths(map.Value, probeGlobalPos, _wantedProbeDepths, stairPreviewUp, ent.Comp.LookUp);
 
         if (!_viewerProbeEyes.TryGetValue(ent.Owner, out var probes))
         {
@@ -805,26 +805,35 @@ public sealed partial class CMUZLevelsSystem
             viewer.Eyes.Remove(ent.Owner);
     }
 
-    private void BuildWantedProbeDepths(EntityUid map, Vector2 globalPos, List<int> depths, bool forceUpperPreview)
+    private void BuildWantedProbeDepths(EntityUid map, Vector2 globalPos, List<int> depths, bool forceUpperPreview, bool lookingUp)
     {
         if (!Prof.IsEnabled)
         {
-            BuildWantedProbeDepthsCore(map, globalPos, depths, forceUpperPreview);
+            BuildWantedProbeDepthsCore(map, globalPos, depths, forceUpperPreview, lookingUp);
             return;
         }
 
         using var profile = Prof.Group("CMU Z PVS BuildWantedDepths");
-        BuildWantedProbeDepthsCore(map, globalPos, depths, forceUpperPreview);
+        BuildWantedProbeDepthsCore(map, globalPos, depths, forceUpperPreview, lookingUp);
     }
 
-    private void BuildWantedProbeDepthsCore(EntityUid map, Vector2 globalPos, List<int> depths, bool forceUpperPreview)
+    private void BuildWantedProbeDepthsCore(EntityUid map, Vector2 globalPos, List<int> depths, bool forceUpperPreview, bool lookingUp)
     {
         depths.Clear();
 
         var remainingProbes = _maxViewProbesPerPlayer;
         var upperPreviewReserved = false;
 
-        if (forceUpperPreview &&
+        if (lookingUp)
+        {
+            var upperDepth = GetOpenUpperShotViewDepth(map, globalPos, Math.Min(remainingProbes, Math.Max(1, _maxRenderDepth)));
+            for (var depth = 1; depth <= upperDepth; depth++)
+                depths.Add(depth);
+
+            remainingProbes -= upperDepth;
+            upperPreviewReserved = upperDepth > 0;
+        }
+        else if (forceUpperPreview &&
             remainingProbes > 0 &&
             TryMapUp(map, out _))
         {

@@ -256,11 +256,22 @@ public sealed partial class CMUZLevelShootingSystem : EntitySystem
         adjustedFromCoordinates = fromCoordinates;
         adjustedToCoordinates = toCoordinates;
 
-        var offset = GetRequestedShotOffset(shooter, requireReadyGunForLookUp);
+        var shooterMap = Transform(_vehicleView.GetViewSource(shooter)).MapUid;
+        var fromMap = _transform.ToMapCoordinates(fromCoordinates);
+        var toMap = _transform.ToMapCoordinates(toCoordinates);
+        if (!TryResolveShotOffset(shooter, shooterMap, fromMap, toMap, requireReadyGunForLookUp, out var offset))
+            return false;
         if (offset == 0)
             return true;
 
-        var shooterMap = Transform(_vehicleView.GetViewSource(shooter)).MapUid;
+        if (offset is < -1 or > 1)
+        {
+            if (!TryTraceMultiLevelShot(shooter, shooterMap!.Value, offset, fromMap, toMap, out var entry))
+                return false;
+
+            adjustedFromCoordinates = _transform.ToCoordinates(new MapCoordinates(entry, toMap.MapId));
+            return true;
+        }
         if (shooterMap == null ||
             !_zLevels.TryMapOffset(shooterMap.Value, offset, out var targetMap, out var map))
         {
@@ -270,9 +281,7 @@ public sealed partial class CMUZLevelShootingSystem : EntitySystem
             return false;
         }
 
-        var fromMap = _transform.ToMapCoordinates(fromCoordinates);
-        var toMap = _transform.ToMapCoordinates(toCoordinates);
-
+        // map coordinates are resolved before choosing the target deck.
         // Open air between shooter and target: nothing to shoot through, so skip the
         // opening hunt and range clamp (straight shots at hovering dropships).
         if (_zLevels.IsZShotPathOpen(offset < 0 ? shooterMap.Value : targetMap.Value,
@@ -329,11 +338,22 @@ public sealed partial class CMUZLevelShootingSystem : EntitySystem
         adjustedFromCoordinates = fromCoordinates;
         adjustedToCoordinates = toCoordinates;
 
-        var offset = GetRequestedShotOffset(shooter);
+        var shooterMap = Transform(shooter).MapUid;
+        if (!TryResolveShotOffset(shooter, shooterMap, fromCoordinates, toCoordinates, false, out var offset))
+            return false;
+
         if (offset == 0)
             return true;
 
-        var shooterMap = Transform(shooter).MapUid;
+        if (offset is < -1 or > 1)
+        {
+            if ((maximumRange is { } range && Vector2.DistanceSquared(fromCoordinates.Position, toCoordinates.Position) > range * range) ||
+                !TryTraceMultiLevelShot(shooter, shooterMap!.Value, offset, fromCoordinates, toCoordinates, out var entry))
+                return false;
+
+            adjustedFromCoordinates = new MapCoordinates(entry, toCoordinates.MapId);
+            return true;
+        }
         if (shooterMap == null ||
             !_zLevels.TryMapOffset(shooterMap.Value, offset, out var targetMap, out var map))
         {
@@ -395,10 +415,7 @@ public sealed partial class CMUZLevelShootingSystem : EntitySystem
     {
         visualOffset = default;
 
-        var offset = GetRequestedShotOffset(shooter, requireReadyGunForLookUp);
-        if (offset == 0)
-            return false;
-
+        // resolve the visual offset from the actual projectile map.
         var sourceFromMap = _transform.ToMapCoordinates(sourceFromCoordinates);
         var projectileFromMap = _transform.ToMapCoordinates(projectileFromCoordinates);
         if (sourceFromMap.MapId == MapId.Nullspace ||
@@ -424,15 +441,9 @@ public sealed partial class CMUZLevelShootingSystem : EntitySystem
     {
         visualOffset = default;
 
-        var offset = GetRequestedShotOffset(shooter, requireReadyGunForLookUp);
-        if (offset == 0)
+        if (!TryGetShotMapOffset(sourceFromCoordinates.MapId, projectileFromCoordinates.MapId, out var offset) ||
+            offset == 0)
             return false;
-
-        if (sourceFromCoordinates.MapId == MapId.Nullspace ||
-            projectileFromCoordinates.MapId == MapId.Nullspace)
-        {
-            return false;
-        }
 
         // Keep the projectile physics on the opening path, but shift its sprite to
         // the barrel position in the compensated Z render pass.
@@ -511,7 +522,9 @@ public sealed partial class CMUZLevelShootingSystem : EntitySystem
         }
 
         var horizontal = spawn.Position - source.Position;
-        var travelled = MathF.Sqrt(horizontal.LengthSquared() + CrossZLevelShotDistance * CrossZLevelShotDistance);
+        var floors = TryGetShotMapOffset(source.MapId, spawn.MapId, out var depthOffset) ? depthOffset : 1;
+        var vertical = floors * CrossZLevelShotDistance;
+        var travelled = MathF.Sqrt(horizontal.LengthSquared() + vertical * vertical);
 
         foreach (var projectile in projectiles)
         {
