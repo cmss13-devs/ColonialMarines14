@@ -91,8 +91,8 @@
         layer:
         - MidImpassable
   - type: Sprite
-    sprite: CMU14/Effects/spore_cloud.rsi
-    state: smoke
+    sprite: _RMC14/Effects/smoke.rsi
+    state: smoke2
     color: "#9a6ca8cc"
   - type: TimedDespawn
     lifetime: 10
@@ -114,9 +114,9 @@
   - type: Transform
     anchored: true
   - type: Sprite
-    sprite: CMU14/Effects/spore_cloud.rsi
-    state: smoke
-    color: "#6b736599"
+    sprite: _RMC14/Effects/smoke.rsi
+    state: smoke2
+    color: "#5f5f5f88"
     drawdepth: Effects
   - type: Tag
     tags:
