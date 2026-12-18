@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      650: Critical
-      750: Dead
+      575: Critical
+      675: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -49,6 +49,7 @@
   - type: Xeno
     role: CMU14JobPathogenHarbinger
     tier: 3
+    unlockAt: 900 # 15 minutes
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:
@@ -74,7 +75,7 @@
         Slash: 8.33
         Piercing: 8.34
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.4
   - type: XenoPlasma
     plasma: 300
@@ -122,7 +123,7 @@
         components:
         - XenoHeavy
   - type: MeleeWeapon
-    attackRate: 2.0
+    attackRate: 1.4
     damage:
       types:
         Blunt: 15

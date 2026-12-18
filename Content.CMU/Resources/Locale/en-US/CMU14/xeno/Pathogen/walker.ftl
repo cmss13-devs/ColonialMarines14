@@ -12,3 +12,4 @@ cmu14-walker-rise = You rise again, bound to the mycelium!
 
 cmu14-walker-examine-fungal-growth = { CAPITALIZE(SUBJECT($user)) } { CONJUGATE-HAVE($user) } a thick fungal growth pulsing on { POSS-ADJ($user) } head.
 cmu-walker-hive-full = Your hive cannot sustain another walker.
+cmu14-walker-claws-no-harm-ally = You cannot harm a servant of the Confluence!

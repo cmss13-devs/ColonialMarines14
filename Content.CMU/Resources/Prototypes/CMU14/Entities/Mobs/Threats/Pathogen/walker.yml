@@ -9,3 +9,34 @@
   icon:
     sprite: /Textures/CMU14/Interface/job_icons.rsi
     state: threat_member
+
+- type: entity
+  id: CMU14WeaponWalkerClaws
+  name: walker claws
+  description: Gnarled, spore-hardened claws capable of rending flesh and prying open doors.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/xeno_claw.rsi
+    state: icon
+  - type: Item
+    sprite: Objects/Weapons/Melee/xeno_claw.rsi
+    size: Huge
+  - type: Unremoveable
+    deleteOnDrop: true
+  - type: MeleeWeapon
+    attackRate: 1.0
+    wideAnimationRotation: -135
+    damage:
+      types:
+        Slash: 25
+        Piercing: 10
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+  - type: Prying
+    pryPowered: true
+    force: false
+    speedModifier: 1.67
+    pryingAlertProtoId: null
+  - type: CMUPathogenWalkerClaws
+    dazeDuration: 2
+    slowDuration: 2

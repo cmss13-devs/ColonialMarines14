@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      600: Critical
-      700: Dead
+      550: Critical
+      650: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -40,6 +40,7 @@
   - type: Xeno
     role: CMU14JobPathogenVenator
     tier: 3
+    unlockAt: 900 # 15 minutes
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:
@@ -64,11 +65,11 @@
   - type: XenoAbduct
   - type: XenoFling
     range: -3
-    paralyzeTime: 0
-    slowTime: 0
+    paralyzeTime: 1
+    slowTime: 2
   - type: XenoRegen
     healOffWeeds: true
-    restHealMultiplier: 1.4
+    restHealMultiplier: 1.1
   - type: XenoPlasma
     plasma: 300
     maxPlasma: 300
@@ -117,7 +118,7 @@
   - type: RMCSize
     size: Big
   - type: MeleeWeapon
-    attackRate: 2.2
+    attackRate: 1.5
     damage:
       types:
         Blunt: 15
@@ -125,7 +126,7 @@
         Piercing: 15
   - type: CMArmor
     explosionArmor: 20
-    xenoArmor: 30
+    xenoArmor: 25
   - type: XenoClaws
     clawType: VerySharp
   - type: CMUNeoCapture
@@ -198,18 +199,18 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      750: Critical
-      850: Dead
+      500: Critical
+      600: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
       Dead: XenoDead
     displayDamageInAlert: true
   - type: MovementSpeedModifier
-    baseWalkSpeed: 4.5
-    baseSprintSpeed: 6.5
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 6.25
   - type: MeleeWeapon
-    attackRate: 2.0
+    attackRate: 1.5
     damage:
       types:
         Slash: 40
@@ -242,7 +243,7 @@
     bloodloss: 100
   - type: CMArmor
     explosionArmor: 20
-    xenoArmor: 25
+    xenoArmor: 20
   - type: XenoLifesteal  
     basePercentage: 0.065  
     maxPercentage: 0.085  

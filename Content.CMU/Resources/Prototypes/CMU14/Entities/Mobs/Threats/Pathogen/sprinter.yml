@@ -40,6 +40,7 @@
   - type: Xeno
     role: CMU14JobPathogenSprinter
     tier: 1
+    unlockAt: 240 # 4 minutes
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:
@@ -74,6 +75,8 @@
     evolvesTo:
     - CMU14XenoNeomorph
     - CMU14XenoBlight
+    evolvesToWithoutPoints:
+    - CMU14XenoArchon
   - type: XenoDevolve
     devolvesTo:
     - CMU14XenoBloodburster
@@ -117,12 +120,12 @@
         components:
         - XenoHeavy
   - type: MeleeWeapon
-    attackRate: 2.0
+    attackRate: 1.5
     damage:
       types:
-        Blunt: 10
-        Slash: 10
-        Piercing: 10
+        Blunt: 8.33
+        Slash: 8.33
+        Piercing: 8.34
   - type: CMArmor
     explosionArmor: 5
   - type: CMUNeoCapture
@@ -137,10 +140,10 @@
     stunMax: 4
   - type: XenoDevour
   - type: DamageEvasion
-    damageThreshold: 120
+    damageThreshold: 140
     damageWindow: 3
-    evasionBonus: 75
-    evasionDuration: 4
+    evasionBonus: 45
+    evasionDuration: 2.5
   - type: RMCSize
     size: SmallXeno
   - type: TacticalMapIcon

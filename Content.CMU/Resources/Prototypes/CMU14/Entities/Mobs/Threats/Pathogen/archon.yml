@@ -1,0 +1,333 @@
+- type: entity
+  abstract: true
+  parent: CMU14XenoPathogenMatureBase
+  id: CMU14XenoArchonBase
+  name: Archon
+  description: Nothing will survive...
+  components:
+  - type: GhostRole
+    name: cmu-job-name-pathogen-archon
+  - type: Sprite
+    sprite: CMU14/Mobs/Xenonids/Pathogen/archon.rsi
+    scale: 1.15, 1.15
+    offset: 0, 0.25
+    layers:
+    - map: [ "enum.XenoVisualLayers.Base" ]
+      state: alive
+    - map: [ "enum.RMCDamageVisualLayers.Base" ]
+      visible: false
+    - map: [ "enum.XenoInhandVisualLayers.Left" ]
+      visible: false
+    - map: [ "enum.XenoInhandVisualLayers.Right" ]
+      visible: false
+    - map: [ "enum.RMCShieldVisuals.Base" ]
+      sprite: _RMC14/Effects/xeno_shields.rsi
+      visible: false
+  - type: RMCXenoDamageVisuals
+    prefix: archon
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      500: Critical
+      600: Dead
+    stateAlertDict:
+      Alive: XenoHealth
+      Critical: XenoCrit
+      Dead: XenoDead
+    displayDamageInAlert: true
+  - type: DrawableSolution
+    solution: blood
+  - type: Solution
+    id: blood
+    solution:
+      maxVol: 600
+      reagents:
+      - ReagentId: CMUPathogenRoyalMycohemolymph
+        Quantity: 200
+      - ReagentId: CMUPathogenSporoplasmRoyal
+        Quantity: 200
+      - ReagentId: CMUPathogenSporoplasmMycotoxin
+        Quantity: 200
+  - type: SolutionRegeneration
+    generated:
+      reagents:
+      - ReagentId: CMUPathogenRoyalMycohemolymph
+        Quantity: 1
+      - ReagentId: CMUPathogenSporoplasmRoyal
+        Quantity: 1
+      - ReagentId: CMUPathogenSporoplasmMycotoxin
+        Quantity: 1
+  - type: CMUXenoArchon
+    maxKills: 20
+    yautjaMeleeMultiplier: 1.5
+    savageSlowUnlockKills: 10
+    deathCooldown: 480
+  - type: Xeno
+    role: CMU14JobPathogenArchon
+    tier: 0
+    cmuDisplayTier: 4 # CMU14: royal caste display tier
+    bypassTierCount: true
+    countedInSlots: false
+    showInWatchWindowFilter: false
+    spawnAtLeaderPoint: true
+    unlockAt: 0
+    hudOffset: -0.1, 0.25
+    emoteSounds: Pathogen
+    actionIds:
+    - CMU14ActionXenoPathogenRest
+    - CMU14ActionXenoPathogenRegurgitate
+    - CMU14ActionXenoPathogenWatch
+    - CMU14ActionXenoPathogenPlantWeeds
+    - CMU14ActionXenoPathogenPheromones
+    - CMU14ActionXenoPathogenOrderConstruction
+    - CMU14ActionXenoPathogenLeader
+    - CMU14ActionXenoPathogenPsychicWhisper
+    - CMU14ActionXenoPathogenPsychicRadiance
+    - CMU14ActionXenoPathogenGiveOrder
+    - CMU14ActionXenoPathogenWordQueen
+    - ActionXenoManageHive
+    - CMU14ActionXenoPathogenGut
+    - CMU14ActionXenoPathogenTailStabTier3
+    - CMU14ActionXenoPathogenTailSweep
+    - CMU14ActionXenoPathogenChooseStructure
+    - CMU14ActionXenoPathogenSecreteStructure
+    - CMU14ActionXenoPathogenParalyzingSlash
+  - type: ManageHive
+  - type: HiveLeaderGranter
+  - type: XenoPsychicCommunication
+  - type: XenoWordQueen
+    sound: !type:SoundCollectionSpecifier
+      collection: PathogenOvermindCommand
+      params:
+        volume: -6
+    header: cmu-pathogen-words-of-the-archon-header
+    messageColor: "#8a8c50"
+  - type: XenoHeavy
+  - type: XenoDevour
+  - type: XenoGut
+  - type: XenoTailSweep
+  - type: XenoRegen
+    healOffWeeds: true
+    restHealMultiplier: 1.4
+  - type: XenoPlasma
+    plasma: 1000
+    maxPlasma: 1000
+    plasmaRegenOnWeeds: 4.5
+    plasmaTransferDelay: 0
+  - type: XenoPheromones
+    pheromonesMultiplier: 5
+    pheroSuffix: queen
+  - type: XenoConstruction
+    buildDelay: 1
+    canBuild:
+    - CMU14XenoMyceliumWall
+    - CMU14XenoMyceliumMembrane
+    - CMU14XenoMyceliumDoor
+    canOrderConstruction:
+    - CMU14PathogenBlightCoreConstructionNode
+    - CMU14PathogenClusterConstructionNode
+    - CMU14PathogenPlasmaTreeConstructionNode
+    - CMU14PathogenRecoveryNodeConstructionNode
+    - CMU14PathogenSporecasterConstructionNode
+    - CMU14PathogenFogPillarConstructionNode
+  - type: XenoEvolutionCapped
+    id: CMU14XenoArchon
+    max: 1
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 185
+        mask:
+        - MobMask
+        - BarbedBarricade
+        - BarricadeImpassable
+        layer:
+        - MobLayer
+      fix2:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.52
+        density: 185
+        layer:
+        - BulletImpassable
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 4.0
+  - type: SlowOnPull
+    slowdowns:
+    - multiplier: 0.505
+      whitelist:
+        components:
+        - Marine
+    - multiplier: 0.5475
+      whitelist:
+        components:
+        - XenoLight
+    - multiplier: 0.43
+      whitelist:
+        components:
+        - XenoHeavy
+  - type: MeleeWeapon
+    attackRate: 1.5
+    damage:
+      types:
+        Slash: 28
+        Piercing: 12
+  - type: VehicleDamageMultiplier
+    multiplier: 1.5
+  - type: XenoTailStab
+    tailRange: 3
+    tailDamage:
+      types:
+        Piercing: 38
+        Slash: 16
+  - type: CMArmor
+    xenoArmor: 30
+    explosionArmor: 100
+  - type: XenoClaws
+    clawType: VerySharp
+  - type: RMCSize
+    size: Big
+  - type: CMUNeoCapture
+    struggleSpeed: 0.4
+    struggleDuration: 1.5
+  - type: Tackle
+    marineStunDuration: 6
+    min: 2
+    max: 6
+    chance: 0.55
+    stunMin: 5
+    stunMax: 6
+  - type: RMCFireArmorDebuffModifier
+    debuffModifier: 1.25
+  - type: InnateCommandSpeech
+  - type: RMCInnateRadioTextIncrease
+    radioTextIncrease: 3
+    instrinsic: true
+  - type: TacticalMapUser
+    xenos: true
+    canDraw: true
+    liveUpdate: true
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/neo_blips.rsi
+      state: archon
+    background:
+      sprite: /Textures/CMU14/Interface/neo_blips.rsi
+      state: background_pathogen
+  - type: Tag
+    tags:
+    - DoorBumpOpener
+    - FootstepSound
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: XenoFootstepLarge
+      params:
+        volume: 0
+  - type: VentCrawler
+    ventCrawlIcon: queen
+  - type: RMCActionOrder
+    id: CMU14XenoArchon
+  - type: FixedIdentity
+    name: cmu-job-name-pathogen-archon
+  - type: Speech
+    speechSounds: Pathogen
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/CMU14/Xeno/Pathogen/announce_screech.ogg
+      params:
+        volume: -8
+  - type: SoundOnDeath
+    sound:
+      collection: PathogenMatriarchDeath
+      params:
+        volume: -4
+  - type: XenoAnnounceDeath
+    message: cmu-xeno-death-archon
+    color: "#8a8c50"
+  - type: PreventPulledWhileAlive
+    whitelist:
+      components:
+      - Xeno
+    exceptEffects:
+    - Stun
+    - KnockedDown
+  - type: StunOnExplosionReceived
+    weak: false
+  - type: StunFriendlyXenoOnStep
+    duration: 0.5
+    whitelist:
+      components:
+      - StunFriendlyXenoOnStep
+      - CMUXenoOvermind
+      - XenoEvolutionGranter
+  - type: XenoOmitNumber
+  - type: IntelRecoverCorpseObjectiveOnDeath
+    value: 1.4
+  - type: RMCSurgeryXenoHeart
+    item: RMCOrganXenoHeartTQ
+  - type: RMCTrackable
+  - type: DropshipHijacker
+  - type: ExcludedFromKingVote
+    canVote: true
+
+- type: entity
+  parent: CMU14XenoArchonBase
+  id: CMU14XenoArchon
+  name: Archon
+  components:
+  - type: XenoMaturing
+    delay: 600 # 10 minutes, matching Queen maturity to prevent roundstart survivor rush
+    critThreshold: 1000
+    deadThreshold: 1100
+    addComponents:
+    - type: XenoScissorCut
+      range: 4
+      superSlowDuration: 4.5
+      alwaysSlows: false
+      damage:
+        types:
+          Slash: 35
+          Piercing: 15
+    - type: CMUXenoCyclone
+      plasmaCost: 0
+      activationDelay: 1
+      baseRange: 2
+      baseDamage: 35
+      cycleDamage: 25
+      armorPenetration: 20
+      damageType: Piercing
+      knockdownTime: 1
+      cycleSlowTime: 1
+      minHitsForCycles: 2
+      extraCycles: 4
+      cycleDelay: 3
+      cycleDelayReduction: 0.5
+      minCycleDelay: 1.5
+      rangeGrowthPerCycle: 1
+      maxRange: 4
+      cycleShieldValue: 65
+      cycleShieldDuration: 3
+      immobilizeDuringWindup: true
+    - type: XenoLifesteal
+      basePercentage: 0.02
+      maxPercentage: 0.05
+      targetIncreasePercentage: 0.01
+      minHeal: 20
+      maxHeal: 40
+      targetRange: 3
+      auraColor: "#999b7c"
+      emote: XenoRoar
+      emoteCooldown: 5
+    addActions:
+    - CMU14ActionXenoPathogenScissorCutArchon
+    - CMU14ActionXenoPathogenCycloneArchon
+  - type: RMCGibOnDeath
+    gibChance: 0
+    damageGibMultiplier: 0
+  - type: RMCSpawnEntitiesOnGib
+    entities:
+    - CMU14GibEffectPathogenArchon

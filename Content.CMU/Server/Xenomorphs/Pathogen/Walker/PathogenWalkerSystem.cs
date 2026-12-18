@@ -1,52 +1,57 @@
-using Content.Server.NPC.Systems;
 using Content.Server.Humanoid;
+using Content.Server.Mind;
 using Content.Server.CMU14.Weapons.Ranged;
+using Content.Server.Ghost.Roles.Components;
+using Content.Server._RMC14.Language.Systems;
+using Content.Shared._RMC14.Atmos;
+using Content.Shared._RMC14.Clothing;
+using Content.Shared._RMC14.Damage;
+using Content.Shared._RMC14.Language.Components;
+using Content.Shared._RMC14.Pulling;
+using Content.Shared._RMC14.Stamina;
+using Content.Shared._RMC14.StatusEffect;
+using Content.Shared._RMC14.Synth;
+using Content.Shared._RMC14.TacticalMap;
+using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.Parasite;
+using Content.Shared._RMC14.Xenonids.Pheromones;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
+using Content.Shared.FixedPoint;
+using Content.Shared.Body;
+using Content.Shared.Body.Part;
+using Content.Shared.Body.Systems;
+using Content.Shared.Chat;
+using Content.Shared.CMU14.Medical.Anatomy.BodyParts.Events;
+using Content.Shared.CMU14.Medical.Anatomy.Organs.Eyes;
+using Content.Shared.CMU14.Medical.Injuries.Pain;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.MycotoxinInject;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Walker;
-using Content.Shared._RMC14.Xenonids.Hive;
-using Content.Shared.Humanoid;
+using Content.Shared.CMU14.Yautja;
+using Content.Shared.Examine;
+using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.IdentityManagement;
+using Content.Shared.Inventory;
+using Content.Shared.Jittering;
+using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Systems;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Prying.Components;
+using Content.Shared.Radio.Components;
 using Content.Shared.Rejuvenate;
+using Content.Shared.StatusEffectNew;
+using Content.Shared.Whitelist;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
-using Content.Shared.Damage;
-using Content.Shared.Damage.Components;
-using Content.Shared.Damage.Systems;
-using Content.Shared.Damage.Prototypes;
-using Content.Shared.FixedPoint;
-using Content.Shared.Inventory;
-using Content.Shared.Jittering;
-using Content.Shared.CMU14.Medical.Injuries.Wounds;
-using Content.Shared.Body.Systems;
-using Content.Shared.Chat;
-using Content.Shared.StatusEffectNew;
-using Content.Server._RMC14.Language.Systems;
-using Content.Shared._RMC14.Language.Components;
-using Content.Shared.Radio.Components;
-using Content.Server.Ghost.Roles.Components;
-using Robust.Shared.Player;
-using Content.Server.Mind;
-using Content.Shared._RMC14.TacticalMap;
-using Content.Shared.Examine;
-using Content.Shared.IdentityManagement;
-using Content.Shared._RMC14.Synth;
-using Content.Shared.CMU14.Yautja;
-using Content.Shared.Mind;
-using Content.Shared.Mind.Components;
-using Content.Shared.Whitelist;
-using Content.Shared._RMC14.Pulling;
-using Content.Shared._RMC14.Marines.Skills;
-using Robust.Shared.GameObjects;
-using Content.Shared.CMU14.Medical.Anatomy.BodyParts.Events;
-using Content.Shared.Body.Part;
-using Content.Shared.CMU14.Medical.Anatomy.Organs.Eyes;
 
 namespace Content.Server.CMU14.Xenomorphs.Pathogen.Walker;
 
@@ -59,21 +64,43 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
     [Dependency] private NpcFactionSystem _faction = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private IPrototypeManager _protoMgr = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedJitteringSystem _jitter = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private RMCStatusEffectSystem _rmcStatus = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
     [Dependency] private LanguageSystem _language = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private MindSystem _mind = default!;
     [Dependency] private HumanoidOrganAppearanceSystem _humanoidAppearance = default!;
-    [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private CMUHostileIFFSystem _hostileIFF = default!;
+    [Dependency] private CMUPathogenWalkerSharedSystem _walkerShared = default!;
+    [Dependency] private SharedXenoPheromonesSystem _pheromones = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
+    [Dependency] private SharedRMCFlammableSystem _flammable = default!;
+
+    private TimeSpan _nextPheromoneSync;
+    private static readonly TimeSpan PheromoneSyncInterval = TimeSpan.FromSeconds(1);
+    private const float RecoveryHealPerMultPerSecond = 1f;
 
     private static readonly ProtoId<NpcFactionPrototype> WalkerFaction = "CMU14PathogenWalker";
-    private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
-    private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
+    private static readonly TimeSpan DefaultMaxCorpseDeadTime = TimeSpan.FromMinutes(10);
+
+    private static readonly string[] StrippedSlots =
+    {
+        "id",
+        "gloves",
+        "eyes",
+        "mask",
+        "back",
+        "ears",
+        "ears2",
+    };
+
     private static readonly string[] PainStatusEffects =
     {
         "StatusEffectCMUPainMild",
@@ -140,10 +167,18 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         var target = ev.Target;
         var injector = ev.Injector;
 
-        if (HasComp<CMUPathogenWalkerComponent>(target) || HasComp<CMUBloodburstedHostComponent>(target))
+        if (HasComp<CMUPathogenWalkerComponent>(target) ||
+            HasComp<CMUBloodburstedHostComponent>(target) ||
+            HasComp<VictimBurstComponent>(target))
             return;
 
         if (HasComp<SynthComponent>(target) || HasComp<YautjaComponent>(target))
+            return;
+
+        var maxDeadTime = TryComp<CMUXenoMycotoxinInjectComponent>(injector, out var injectComp)
+            ? injectComp.MaxCorpseDeadTime
+            : DefaultMaxCorpseDeadTime;
+        if (_walkerShared.IsCorpseTooDegraded(target, maxDeadTime))
             return;
 
         // Passive conversions reach this handler without the channel's validation.
@@ -171,7 +206,7 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         transmitter.Channels = [SharedChatSystem.HivemindChannel];
         var radio = EnsureComp<ActiveRadioComponent>(target);
         radio.Channels = [SharedChatSystem.HivemindChannel];
-        var tacIcon = EnsureComp<TacticalMapIconComponent>(target);
+        EnsureComp<TacticalMapIconComponent>(target);
 
         EnsureComp<PullWhitelistComponent>(target);
         var whitelistEv = new SetPullWhitelistEvent(new EntityWhitelist
@@ -180,13 +215,8 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         });
         RaiseLocalEvent(target, ref whitelistEv);
 
-        EquipMarker(target, walker);
-
-        foreach (var (skill, min) in walker.MinimumSkills)
-        {
-            if (_skills.GetSkill(target, skill) < min)
-                _skills.SetSkill(target, skill, min);
-        }
+        ApplyWalkerTraits(target, walker);
+        EquipWalkerLoadout(target, walker);
 
         // If the victim has a connected player, show the offer popup.
         // Otherwise skip straight to ghost role.
@@ -208,6 +238,56 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         Dirty(target, walker);
     }
 
+    private void ApplyWalkerTraits(EntityUid target, CMUPathogenWalkerComponent walker)
+    {
+        _rmcStatus.GiveStunResistance(target, walker.StunResistance);
+        RemComp<PainShockComponent>(target);
+        RemComp<NoClothingSlowdownComponent>(target);
+        RemComp<RMCStaminaComponent>(target);
+        StripPain(target);
+
+        var prying = EnsureComp<PryingComponent>(target);
+        prying.PryPowered = true;
+        prying.Force = false;
+        prying.SpeedModifier = 1.67f;
+        prying.PryingAlertProtoId = null;
+
+        _movementSpeed.RefreshMovementSpeedModifiers(target);
+    }
+
+    private void EquipWalkerLoadout(EntityUid target, CMUPathogenWalkerComponent walker)
+    {
+        foreach (var slot in StrippedSlots)
+        {
+            if (_inventory.TryGetSlotEntity(target, slot, out var item) && item != null)
+                _inventory.TryUnequip(target, slot, force: true);
+        }
+
+        EquipMarker(target, walker);
+        EquipClaws(target, walker);
+    }
+
+    private void EquipClaws(EntityUid target, CMUPathogenWalkerComponent walker)
+    {
+        if (!TryComp<HandsComponent>(target, out var hands))
+            return;
+
+        var coords = Transform(target).Coordinates;
+        foreach (var handId in hands.Hands.Keys)
+        {
+            var held = _hands.GetHeldItem((target, hands), handId);
+            if (held is { } existing && HasComp<CMUPathogenWalkerClawsComponent>(existing))
+                continue;
+
+            if (held != null)
+                _hands.TryDrop((target, hands), handId, checkActionBlocker: false, doDropInteraction: false);
+
+            var claws = Spawn(walker.ClawsPrototype, coords);
+            if (!_hands.TryPickup(target, claws, handId, checkActionBlocker: false, animate: false, handsComp: hands))
+                QueueDel(claws);
+        }
+    }
+
     private void OnWalkerSevered(Entity<BodyPartComponent> part, ref BodyPartSeveredEvent args)
     {
         if (args.Type != BodyPartType.Head)
@@ -217,14 +297,19 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
             return;
 
         // Decap is permanent death
+        MakePermanentlyDead(args.Body, walker);
+    }
+
+    private void MakePermanentlyDead(EntityUid uid, CMUPathogenWalkerComponent walker)
+    {
         walker.ReviveAt = null;
         walker.RevivesUsed = walker.MaxRevives;
-        EndOffer(args.Body, walker);
+        EndOffer(uid, walker);
 
-        RemComp<GhostTakeoverAvailableComponent>(args.Body);
-        RemComp<GhostRoleComponent>(args.Body);
+        RemComp<GhostTakeoverAvailableComponent>(uid);
+        RemComp<GhostRoleComponent>(uid);
 
-        _popup.PopupEntity(Loc.GetString("cmu14-walker-permanent-death"), args.Body, PopupType.Medium);
+        _popup.PopupEntity(Loc.GetString("cmu14-walker-permanent-death"), uid, PopupType.Medium);
     }
 
     private void OnWalkerOccupied(Entity<CMUPathogenWalkerComponent> ent, ref MindAddedMessage args)
@@ -297,7 +382,15 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
     private void EquipMarker(EntityUid target, CMUPathogenWalkerComponent walker)
     {
         if (_inventory.TryGetSlotEntity(target, "head", out var existing) && existing != null)
+        {
+            if (HasComp<CMUPathogenWalkerMarkerComponent>(existing))
+            {
+                walker.MarkerItem = existing;
+                return;
+            }
+
             _inventory.TryUnequip(target, "head", force: true);
+        }
 
         var marker = Spawn(walker.MarkerPrototype, Transform(target).Coordinates);
         if (_inventory.TryEquip(target, marker, "head", force: true))
@@ -314,9 +407,15 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         if (walker.Comp.ReviveAt != null)
             return;
 
+        if (TryComp<BodyComponent>(walker, out var body) && !_body.BodyHasPartType(walker, BodyPartType.Head, body))
+        {
+            MakePermanentlyDead(walker, walker.Comp);
+            return;
+        }
+
         if (walker.Comp.RevivesUsed >= walker.Comp.MaxRevives)
         {
-            _popup.PopupEntity(Loc.GetString("cmu14-walker-permanent-death"), walker, PopupType.Medium);
+            MakePermanentlyDead(walker, walker.Comp);
             return;
         }
 
@@ -347,13 +446,6 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
                 MakeGhostRole(uid, walker);
             }
 
-            if (mobState.CurrentState == MobState.Alive && time >= walker.NextHeal)
-            {
-                walker.NextHeal = time + walker.HealInterval;
-                HealTick(uid, walker);
-                Dirty(uid, walker);
-            }
-
             if (walker.ReviveAt == null)
                 continue;
 
@@ -381,25 +473,101 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
             if (mobState.CurrentState != MobState.Dead)
                 continue;
 
+            if (TryComp<BodyComponent>(uid, out var body) && !_body.BodyHasPartType(uid, BodyPartType.Head, body))
+            {
+                MakePermanentlyDead(uid, walker);
+                continue;
+            }
+
             if (TryGetWalkerSession(uid, out _))
                 Revive(uid, walker);
             else
                 MakeGhostRole(uid, walker); // nobody home — hand it off as a ghost role instead
         }
+
+        if (time >= _nextPheromoneSync)
+        {
+            _nextPheromoneSync = time + PheromoneSyncInterval;
+            UpdateWalkerPheromones();
+        }
     }
 
-    private void HealTick(EntityUid uid, CMUPathogenWalkerComponent walker)
+    private void UpdateWalkerPheromones()
     {
-        if (TryComp<DamageableComponent>(uid, out var damageable))
+        var emitters = new List<(EntityUid Uid, XenoPheromones Type, float Range, float Multiplier)>();
+        var emitterQuery = EntityQueryEnumerator<XenoActivePheromonesComponent, XenoPheromonesComponent>();
+        while (emitterQuery.MoveNext(out var emitterUid, out _, out _))
         {
-            if (_protoMgr.TryIndex(BruteGroup, out var brute))
-                _damageable.TryChangeDamage(uid, new DamageSpecifier(brute, -walker.HealPerTick), ignoreResistances: true, damageable: damageable);
+            if (TerminatingOrDeleted(emitterUid) || _mobState.IsDead(emitterUid))
+                continue;
 
-            if (_protoMgr.TryIndex(BurnGroup, out var burn))
-                _damageable.TryChangeDamage(uid, new DamageSpecifier(burn, -walker.HealPerTick), ignoreResistances: true, damageable: damageable);
+            if (_pheromones.TryGetActivePheromoneInfo(emitterUid, out var type, out var range, out var mult) &&
+                range > 0f &&
+                mult > 0f)
+            {
+                emitters.Add((emitterUid, type, range, mult));
+            }
         }
 
-        StripPain(uid);
+        var walkerQuery = EntityQueryEnumerator<CMUPathogenWalkerComponent, MobStateComponent>();
+        while (walkerQuery.MoveNext(out var uid, out var walker, out var mobState))
+        {
+            float frenzy = 0f;
+            float warding = 0f;
+            float recovery = 0f;
+
+            if (mobState.CurrentState != MobState.Dead && walker.PheromoneEffectScale > 0f)
+            {
+                foreach (var (emitterUid, type, range, mult) in emitters)
+                {
+                    if (!_hive.FromSameHiveOrAlly(emitterUid, uid))
+                        continue;
+
+                    if (!_transform.InRange(emitterUid, uid, range))
+                        continue;
+
+                    var scaled = mult * walker.PheromoneEffectScale;
+                    switch (type)
+                    {
+                        case XenoPheromones.Frenzy:
+                            frenzy = MathF.Max(frenzy, scaled);
+                            break;
+                        case XenoPheromones.Warding:
+                            warding = MathF.Max(warding, scaled);
+                            break;
+                        case XenoPheromones.Recovery:
+                            recovery = MathF.Max(recovery, scaled);
+                            break;
+                    }
+                }
+            }
+
+            var frenzyChanged = MathF.Abs(walker.FrenzyMultiplier - frenzy) > 0.001f;
+            var anyChanged = frenzyChanged ||
+                             MathF.Abs(walker.WardingMultiplier - warding) > 0.001f ||
+                             MathF.Abs(walker.RecoveryMultiplier - recovery) > 0.001f;
+
+            if (anyChanged)
+            {
+                walker.FrenzyMultiplier = frenzy;
+                walker.WardingMultiplier = warding;
+                walker.RecoveryMultiplier = recovery;
+                Dirty(uid, walker);
+            }
+
+            if (frenzyChanged)
+                _movementSpeed.RefreshMovementSpeedModifiers(uid);
+
+            if (recovery > 0f &&
+                mobState.CurrentState == MobState.Alive &&
+                !_flammable.IsOnFire(uid) &&
+                TryComp<DamageableComponent>(uid, out var damageable) &&
+                _damageable.GetTotalDamage((uid, damageable)) > FixedPoint2.Zero)
+            {
+                var heal = -_rmcDamageable.DistributeTypesTotal((uid, damageable), FixedPoint2.New(recovery * RecoveryHealPerMultPerSecond));
+                _damageable.TryChangeDamage(uid, heal);
+            }
+        }
     }
 
     private void StripPain(EntityUid uid)
@@ -419,6 +587,9 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         _mobState.ChangeMobState(uid, MobState.Alive, null);
 
         _humanoidAppearance.TrySetColors(uid, walker.WalkerSkinColor, walker.WalkerEyeColor);
+
+        ApplyWalkerTraits(uid, walker);
+        EquipWalkerLoadout(uid, walker);
 
         _popup.PopupEntity(Loc.GetString("cmu14-walker-rise"), uid, PopupType.LargeCaution);
     }

@@ -675,8 +675,11 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
         var finalBuildTime = xeno.Comp.BuildDelay * buildMult;
 
-        // CMU14: marked builds use the same instant-build charges and plasma fallback as manual builds.
-        if (TryUseHiveInstantBuild(xeno.Owner, out var hive))
+        // CMU14: marked builds use the same instant-build charges and plasma fallback as manual builds,
+        // except Pathogen Popper Cocoons which must always pay plasma and run their build timer.
+        var allowInstantBuild = !_prototype.TryIndex(choice, out var choiceProto) ||
+                                !choiceProto.HasComp<Content.Shared.CMU14.Xenomorphs.Pathogen.Popper.CMUPathogenPopperCocoonComponent>(_compFactory);
+        if (allowInstantBuild && TryUseHiveInstantBuild(xeno.Owner, out var hive))
         {
             if (TryCompleteSecreteStructure(xeno, coordinates, choice, false))
                 return true;
@@ -2166,7 +2169,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
     private bool CanPlaceSpaceRequiringStructurePopup(MapCoordinates mapCoords, Entity<MapGridComponent> map, EntityUid user, string structName, bool popup = true)
     {
         var mapId = mapCoords.MapId;
-        var aabbRange = new Box2(mapCoords.X - 1.5F, mapCoords.Y + 1.5F, mapCoords.X + 1.5F, mapCoords.Y - 1.5F);
+        var aabbRange = new Box2(mapCoords.X - 1.5F, mapCoords.Y - 1.5F, mapCoords.X + 1.5F, mapCoords.Y + 1.5F); // CMU14: fix inverted bottom/top Box2 args
         var nearHiveLimitedStructure = _entityLookup.AnyComponentsIntersecting(typeof(HiveConstructionLimitedComponent), mapId, aabbRange);
         var centerTile = _mapSystem.GetTileRef(map, mapCoords);
         // var userCoords = _transform.ToCoordinates(user, mapCoords); // CMU14: the queen may order through her eye on another map.

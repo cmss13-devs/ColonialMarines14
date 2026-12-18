@@ -40,6 +40,7 @@
   - type: Xeno
     role: CMU14JobPathogenRoot
     tier: 3
+    unlockAt: 900 # 15 minutes
     hudOffset: -0.15, 0.16
     emoteSounds: Pathogen
     actionIds:
@@ -64,7 +65,7 @@
   - type: XenoRegen  
     restHealMultiplier: 2.0 
   - type: CMArmor
-    xenoArmor: 30
+    xenoArmor: 25
     explosionArmor: 60
   - type: MeleeWeapon
     damage:
@@ -151,7 +152,7 @@
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/neo_blips.rsi
-      state: harbinger
+      state: root
     background:
       sprite: /Textures/CMU14/Interface/neo_blips.rsi
       state: background_pathogen

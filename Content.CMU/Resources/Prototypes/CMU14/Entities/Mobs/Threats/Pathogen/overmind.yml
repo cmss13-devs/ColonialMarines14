@@ -63,16 +63,20 @@
         Quantity: 1
   - type: Xeno
     role: CMU14JobPathogenOvermind
-    tier: 4
+    tier: 0
+    cmuDisplayTier: 4
+    bypassTierCount: true
+    countedInSlots: false
+    showInWatchWindowFilter: false
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:
     - CMU14ActionXenoPathogenOvermindChangeForm
+    - CMU14ActionXenoPathogenExitOvermind
     - CMU14ActionXenoPathogenOrderConstruction
     - CMU14ActionXenoPathogenChooseStructure
     - CMU14ActionXenoPathogenSecreteStructure
     - CMU14ActionXenoPathogenPlantWeeds
-    - CMU14ActionXenoPathogenMycotoxinInjectMatriarch
     - CMU14ActionXenoPathogenLeader
     - CMU14ActionXenoPathogenWatch
     - CMU14ActionXenoPathogenPsychicWhisper
@@ -105,6 +109,8 @@
     physicalFormActions:
     - CMU14ActionXenoPathogenParalyzingSlash
     - CMU14ActionXenoPathogenBlightWave
+    strengthenedPhysicalFormActions:
+    - CMU14ActionXenoPathogenMycotoxinInjectOvermind
   # Needed for heal action logic
   - type: XenoHeal
   # Needed for leader granting
@@ -170,12 +176,14 @@
     - CMU14XenoThickMyceliumWall
     - CMU14XenoThickMyceliumMembrane
     - CMU14XenoThickMyceliumDoor
+    - CMU14PathogenPopperCocoon
     canOrderConstruction:
     - CMU14PathogenBlightCoreConstructionNode
     - CMU14PathogenClusterConstructionNode
     - CMU14PathogenPlasmaTreeConstructionNode
     - CMU14PathogenRecoveryNodeConstructionNode
     - CMU14PathogenSporecasterConstructionNode
+    - CMU14PathogenFogPillarConstructionNode
     canUpgrade: true
   - type: CMUNeoCapture
     struggleSpeed: 0.3
@@ -209,6 +217,7 @@
   - type: Physics
     canCollide: false
   - type: XenoEvolutionGranter
+    announceMessage: cmu-new-overmind
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
     channels:
@@ -232,6 +241,8 @@
   - type: HiveTracker
     mode: Queen
   - type: DropshipHijacker
+  - type: ExcludedFromKingVote
+    canVote: true
   - type: RMCGibOnDeath
     gibChance: 0
     damageGibMultiplier: 0

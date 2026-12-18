@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      500: Critical
-      600: Dead
+      475: Critical
+      575: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -45,6 +45,7 @@
   - type: Xeno
     role: CMU14JobPathogenConditor
     tier: 3
+    unlockAt: 540 # 9 minutes
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:
@@ -74,9 +75,10 @@
     - CMU14PathogenPlasmaTreeConstructionNode
     - CMU14PathogenRecoveryNodeConstructionNode
     - CMU14PathogenSporecasterConstructionNode
+    - CMU14PathogenFogPillarConstructionNode
     canUpgrade: true
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.0
   - type: XenoPlasma
     plasma: 1000

@@ -1,7 +1,13 @@
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Archon;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Overmind;
+using Content.Shared._RMC14.Dialog;
+using Content.Shared._RMC14.Xenonids.Evolution;
+using Content.Shared._RMC14.Xenonids.Maturing;
+using Content.Shared._RMC14.Xenonids.Name;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DoAfter;
 using Content.Shared.Eye;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -22,7 +28,9 @@ using Content.Shared._RMC14.Xenonids.Watch;
 using Content.Shared.Popups;
 using Content.Shared._RMC14.Xenonids;
 using Content.Server._RMC14.Announce;
+using Content.Server.GameTicking;
 using Content.Shared._RMC14.Actions;
+using Robust.Shared.Player;
 
 namespace Content.Server.CMU14.Xenomorphs.Pathogen.Overmind;
 
@@ -30,6 +38,10 @@ public sealed partial class CMUXenoOvermindSystem : EntitySystem
 {
     [Dependency] private CMUXenoOvermindAppearanceSystem _appearance = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private DialogSystem _dialog = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private XenoEvolutionSystem _evolution = default!;
+    [Dependency] private XenoMaturingSystem _maturing = default!;
     [Dependency] private FixtureSystem _fixtures = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -40,24 +52,188 @@ public sealed partial class CMUXenoOvermindSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private SharedXenoNameSystem _xenoName = default!;
     [Dependency] private SharedXenoWatchSystem _xenoWatch = default!;
     [Dependency] private QueenEyeSystem _queenEye = default!;
     [Dependency] private XenoAnnounceSystem _xenoAnnounce = default!;
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private GameTicker _gameTicker = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
 
     private static readonly ProtoId<TagPrototype> DoorBumpOpenerTag = "DoorBumpOpener";
     private static readonly EntProtoId EyeProto = "CMU14XenoOvermindEye";
+    private static readonly EntProtoId ArchonPrototype = "CMU14XenoArchon";
+    private static readonly EntProtoId FallbackReturnCaste = "CMU14XenoNeomorph";
 
     public override void Initialize()
     {
         SubscribeLocalEvent<CMUXenoOvermindComponent, ComponentStartup>(OnOvermindInit);
         SubscribeLocalEvent<CMUXenoOvermindComponent, CMUXenoOvermindChangeFormActionEvent>(OnChangeForm);
+        SubscribeLocalEvent<CMUXenoOvermindComponent, CMUXenoOvermindExitActionEvent>(OnExitOvermindAction);
+        SubscribeLocalEvent<CMUXenoOvermindComponent, CMUXenoOvermindExitConfirmEvent>(OnExitOvermindConfirm);
+        SubscribeLocalEvent<CMUXenoOvermindComponent, CMUXenoOvermindExitDoAfterEvent>(OnExitOvermindDoAfter);
         SubscribeLocalEvent<CMUXenoOvermindComponent, CMUXenoOvermindFormChangedEvent>(OnFormChanged);
         SubscribeLocalEvent<CMUXenoOvermindComponent, ComponentShutdown>(OnOvermindShutdown);
         SubscribeLocalEvent<CMUXenoOvermindComponent, GetVisMaskEvent>(OnGetVisMask);
         SubscribeLocalEvent<CMUXenoOvermindComponent, XenoUnwatchEvent>(OnUnwatch);
         SubscribeLocalEvent<CMUXenoOvermindComponent, XenoWatchEvent>(OnWatch);
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        if (_net.IsClient)
+            return;
+
+        var now = _timing.CurTime;
+        var roundDuration = _gameTicker.RoundDuration();
+        var query = EntityQueryEnumerator<CMUXenoOvermindComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (_mobState.IsDead(uid))
+                continue;
+
+            if (!comp.PhysicalFormAnnounced && roundDuration >= comp.PhysicalFormUnlockAt)
+            {
+                comp.PhysicalFormAnnounced = true;
+                Dirty(uid, comp);
+                if (TryComp<CMUXenoOvermindAppearanceComponent>(uid, out var physAppearance) && physAppearance.Incorporeal)
+                    _popup.PopupEntity(Loc.GetString("cmu14-overmind-physical-unlocked"), uid, uid, PopupType.LargeCaution);
+            }
+
+            if (comp.Strengthened || comp.StrengthenAt is not { } strengthenAt || now < strengthenAt)
+                continue;
+
+            if (comp.LinkedCore is not { } coreUid || TerminatingOrDeleted(coreUid))
+                continue;
+
+            comp.Strengthened = true;
+            Dirty(uid, comp);
+            _appearance.OnStrengthened(uid);
+            if (TryComp<CMUXenoOvermindAppearanceComponent>(uid, out var appearance) && !appearance.Incorporeal)
+            {
+                GrantFormActions(uid, comp.StrengthenedPhysicalFormActions, comp.PhysicalFormActionEntities);
+                Dirty(uid, comp);
+            }
+            _popup.PopupEntity(Loc.GetString("cmu14-overmind-strengthened"), uid, uid, PopupType.LargeCaution);
+        }
+    }
+
+    private void OnExitOvermindAction(Entity<CMUXenoOvermindComponent> ent, ref CMUXenoOvermindExitActionEvent args)
+    {
+        if (args.Handled || _mobState.IsDead(ent))
+            return;
+
+        args.Handled = true;
+        _dialog.OpenConfirmation(
+            ent.Owner,
+            Loc.GetString("cmu14-overmind-exit-title"),
+            Loc.GetString("cmu14-overmind-exit-confirm"),
+            new CMUXenoOvermindExitConfirmEvent());
+    }
+
+    private void OnExitOvermindConfirm(Entity<CMUXenoOvermindComponent> ent, ref CMUXenoOvermindExitConfirmEvent args)
+    {
+        if (_net.IsClient || _mobState.IsDead(ent))
+            return;
+
+        var doAfter = new DoAfterArgs(
+            EntityManager,
+            ent.Owner,
+            ent.Comp.ExitOvermindDuration,
+            new CMUXenoOvermindExitDoAfterEvent(),
+            ent.Owner)
+        {
+            BreakOnMove = true,
+            BreakOnDamage = false,
+            BlockDuplicate = true,
+            NeedHand = false,
+        };
+
+        if (_doAfter.TryStartDoAfter(doAfter))
+        {
+            _popup.PopupEntity(
+                Loc.GetString("cmu14-overmind-exit-start"),
+                ent.Owner,
+                ent.Owner,
+                PopupType.MediumCaution);
+        }
+    }
+
+    private void OnExitOvermindDoAfter(Entity<CMUXenoOvermindComponent> ent, ref CMUXenoOvermindExitDoAfterEvent args)
+    {
+        if (_net.IsClient || args.Handled)
+            return;
+
+        args.Handled = true;
+
+        if (args.Cancelled || _mobState.IsDead(ent))
+        {
+            if (!TerminatingOrDeleted(ent))
+            {
+                _popup.PopupEntity(
+                    Loc.GetString("cmu14-overmind-exit-cancelled"),
+                    ent.Owner,
+                    ent.Owner,
+                    PopupType.SmallCaution);
+            }
+
+            return;
+        }
+
+        EjectOvermind(ent, announceExit: true);
+    }
+
+    /// <summary>
+    /// Ejects the Overmind back into its previous caste (matching CMSS13 PR #13560 unset_overmind),
+    /// used both when stepping down voluntarily and when the last Blight Core is destroyed.
+    /// </summary>
+    public EntityUid? EjectOvermind(Entity<CMUXenoOvermindComponent> ent, bool announceExit = true)
+    {
+        if (_net.IsClient || TerminatingOrDeleted(ent) || _mobState.IsDead(ent))
+            return null;
+
+        if (ent.Comp.LinkedCore is { } coreUid && TryComp(coreUid, out CMUBlightCoreComponent? core))
+        {
+            if (core.CurrentOvermind == GetNetEntity(ent.Owner))
+            {
+                core.CurrentOvermind = null;
+                Dirty(coreUid, core);
+            }
+        }
+
+        ent.Comp.LinkedCore = null;
+        Dirty(ent);
+
+        var hive = _hive.GetHive(ent.Owner);
+        if (hive is { } h)
+        {
+            if (TryComp(ent.Owner, out ActorComponent? actor))
+            {
+                var state = EnsureComp<CMUPathogenHiveStateComponent>(h.Owner);
+                state.LastOvermindUserId = actor.PlayerSession.UserId;
+                Dirty(h.Owner, state);
+            }
+
+            if (announceExit)
+                PopupToHive(h, Loc.GetString("cmu14-overmind-exit-announced", ("name", Name(ent.Owner))), ent.Owner);
+        }
+
+        var returnCaste = ent.Comp.PreviousCaste ?? ArchonPrototype;
+        if (returnCaste == ArchonPrototype && _evolution.HasLiving<CMUXenoArchonComponent>(1, hive: hive?.Owner))
+            returnCaste = FallbackReturnCaste;
+
+        var wasArchonMature = ent.Comp.WasArchonMature;
+        var returnedUid = _evolution.EvolveTo(ent.Owner, returnCaste);
+        _xenoName.TransferXenoName(ent.Owner, returnedUid);
+        if (wasArchonMature &&
+            TryComp(returnedUid, out XenoMaturingComponent? maturing))
+        {
+            _maturing.Mature((returnedUid, maturing));
+        }
+
+        return returnedUid;
     }
 
     private void OnGetVisMask(Entity<CMUXenoOvermindComponent> ent, ref GetVisMaskEvent args)
@@ -139,9 +315,11 @@ public sealed partial class CMUXenoOvermindSystem : EntitySystem
         {
             EnterPhysicalForm(ent);
 
-            // Swap actions: remove eye, grant physical
+            // Swap actions: remove eye, grant physical (plus strengthened physical actions if unlocked)
             RevokeFormActions(ent.Owner, ent.Comp.EyeFormActionEntities);
             GrantFormActions(ent.Owner, ent.Comp.PhysicalFormActions, ent.Comp.PhysicalFormActionEntities);
+            if (ent.Comp.Strengthened)
+                GrantFormActions(ent.Owner, ent.Comp.StrengthenedPhysicalFormActions, ent.Comp.PhysicalFormActionEntities);
 
             // Revoke unlimited construction range
             RemCompDeferred<XenoAttachedOvipositorComponent>(ent.Owner);
@@ -233,6 +411,19 @@ public sealed partial class CMUXenoOvermindSystem : EntitySystem
 
         if (appearance.Incorporeal)
         {
+            var remaining = ent.Comp.PhysicalFormUnlockAt - _gameTicker.RoundDuration();
+            if (remaining > TimeSpan.Zero)
+            {
+                var minutes = (int) remaining.TotalMinutes;
+                var seconds = remaining.Seconds;
+                _popup.PopupEntity(
+                    Loc.GetString("cmu14-overmind-physical-locked", ("minutes", minutes), ("seconds", seconds)),
+                    ent.Owner,
+                    ent.Owner,
+                    PopupType.SmallCaution);
+                return;
+            }
+
             if (TryComp(ent, out DamageableComponent? dmg) &&
                 _damageable.GetTotalDamage((ent.Owner, dmg)) > 0)
             {
@@ -392,11 +583,14 @@ public sealed partial class CMUXenoOvermindSystem : EntitySystem
 
         if (remaining <= TimeSpan.Zero)
         {
-            // Time's up — kill overmind
+            // Time's up — eject Overmind back into its previous caste instead of deleting the player
             if (_hive.GetHive(overmind) is { } hive)
                 PopupToHive(hive, Loc.GetString("cmu14-overmind-no-core-died"), overmind);
 
-            QueueDel(overmind);
+            if (TryComp(overmind, out CMUXenoOvermindComponent? overmindComp))
+                EjectOvermind((overmind, overmindComp), announceExit: false);
+            else
+                QueueDel(overmind);
             return;
         }
 

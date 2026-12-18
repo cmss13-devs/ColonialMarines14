@@ -87,6 +87,7 @@ public sealed partial class YautjaYoungbloodSystem : EntitySystem
 
         // Pathogen castes keep their own trackers and count as xeno time.
         "CMU14JobPathogenAberration",
+        "CMU14JobPathogenArchon",
         "CMU14JobPathogenBlight",
         "CMUJobPathogenBloodburster",
         "CMU14JobPathogenBrute",

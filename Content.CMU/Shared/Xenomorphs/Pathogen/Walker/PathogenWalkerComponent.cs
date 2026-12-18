@@ -1,6 +1,4 @@
 using Robust.Shared.GameStates;
-using Content.Shared._RMC14.Marines.Skills;
-using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CMU14.Xenomorphs.Pathogen.Walker;
@@ -9,7 +7,7 @@ namespace Content.Shared.CMU14.Xenomorphs.Pathogen.Walker;
 public sealed partial class CMUPathogenWalkerComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public int MaxRevives = 1; // 2, 1 is for testing.
+    public int MaxRevives = 2;
 
     [DataField, AutoNetworkedField]
     public int RevivesUsed;
@@ -31,31 +29,30 @@ public sealed partial class CMUPathogenWalkerComponent : Component
     [DataField, AutoNetworkedField]
     public Color WalkerEyeColor = Color.FromHex("#8cff6b");
 
-    /// <summary>How much Brute/Burn damage is healed per tick while alive.</summary>
+    /// <summary>CM13 brute_mod = 0.6 (minor bullet/melee resistance).</summary>
     [DataField, AutoNetworkedField]
-    public FixedPoint2 HealPerTick = 2;
+    public float BruteDamageMultiplier = 0.6f;
 
+    /// <summary>CM13 burn_mod = 0.8 (fire does not instantly vaporize walkers).</summary>
     [DataField, AutoNetworkedField]
-    public TimeSpan HealInterval = TimeSpan.FromSeconds(1);
+    public float BurnDamageMultiplier = 0.8f;
 
+    /// <summary>Walk/sprint speed multiplier matching CM13 walker slowdown.</summary>
     [DataField, AutoNetworkedField]
-    public TimeSpan NextHeal;
+    public float MoveSpeedMultiplier = 0.82f;
+
+    /// <summary>CM13 stun_reduction / knock_down_reduction = 10.</summary>
+    [DataField, AutoNetworkedField]
+    public float StunResistance = 10f;
 
     [DataField, AutoNetworkedField]
     public bool PreReviveJitterPlayed;
 
-    /// <summary>
-    /// Skills a walker gets raised to if the body had less. Planetside corpses have no job skills,
-    /// and at firearms 0 every gun is unusable.
-    /// </summary>
-    [DataField]
-    public Dictionary<EntProtoId<SkillDefinitionComponent>, int> MinimumSkills = new()
-    {
-        ["RMCSkillFirearms"] = 1,
-    };
-
     [DataField, AutoNetworkedField]
     public EntProtoId MarkerPrototype = "CMU14ClothingHeadWalkerMarker";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId ClawsPrototype = "CMU14WeaponWalkerClaws";
 
     [DataField]
     public EntityUid? MarkerItem;
@@ -71,4 +68,20 @@ public sealed partial class CMUPathogenWalkerComponent : Component
     /// <summary>Whether the offer was already resolved (accepted/declined/timed out).</summary>
     [DataField, AutoNetworkedField]
     public bool OfferResolved;
+
+    /// <summary>Scale applied to friendly Pathogen pheromone multipliers (half strength on Walkers).</summary>
+    [DataField, AutoNetworkedField]
+    public float PheromoneEffectScale = 0.5f;
+
+    /// <summary>Effective Frenzy multiplier currently received from nearby friendly emitters.</summary>
+    [DataField, AutoNetworkedField]
+    public float FrenzyMultiplier;
+
+    /// <summary>Effective Warding multiplier currently received from nearby friendly emitters.</summary>
+    [DataField, AutoNetworkedField]
+    public float WardingMultiplier;
+
+    /// <summary>Effective Recovery multiplier currently received from nearby friendly emitters.</summary>
+    [DataField, AutoNetworkedField]
+    public float RecoveryMultiplier;
 }

@@ -3,7 +3,7 @@
   parent: CMU14XenoPathogenMatureBase
   id: CMU14XenoHazeBase
   name: Haze
-  description: A supportive caste of the Confluence.
+  description: A bulbous spore-caster that blankets chokes in blinding mycelial haze and slows fleeing prey.
   components:
   - type: GhostRole
     name: cmu-job-name-pathogen-haze
@@ -54,6 +54,7 @@
   - type: Xeno
     role: CMU14JobPathogenHaze
     tier: 1
+    unlockAt: 180 # 3 minutes
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:
@@ -62,9 +63,9 @@
     - CMU14ActionXenoPathogenHide
     - CMU14ActionXenoPathogenTailStab
     - CMU14ActionXenoPathogenPheromones
+    - CMU14ActionXenoPathogenSlowingSpit
+    - CMU14ActionXenoPathogenSporeShroud
     - CMU14ActionXenoPathogenPlantWeeds
-    - CMU14ActionXenoPathogenChooseStructure
-    - CMU14ActionXenoPathogenSecreteStructure
     - CMU14ActionXenoPathogenOrderConstruction
     - CMU14ActionXenoPathogenPlaceSporeSac
     - CMU14ActionXenoPathogenDirectSporeInfect
@@ -74,16 +75,13 @@
   - type: XenoHide
   - type: XenoConstruction
     buildDelay: 2
-    canBuild:
-    - CMU14XenoMyceliumWall
-    - CMU14XenoMyceliumMembrane
-    - CMU14XenoMyceliumDoor
     canOrderConstruction:
     - CMU14PathogenBlightCoreConstructionNode
     - CMU14PathogenClusterConstructionNode
     - CMU14PathogenPlasmaTreeConstructionNode
     - CMU14PathogenRecoveryNodeConstructionNode
     - CMU14PathogenSporecasterConstructionNode
+    - CMU14PathogenFogPillarConstructionNode
   - type: XenoRegen
     healOffWeeds: true
     critHealMultiplier: 0.3465
@@ -102,14 +100,22 @@
     requiresGranter: false
     max: 200
     evolvesTo:
-    - CMU14XenoNeomorph
     - CMU14XenoBlight
+    evolvesToWithoutPoints:
+    - CMU14XenoArchon
     strains:
     - CMU14XenoHazeHealer
   - type: XenoDevolve
     devolvesTo:
     - CMU14XenoBloodburster
     canBeDevolvedByOther: false
+  - type: XenoSlowingSpit
+    plasmaCost: 20
+  - type: CMUXenoSporeShroud
+    cloudPrototype: CMUPathogenHazeCloud
+    plasmaCost: 75
+    radius: 1
+    range: 5.5
   - type: CMUXenoSporeSac
     sacPrototype: CMUPathogenSporeSac
     maxSacs: 3
@@ -140,8 +146,8 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 4.0
-    baseSprintSpeed: 5
+    baseWalkSpeed: 4.25
+    baseSprintSpeed: 5.75
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.6
@@ -187,7 +193,7 @@
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/neo_blips.rsi
-      state: neophyte
+      state: haze
     background:
       sprite: /Textures/CMU14/Interface/neo_blips.rsi
       state: background_pathogen
@@ -237,6 +243,7 @@
   - type: Xeno
     role: CMU14JobPathogenHaze
     tier: 1
+    unlockAt: 180 # 3 minutes
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:
@@ -272,8 +279,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      400: Critical
-      550: Dead
+      350: Critical
+      450: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit

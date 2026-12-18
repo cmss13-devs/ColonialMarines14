@@ -68,3 +68,58 @@
   - type: Tag
     tags:
     - HideContextMenu
+
+- type: entity
+  id: CMUPathogenHazeCloud
+  name: mycelial haze
+  description: A dense billowing veil of purple mycelial fog that obscures sightlines and slows anyone caught inside.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Occluder
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        mask:
+        - MobMask
+        layer:
+        - MidImpassable
+  - type: Sprite
+    sprite: CMU14/Effects/spore_cloud.rsi
+    state: smoke
+    color: "#9a6ca8cc"
+  - type: TimedDespawn
+    lifetime: 10
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Appearance
+  - type: CMUPathogenHazeCloud
+    slowDuration: 2
+    blindDuration: 2.5
+  - type: DeleteOnExplosion
+
+- type: entity
+  id: CMUPathogenFogPillarCloud
+  name: mycelial spore fog
+  description: A dense, harmless cloud of pale mycelial spores that obscures vision and smothers flames.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: CMU14/Effects/spore_cloud.rsi
+    state: smoke
+    color: "#6b736599"
+    drawdepth: Effects
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Appearance
+  - type: CMUPathogenFogPillarCloud

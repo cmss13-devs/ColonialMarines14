@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      750: Critical
-      850: Dead
+      700: Critical
+      800: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -41,6 +41,7 @@
   - type: Xeno
     role: CMU14JobPathogenBrute
     tier: 3
+    unlockAt: 900 # 15 minutes
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:
@@ -70,7 +71,7 @@
         Blunt: 65
     selfEffect: CMEffectSelfStomp
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.2
   - type: XenoPlasma
     plasma: 200
@@ -102,7 +103,7 @@
         - BulletImpassable
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.5
-    baseSprintSpeed: 4
+    baseSprintSpeed: 4.5
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.7
@@ -118,10 +119,10 @@
         components:
         - XenoHeavy
   - type: MeleeWeapon
-    attackRate: 0.75
+    attackRate: 0.9
     damage:
       types:
-        Blunt: 75
+        Blunt: 65
     soundHit:
       collection: MetalThud 
     animation: WeaponArcSmash

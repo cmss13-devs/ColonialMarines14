@@ -44,7 +44,6 @@
     - CMU14ActionXenoPathogenHide
     - CMU14ActionXenoPathogenLeap
     - CMU14ActionXenoPathogenTailStab
-    - CMU14ActionXenoPathogenWatch
   - type: XenoLeap
     delay: 0
     knockdownTime: 2
@@ -63,8 +62,9 @@
     requiresGranter: false
     max: 60 # evolution threshold
     evolvesTo:
-    - CMU14XenoSprinter
+    - CMU14XenoNeophyte
     - CMU14XenoHaze
+    - CMU14XenoSprinter
   - type: XenoDevolve
     devolvesTo: []
     canBeDevolvedByOther: false

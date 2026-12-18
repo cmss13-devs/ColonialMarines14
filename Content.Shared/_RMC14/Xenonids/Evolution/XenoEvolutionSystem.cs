@@ -4,6 +4,7 @@ using Content.Shared.CMU14.Yautja;
 using Content.Shared.CMU14.Xenonids.Evolution;
 // CMU14 End
 using Content.Shared.CMU14.Xenomorphs.Pathogen; // CMU14: adaptability boon skips pathogen castes
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Archon; // CMU14: archon evolution lockout
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Dropship; // CMU14
 using Content.Shared._RMC14.Roles;
@@ -623,6 +624,12 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
 
             return false;
         }
+
+        // CMU14: allow CMU caste rules (e.g. Archon 10-minute death cooldown) to gate evolution
+        var attemptEv = new CMUAttemptXenoEvolveEvent(xeno.Owner, newXeno, doPopup);
+        RaiseLocalEvent(ref attemptEv);
+        if (attemptEv.Cancelled)
+            return false;
 
         // TODO RMC14 only allow evolving towards Queen if none is alive
         if (!xeno.Comp.CanEvolveWithoutGranter &&
