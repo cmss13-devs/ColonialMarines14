@@ -227,6 +227,16 @@ public sealed partial class SquadSystem : EntitySystem
         {
             args.RoleName = name;
         }
+
+        // CMU14 Begin: a title that already starts with the squad's name ("Security Officer" in the
+        // Security squad) doesn't get it twice.
+        if (args.SquadName is { Length: > 0 } squadName &&
+            args.RoleName is { } roleName &&
+            roleName.StartsWith(squadName + " ", StringComparison.OrdinalIgnoreCase))
+        {
+            args.SquadName = string.Empty;
+        }
+        // CMU14 End
     }
 
     private void OnSquadMemberEnteredCryo(Entity<SquadMemberComponent> ent, ref EnteredCryostorageEvent args)

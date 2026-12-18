@@ -579,10 +579,19 @@ public sealed partial class IdModificationConsoleSystem : EntitySystem
 
         RemComp<SquadLeaderComponent>(marineId);
         _squad.AssignSquad(marineId, newSquadEnt.Value, null);
+        // CMU14 Begin: a title that already starts with the squad's name doesn't get it twice.
+        // _metaData.SetEntityName(uid.Value,
+        //     $"{MetaData(idCard.OriginalOwner.Value).EntityName} ({newSquadName} {jobName})");
+        //
+        // idCard._jobTitle = $"{newSquadName} {jobName}";
+        var newTitle = jobName.StartsWith(newSquadName + " ", StringComparison.OrdinalIgnoreCase)
+            ? jobName
+            : $"{newSquadName} {jobName}";
         _metaData.SetEntityName(uid.Value,
-            $"{MetaData(idCard.OriginalOwner.Value).EntityName} ({newSquadName} {jobName})");
+            $"{MetaData(idCard.OriginalOwner.Value).EntityName} ({newTitle})");
 
-        idCard._jobTitle = $"{newSquadName} {jobName}";
+        idCard._jobTitle = newTitle;
+        // CMU14 End
         Dirty(uid.Value, idCard);
 
         var selfMsg = $"{Name(marineId)} has been assigned to {Name(newSquadEnt.Value)}.";
