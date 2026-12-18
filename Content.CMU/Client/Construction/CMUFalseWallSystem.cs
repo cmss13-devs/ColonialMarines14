@@ -53,7 +53,8 @@ public sealed partial class CMUFalseWallSystem : EntitySystem
                     (!HasComp<WallComponent>(wall) && !_tags.HasTag(wall.Value, Wall)) ||
                     !TryComp(wall, out IconSmoothComponent? adjacent) || adjacent.SmoothKey != "walls" ||
                     adjacent.Mode != IconSmoothingMode.Corners || !TryComp(wall, out SpriteComponent? other) ||
-                    other.BaseRSI is not { } rsi || !rsi.TryGetState(adjacent.StateBase + "0", out _))
+                    // string.Concat, not +: the compiler turns + "0" into a ReadOnlySpan<char>, which the client sandbox rejects
+                    other.BaseRSI is not { } rsi || !rsi.TryGetState(string.Concat(adjacent.StateBase, "0"), out _))
                     continue;
 
                 var id = MetaData(wall.Value).EntityPrototype?.ID ?? "";
@@ -75,7 +76,7 @@ public sealed partial class CMUFalseWallSystem : EntitySystem
         {
             var state = sprite.LayerData[index].State.ToString();
             if (!string.IsNullOrEmpty(state) && char.IsDigit(state[^1]))
-                _sprites.LayerSetRsi((ent.Owner, sprite), index, sheet, prefix + state[^1]);
+                _sprites.LayerSetRsi((ent.Owner, sprite), index, sheet, string.Concat(prefix, state.Substring(state.Length - 1)));
         }
 
         UpdateVisibility(ent, sprite);

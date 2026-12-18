@@ -22,10 +22,8 @@ using Content.Shared.Roles.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
-
-// cmu edit start
-using Content.IntegrationTests.CMU14;
-// cmu edit end
+using Content.Server.GameTicking;
+using Content.Server.GameTicking.Presets;
 
 namespace Content.IntegrationTests.CMU14.Medical.Anatomy;
 
@@ -45,11 +43,11 @@ public sealed class CardiacSynthRoleResourceTest
     [Test]
     public async Task RepeatedCultistKeysThenResetRestoreWorkingJoesOriginalRadios()
     {
-        await using var pair = await PoolManager.GetServerClient();
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var map = await pair.CreateTestMap();
-        // cmu edit start: Working Joes only take cultist keys in Colony Fall
-        var preset = await CMUTestPreset.Set(pair, "ColonyFall");
-        // cmu edit end
+        // Joes are protected outside Colony Fall (#2817); the integration ticker ignores SetGamePreset.
+        await pair.Server.WaitPost(() => typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+            .SetValue(pair.Server.System<GameTicker>(), pair.Server.ResolveDependency<IPrototypeManager>().Index<GamePresetPrototype>("ColonyFall")));
         var entities = pair.Server.EntMan;
         EntityUid patient = default, user = default, mind = default, first = default, second = default, reset = default;
         string[] transmit = [], receive = [];
@@ -108,9 +106,6 @@ public sealed class CardiacSynthRoleResourceTest
         finally
         {
             await pair.Server.WaitPost(() => Delete(entities, patient, user, first, second, reset, mind));
-            // cmu edit start
-            await CMUTestPreset.Restore(pair, preset);
-            // cmu edit end
         }
         await pair.CleanReturnAsync();
     }
