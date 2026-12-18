@@ -236,6 +236,116 @@
   - type: AccessReader
     access: [["AU14AccessCorporateWEYULiaison"]]
 
+# More executive door styles
+
+- type: entity
+  parent: CMAirlockShuttle
+  id: CMUWYExecutiveCMAirlockShuttle
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, shuttle airlock
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: RMCAirlockRusted
+  id: CMUWYExecutiveRMCAirlockRusted
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, rusted airlock
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: RMCAirlockRustedWhite
+  id: CMUWYExecutiveRMCAirlockRustedWhite
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, white rusted airlock
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: RMCAirlockStrata
+  id: CMUWYExecutiveRMCAirlockStrata
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, strata airlock
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: CMAirlockPrison
+  id: CMUWYExecutiveCMAirlockPrison
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, prison airlock
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: CMAirlockCell
+  id: CMUWYExecutiveCMAirlockCell
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, cell door
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: CMDoubleDoorAlmayerGlass
+  id: CMUWYExecutiveCMDoubleDoorAlmayerGlass
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, glass double door
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: CMDoubleDoorAlmayerSolid
+  id: CMUWYExecutiveCMDoubleDoorAlmayerSolid
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, double door
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: CMDoubleDoorPersonalGlass
+  id: CMUWYExecutiveCMDoubleDoorPersonalGlass
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, glass personal double door
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: CMDoubleDoorPersonalSolid
+  id: CMUWYExecutiveCMDoubleDoorPersonalSolid
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, personal double door
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: CMDoubleDoorEngineerGlass
+  id: CMUWYExecutiveCMDoubleDoorEngineerGlass
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, glass engineering double door
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: CMDoubleDoorEngineerSolid
+  id: CMUWYExecutiveCMDoubleDoorEngineerSolid
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, engineering double door
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
 # Executive windoors: directional, one per glass style
 
 - type: entity
@@ -488,6 +598,116 @@
   id: CMUWYSecurityRMCDoubleDoorSolidHybrisa
   name: Weyland-Yutani security
   suffix: WY Security, Locked, double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+# More security door styles
+
+- type: entity
+  parent: CMAirlockShuttle
+  id: CMUWYSecurityCMAirlockShuttle
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, shuttle airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: RMCAirlockRusted
+  id: CMUWYSecurityRMCAirlockRusted
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, rusted airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: RMCAirlockRustedWhite
+  id: CMUWYSecurityRMCAirlockRustedWhite
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, white rusted airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: RMCAirlockStrata
+  id: CMUWYSecurityRMCAirlockStrata
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, strata airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: CMAirlockPrison
+  id: CMUWYSecurityCMAirlockPrison
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, prison airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: CMAirlockCell
+  id: CMUWYSecurityCMAirlockCell
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, cell door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: CMDoubleDoorAlmayerGlass
+  id: CMUWYSecurityCMDoubleDoorAlmayerGlass
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, glass double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: CMDoubleDoorAlmayerSolid
+  id: CMUWYSecurityCMDoubleDoorAlmayerSolid
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: CMDoubleDoorPersonalGlass
+  id: CMUWYSecurityCMDoubleDoorPersonalGlass
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, glass personal double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: CMDoubleDoorPersonalSolid
+  id: CMUWYSecurityCMDoubleDoorPersonalSolid
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, personal double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: CMDoubleDoorEngineerGlass
+  id: CMUWYSecurityCMDoubleDoorEngineerGlass
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, glass engineering double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: CMDoubleDoorEngineerSolid
+  id: CMUWYSecurityCMDoubleDoorEngineerSolid
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, engineering double door
   components:
   - type: AccessReader
     access: [["CMUAccessWYSecurity"]]
@@ -748,6 +968,116 @@
   - type: AccessReader
     access: [["CMUAccessWYResearch"]]
 
+# More research door styles
+
+- type: entity
+  parent: CMAirlockShuttle
+  id: CMUWYResearchCMAirlockShuttle
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, shuttle airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: RMCAirlockRusted
+  id: CMUWYResearchRMCAirlockRusted
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, rusted airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: RMCAirlockRustedWhite
+  id: CMUWYResearchRMCAirlockRustedWhite
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, white rusted airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: RMCAirlockStrata
+  id: CMUWYResearchRMCAirlockStrata
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, strata airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: CMAirlockPrison
+  id: CMUWYResearchCMAirlockPrison
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, prison airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: CMAirlockCell
+  id: CMUWYResearchCMAirlockCell
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, cell door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: CMDoubleDoorAlmayerGlass
+  id: CMUWYResearchCMDoubleDoorAlmayerGlass
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, glass double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: CMDoubleDoorAlmayerSolid
+  id: CMUWYResearchCMDoubleDoorAlmayerSolid
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: CMDoubleDoorPersonalGlass
+  id: CMUWYResearchCMDoubleDoorPersonalGlass
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, glass personal double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: CMDoubleDoorPersonalSolid
+  id: CMUWYResearchCMDoubleDoorPersonalSolid
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, personal double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: CMDoubleDoorEngineerGlass
+  id: CMUWYResearchCMDoubleDoorEngineerGlass
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, glass engineering double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: CMDoubleDoorEngineerSolid
+  id: CMUWYResearchCMDoubleDoorEngineerSolid
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, engineering double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
 # Research windoors: directional, one per glass style
 
 - type: entity
@@ -1000,6 +1330,116 @@
   id: CMUWYArmoryRMCDoubleDoorSolidHybrisa
   name: Weyland-Yutani armory
   suffix: WY Armory, Locked, double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+# More armory door styles
+
+- type: entity
+  parent: CMAirlockShuttle
+  id: CMUWYArmoryCMAirlockShuttle
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, shuttle airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: RMCAirlockRusted
+  id: CMUWYArmoryRMCAirlockRusted
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, rusted airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: RMCAirlockRustedWhite
+  id: CMUWYArmoryRMCAirlockRustedWhite
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, white rusted airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: RMCAirlockStrata
+  id: CMUWYArmoryRMCAirlockStrata
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, strata airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: CMAirlockPrison
+  id: CMUWYArmoryCMAirlockPrison
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, prison airlock
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: CMAirlockCell
+  id: CMUWYArmoryCMAirlockCell
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, cell door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: CMDoubleDoorAlmayerGlass
+  id: CMUWYArmoryCMDoubleDoorAlmayerGlass
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, glass double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: CMDoubleDoorAlmayerSolid
+  id: CMUWYArmoryCMDoubleDoorAlmayerSolid
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: CMDoubleDoorPersonalGlass
+  id: CMUWYArmoryCMDoubleDoorPersonalGlass
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, glass personal double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: CMDoubleDoorPersonalSolid
+  id: CMUWYArmoryCMDoubleDoorPersonalSolid
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, personal double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: CMDoubleDoorEngineerGlass
+  id: CMUWYArmoryCMDoubleDoorEngineerGlass
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, glass engineering double door
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: CMDoubleDoorEngineerSolid
+  id: CMUWYArmoryCMDoubleDoorEngineerSolid
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, engineering double door
   components:
   - type: AccessReader
     access: [["CMUAccessWYArmory"]]

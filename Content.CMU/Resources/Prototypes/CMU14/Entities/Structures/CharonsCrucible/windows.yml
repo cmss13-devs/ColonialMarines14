@@ -562,23 +562,3 @@
   components:
   - type: Sprite
     color: "#6abaab"
-
-- type: entity
-  parent: CMUWYRMCWindoorSoroRed
-  id: CMUWYRMCWindoorSecureRed
-  name: Secure Glass Door
-  suffix: Weyland-Yutani, Locked, Secure, Red tint
-  components:
-  - type: Sprite
-    sprite: _RMC14/Structures/Doors/Windoors/secure.rsi
-  - type: ImmuneToUnarmed
-
-- type: entity
-  parent: CMUWYRMCWindoorSoroTeal
-  id: CMUWYRMCWindoorSecureTeal
-  name: Secure Glass Door
-  suffix: Weyland-Yutani, Locked, Secure, Teal tint
-  components:
-  - type: Sprite
-    sprite: _RMC14/Structures/Doors/Windoors/secure.rsi
-  - type: ImmuneToUnarmed
