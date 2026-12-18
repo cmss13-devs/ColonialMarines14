@@ -105,7 +105,7 @@
   - type: XenoPlasma
     plasma: 1000
     maxPlasma: 1000
-    plasmaRegenOnWeeds: 8
+    plasmaRegenOnWeeds: 6
   - type: XenoEvolution
     actionId: CMU14ActionXenoPathogenEvolve
     canEvolveWithoutGranter: true
@@ -158,9 +158,9 @@
   - type: XenoTailStab
     tailDamage:
       types:
-        Blunt: 18
-        Slash: 18
-        Piercing: 18
+        Blunt: 14
+        Slash: 14
+        Piercing: 14
   - type: CMArmor
     explosionArmor: 10
     xenoArmor: 10

@@ -67,7 +67,7 @@
   - type: XenoPlasma
     plasma: 150
     maxPlasma: 150
-    plasmaRegenOnWeeds: 8
+    plasmaRegenOnWeeds: 6
   - type: XenoEvolution
     actionId: CMU14ActionXenoPathogenEvolve
     canEvolveWithoutGranter: true

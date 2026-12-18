@@ -121,9 +121,9 @@
     attackRate: 1.2
     damage:
       types:
-        Blunt: 15
-        Slash: 15
-        Piercing: 15
+        Blunt: 13.33
+        Slash: 13.33
+        Piercing: 13.34
   - type: CMArmor
     explosionArmor: 20
     xenoArmor: 20
@@ -213,13 +213,13 @@
     attackRate: 1.2
     damage:
       types:
-        Slash: 40
+        Slash: 35
   - type: XenoClawBloodloss
     bloodloss: 10
   - type: XenoScissorCut
     damage:
       types:
-        Slash: 40
+        Slash: 35
     bloodloss: 18
     alwaysSlows: true
   - type: XenoTailStab

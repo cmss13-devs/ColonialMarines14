@@ -83,7 +83,7 @@
   - type: XenoPlasma
     plasma: 1000
     maxPlasma: 1000
-    plasmaRegenOnWeeds: 10
+    plasmaRegenOnWeeds: 8
   - type: XenoDevolve
     devolvesTo:
     - CMU14XenoNeomorph

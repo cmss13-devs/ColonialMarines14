@@ -299,7 +299,7 @@
   components:  
   - type: Action  
     itemIconStyle: NoItem  
-    useDelay: 12  
+    useDelay: 14  
   - type: Sprite  
     layers:  
     - sprite: CMU14/Actions/actions_pathogen.rsi  
@@ -818,7 +818,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 10
+    useDelay: 12
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -861,7 +861,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 10
+    useDelay: 12
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -900,7 +900,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 23
+    useDelay: 26
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -1180,7 +1180,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 6
+    useDelay: 7
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -1235,7 +1235,7 @@
   components:  
   - type: Action  
     itemIconStyle: NoItem
-    useDelay: 7
+    useDelay: 9
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -1281,7 +1281,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 2.5
+    useDelay: 3.5
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
