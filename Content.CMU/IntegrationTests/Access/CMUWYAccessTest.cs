@@ -111,6 +111,44 @@ public sealed class CMUWYAccessTest
         await pair.CleanReturnAsync();
     }
 
+    // Every WY access level offers the same door styles, so a good-looking door isn't stuck at one tier.
+    [Test]
+    public async Task EveryAccessLevelHasEveryDoorStyle()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var factory = server.EntMan.ComponentFactory;
+        var levels = new[] { "Executive", "Security", "Research", "Armory" };
+        var styles = new Dictionary<string, HashSet<string>> { ["General"] = new() };
+        foreach (var level in levels)
+            styles[level] = new HashSet<string>();
+
+        foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
+        {
+            // Map-specific recolours of a WY door (parented to one) aren't styles of their own.
+            if (!proto.ID.StartsWith("CMUWY") ||
+                proto.Parents is not [var parent] ||
+                parent.StartsWith("CMUWY") ||
+                !proto.TryGetComponent<DoorComponent>(out _, factory))
+            {
+                continue;
+            }
+
+            var level = levels.FirstOrDefault(l => proto.ID == $"CMUWY{l}{parent}") ?? "General";
+            styles[level].Add(parent);
+        }
+
+        Assert.Multiple(() =>
+        {
+            foreach (var level in levels)
+            {
+                Assert.That(styles[level].Except(styles["General"]), Is.Empty, $"Styles only at {level} access.");
+                Assert.That(styles["General"].Except(styles[level]), Is.Empty, $"Styles missing at {level} access.");
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
     // Admins in aghost open every WY door, whatever its tier.
     [Test]
     public async Task AdminGhostOpensEveryWYDoor()

@@ -780,3 +780,108 @@
   - type: AccessReader
     access: [["AU14AccessCorporateWEYU"]]
 
+# More door styles, so every WY access level has the same ones to pick from
+
+- type: entity
+  parent: CMUAirlockPrisonAlt
+  id: CMUWYCMUAirlockPrisonAlt
+  suffix: Weyland-Yutani, Locked, Prison, Alt
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockEvacuationStyleBlack
+  id: CMUWYCMUAirlockEvacuationStyleBlack
+  suffix: Weyland-Yutani, Locked
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockCycling
+  id: CMUWYCMUAirlockCycling
+  suffix: Weyland-Yutani, Locked, CM14, Cycling
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockCharonsCrucibleGlassOrange
+  id: CMUWYCMUAirlockCharonsCrucibleGlassOrange
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Orange
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockCharonsCrucibleGlassPurple
+  id: CMUWYCMUAirlockCharonsCrucibleGlassPurple
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Purple
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockCharonsCrucibleGlassRed
+  id: CMUWYCMUAirlockCharonsCrucibleGlassRed
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Red
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockCharonsCrucibleGlassTeal
+  id: CMUWYCMUAirlockCharonsCrucibleGlassTeal
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Teal
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockCharonsCrucibleSolid
+  id: CMUWYCMUAirlockCharonsCrucibleSolid
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Solid
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUDoubleDoorCharonsCrucibleGlassOrange
+  id: CMUWYCMUDoubleDoorCharonsCrucibleGlassOrange
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Orange
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUDoubleDoorCharonsCrucibleGlassPurple
+  id: CMUWYCMUDoubleDoorCharonsCrucibleGlassPurple
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Purple
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUDoubleDoorCharonsCrucibleGlassRed
+  id: CMUWYCMUDoubleDoorCharonsCrucibleGlassRed
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Red
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUDoubleDoorCharonsCrucibleGlassTeal
+  id: CMUWYCMUDoubleDoorCharonsCrucibleGlassTeal
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Teal
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUDoubleDoorCharonsCrucibleSolid
+  id: CMUWYCMUDoubleDoorCharonsCrucibleSolid
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Solid
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
