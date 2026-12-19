@@ -26,6 +26,7 @@
       - id: RMCHeadCapBureau
       - id: RMCBootsPMCFilled
       - id: CMGlassesSecurity
+      - id: CMUGlassesSecurityBlueFlashlight
     - name: Outerwear
       choices: { CMUCMBDutyJacket: 1 }
       entries:
@@ -77,23 +78,22 @@
     - name: Long Arms
       choices: { CMUCMBLongArms: 1 }
       entries:
+      - id: AU14GunCaseRifleM42A2BRDeputy
       - id: CMUKitWeaponHG3712LEO
       - id: CMUKitWeaponKramerEnforcerLEO
-      - id: CMUKitWeaponMP5LEO
-      - id: CMUKitWeaponM20A2LEO
     - name: Less-Lethal Ammunition
       entries:
       - id: CMU14MagazinePistolMK45Rubber
-        amount: 6
+        amount: 10
       - id: CMU14MagazinePistolM1984Rubber
-        amount: 6
+        amount: 10
     - name: Limited Munitions & Equipment
       entries:
-      - id: BoxFlashbang
-        amount: 2
-        points: 10
+      - id: RMCBoxMagazineRifleM54C
+        amount: 1
+        points: 45
       - id: AU14PacketGrenadeTearGasFilled
-        amount: 3
+        amount: 4
         points: 10
       - id: RMCMagazinePistolM1984HP
         amount: 50
@@ -104,12 +104,6 @@
       - id: AU14MagazinePistolM48A4
         amount: 50
         points: 5
-      - id: AU14MagazineRifleM20A
-        amount: 25
-        points: 10
-      - id: CMMagazineSMGMP5
-        amount: 25
-        points: 10
     - name: Restraining Gear
       entries:
       - id: CMUPepperSpray

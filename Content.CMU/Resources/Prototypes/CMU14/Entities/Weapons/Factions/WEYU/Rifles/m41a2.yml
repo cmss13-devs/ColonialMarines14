@@ -14,3 +14,22 @@
       map: [ "enum.GunVisualLayers.Mag" ]
   - type: Clothing
     sprite: CMU14/Weapons/Guns/WY/m41a2mk1.rsi
+  - type: Gun
+    shotsPerBurst: 2
+  - type: RMCSelectiveFire
+    recoilWielded: 4
+    recoilUnwielded: 4
+    scatterWielded: 3.4
+    scatterUnwielded: 17
+    baseFireRate: 4
+    burstFireRateMultiplier: 2
+    burstScatterMult: 1
+    modifiers:
+      Burst:
+        fireDelay: 0
+        maxScatterModifier: 8.5
+        useBurstScatterMult: true
+        unwieldedScatterMultiplier: 2
+        shotsToMaxScatter: 6
+  - type: RMCWeaponDamageFalloff
+    falloffMultiplier: 1.15

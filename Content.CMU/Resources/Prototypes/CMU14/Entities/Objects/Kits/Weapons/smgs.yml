@@ -117,7 +117,7 @@
 - type: entity
   parent: RMCKitBase
   id: AU14KitWeaponFP9000
-  name: "FP9000/2 submachine gun case"
+  name: "FP9k CQW kit"
   components:
   - type: Item
     size: Ginormous
@@ -134,7 +134,11 @@
       - id: RMCWeaponSMGFP9000PMC
         amount: 1
       - id: RMCMagazineSMGFP9000
-        amount: 9
+        amount: 6
+      - id: AU14AttachmentTwoPointSling
+        amount: 1
+      - id: RMCAttachmentExtendedCompensator
+        amount: 1
 
 - type: entity
   parent: RMCKitBase

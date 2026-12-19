@@ -79,6 +79,28 @@
       amount: 2
 
 - type: entity
+  id: CMUCrateFP9000
+  parent: RMCCrateWeapons
+  name: FP9000/2 rifle crate
+  description: A crate containing one FN FP9000/2 submachine gun.
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponSMGFP9000PMC
+      amount: 1
+
+- type: entity
+  id: CMUCrateFP9000Magazine
+  parent: RMCCrateAmmo
+  name: FP9000 magazine crate
+  description: A crate containing one FN FP9000 magazine.
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGFP9000
+      amount: 1
+
+- type: entity
   id: CMUCrateP90Mags
   parent: RMCCrateWeapons
   name: FN P90 magazine crate

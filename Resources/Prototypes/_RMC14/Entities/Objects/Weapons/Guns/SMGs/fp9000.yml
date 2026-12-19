@@ -102,6 +102,8 @@
   description: Despite the rather ancient design, the FN FP9K sees frequent use in PMC teams due to its extreme reliability and versatility, allowing it to excel in any situation, especially due to the fact that they use the patented, official version of the gun, which has received several upgrades and tuning to its design over time.
   suffix: Filled
   components:
+  - type: RMCSelectiveFire
+    baseFireRate: 7.5
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/SMGs/fp9000pmc.rsi
     layers:

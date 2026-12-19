@@ -18,10 +18,10 @@
     - name: Clothes
       takeAll: CMUCMBEssentialEquipmentClothes
       entries:
-      - id: RMCJumpsuitVeteranPMCHybrisaLead
       - id: RMCOuterClothingExternalWebbingBlack
       - id: RMCBootsPMCFilled
       - id: RMCGlassesSecurityBlue
+      - id: CMUGlassesSecurityBlueFlashlight
     - name: Headwear
       choices: { CMUCMBDutyHeadgear: 1 }
       entries:
@@ -31,14 +31,6 @@
       - id: AU14CivBallCapBlack
       - id: RMCHeadCapWestonYamadaDark
       - id: AU14HeadCommandoBeanie
-    - name: Uniform
-      choices: { CMUCMBDutyJacket: 1 }
-      entries:
-      - id: AU14JumpsuitVeteranPMCCorporateLead
-      - id: AU14JumpsuitVeteranPMCCorporate
-      - id: AU14WYGuardFatigues
-      - id: RMCJumpsuitMPCorporate
-      - id: RMCJumpsuitVeteranPMCKutjevo
     - name: Belt
       choices: { CMUCMBDutyBelt: 1 }
       entries:
@@ -81,9 +73,8 @@
     - name: Patrol Equipment
       takeAll: WYGuardEquipment
       entries:
-      - id: CMUWeaponRifleWYL90A3B
-      - id: AU14MagazineRifleL90
-      - id: CMUBeltPMCFilledL90
+      - id: AU14KitWeaponL90A3B
+      - id: AU14KitWeaponFP9000
       - id: RMCGunCasePistolM77
     - name: Non-lethal Ammunition
       entries:

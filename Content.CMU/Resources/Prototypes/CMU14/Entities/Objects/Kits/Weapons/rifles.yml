@@ -348,6 +348,55 @@
 
 - type: entity
   parent: RMCKitBase
+  id: AU14KitWeaponL90A3B
+  name: L90A3/B rifle kit
+  components:
+  - type: Item
+    size: Ginormous
+  - type: Storage
+    maxItemSize: Ginormous
+    grid:
+    - 0,0,9,3
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: Icon
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: StorageFill
+    contents:
+      - id: CMUWeaponRifleWYL90A3B
+        amount: 1
+      - id: AU14MagazineRifleL90extended
+        amount: 3
+      - id: AU14MagazineRifleL90
+        amount: 3
+      - id: RMCAttachmentS6ReflexSight
+        amount: 1
+
+- type: entity
+  parent: RMCGunCaseBase
+  id: AU14GunCaseRifleM42A2BRDeputy
+  name: M42A2 Battle Rifle case
+  description: A gun case containing an M42A2 Battle Rifle, four M41 MK2 magazines and three attachments.
+  components:
+  - type: Storage
+    maxItemSize: Ginormous
+    grid:
+    - 0,0,7,1
+  - type: StorageFill
+    contents:
+      - id: AU14WeaponRifleM42A2BRDeputy
+        amount: 1
+      - id: CMMagazineRifleM54C
+        amount: 4
+      - id: AU14AttachmentTwoPointSling
+        amount: 1
+      - id: RMCAttachmentS42xTelescopicMiniscope
+        amount: 1
+      - id: RMCAttachmentRecoilCompensator
+        amount: 1
+
+- type: entity
+  parent: RMCKitBase
   id: AU14KitWeaponBasira
   name: Basira rifle case
   components:

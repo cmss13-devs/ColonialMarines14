@@ -59,3 +59,26 @@
       - id: CMUFatiguesWYCommandoSL
       - id: CMUGlovesWYCommandoSL
       - id: CMUBackpackWYCommandoSL
+
+- type: entity
+  parent: RMCKitBase
+  id: CMUCaseM2A1BCorpsec
+  name: Corporate Security Riot kit
+  description: A large box containing a complete M2B Riot Set, and two packets of Nerve Agents.
+  components:
+  - type: Item
+    size: Ginormous
+  - type: Storage
+    maxItemSize: Ginormous
+    grid:
+    - 0,0,9,1
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: Icon
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: StorageFill
+    contents:
+    - id: AU14M2A1BSecOffVest
+    - id: AU14WYCSORiotHelmet
+    - id: AU14PacketGrenadeNeuroRMCFilled
+      amount: 2

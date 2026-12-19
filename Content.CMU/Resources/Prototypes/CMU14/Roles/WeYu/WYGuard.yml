@@ -83,7 +83,7 @@
   id: AU14GearWYGuard
   equipment:
     id: AU14IDCardWYGuard
-    jumpsuit: AU14WYSecurityUniformRig
+    jumpsuit: AU14JumpsuitVeteranPMCCorporate
     shoes: RMCBootsPMCFilled
     gloves: AU14PVEHandsInsulatedBlackMarine
     head: AU14CivBallCapBlack
