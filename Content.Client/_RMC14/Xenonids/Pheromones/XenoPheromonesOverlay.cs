@@ -3,6 +3,7 @@ using Content.Shared._RMC14.Mobs;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.HiveLeader;
 using Content.Shared._RMC14.Xenonids.Pheromones;
+using Content.Shared.CMU14.Xenonids.Queen; // CMU14
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -18,6 +19,7 @@ public sealed partial class XenoPheromonesOverlay : Overlay
 {
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
     private static readonly ResPath PheromonesRsiPath = new("/Textures/_RMC14/Interface/xeno_pheromones_hud.rsi");
+    private static readonly ResPath BroodAegisPheromonesRsiPath = new("/Textures/CMU14/Interface/queen_ovi_pheromones_hud.rsi"); // CMU14
     private static readonly Rsi RecoveryIcon = new(PheromonesRsiPath, "aura_recovery");
     private static readonly Rsi WardingIcon = new(PheromonesRsiPath, "aura_warding");
     private static readonly Rsi FrenzyIcon = new(PheromonesRsiPath, "aura_frenzy");
@@ -99,6 +101,24 @@ public sealed partial class XenoPheromonesOverlay : Overlay
             DrawIcon((uid, sprite, xform), in args, GetIcon(active.Pheromones), scaleMatrix, rotationMatrix);
         }
 
+        // CMU14 Begin: draw Brood Aegis single and dual pheromone HUD overlays
+        var aegisTargets = _entity.AllEntityQueryEnumerator<CMUQueenBroodAegisAuraComponent, SpriteComponent, TransformComponent>();
+        while (aegisTargets.MoveNext(out var uid, out var aura, out var sprite, out var xform))
+        {
+            var overlay = _entity.TryGetComponent(uid, out XenoActivePheromonesComponent? active) && active.Pheromones == aura.Pheromones
+                ? "huddual"
+                : "hudaegis";
+            var state = aura.Pheromones switch
+            {
+                XenoPheromones.Frenzy => "frenzy",
+                XenoPheromones.Warding => "warding",
+                _ => "recovery",
+            };
+            var icon = new Rsi(BroodAegisPheromonesRsiPath, overlay + state);
+            DrawIcon((uid, sprite, xform), in args, icon, scaleMatrix, rotationMatrix);
+        }
+        // CMU14 End
+
         handle.UseShader(null);
     }
 
@@ -143,7 +163,16 @@ public sealed partial class XenoPheromonesOverlay : Overlay
         var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter - 0.25f;
 
         var position = new Vector2(xOffset, yOffset);
-        handle.DrawTexture(texture, position);
+        // CMU14 Begin: draw a subtle dark silhouette behind pheromone HUD icons for visibility over dark weeds
+        // handle.DrawTexture(texture, position);
+        var outlineOffset = 1f / EyeManager.PixelsPerMeter;
+        var shadowColor = Color.Black.WithAlpha(0.75f);
+        handle.DrawTexture(texture, position + new Vector2(outlineOffset, 0), shadowColor);
+        handle.DrawTexture(texture, position + new Vector2(-outlineOffset, 0), shadowColor);
+        handle.DrawTexture(texture, position + new Vector2(0, outlineOffset), shadowColor);
+        handle.DrawTexture(texture, position + new Vector2(0, -outlineOffset), shadowColor);
+        handle.DrawTexture(texture, position, Color.White);
+        // CMU14 End
 
         handle.SetTransform(Matrix3x2.Identity);
     }
