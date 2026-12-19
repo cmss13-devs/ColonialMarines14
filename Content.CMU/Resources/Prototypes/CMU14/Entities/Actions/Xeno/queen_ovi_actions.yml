@@ -61,7 +61,7 @@
   parent: ActionXenoBase
   id: CMUActionXenoQueenBroodAegis
   name: Brood Aegis (350)
-  description: Place up to three royal nodes that carry your pheromones while on ovipositor and regrow nearby weeds. Click an existing node to dissolve it for free.
+  description: Place up to three royal nodes that carry your pheromones while on ovipositor. Click an existing node to dissolve it for free.
   components:
   - type: Action
     itemIconStyle: NoItem

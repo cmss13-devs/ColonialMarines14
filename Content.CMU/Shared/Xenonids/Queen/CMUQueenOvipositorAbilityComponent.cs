@@ -176,9 +176,6 @@ public sealed partial class CMUQueenBroodAegisComponent : Component
 {
     [DataField, AutoNetworkedField]
     public EntityUid? Queen;
-
-    [DataField, AutoNetworkedField]
-    public TimeSpan NextWeedRegrowth;
 }
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]

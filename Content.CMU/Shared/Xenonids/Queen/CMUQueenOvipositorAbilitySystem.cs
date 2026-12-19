@@ -160,9 +160,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private const int AegisHivePheromoneRange = 14;
     private const int AegisRegularPheromoneStrength = 2;
     private const int AegisHivePheromoneStrength = 3;
-    private const int AegisWeedRegrowthRadius = 7;
     private static readonly TimeSpan AegisBuildTelegraphDuration = TimeSpan.FromSeconds(6);
-    private static readonly TimeSpan AegisWeedRegrowthInterval = TimeSpan.FromSeconds(60);
 
     private const int ClosingBloomRegularMaxLength = 5;
     private const int ClosingBloomHiveMaxLength = 7;
@@ -719,18 +717,6 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
             }
         }
 
-        var regrowthNodes = EntityQueryEnumerator<CMUQueenBroodAegisComponent>();
-        while (regrowthNodes.MoveNext(out var node, out var aegis))
-        {
-            if (_timing.CurTime < aegis.NextWeedRegrowth)
-                continue;
-
-            aegis.NextWeedRegrowth = _timing.CurTime + AegisWeedRegrowthInterval;
-            Dirty(node, aegis);
-
-            RegrowNearbyWeeds(node, aegis);
-        }
-
         if (_timing.CurTime >= _nextAegisBuffUpdate)
         {
             _nextAegisBuffUpdate = _timing.CurTime + TimeSpan.FromSeconds(1);
@@ -1061,7 +1047,6 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 
         var aegis = EnsureComp<CMUQueenBroodAegisComponent>(placedNode);
         aegis.Queen = queen;
-        aegis.NextWeedRegrowth = _timing.CurTime + AegisWeedRegrowthInterval;
         Dirty(placedNode, aegis);
 
         _audio.PlayPvs(new SoundCollectionSpecifier("RMCResinBuild"), target);
@@ -2438,42 +2423,6 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         }
 
         return count;
-    }
-
-    private void RegrowNearbyWeeds(EntityUid node, CMUQueenBroodAegisComponent aegis)
-    {
-        if (aegis.Queen is not { } queen || !Exists(queen))
-            return;
-
-        var nodeCoordinates = _transform.GetMoverCoordinates(node);
-        if (_transform.GetGrid(nodeCoordinates) is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var gridComp))
-            return;
-
-        var grid = new Entity<MapGridComponent>(gridUid, gridComp);
-        var center = nodeCoordinates.Position.Floored() + Vector2.One / 2;
-        var maxSq = AegisWeedRegrowthRadius * AegisWeedRegrowthRadius;
-        var regrown = 0;
-        var attempts = 0;
-        for (var x = -AegisWeedRegrowthRadius; x <= AegisWeedRegrowthRadius && regrown < 6 && attempts < 14; x++)
-        {
-            for (var y = -AegisWeedRegrowthRadius; y <= AegisWeedRegrowthRadius && regrown < 6 && attempts < 14; y++)
-            {
-                if (x * x + y * y > maxSq)
-                    continue;
-
-                var coordinates = new EntityCoordinates(gridUid, center + new Vector2(x, y));
-                if (_weeds.GetWeedsOnFloor(grid, coordinates) != null || !_weeds.HasWeedsNearby(grid, coordinates, 5))
-                    continue;
-
-                attempts++;
-                if (!_weeds.CanPlaceWeedsPopup(queen, grid, coordinates, true))
-                    continue;
-
-                var weed = SpawnAtPosition("XenoHiveWeeds", coordinates);
-                _hive.SetSameHive(queen, weed);
-                regrown++;
-            }
-        }
     }
 
     private void OnLatticePreventCollide(Entity<CMUQueenResinLatticeComponent> ent, ref PreventCollideEvent args)
