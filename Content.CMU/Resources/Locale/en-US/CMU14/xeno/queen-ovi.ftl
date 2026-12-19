@@ -19,6 +19,7 @@ cmu-xeno-queen-ovi-pulse-aegis-delivered = Brood reclaimed at the Aegis!
 cmu-xeno-queen-ovi-pulse-bloom-claimed = Prey dragged past the Closing Bloom!
 cmu-xeno-queen-ovi-aegis-limit = Your hive already has the maximum of three brood aegis nodes.
 cmu-xeno-queen-ovi-aegis-weeds = Brood aegis can only be placed on an open tile covered by your hive's weeds.
+cmu-xeno-queen-ovi-aegis-vehicle = Brood aegis cannot be placed inside a vehicle.
 cmu-xeno-queen-ovi-aegis-growing = A brood aegis node begins to take root...
 cmu-xeno-queen-ovi-aegis-placed = A brood aegis node takes root.
 cmu-xeno-queen-ovi-aegis-dissolved = We dissolve the brood aegis.

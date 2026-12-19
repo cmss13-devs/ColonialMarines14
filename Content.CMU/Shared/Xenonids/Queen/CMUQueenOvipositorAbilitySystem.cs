@@ -11,6 +11,7 @@ using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Tackle;
 using Content.Shared._RMC14.Tether;
+using Content.Shared._RMC14.Vehicle;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Abduct;
 using Content.Shared._RMC14.Xenonids.Construction;
@@ -369,6 +370,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         {
             var growthCoords = SnapToTileCenter(growthEntity.ToCoordinates());
             if (!IsQueenOvipositorValid(growth.Queen) ||
+                IsInsideVehicleInterior(growthCoords) ||
                 !OnSameHiveWeeds(growth.Queen, growthCoords) ||
                 IsTileBlockedByImpassable(growthCoords))
             {
@@ -985,6 +987,12 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
             return;
         }
 
+        if (IsInsideVehicleInterior(target))
+        {
+            _popup.PopupCoordinates(Loc.GetString("cmu-xeno-queen-ovi-aegis-vehicle"), target, queen, PopupType.MediumCaution);
+            return;
+        }
+
         if (!OnSameHiveWeeds(queen, target) || IsTileBlockedByImpassable(target))
         {
             _popup.PopupCoordinates(Loc.GetString("cmu-xeno-queen-ovi-aegis-weeds"), target, queen, PopupType.MediumCaution);
@@ -1017,6 +1025,12 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 
         _audio.PlayPvs(new SoundCollectionSpecifier("RMCResinBuild"), target);
         _popup.PopupCoordinates(Loc.GetString("cmu-xeno-queen-ovi-aegis-growing"), target, queen, PopupType.Medium);
+    }
+
+    private bool IsInsideVehicleInterior(EntityCoordinates coords)
+    {
+        return _transform.GetMap(coords) is { } mapUid &&
+               HasComp<VehicleInteriorLinkComponent>(mapUid);
     }
 
     private void SpawnBroodAegisNode(EntityUid queen, EntityCoordinates target)
