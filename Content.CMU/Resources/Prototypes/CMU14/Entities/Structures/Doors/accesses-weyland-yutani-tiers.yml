@@ -7,7 +7,8 @@
 # Executives also hold Security and Research, so they open those doors too. See
 # RoundSetup/Access/weyu_access.yml for who holds what.
 # CM/RMC airlocks, double doors and directional windoors only: no vanilla doors, and no shutters
-# or pod doors, which are worked by buttons rather than ID access.
+# or pod doors, which are worked by buttons rather than ID access. No doors with a job of their
+# own either: shuttle docking airlocks, and escape pod and lifeboat airlocks.
 
 # ── Executive ──
 
@@ -237,15 +238,6 @@
     access: [["AU14AccessCorporateWEYULiaison"]]
 
 # More executive door styles
-
-- type: entity
-  parent: CMAirlockShuttle
-  id: CMUWYExecutiveCMAirlockShuttle
-  name: Weyland-Yutani executive office
-  suffix: WY Executive, Locked, shuttle airlock
-  components:
-  - type: AccessReader
-    access: [["AU14AccessCorporateWEYULiaison"]]
 
 - type: entity
   parent: RMCAirlockRusted
@@ -605,15 +597,6 @@
 # More security door styles
 
 - type: entity
-  parent: CMAirlockShuttle
-  id: CMUWYSecurityCMAirlockShuttle
-  name: Weyland-Yutani security
-  suffix: WY Security, Locked, shuttle airlock
-  components:
-  - type: AccessReader
-    access: [["CMUAccessWYSecurity"]]
-
-- type: entity
   parent: RMCAirlockRusted
   id: CMUWYSecurityRMCAirlockRusted
   name: Weyland-Yutani security
@@ -971,15 +954,6 @@
 # More research door styles
 
 - type: entity
-  parent: CMAirlockShuttle
-  id: CMUWYResearchCMAirlockShuttle
-  name: Weyland-Yutani research
-  suffix: WY Research, Locked, shuttle airlock
-  components:
-  - type: AccessReader
-    access: [["CMUAccessWYResearch"]]
-
-- type: entity
   parent: RMCAirlockRusted
   id: CMUWYResearchRMCAirlockRusted
   name: Weyland-Yutani research
@@ -1335,15 +1309,6 @@
     access: [["CMUAccessWYArmory"]]
 
 # More armory door styles
-
-- type: entity
-  parent: CMAirlockShuttle
-  id: CMUWYArmoryCMAirlockShuttle
-  name: Weyland-Yutani armory
-  suffix: WY Armory, Locked, shuttle airlock
-  components:
-  - type: AccessReader
-    access: [["CMUAccessWYArmory"]]
 
 - type: entity
   parent: RMCAirlockRusted

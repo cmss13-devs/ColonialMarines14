@@ -1,9 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
+using Content.Server.Shuttles.Components;
+using Content.Shared._RMC14.Doors;
+using Content.Shared._RMC14.Evacuation;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared.Doors.Components;
 using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
 
@@ -71,6 +75,39 @@ public sealed class CMUWYAccessTest
         Assert.That(doors, Has.Count.GreaterThan(100));
         foreach (var tier in new[] { "Executive", "Security", "Research", "Armory" })
             Assert.That(doors.Any(d => d.ID.StartsWith("CMUWY" + tier)), $"No {tier} doors.");
+        await pair.CleanReturnAsync();
+    }
+
+    // WY access versions are only for ordinary doors: never escape pod or lifeboat airlocks, shuttle
+    // docking airlocks, or blast doors, shutters and pod doors, which have jobs of their own.
+    [Test]
+    public async Task WYDoorsAreOrdinaryDoors()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var factory = server.EntMan.ComponentFactory;
+        var wyAccess = new HashSet<string>(Tiers);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
+                {
+                    if (proto.Abstract ||
+                        !proto.TryGetComponent<DoorComponent>(out _, factory) ||
+                        !proto.TryGetComponent<AccessReaderComponent>(out var reader, factory) ||
+                        !reader.AccessLists.Any(list => list.Any(tag => wyAccess.Contains(tag.Id))))
+                    {
+                        continue;
+                    }
+
+                    Assert.That(proto.TryGetComponent<RMCPodDoorComponent>(out _, factory), Is.False, $"{proto.ID} is a WY blast door, shutter or pod door.");
+                    Assert.That(proto.TryGetComponent<EvacuationDoorComponent>(out _, factory), Is.False, $"{proto.ID} is a WY escape pod or lifeboat airlock.");
+                    Assert.That(proto.TryGetComponent<DockingComponent>(out _, factory), Is.False, $"{proto.ID} is a WY shuttle docking airlock.");
+                }
+            });
+        });
         await pair.CleanReturnAsync();
     }
 

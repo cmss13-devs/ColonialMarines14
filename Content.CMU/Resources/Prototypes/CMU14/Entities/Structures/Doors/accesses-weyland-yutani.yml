@@ -1,20 +1,13 @@
 # Weyland-Yutani access variants for placeable human-operated door appearances.
 # Inherit the original prototype to retain its sprite and door behavior.
 # CM/RMC doors only: vanilla station doors are a different art style, and shutters, pod doors and
-# firelocks are worked by buttons, not ID access, so none of those get presets.
+# firelocks are worked by buttons, not ID access, so none of those get presets. Nor do doors with a
+# job of their own: shuttle docking airlocks, and escape pod and lifeboat airlocks.
 
 # RMC airlocks
 - type: entity
   parent: CMAirlock
   id: CMUWYCMAirlock
-  suffix: Weyland-Yutani, Locked
-  components:
-  - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"]]
-
-- type: entity
-  parent: CMAirlockShuttle
-  id: CMUWYCMAirlockShuttle
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
@@ -247,38 +240,6 @@
 - type: entity
   parent: CMUAirlockGlassGreyUPP
   id: CMUWYCMUAirlockGlassGreyUPP
-  suffix: Weyland-Yutani, Locked
-  components:
-  - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"]]
-
-- type: entity
-  parent: RMCAirlockEvacuation
-  id: CMUWYRMCAirlockEvacuation
-  suffix: Weyland-Yutani, Locked
-  components:
-  - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"]]
-
-- type: entity
-  parent: RMCAirlockEvacuationBlack
-  id: CMUWYRMCAirlockEvacuationBlack
-  suffix: Weyland-Yutani, Locked
-  components:
-  - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"]]
-
-- type: entity
-  parent: RMCAirlockEvacuationWhite
-  id: CMUWYRMCAirlockEvacuationWhite
-  suffix: Weyland-Yutani, Locked
-  components:
-  - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"]]
-
-- type: entity
-  parent: RMCAirlockLifeboat
-  id: CMUWYRMCAirlockLifeboat
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
