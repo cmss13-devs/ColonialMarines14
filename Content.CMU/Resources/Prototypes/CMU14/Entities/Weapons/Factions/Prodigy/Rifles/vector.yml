@@ -46,7 +46,7 @@
     accuracyMultiplier: 1.15
     accuracyMultiplierUnwielded: 0.75
   - type: GunDamageModifier
-    multiplier: 1.2
+    multiplier: 0.8
   - type: ItemSlots
     slots:
       gun_magazine:
