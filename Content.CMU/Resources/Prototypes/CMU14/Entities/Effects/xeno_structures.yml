@@ -27,3 +27,8 @@
   parent: RMCEffectDoorXenoResinThick
   id: RMCEffectCMU14XenoThickMyceliumDoor
   categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: RMCEffectXenoStickyResin
+  id: RMCEffectCMU14PathogenPopperCocoon
+  categories: [ HideSpawnMenu ]

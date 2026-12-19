@@ -11,4 +11,6 @@ cmu14-walker-permanent-death = The mycelial bonds snap. You are truly dead.
 cmu14-walker-rise = You rise again, bound to the mycelium!
 
 cmu14-walker-examine-fungal-growth = { CAPITALIZE(SUBJECT($user)) } { CONJUGATE-HAVE($user) } a thick fungal growth pulsing on { POSS-ADJ($user) } head.
+cmu14-walker-examine-reviving = Fungal tendrils are twitching inside the corpse — burn, overkill, or decapitate it to put it down for good!
 cmu-walker-hive-full = Your hive cannot sustain another walker.
+cmu14-walker-claws-no-harm-ally = You cannot harm a servant of the Confluence!

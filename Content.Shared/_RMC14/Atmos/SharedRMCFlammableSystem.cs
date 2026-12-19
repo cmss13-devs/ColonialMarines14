@@ -1197,6 +1197,24 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         Dirty(fire.Owner, fire.Comp);
     }
 
+    // CMU14 method - mycelial fog pillar smothers tile fires
+    /// <summary>Reduces the duration of a tile fire by the given amount, extinguishing it if expired.</summary>
+    public void ReduceTileFireDuration(Entity<TileFireComponent?> fire, TimeSpan amount)
+    {
+        if (amount <= TimeSpan.Zero || !Resolve(fire, ref fire.Comp, false))
+            return;
+
+        fire.Comp.Duration -= amount;
+        if (_timing.CurTime >= fire.Comp.SpawnedAt + fire.Comp.Duration)
+        {
+            if (_net.IsServer)
+                QueueDel(fire.Owner);
+            return;
+        }
+
+        Dirty(fire.Owner, fire.Comp);
+    }
+
     private void TryIgnite(Entity<RMCIgniteOnCollideComponent> ent, EntityUid other, bool checkIgnited)
     {
         // This will ignite too much during hijack otherwise, including fires

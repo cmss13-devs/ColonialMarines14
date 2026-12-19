@@ -140,3 +140,25 @@
     state: root_gib
   - type: TimedDespawn
     lifetime: 0.8
+
+- type: entity
+  parent: RMCBaseGibEffect
+  id: CMU14GibEffectPathogenArchon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: CMU14/Mobs/Xenonids/Pathogen/archon.rsi
+    state: archon_gib
+  - type: TimedDespawn
+    lifetime: 0.9
+
+- type: entity
+  parent: RMCBaseGibEffect
+  id: CMU14GibEffectPathogenNeophyte
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: CMU14/Mobs/Xenonids/Pathogen/neophyte.rsi
+    state: neophyte_gib
+  - type: TimedDespawn
+    lifetime: 1.0

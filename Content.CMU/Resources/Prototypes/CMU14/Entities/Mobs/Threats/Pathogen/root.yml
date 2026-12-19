@@ -40,6 +40,7 @@
   - type: Xeno
     role: CMU14JobPathogenRoot
     tier: 3
+    unlockAt: 900 # 15 minutes
     hudOffset: -0.15, 0.16
     emoteSounds: Pathogen
     actionIds:
@@ -61,10 +62,11 @@
     plasma: 800
     maxPlasma: 800
     plasmaRegenOnWeeds: 3
-  - type: XenoRegen  
-    restHealMultiplier: 2.0 
+  - type: XenoRegen
+    healOffWeeds: false
+    restHealMultiplier: 1.5
   - type: CMArmor
-    xenoArmor: 30
+    xenoArmor: 25
     explosionArmor: 60
   - type: MeleeWeapon
     damage:
@@ -83,9 +85,9 @@
     struggleDuration: 1.5
   - type: Tackle
     marineStunDuration: 6
-    chance: 0.45
-    stunMin: 5
-    stunMax: 6
+    chance: 0.35
+    stunMin: 3
+    stunMax: 4
   - type: Fixtures
     fixtures:
       fix1:
@@ -108,7 +110,7 @@
         - BulletImpassable
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.2
-    baseSprintSpeed: 4.5
+    baseSprintSpeed: 3.75
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.64
@@ -151,7 +153,7 @@
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/neo_blips.rsi
-      state: harbinger
+      state: root
     background:
       sprite: /Textures/CMU14/Interface/neo_blips.rsi
       state: background_pathogen

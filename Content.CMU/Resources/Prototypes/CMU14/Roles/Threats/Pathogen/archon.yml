@@ -1,0 +1,14 @@
+- type: job
+  parent: CMJobXenoBase
+  id: CMU14JobPathogenArchon
+  name: cmu-job-name-pathogen-archon
+  playTimeTracker: CMU14JobPathogenArchon
+  requirements:
+  - !type:TotalJobsTimeRequirement
+    group: CMJobsXeno
+    time: 32400 # 9 hours
+  supervisors: cm-job-supervisors-nobody
+
+- type: playTimeTracker
+  id: CMU14JobPathogenArchon
+  isXeno: true

@@ -145,6 +145,36 @@
     range: 2.5
  
 - type: entity
+  id: CMU14ActionXenoPathogenTailStabTier3
+  parent: CMU14ActionXenoPathogenTailStab
+  name: Spike Lash
+  description: Launches a longer-range spike strike towards a given direction. The cooldown is faster if you miss.
+  components:
+  - type: TargetAction
+    range: 3
+    checkCanAccess: false
+  - type: ActionInRangeUnobstructed
+    range: 3
+
+- type: entity
+  id: CMU14ActionXenoPathogenGut
+  parent: ActionXenoBase
+  name: Gut (200)
+  description: Gibs the mob you decide to gut.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Actions/actions_pathogen.rsi
+      state: gut
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    range: 2
+  - type: EntityTargetAction
+    event: !type:XenoGutActionEvent
+
+- type: entity
   id: CMU14ActionXenoPathogenTailSlam
   parent: CMU14ActionXenoPathogenTailStab
   name: Tail Slam
@@ -269,7 +299,7 @@
   components:  
   - type: Action  
     itemIconStyle: NoItem  
-    useDelay: 12  
+    useDelay: 14  
   - type: Sprite  
     layers:  
     - sprite: CMU14/Actions/actions_pathogen.rsi  
@@ -788,7 +818,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 10
+    useDelay: 12
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -800,6 +830,28 @@
     deselectOnMiss: false
   - type: WorldTargetAction
     event: !type:CMUXenoSporeSacActionEvent
+
+- type: entity
+  id: CMU14ActionXenoPathogenSporeShroud
+  parent: ActionXenoBase
+  name: Spore Shroud (75)
+  description: Vent a 3x3 veil of blinding, slowing mycelial haze at a target location within 5 tiles. Blocks marine sightlines without infecting hosts.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 18
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Actions/actions_pathogen.rsi
+      state: acid_shroud
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    range: 5
+    checkCanAccess: false
+    deselectOnMiss: false
+  - type: WorldTargetAction
+    event: !type:CMUXenoSporeShroudActionEvent
+  - type: ActionBlockIfResting
  
 - type: entity
   id: CMU14ActionXenoPathogenDirectSporeInfect
@@ -809,7 +861,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 10
+    useDelay: 12
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -848,7 +900,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 23
+    useDelay: 26
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -857,6 +909,16 @@
   - type: InstantAction
     event: !type:CMUXenoCycloneActionEvent
  
+- type: entity
+  id: CMU14ActionXenoPathogenCycloneArchon
+  parent: CMU14ActionXenoPathogenCyclone
+  name: Cyclone
+  description: Dig in briefly with a temporary shield, then spin in a devastating circle. Hit two distinct targets to trigger four expanding cycles.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 35
+
 - type: entity
   id: CMU14ActionXenoPathogenMycotoxinInject
   parent: ActionXenoBase
@@ -885,7 +947,18 @@
   description: Skewer a critically wounded or dead target with your tail, injecting mycotoxin. They will rise again to serve the Confluence.
   components:
   - type: Action
-    useDelay: 180
+    useDelay: 300
+  - type: TargetAction
+    range: 3.0
+
+- type: entity
+  id: CMU14ActionXenoPathogenMycotoxinInjectOvermind
+  parent: CMU14ActionXenoPathogenMycotoxinInject
+  name: Mycotoxin Injection
+  description: Skewer a dead corpse while strengthened in physical form, injecting mycotoxin to raise a Walker for the Confluence.
+  components:
+  - type: Action
+    useDelay: 300
   - type: TargetAction
     range: 3.0
     checkCanAccess: false
@@ -1107,7 +1180,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 6
+    useDelay: 7
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -1121,6 +1194,12 @@
   - type: ActionBlockIfResting
   - type: XenoActionPlasma
     cost: 25
+
+- type: entity
+  parent: CMU14ActionXenoPathogenScissorCut
+  id: CMU14ActionXenoPathogenScissorCutArchon
+  name: Savage (25)
+  description: Sweep your rending claws through enemies in a line in front of you. At 10 or more kills, also applies a heavy superslow.
 
 - type: entity
   parent: CMU14ActionXenoPathogenScissorCut
@@ -1156,7 +1235,7 @@
   components:  
   - type: Action  
     itemIconStyle: NoItem
-    useDelay: 7
+    useDelay: 9
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -1202,7 +1281,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 2.5
+    useDelay: 3.5
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi

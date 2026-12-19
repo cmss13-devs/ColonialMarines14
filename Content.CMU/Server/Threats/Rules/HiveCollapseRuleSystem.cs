@@ -5,8 +5,10 @@ using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
 using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Archon;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.GameTicking;
+using Content.Shared.Mobs;
 using Robust.Shared.Timing;
 using HiveCollapseRuleComponent = Content.Shared.CMU14.Threats.Rules.HiveCollapseRuleComponent;
 
@@ -28,6 +30,24 @@ public sealed partial class HiveCollapseRuleSystem : GameRuleSystem<HiveCollapse
         base.Initialize();
 
         SubscribeLocalEvent<XenoHiveQueenChangedEvent>(OnQueenChanged);
+        SubscribeLocalEvent<CMUXenoArchonComponent, ComponentStartup>(OnArchonStartup);
+        SubscribeLocalEvent<CMUXenoArchonComponent, ComponentShutdown>(OnArchonShutdown);
+        SubscribeLocalEvent<CMUXenoArchonComponent, MobStateChangedEvent>(OnArchonStateChanged);
+    }
+
+    private void OnArchonStartup(Entity<CMUXenoArchonComponent> ent, ref ComponentStartup args)
+    {
+        RefreshCollapseTimer();
+    }
+
+    private void OnArchonShutdown(Entity<CMUXenoArchonComponent> ent, ref ComponentShutdown args)
+    {
+        RefreshCollapseTimer();
+    }
+
+    private void OnArchonStateChanged(Entity<CMUXenoArchonComponent> ent, ref MobStateChangedEvent args)
+    {
+        RefreshCollapseTimer();
     }
 
     protected override void Started(EntityUid uid, HiveCollapseRuleComponent component,
@@ -51,10 +71,16 @@ public sealed partial class HiveCollapseRuleSystem : GameRuleSystem<HiveCollapse
 
         // CurrentQueen is just a pointer the hive system keeps, and it's been out of sync with reality
         // before (revived queens). a living queen body is what the distress rule checks too
-        return _xenoEvolution.HasLiving<XenoEvolutionGranterComponent>(1);
+        return _xenoEvolution.HasLiving<XenoEvolutionGranterComponent>(1) ||
+               _xenoEvolution.HasLiving<CMUXenoArchonComponent>(1);
     }
 
     private void OnQueenChanged(XenoHiveQueenChangedEvent ev)
+    {
+        RefreshCollapseTimer();
+    }
+
+    private void RefreshCollapseTimer()
     {
         if (!_gameTicker.IsGameRuleActive<HiveCollapseRuleComponent>())
             return;

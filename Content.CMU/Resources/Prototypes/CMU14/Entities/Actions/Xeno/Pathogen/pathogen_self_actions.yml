@@ -544,7 +544,7 @@
   id: CMU14ActionXenoPathogenOvermindChangeForm
   parent: ActionXenoBase
   name: Change Form
-  description: Shift between incorporeal eye and manifested physical form.
+  description: Shift between incorporeal eye and manifested physical form. Physical form unlocks once Tier 3 matures (15 minutes).
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -556,6 +556,23 @@
       map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:CMUXenoOvermindChangeFormActionEvent
+
+- type: entity
+  id: CMU14ActionXenoPathogenExitOvermind
+  parent: ActionXenoBase
+  name: Exit Overmind
+  description: Sever your link to the Blight Core and step down from Overmind after a 10-second channel.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 5
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Actions/actions_pathogen.rsi
+      state: queen_exit
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:CMUXenoOvermindExitActionEvent
 
 # Utility self-actions ported from xeno_utility_actions.yml
 

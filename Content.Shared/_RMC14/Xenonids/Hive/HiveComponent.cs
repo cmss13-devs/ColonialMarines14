@@ -133,4 +133,8 @@ public sealed partial class HiveComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntProtoId BurrowedLarvaId = "CMXenoLarva";
+
+    // CMU14: lets non-standard hives (e.g. Pathogen -> Matriarch) hatch their own King equivalent
+    [DataField, AutoNetworkedField]
+    public EntProtoId KingPrototype = "RMCXenoKing";
 }

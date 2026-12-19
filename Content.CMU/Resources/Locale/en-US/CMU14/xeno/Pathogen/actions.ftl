@@ -41,6 +41,14 @@ cmu14-overmind-strengthened = Your connection to the Confluence deepens. You fee
 cmu14-blight-core-vote-started = {$name} is attempting to ascend to Overmind! Vote for who should lead the hive.
 cmu14-blight-core-candidate-joined = {$name} has joined the race to become Overmind! (+10s)
 cmu14-blight-core-overmind-died = The Overmind has fallen. Approach the Blight Core to begin a new ascension vote.
+cmu14-blight-core-direct-merge-start = You begin merging your consciousness into the Blight Core...
+cmu14-blight-core-direct-merge-cancelled = You break away from the Blight Core.
+cmu14-blight-core-overmind-ascended = {$name} has become the Overmind!
+cmu14-overmind-exit-title = Leave Overmind
+cmu14-overmind-exit-confirm = Do you want to step down from Overmind?
+cmu14-overmind-exit-start = You begin severing your link to the Blight Core... Move to cancel.
+cmu14-overmind-exit-cancelled = You remain bound to the Blight Core.
+cmu14-overmind-exit-announced = {$name} is no longer the Overmind!
 
 # Mycotoxin Inject
 cmu14-mycotoxin-inject-invalid = That target cannot be injected.
@@ -50,6 +58,7 @@ cmu14-mycotoxin-inject-target = {$xeno} skewers you with its tail!
 cmu14-mycotoxin-inject-start-self = You skewer { $target } with your tail and begin pumping mycotoxin into the corpse...
 cmu14-mycotoxin-inject-start-target = { $xeno } skewers the body with its tail...
 cmu14-mycotoxin-inject-already-infected = Person is already infected.
+cmu14-overmind-mycotoxin-requires-strengthened = You must be strengthened before you can inject mycotoxin.
 
 cmu-pathogen-ui-overmind-needed-label = [bold][color=red]There must be an Overmind for you to gain points![/color][/bold]
 
@@ -59,6 +68,8 @@ cmu-xeno-infection-burst-now-xeno-back = We rip {POSS-ADJ($victim)} spine out th
 # Queen word
 
 cmu-pathogen-words-of-the-overmind-header = The thoughts of the Overmind echo through the Confluence...
+cmu-pathogen-words-of-the-overmind-caste-header = The thoughts of the { $caste } echo through the Confluence...
+cmu-pathogen-words-of-the-archon-header = The thoughts of the Archon echo through the Confluence...
 
 cmu-neo-capture-struggle = {CAPITALIZE(THE($marine))} struggles against {THE($neo)}'s grip!
 
@@ -67,4 +78,9 @@ cmu-root-reserve-desc = Absorbs damage to linked allies and nearby critical neom
 cmu-root-reserve-empty = Your mycelial reserve is empty.
 cmu-walker-host-not-critical = This host must be critical or dead before you can inject it.
 cmu-walker-host-spent = A bloodburster has already emerged from this host.
+cmu-walker-host-bursted = This corpse has already been bursted and cannot be reanimated.
+cmu-walker-host-degraded = This body is too degraded to be reanimated.
+cmu-xeno-haze-shroud-too-far = That location is too far away to shroud!
+cmu-xeno-haze-shroud-self = We vent a thick veil of mycelial haze!
+cmu-xeno-haze-shroud-others = {CAPITALIZE(THE($xeno))} vents a thick veil of purple mycelial haze!
 cmu-weed-path-severed = These weeds have no living connection to a friendly node.
