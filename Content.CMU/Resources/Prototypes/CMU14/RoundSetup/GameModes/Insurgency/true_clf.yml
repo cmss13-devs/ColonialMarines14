@@ -409,8 +409,8 @@
           - id: AU14CLFClandestineRelay
             amount: 3
           - id: CMUCLFSynthSubversionKey
-            amount: 2
-            points: 10
+            amount: 1
+            points: 3
             max: 1
           - id: ANPRC117GRadioCLF
             amount: 3
