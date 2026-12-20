@@ -43,7 +43,7 @@ public sealed class CMUWYAccessTest
         new object[] { "CMUJobWYDirectorateProtectionOfficer", new[] { General, Executive, Security, Research, Armory } },
         new object[] { "AU14JobWYPMCPartyContractor", new[] { General, Security } },
         new object[] { "AU14JobWYPMCPartyLeader", new[] { General, Security, Armory } },
-        new object[] { "CMUJobWYCommercialPilot", new[] { General, Security } },
+        new object[] { "CMUJobWYCommercialPilot", new[] { General, Executive, Security } },
         new object[] { "AU14JobPARTPilot", new string[0] },
         new object[] { "AU14JobProdigyPartyLeader", new string[0] },
     };

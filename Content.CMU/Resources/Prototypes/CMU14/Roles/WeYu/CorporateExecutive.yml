@@ -71,7 +71,6 @@
     jumpsuit: CMJumpsuitLiaison
     shoes: RMCShoesLaceup
     id: CMUIDCardCorporateExecutive
-    ears: AU14ColonyWeylandHeadset
   inhand:
   - CMUMobilePhone
   # Clipped onto the suit at spawn.
