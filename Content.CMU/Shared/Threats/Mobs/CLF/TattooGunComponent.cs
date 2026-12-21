@@ -1,6 +1,7 @@
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.Roles;
+using Content.Shared.Roles.Jobs;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -18,10 +19,23 @@ public sealed partial class TattooGunComponent : Component
     ///     Department IDs whose members cannot be tattooed.
     /// </summary>
     [DataField]
-    public List<ProtoId<DepartmentPrototype>> BlockedDepartments = new()
+    public List<ProtoId<DepartmentPrototype>> BlockedDepartments = new();
+
+    /// <summary>
+    ///     Individual job IDs that cannot be tattooed.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<JobPrototype>> BlockedJobs = new()
     {
-        "AU14DepartmentColonyCommand",
-        "AU14DepartmentGovernmentForces"
+        "AU14JobGOVFORPlatCo",
+        "AU14JobGOVFORAdjutant",
+        "AU14JobGOVFORPlatOp",
+        "AU14JobGOVFORadvisor",
+        "AU14JobGOVFOROfficerIntel",
+        "AU14JobGOVFOROfficerLogistics",
+        "AU14JobGOVFOROfficerMedical",
+        "AU14JobGOVFOROfficerMP",
+        "AU14JobGOVFOROfficerEngi"
     };
 
     /// <summary>

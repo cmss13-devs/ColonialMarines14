@@ -66,7 +66,7 @@ public sealed partial class CLFTattooSystem : EntitySystem
     /// </summary>
     private bool IsInBlockedDepartment(EntityUid target, TattooGunComponent comp)
     {
-        if (comp.BlockedDepartments.Count == 0)
+        if (comp.BlockedDepartments.Count == 0 && comp.BlockedJobs.Count == 0)
             return false;
 
         if (!_mind.TryGetMind(target, out EntityUid mindId, out _))
@@ -74,6 +74,9 @@ public sealed partial class CLFTattooSystem : EntitySystem
 
         if (!_jobs.MindTryGetJob(mindId, out JobPrototype? job))
             return false;
+
+        if (comp.BlockedJobs.Any(blocked => blocked.Id == job.ID))
+            return true;
 
         // Use the same proven pattern as BuyerDepartmentCondition:
         // enumerate all departments and check if the job is in any blocked one.
