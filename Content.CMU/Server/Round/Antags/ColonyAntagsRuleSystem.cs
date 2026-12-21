@@ -66,6 +66,25 @@ public sealed partial class ColonyAntagsRuleSystem : GameRuleSystem<ColonyAntags
         { "WeylandYutaniAgent", 1f }
     };
 
+    // These roles remain available in other modes, but Insurgency hides their preferences
+    // and must not schedule their rules even when a player has an old saved preference.
+    private static readonly HashSet<string> InsurgencyDisabledRules = new()
+    {
+        "DrugDealer",
+        "Fugitive",
+        "RunawaySynth",
+        "StrikeOrganizer",
+        "CLFVeteran",
+        "BountyHunter",
+        "Arsonist",
+        "CLFSaboteur",
+        "Vigilante",
+        "Cannibal",
+        "CLFSleeperAgent",
+        "CLFSleeperAgentCommand",
+        "SerialKiller",
+    };
+
     public static bool IsColonyAntagRule(string protoId)
         => protoId == EarlyWarning.EWJoeRuleSystem.AntagId
         || AntagRulePrototypes.ContainsKey(protoId)
@@ -80,9 +99,13 @@ public sealed partial class ColonyAntagsRuleSystem : GameRuleSystem<ColonyAntags
             : null;
         var boost = MathF.Max(0f, _cfg.GetCVar(CCVars.AntagDemandBoost));
         var cap = Math.Clamp(_cfg.GetCVar(CCVars.AntagDemandCap), 0f, 1f);
+        var insurgency = GameTicker.CurrentPreset?.ID == "Insurgency";
 
         foreach (var (antag, chance) in AntagRulePrototypes)
         {
+            if (insurgency && InsurgencyDisabledRules.Contains(antag))
+                continue;
+
             if (antag == EarlyWarning.EWJoeRuleSystem.AntagId && GameTicker.CurrentPreset?.ID != "ColonyFall")
                 continue;
 
@@ -94,7 +117,7 @@ public sealed partial class ColonyAntagsRuleSystem : GameRuleSystem<ColonyAntags
                 GameTicker.AddGameRule(antag);
         }
 
-        if (_random.Prob(CorporateAntagChance))
+        if (!insurgency && _random.Prob(CorporateAntagChance))
             GameTicker.AddGameRule(_random.Pick(CorporateRuleWeights));
     }
 

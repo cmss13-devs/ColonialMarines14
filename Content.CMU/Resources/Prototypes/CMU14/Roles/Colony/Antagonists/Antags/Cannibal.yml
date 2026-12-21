@@ -58,6 +58,7 @@
   setPreference: true
   blacklistedGamemodes:
   - DistressSignal
+  - Insurgency
   objective: roles-antag-cannibal-objective
 
 - type: startingGear

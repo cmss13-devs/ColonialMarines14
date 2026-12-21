@@ -71,6 +71,7 @@
   id: WeylandYutaniAgentRole
   blacklistedGamemodes:
   - DistressSignal
+  - Insurgency
   name: cmu-antag-wy-agent-name
   setPreference: true
   objective: cmu-antag-wy-agent-objective
@@ -149,6 +150,7 @@
   setPreference: true
   blacklistedGamemodes:
   - DistressSignal
+  - Insurgency
   objective: roles-antag-spy-objective
 
 - type: startingGear

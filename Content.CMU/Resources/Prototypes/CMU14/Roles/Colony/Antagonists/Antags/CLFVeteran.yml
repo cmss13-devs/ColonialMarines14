@@ -72,6 +72,7 @@
   setPreference: true
   blacklistedGamemodes:
   - DistressSignal
+  - Insurgency
   objective: roles-antag-clfveteran-objective
 
 - type: startingGear

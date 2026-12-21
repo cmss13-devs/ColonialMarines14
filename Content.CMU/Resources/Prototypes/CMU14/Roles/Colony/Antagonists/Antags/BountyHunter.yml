@@ -59,6 +59,7 @@
   setPreference: true
   blacklistedGamemodes:
   - DistressSignal
+  - Insurgency
   objective: cmu-antag-bounty-hunter-objective
 
 - type: startingGear

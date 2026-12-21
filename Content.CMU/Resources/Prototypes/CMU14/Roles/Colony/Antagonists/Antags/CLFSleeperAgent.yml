@@ -18,6 +18,7 @@
   setPreference: true
   blacklistedGamemodes:
   - DistressSignal
+  - Insurgency
   objective: roles-antag-clf-sleeper-agent-objective
 
 - type: entity

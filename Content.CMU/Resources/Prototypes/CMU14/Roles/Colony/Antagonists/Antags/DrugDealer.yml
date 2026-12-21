@@ -64,6 +64,7 @@
   setPreference: true
   blacklistedGamemodes:
   - DistressSignal
+  - Insurgency
   objective: roles-antag-dealer-objective
 
 - type: startingGear

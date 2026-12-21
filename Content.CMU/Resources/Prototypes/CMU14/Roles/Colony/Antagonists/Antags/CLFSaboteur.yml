@@ -54,6 +54,7 @@
   setPreference: true
   blacklistedGamemodes:
   - DistressSignal
+  - Insurgency
   objective: cmu-antag-clf-saboteur-objective
 
 - type: startingGear
