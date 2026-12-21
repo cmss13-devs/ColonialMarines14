@@ -30,4 +30,12 @@ public sealed partial class CMUStockPagerComponent : Component
 
     [DataField]
     public SoundSpecifier? Sound = new SoundPathSpecifier("/Audio/Machines/twobeep.ogg", AudioParams.Default.WithVolume(-4f));
+
+    /// <summary>
+    ///     The last few pages, newest first. Examining the pager shows the newest.
+    /// </summary>
+    [ViewVariables]
+    public List<string> Recent = new();
+
+    public const int RecentKept = 5;
 }

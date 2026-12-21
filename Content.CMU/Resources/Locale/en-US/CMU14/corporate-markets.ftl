@@ -103,6 +103,8 @@ cmu-stock-pager-falling = [color=#ffb454]▼ {$symbol} falling {$change}[/color]
 cmu-stock-pager-crashing = [color=#ff4e5e]▼ {$symbol} CRASHING {$change}[/color] to ${$price}
 cmu-stock-pager-live = [color=#9fd36b]PAGER - LIVE:[/color] {$headline}
 cmu-stock-pager-newswire = [color=#9fd36b]PAGER - NEWSWIRE:[/color] {$headline}
+cmu-stock-pager-opportunity = [color=#9fd36b]PAGER - OPPORTUNITY:[/color] {$headline}
+cmu-stock-pager-examine-last = Last page: {$page}
 cmu-stock-pager-examine-offline = The screen reads [color=#ffb454]NO SIGNAL[/color].
 cmu-stock-pager-examine-corporate = The screen shows [color=#9fd36b]{$symbol}[/color] at ${$price} ({$change} this minute).
 cmu-stock-pager-examine-holding = [color=#9fd36b]{$symbol}[/color]: WY holds {$held} at ${$price}, {$gain} on what was paid.

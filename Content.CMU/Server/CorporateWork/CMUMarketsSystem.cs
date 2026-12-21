@@ -291,21 +291,22 @@ public sealed partial class CMUMarketsSystem : EntitySystem
             ("commodity", Loc.GetString(market.Commodity.Name)),
             ("symbol", market.Commodity.Symbol),
             ("story", Loc.GetString($"cmu-markets-{(market.Commodity.Kind == CMUMarketKind.Stock ? "stock-" : "")}story-{(up ? "up" : "down")}-{_random.Next(1, 5)}")));
-        AddNews(now, movesAt, headline, market.Commodity.Kind, market.Commodity.ID);
+        AddNews(now, movesAt, headline, market.Commodity.Kind, market.Commodity.ID, up);
         UpdateAllUi();
         return movesAt;
     }
 
     /// <summary>
     ///     Adds a headline about <paramref name="about"/>, and queues it for stock pagers.
+    ///     <paramref name="up"/> is whether a newswire tip says the price is going up.
     /// </summary>
-    private void AddNews(TimeSpan publishedAt, TimeSpan movesAt, string headline, CMUMarketKind kind, string about)
+    private void AddNews(TimeSpan publishedAt, TimeSpan movesAt, string headline, CMUMarketKind kind, string about, bool up = false)
     {
         _news.Insert(0, new NewsItem(publishedAt, movesAt, headline, kind));
         if (_news.Count > NewsKept)
             _news.RemoveAt(_news.Count - 1);
 
-        QueuePagerNews(publishedAt, movesAt, headline, kind, about);
+        QueuePagerNews(publishedAt, movesAt, headline, kind, about, up);
     }
 
     /// <summary>

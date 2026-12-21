@@ -41,7 +41,8 @@ public sealed partial class CMUMarketsSystem
     private readonly List<PagerNews> _pagerNews = new();
 
     /// <param name="Live">From something that happened in the round, rather than the newswire.</param>
-    private sealed record PagerNews(TimeSpan Due, string Commodity, string Headline, bool Live);
+    /// <param name="Up">A newswire tip that the price is going up.</param>
+    private sealed record PagerNews(TimeSpan Due, string Commodity, string Headline, bool Live, bool Up);
 
     private void InitializePagers()
     {
@@ -149,17 +150,18 @@ public sealed partial class CMUMarketsSystem
     ///     stock news reaches everyone together shortly before the move), so a pager never tips a
     ///     move early.
     /// </summary>
-    private void QueuePagerNews(TimeSpan publishedAt, TimeSpan movesAt, string headline, CMUMarketKind kind, string commodity)
+    private void QueuePagerNews(TimeSpan publishedAt, TimeSpan movesAt, string headline, CMUMarketKind kind, string commodity, bool up)
     {
         var live = publishedAt == movesAt;
         var due = live || kind == CMUMarketKind.Goods ? publishedAt : movesAt - CivilianNewsLead;
-        _pagerNews.Add(new PagerNews(due, commodity, headline, live));
+        _pagerNews.Add(new PagerNews(due, commodity, headline, live, up && !live));
         PageDueNews(_timing.CurTime);
     }
 
     /// <summary>
-    ///     Pages the news that's due. Everything from the round is major news; from the newswire,
-    ///     only stories about what the pagers follow.
+    ///     Pages the news that's due. Everything from the round is major news. From the newswire:
+    ///     every story about what the pagers follow, and, for anything else, stories that it's going
+    ///     up, as an opportunity to buy.
     /// </summary>
     private void PageDueNews(TimeSpan now)
     {
@@ -178,10 +180,12 @@ public sealed partial class CMUMarketsSystem
 
             foreach (var news in due)
             {
-                if (!news.Live && !listings.Contains(news.Commodity))
+                var followed = listings.Contains(news.Commodity);
+                if (!news.Live && !followed && !news.Up)
                     continue;
 
-                Page((uid, pager), wearer, Loc.GetString(news.Live ? "cmu-stock-pager-live" : "cmu-stock-pager-newswire", ("headline", news.Headline)), true);
+                var label = news.Live ? "cmu-stock-pager-live" : followed ? "cmu-stock-pager-newswire" : "cmu-stock-pager-opportunity";
+                Page((uid, pager), wearer, Loc.GetString(label, ("headline", news.Headline)), true);
             }
         }
     }
@@ -193,6 +197,18 @@ public sealed partial class CMUMarketsSystem
             _popup.PopupEntity(FormattedMessage.RemoveMarkupPermissive(message), wearer, wearer, PopupType.Medium);
 
         _audio.PlayPvs(pager.Comp.Sound, pager);
+
+        pager.Comp.Recent.Insert(0, message);
+        if (pager.Comp.Recent.Count > CMUStockPagerComponent.RecentKept)
+            pager.Comp.Recent.RemoveAt(pager.Comp.Recent.Count - 1);
+    }
+
+    /// <summary>
+    ///     What a pager has paged lately, newest first.
+    /// </summary>
+    public IReadOnlyList<string> GetRecentPages(Entity<CMUStockPagerComponent> pager)
+    {
+        return pager.Comp.Recent;
     }
 
     private void OnPagerExamined(Entity<CMUStockPagerComponent> ent, ref ExaminedEvent args)
@@ -240,6 +256,9 @@ public sealed partial class CMUMarketsSystem
         text.AppendLine(holdings
             ? Loc.GetString("cmu-stock-pager-examine-dividends", ("perMinute", perMinute), ("collected", collected))
             : Loc.GetString("cmu-stock-pager-examine-no-holdings", ("collected", collected)));
+
+        if (ent.Comp.Recent.Count > 0)
+            text.AppendLine(Loc.GetString("cmu-stock-pager-examine-last", ("page", ent.Comp.Recent[0])));
 
         args.PushMarkup(text.ToString().TrimEnd());
     }
