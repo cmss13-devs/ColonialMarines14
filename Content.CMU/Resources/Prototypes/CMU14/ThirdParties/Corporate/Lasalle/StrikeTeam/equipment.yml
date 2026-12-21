@@ -42,7 +42,7 @@
 - type: startingGear
   id: CMUGearLasalleStrikeTeamLeader
   equipment:
-    jumpsuit: CMUJumpsuitLasalleSecurityPatchDropPouch
+    jumpsuit: AU14UniversalBlackFatigues
     outerClothing: CMUArmorHIG
     back: ANPRC117GRadioLasalleHIGFilled
     shoes: CMUBootsHIGFilled
@@ -51,24 +51,33 @@
     mask: CMUMaskGasLasalle
     eyes: CMUGlassesSensorMateHUD
     ears: CMUHeadsetDistressLasalleHIG
-    pocket1: AU14PouchToolsFilledComtech
-    pocket2: CMUPouchIFAKLasalleFill
+    pocket1: AU14PouchPoliceEquipmentMP
+    pocket2: RMCPouchMagazineLargePMC
     belt: CMUBeltHolsterPistolLasalleB92FS
-    suitstorage: CMUWeaponSMGAM36Recycler
+    suitstorage: CMU14WeaponSMGMP5SD
     id: CMUIDCardLasalleLiaison
   storage:
     back:
     - AU14GrenadeNeuroRMC
+    - CMUMagazineSMGMP5Drum
+    - CMUMagazineSMGMP5Drum
+    - AU14PouchToolsFilledComtech
     head:
     - RMCAttachmentRailFlashlight
     - CMUFieldOxygenTankHAZOPSFilled
     outerClothing:
     - CMUMREFSR
 
+    pocket2:
+    - CMUMagazineSMGMP5Drum
+    - CMUMagazineSMGMP5Drum
+    - CMUMagazineSMGMP5Drum
+    - CMUMagazineSMGMP5Drum
+
 - type: startingGear
   id: CMUGearLasalleStrikeTeamMedicalSpecialist
   equipment:
-    jumpsuit: CMUJumpsuitLasalleSecurityPatch
+    jumpsuit: AU14UniversalBlackFatigues
     outerClothing: CMUArmorHIG
     back: RMCSatchelMedicpack
     shoes: CMUBootsHIGFilled
@@ -80,7 +89,7 @@
     pocket1: CMUPouchMagazineLargeLasalleAM36
     pocket2: CMUPouchMedicalLasalleFilled
     belt: CMUBeltMedicBagLasalleHIGFilled
-    suitstorage: CMUWeaponSMGAM36Recycler
+    suitstorage: CMU14WeaponSMGMP5SD
     id: CMUIDCardLasalleLiaison
   inhand:
   - CMHealthAnalyzer
@@ -101,7 +110,7 @@
 - type: startingGear
   id: CMUGearLasalleStrikeTeamEngineer
   equipment:
-    jumpsuit: CMUJumpsuitLasalleSecurityPatchDropPouch
+    jumpsuit: AU14UniversalBlackFatigues
     outerClothing: CMUArmorHIG
     back: RMCSatchelWelderPMC
     shoes: CMUBootsHIGFilled
@@ -109,10 +118,10 @@
     head: CMUHelmetHIGEngineer
     mask: CMUMaskGasLasalle
     ears: CMUHeadsetDistressLasalleHIG
-    pocket1: AU14PouchToolsFilledComtech
-    pocket2: CMUPouchIFAKLasalleFill
+    pocket1: AU14PouchPoliceEquipmentMP
+    pocket2: RMCPouchMagazineLargePMC
     belt: CMUBeltHolsterPistolLasalleB92FS
-    suitstorage: CMUWeaponSMGAM36
+    suitstorage: CMU14WeaponSMGMP5SD
     id: CMUIDCardLasalleLiaison
   storage:
     back:
@@ -120,8 +129,7 @@
     - RMCExplosiveBreachingChargeRubber
     - CMSheetPlasteel50
     - CMSheetMetal50
-    - CMUMagazineSMGAM36
-    - CMUMagazineSMGAM36
+    - AU14PouchToolsFilledComtech
     head:
     - RMCAttachmentRailFlashlight
     - CMUFieldOxygenTankHAZOPSFilled
@@ -131,7 +139,7 @@
 - type: startingGear
   id: CMUGearLasalleStrikeTeamOperator
   equipment:
-    jumpsuit: CMUJumpsuitLasalleSecurityPatchDropPouch
+    jumpsuit: AU14UniversalBlackFatigues
     outerClothing: CMUArmorHIG
     back: RMCSatchelLightpackBlack5Slot
     shoes: CMUBootsHIGFilled
@@ -139,20 +147,51 @@
     head: CMUHelmetHIG
     mask: CMUMaskGasLasalle
     ears: CMUHeadsetDistressLasalleHIG
-    pocket1: AU14PouchToolsFilledComtech
-    pocket2: CMUPouchIFAKLasalleFill
+    pocket1: AU14PouchPoliceEquipmentMP
+    pocket2: RMCPouchMagazineLargePMC
     belt: CMUBeltHolsterPistolLasalleB92FS
-    suitstorage: CMU14WeaponRifleXM4RA1SOPMODStrikeTeamFilled
+    suitstorage: CMU14WeaponSMGMP5SD
     id: CMUIDCardLasalleLiaison
   storage:
     back:
-    - CMMagazineRifleM4SPRAP
-    - CMMagazineRifleM4SPRAP
-    - CMMagazineRifleM4SPRAP
-    - CMMagazineRifleM4SPRAP
     - AU14GrenadeNeuroRMC
+    - AU14PouchToolsFilledComtech
     head:
     - RMCAttachmentRailFlashlight
     - CMUFieldOxygenTankHAZOPSFilled
     outerClothing:
     - CMUMREFSR
+    pocket2:
+    - CMUMagazineSMGMP5Drum
+    - CMUMagazineSMGMP5Drum
+    - CMUMagazineSMGMP5Drum
+    - CMUMagazineSMGMP5Drum
+
+- type: entity
+  parent: RMCBriefcase
+  id: CMULasalleStrikeTeamLiaisonBriefcase
+  name: Lasalle Bionational liaison's briefcase
+  description: A briefcase containing $25,000 in unmarked bills.
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCSpaceCash1000
+      amount: 25
+
+- type: startingGear
+  id: CMUGearLasalleStrikeTeamLiaison
+  equipment:
+    jumpsuit: RMCJumpsuitLiaisonExpensiveSuitJacket
+    outerClothing: CMUCoatTrenchBlue
+    back: RMCSatchelBlackSecure
+    shoes: RMCShoesFancyLeather
+    gloves: RMCHandsLeatherBlack
+    eyes: CMUSunglassesChrome
+    ears: CMUHeadsetDistressLasalleHIG
+    pocket1: AU14PouchPoliceEquipmentMP
+    id: CMUIDCardLasalleLiaison
+  inhand:
+  - CMULasalleStrikeTeamLiaisonBriefcase
+  storage:
+    back:
+    - AU14GrenadeNeuroRMC

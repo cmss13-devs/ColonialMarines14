@@ -10,6 +10,7 @@
       opposedGovforFactions:
       - UPP
       - RMC
+      - WYPMC
       flagEntity: OrganSkeletonPersonHead
       statusIcon: RevolutionaryFaction
       jobStatusIcons:
@@ -32,14 +33,17 @@
           entries:
           - id: CMUCANCArmorT62
             max: 25
+          - id: AU146B79
+            max: 25
           - id: AU14UPPArmorMinimalisticNRA
+          - id: AU14NRAT79
           - id: CMUCANCGk77Helmet
           - id: RMCHeadCapSPPPolBlack
         - name: Biological Warfare Protection
           entries:
-          - id: AU146B79
-            max: 25
-          - id: AU14NRAT79
+          - id: CMUMaskGas
+          - id: CMUMaskGasBlack
+          - id: CMUGasMaskFilterUPP
           - id: RMCMaskGasSPP
         - name: Field Equipment
           entries:
@@ -51,6 +55,10 @@
           - id: CMFirstAidKitFilled
           - id: RMCFlashlight
           - id: AU14CLFHeadset
+          - id: AU14TattooGun
+            amount: 2
+          - id: AU14TattooInkCartridge
+            points: 3
       - name: Legionary Uniform Vendor
         baseModel: AU14CivilianClothingVendor
         sections:
@@ -63,7 +71,11 @@
           - id: CMBootsBlackFilled
           - id: CMBootsBrownFilled
           - id: CMBootsGreyFilled
-      - name: Legion of the Golden Dragon CANC Armory Vendor
+        - name: Rank Pins
+          entries:
+          - id: CMUChevronLGDRecruit
+          - id: CMUChevronLGDPrivate
+      - name: Legionionary Armory Vendor
         baseModel: AU14AircrewWeaponsVendor
         sections:
         - name: Main Arms
@@ -75,16 +87,16 @@
             max: 15
           - id: CMUMagazineSMGLW317
             points: 2
-          - id: CMUMagazineSMGLW317AP
-            points: 3
-            max: 30
+          - id: CMUMagazineSMGLW317Poison
+            points: 4
+            max: 25
           - id: CM14WeaponRifleType45
             points: 5
           - id: RMCMagazineRifleAK40476x38
             points: 2
           - id: RMCMagazineRifleAK40476x38Poison
             points: 3
-            max: 35
+            max: 15
           - id: RMCWeaponLMGQYJ72
             points: 45
           - id: RMCMagazineLMGQYJ72
@@ -117,3 +129,16 @@
             points: 15
           - id: AU14GrenadeHighExplosiveUPP
             points: 25
+      roleLoadouts:
+      - role: AU14JobCLFCellLeader
+        contents:
+        - CMUChevronLGDCaptain
+      - role: AU14JobCLFPhysician
+        contents:
+        - CMUChevronLGDLieutenant
+      - role: AU14JobCLFSapper
+        contents:
+        - CMUChevronLGDMasterCorporal
+      - role: AU14JobCLFRadioOperator
+        contents:
+        - CMUChevronLGDSergeant

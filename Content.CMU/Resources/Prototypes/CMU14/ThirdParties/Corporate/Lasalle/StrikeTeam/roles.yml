@@ -17,6 +17,9 @@
     - CMULasalle
   - type: Skills
     preset: CMUSkillPresetLasalleHIGTeamLeader
+    skills:
+      RMCSkillCqc: 4
+      RMCSkillPolice: 2
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
@@ -65,6 +68,10 @@
     - CMULasalle
   - type: Skills
     preset: RMCSkillPresetSurvivorWeYaPMCMedic
+    skills:
+      RMCSkillFirearms: 1
+      RMCSkillCqc: 4
+      RMCSkillPolice: 2
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
@@ -111,6 +118,10 @@
     - CMULasalle
   - type: Skills
     preset: RMCSkillPresetSurvivorWeYaPMCEngineer
+    skills:
+      RMCSkillFirearms: 1
+      RMCSkillCqc: 4
+      RMCSkillPolice: 2
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
@@ -157,6 +168,10 @@
     - CMULasalle
   - type: Skills
     preset: RMCSkillPresetSurvivorWeYaPMCStandard
+    skills:
+      RMCSkillFirearms: 1
+      RMCSkillCqc: 4
+      RMCSkillPolice: 2
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
@@ -185,6 +200,57 @@
   spawnMenuRoleName: Lasalle Strike Team Operator
   startingGear: CMUGearLasalleStrikeTeamOperator
   icon: "CMUJobIconLasalleMerc"
+
+- type: job
+  parent: CMUJobLasalleSurvivorBase
+  id: CMUJobLasalleStrikeTeamLiaison
+  roundRole: LasalleStrikeTeamLiaison
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLasalleStrikeTeam
+  - type: ShowMarineIcons
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: CMUSkillPresetLasalleHIGOperationsCommander
+    skills:
+      CMUSkillRadio: 1
+      RMCSkillFirearms: 1
+      RMCSkillCqc: 4
+      RMCSkillPolice: 2
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_cl
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle_management
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+  - type: Language
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+  name: cmu-job-name-lasalle-strike-team-liaison
+  description: cmu-lasalle-strike-team-description
+  greeting: cmu-lasalle-strike-team-greeting
+  supervisors: cmu-job-supervisors-lasalle
+  playTimeTracker: CMUJobLasalleStrikeTeam
+  ranks:
+    AU14RankLBJuniorExecutive: []
+  spawnMenuRoleName: Lasalle Strike Team Liaison
+  startingGear: CMUGearLasalleStrikeTeamLiaison
+  icon: "CMUJobIconLasalleLiaison"
 
 - type: playTimeTracker
   id: CMUJobLasalleStrikeTeam
@@ -263,5 +329,24 @@
     description: cmu-lasalle-strike-team-primer
     rules: cmu-lasalle-strike-team-rules
     job: CMUJobLasalleStrikeTeamOperator
+    raffle:
+      settings: short
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleStrikeTeamLiaison
+  name: Lasalle Strike Team Liaison
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleStrikeTeam
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-strike-team-liaison
+    description: cmu-lasalle-strike-team-primer
+    rules: cmu-lasalle-strike-team-rules
+    job: CMUJobLasalleStrikeTeamLiaison
     raffle:
       settings: short
