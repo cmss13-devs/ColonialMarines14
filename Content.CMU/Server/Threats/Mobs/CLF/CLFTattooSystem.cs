@@ -250,6 +250,7 @@ public sealed partial class CLFTattooSystem : EntitySystem
 
         // Add CLF faction
         _npcFaction.AddFaction(target, comp.Faction);
+        _npcFaction.RemoveFaction(target, "govfor");
         _gunIFF.AddUserFaction(target, comp.IFF);
 
         // Add CLF member component
