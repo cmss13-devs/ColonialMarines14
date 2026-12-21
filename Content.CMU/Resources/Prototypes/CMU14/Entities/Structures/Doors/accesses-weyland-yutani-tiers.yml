@@ -5,8 +5,8 @@
 #   Security:  guards and protection details
 #   Research:  scientists
 #   Armory:    security leadership and site command only
-# Executives also hold Security and Research, so they open those doors too. See
-# RoundSetup/Access/weyu_access.yml for who holds what.
+# Executives also hold Security and Research, and Security holds Research, so they open those
+# doors too. See RoundSetup/Access/weyu_access.yml for who holds what.
 # CM/RMC airlocks, double doors and directional windoors only: no vanilla doors, and no shutters
 # or pod doors, which are worked by buttons rather than ID access. No doors with a job of their
 # own either: shuttle docking airlocks, and escape pod and lifeboat airlocks.
