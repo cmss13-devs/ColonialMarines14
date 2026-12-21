@@ -1079,6 +1079,8 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
         EntityUid valkyrie = default;
         EntityUid auraQueen = default;
         EntityUid carrier = default;
+        EntityUid hivelord = default;
+        EntityUid warrior = default;
         var droneArmorWithAegis = 0;
         var droneArmorWithHiveAegis = 0;
         var defenderArmorWithAegis = 0;
@@ -1115,6 +1117,8 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             valkyrie = SSpawnAtPosition("RMCXenoPraetorianValkyrie", center.Offset(new Vector2(0, 2)));
             auraQueen = SSpawnAtPosition("CMXenoQueen", center.Offset(new Vector2(0, -2)));
             carrier = SSpawnAtPosition("CMXenoCarrier", center.Offset(new Vector2(0, 1)));
+            hivelord = SSpawnAtPosition("CMXenoHivelord", center.Offset(new Vector2(1, 1)));
+            warrior = SSpawnAtPosition("CMXenoWarrior", center.Offset(new Vector2(-1, 1)));
             hives.SetHive(drone, hive);
             hives.SetHive(defender, hive);
             hives.SetHive(despoiler, hive);
@@ -1123,6 +1127,8 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             hives.SetHive(valkyrie, hive);
             hives.SetHive(auraQueen, hive);
             hives.SetHive(carrier, hive);
+            hives.SetHive(hivelord, hive);
+            hives.SetHive(warrior, hive);
 
             // 1. Warding: Drone gets armor bonus, Crusher is exempt.
             var queenActive = SEntMan.EnsureComponent<XenoActivePheromonesComponent>(queen);
@@ -1181,7 +1187,7 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             defenderArmorWithHiveAegis = defenderHiveArmor.XenoArmor;
             despoilerArmorWithHiveAegis = despoilerHiveArmor.XenoArmor;
 
-            // 2. Frenzy: Drone gets max tackle reduced by 1, Carrier is exempt.
+            // 2. Frenzy: Drone and Carrier get max tackle reduced by 1, Hivelord and Warrior are exempt.
             SEntMan.GetComponent<XenoActivePheromonesComponent>(queen).Pheromones = XenoPheromones.Frenzy;
         });
 
@@ -1196,8 +1202,18 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
 
             var carrierTackle = new RMCGetTackleEvent(2, 4);
             SEntMan.EventBus.RaiseLocalEvent(carrier, ref carrierTackle);
-            Assert.That(carrierTackle.Max, Is.EqualTo(4),
-                "Carriers must be exempt from Brood Aegis Frenzy max-tackle reduction.");
+            Assert.That(carrierTackle.Max, Is.EqualTo(3),
+                "Carriers must receive Brood Aegis Frenzy max-tackle reduction.");
+
+            var hivelordTackle = new RMCGetTackleEvent(2, 4);
+            SEntMan.EventBus.RaiseLocalEvent(hivelord, ref hivelordTackle);
+            Assert.That(hivelordTackle.Max, Is.EqualTo(4),
+                "Hivelords must be exempt from Brood Aegis Frenzy max-tackle reduction.");
+
+            var warriorTackle = new RMCGetTackleEvent(2, 4);
+            SEntMan.EventBus.RaiseLocalEvent(warrior, ref warriorTackle);
+            Assert.That(warriorTackle.Max, Is.EqualTo(4),
+                "Warriors must be exempt from Brood Aegis Frenzy max-tackle reduction.");
 
             // 3. Dismounting ovipositor clears mirrored pheromones and aura buffs.
             SEntMan.RemoveComponent<XenoAttachedOvipositorComponent>(queen);
