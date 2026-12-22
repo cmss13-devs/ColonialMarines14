@@ -24,6 +24,9 @@ cmu-tech-author-intel-operations = INTEL OPERATIONS
 cmu-tech-author-special-assets = SPECIAL ASSETS AUTHORIZED
 cmu-tech-author-govfor-high-command = GOVFOR HIGH COMMAND
 cmu-tech-author-aegis-rnd = AEGIS R&D DIVISION
+cmu-tech-author-lgd-heavenly-emperor = HEAVENLY EMPEROR
+
+cmu-tech-lgd-declare-heavenly-war-announce = By Heaven's Decree I, The Heavenly Emperor, decree that the imperialist scum have driven us to the brink of extinction. Rather than to linger in shame we will confront them in open battle. I hereby solemnly swear to; declare war on the Three World Empire, The Independant Core System Colonies, The United Americas, and the Union Of Progressive Peoples. Thus is it decreed. War.
 
 ## GOVFOR
 cmu-tech-govfor-req-budget = Requisition Budget Increase

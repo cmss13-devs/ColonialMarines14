@@ -29,7 +29,7 @@
       - AU14AnalyzerMachineCLF
       - CMUComputerIntelCLFClaimable
       - ComputerObjectivesCLF
-      - RMCTechTreeConsoleCLF
+      - CMUTechTreeConsoleLGD
       - CMFaxCLF
       - CMAutolathe
       - CrayonBox
@@ -39,16 +39,19 @@
         sections:
         - name: Field Armor
           entries:
+          - id: AU14ArmorArmyUPP
           - id: CMUCANCArmorT62
-            max: 25
-          - id: AU146B79
-            max: 25
+            max: 10
           - id: AU14UPPArmorMinimalisticNRA
-          - id: AU14NRAT79
+            max: 10
           - id: CMUCANCGk77Helmet
           - id: RMCHeadCapSPPPolBlack
         - name: Biological Warfare Protection
           entries:
+          - id: AU14NRAT79
+            max: 10
+          - id: AU146B79
+            max: 10
           - id: CMUMaskGas
           - id: CMUMaskGasBlack
           - id: CMUGasMaskFilterUPP
@@ -100,18 +103,22 @@
           - id: CMUWeaponRifleLW317
             points: 5
           - id: CMUWeaponRifleLW317DMR
-            points: 5
-            max: 15
+            points: 25
+            max: 2
           - id: CMUMagazineSMGLW317
             points: 2
           - id: CMUMagazineSMGLW317Poison
             points: 4
-            max: 25
+            max: 10
           - id: CM14WeaponRifleType45
             points: 5
             max: 4
           - id: RMCMagazineRifleAK40476x38
             points: 2
+            max: 10
+          - id: RMCMagazineRifleAK40476x38Poison
+            points: 4
+            max: 2
           - id: RMCMagazineRifleAK40476x38AP
             points: 3
             max: 15
@@ -145,8 +152,6 @@
             points: 30
           - id: AU14PacketGrenadeSmokePoisonUPPFilled
             points: 15
-          - id: AU14GrenadeHighExplosiveUPP
-            points: 25
       roleLoadouts:
       - role: AU14JobCLFCellLeader
         contents:
