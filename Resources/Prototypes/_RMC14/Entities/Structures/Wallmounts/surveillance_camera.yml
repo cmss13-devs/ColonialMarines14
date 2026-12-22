@@ -32,7 +32,6 @@
       state: camera
       cycle: true
   - type: Appearance
-  - type: CMUWallMountedCamera # CMU14: the art is mid-tile; the client slides it onto the wall
   - type: SurveillanceCameraVisuals
     sprites:
       Active: camera

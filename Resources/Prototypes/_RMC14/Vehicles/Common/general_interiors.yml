@@ -617,9 +617,6 @@
   components:
   - type: WallMount
     arc: 360
-  # CMU14: placed freely, not hung on a wall
-  - type: CMUWallMountedCamera
-    enabled: false
   - type: ApcPowerReceiver
     needsPower: true
   - type: Sprite
