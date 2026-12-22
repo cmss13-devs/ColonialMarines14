@@ -153,9 +153,13 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         if (args.TookRole)
             return;
 
-        // CMU14: player antag rolling is disabled by default; ghost-role antags are off too.
+        // CMU14: player antag rolling is disabled by default for Insurgency only; ghost-role antags are off too.
         if (!_cfgManager.GetCVar(CCVars.CMUAntagRollingEnabled))
-            return;
+        {
+            var presetId = GameTicker.CurrentPreset?.ID;
+            if (presetId != null && presetId.Equals("Insurgency", StringComparison.OrdinalIgnoreCase))
+                return;
+        }
 
         if (ent.Comp.Rule is not { } rule || ent.Comp.Definition is not { } proto)
             return;

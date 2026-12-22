@@ -567,9 +567,13 @@ public sealed partial class AntagSelectionSystem
     [PublicAPI]
     public IEnumerable<ProtoId<AntagPrototype>> GetValidAntagPreferences(ICommonSession session, List<ProtoId<AntagPrototype>>? filter = null)
     {
-        // CMU14: player antag rolling is disabled by default while keeping the systems intact.
+        // CMU14: player antag rolling is disabled by default for Insurgency only while keeping the systems intact.
         if (!_cfgManager.GetCVar(CCVars.CMUAntagRollingEnabled))
-            yield break;
+        {
+            var currentPresetId = GameTicker.CurrentPreset?.ID ?? GameTicker.Preset?.ID;
+            if (currentPresetId != null && currentPresetId.Equals("Insurgency", StringComparison.OrdinalIgnoreCase))
+                yield break;
+        }
 
         if (!_pref.TryGetCachedPreferences(session.UserId, out var prefs))
             yield break;
