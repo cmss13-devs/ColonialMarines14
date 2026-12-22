@@ -621,6 +621,7 @@
     needsPower: true
   - type: Sprite
     sprite: _RMC14/Structures/Wallmounts/camera.rsi
+    offset: 0, 0 # CMU14: placed freely, not against a wall, so no wall-mount offset
     drawdepth: Overdoors
     layers:
     - map: [ "enum.SurveillanceCameraVisualsKey.Layer" ]
