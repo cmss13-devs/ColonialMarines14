@@ -539,7 +539,7 @@
     damage:
       types:
         Piercing: 25.5
-        Poison: 30
+        Poison: 5
 
 - type: Tag
   id: RMCWeaponRifleAK40476x38
