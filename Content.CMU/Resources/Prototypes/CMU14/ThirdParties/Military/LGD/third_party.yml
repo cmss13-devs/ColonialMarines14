@@ -68,12 +68,12 @@
 - type: thirdParty
   id: CMULGDLightInfantryPlatoon
   announceAsSurvivors: true
-  displayName: Legion of the Golden Dragon Light Infantry Platoon
+  displayName: Volunteer Infantry Platoon
   partyspawn: CMULGDLightInfantryPlatoonSpawn
   whitelistedGamemodes:
   - insurgency
   whitelistedInsurgencyFactions:
-  - CMUInsforNeroidKuomintang
+  - CMUInsforHeavenlyKingdom
   entrymethod: shuttle
   dropshippath: /Maps/CMU14/Dropships/rmc_ert_clf_shuttle.yml
   weight: 0
@@ -134,14 +134,16 @@
 - type: startingGear
   parent: CMUGearLGDInfantryCommon
   id: CMUGearLGDLightInfantryBase
+  equipment:
+    belt: RuMCUPPNavalInfantryBeltAmmo
   storage:
     belt:
     - CMUMagazineSMGLW317
     - CMUMagazineSMGLW317
     - CMUMagazineSMGLW317
+    - CMUMagazineSMGLW317
+    - CMUMagazineSMGLW317
     back:
-    - CMUMagazineSMGLW317
-    - CMUMagazineSMGLW317
     - CMUMagazineSMGLW317
     - RMCMRECLF
 
@@ -166,10 +168,10 @@
   description: Lead your unit to victory, glory to the jade throne!
   playTimeTracker: CMUJobLGDLightInfantrySquadLeader
   ranks:
-    CMURankLGDCaptain: []
+    CMURankLGDSergeant: []
   chevrons:
-    LGD_Captain:
-      entity: CMUChevronLGDCaptain
+    LGD_Sergeant:
+      entity: CMUChevronLGDSergeant
       requirements: []
   spawnMenuRoleName: Heavenly Martyr Platoon leader
   startingGear: CMUGearLGDLightInfantrySquadLeader
@@ -204,7 +206,7 @@
     head: CMUCANCGk77Helmet
     gloves: CMHandsInsulated
     ears: AU14CLFHeadset
-    belt: CMBeltMarine
+    belt: RuMCUPPNavalInfantryBeltAmmo
     pocket1: AU14PouchIFAKFill
     pocket2: AU14PouchIFAKFill
     back: RMCSatchelLightpackWelder
@@ -214,9 +216,9 @@
     - RMCMagazineRifleAK40476x38Poison
     - RMCMagazineRifleAK40476x38Poison
     - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
     back:
-    - RMCMagazineRifleAK40476x38Poison
-    - RMCMagazineRifleAK40476x38Poison
     - RMCMagazineRifleAK40476x38Poison
     - RMCMRECLF
 
@@ -240,10 +242,10 @@
   description: Assist your Squad Leader, fight and die with your comrades in the AO.
   playTimeTracker: CMUJobLGDLightInfantryFireteamLeader
   ranks:
-    CMURankLGDSergeant: []
+    CMURankLGDPrivate: []
   chevrons:
-    LGD_Sergeant:
-      entity: CMUChevronLGDSergeant
+    LGD_Private:
+      entity: CMUChevronLGDPrivate
       requirements: []
   spawnMenuRoleName: Legion of the Golden Dragon Fireteam Leader
   startingGear: CMUGearLGDLightInfantryFireteamLeader
@@ -293,10 +295,10 @@
   description: Your comrades are requesting assistance. Fight and die with them.
   playTimeTracker: CMUJobLGDLightInfantryRifleman
   ranks:
-    CMURankLGDPrivate: []
+    CMURankLGDRecruit: []
   chevrons:
-    LGD_Private:
-      entity: CMUChevronLGDPrivate
+    LGD_Recruit:
+      entity: CMUChevronLGDRecruit
       requirements: []
   spawnMenuRoleName: Legion of the Golden Dragon Rifleman
   startingGear: CMUGearLGDLightInfantryRifleman
@@ -346,10 +348,10 @@
   description: Keep your comrades alive, preserve them while extinguishing the unionists.
   playTimeTracker: CMUJobLGDLightInfantryMedicalSpecialist
   ranks:
-    CMURankLGDPrivateTrained: []
+    CMURankLGDPrivate: []
   chevrons:
-    LGD_TrainedPrivate:
-      entity: CMUChevronLGDPrivateTrained
+    LGD_Private:
+      entity: CMUChevronLGDPrivate
       requirements: []
   spawnMenuRoleName: Legion of the Golden Dragon Medical Specialist
   startingGear: CMUGearLGDLightInfantryMedicalSpecialist
@@ -381,12 +383,24 @@
     id: CMUIDCardLGDLightInfantryMedicalSpecialist
     eyes: RMCGlassesMedicalHUDGlasses
     gloves: CMHandsLatex
-    belt: CMBeltMedicBagFilled
+    belt: AU14BeltMedicBagUPP
     back: RMCSatchelSPPMedic
-    pocket1: RMCPouchMedkitFillSPP
-    pocket2: AU14PouchMedicalFilled
+    pocket1: RuMCUPPPouchIFAKFill
+    pocket2: RuMCUPPPouchIFAKFill
   # The medic belt accepts medical supplies only. Keep all six spare magazines in the satchel.
   storage:
+    belt:
+    - CMBurnKit10
+    - CMBurnKit10
+    - CMTraumaKit10
+    - CMTraumaKit10
+    - CMEpinephrineAutoInjector
+    - CMDexalinPlusAutoInjector
+    - CMPillCanisterBicaridine
+    - CMPillCanisterDexalin
+    - CMPillCanisterDylovene
+    - CMPillCanisterKelotane
+    - CMPillCanisterInaprovaline
     back:
     - CMUMagazineSMGLW317
     - CMUMagazineSMGLW317
@@ -414,10 +428,10 @@
   description: Support your platoon, use your Machinegun to fill the unionists with lead.
   playTimeTracker: CMUJobLGDLightInfantryMachinegunner
   ranks:
-    CMURankLGDPrivateTrained: []
+    CMURankLGDPrivate: []
   chevrons:
-    LGD_TrainedPrivate:
-      entity: CMUChevronLGDPrivateTrained
+    LGD_Private:
+      entity: CMUChevronLGDPrivate
       requirements: []
   spawnMenuRoleName: Legion of the Golden Dragon Machine Gunner
   startingGear: CMUGearLGDLightInfantryMachinegunner
@@ -452,19 +466,20 @@
     head: CMUCANCGk77Helmet
     gloves: CMHandsInsulated
     ears: AU14CLFHeadset
-    belt: CMBeltMarine
-    pocket1: AU14PouchIFAKFill
+    belt: RuMCUPPNavalInfantryBeltMachinegunner
+    pocket1: RuMCUPPPouchIFAKFill
     back: RMCSatchelLightpackWelder
     suitstorage: RMCWeaponLMGQYJ72
   storage:
     belt:
     - RMCMagazineLMGQYJ72
     - RMCMagazineLMGQYJ72
+    - RMCMagazineLMGQYJ72
+    - RMCMagazineLMGQYJ72
+    - RMCMagazineLMGQYJ72
+    - RMCMagazineLMGQYJ72
+    - RMCMagazineLMGQYJ72
     back:
-    - RMCMagazineLMGQYJ72
-    - RMCMagazineLMGQYJ72
-    - RMCMagazineLMGQYJ72
-    - RMCMagazineLMGQYJ72
     - RMCMRECLF
 
 - type: job
@@ -738,49 +753,64 @@
     - RMCMRECLF
 
 - type: entity
-  parent: CMIDCardBase
+  parent: CMIDCardStandardDogtag
   id: CMUIDCardLGDLightInfantrySquadLeader
-  name: Legion of the Golden Dragon squad leader ID card
+  name: Legion of the Golden Dragon squad leader dog tags
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
     job: CMUJobLGDLightInfantrySquadLeader
+  - type: ItemIFF
+    factions:
+    - LGD
 
 - type: entity
-  parent: CMIDCardBase
+  parent: CMIDCardStandardDogtag
   id: CMUIDCardLGDLightInfantryFireteamLeader
-  name: Legion of the Golden Dragon fireteam leader ID card
+  name: Legion of the Golden Dragon fireteam leader dog tags
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
     job: CMUJobLGDLightInfantryFireteamLeader
+  - type: ItemIFF
+    factions:
+    - LGD
 
 - type: entity
-  parent: CMIDCardBase
+  parent: CMIDCardStandardDogtag
   id: CMUIDCardLGDLightInfantryRifleman
-  name: Legion of the Golden Dragon rifleman ID card
+  name: Legion of the Golden Dragon rifleman dog tags
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
     job: CMUJobLGDLightInfantryRifleman
+  - type: ItemIFF
+    factions:
+    - LGD
 
 - type: entity
-  parent: CMIDCardBase
+  parent: CMIDCardStandardDogtag
   id: CMUIDCardLGDLightInfantryMedicalSpecialist
-  name: Legion of the Golden Dragon medical specialist ID card
+  name: Legion of the Golden Dragon medical specialist dog tags
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
     job: CMUJobLGDLightInfantryMedicalSpecialist
+  - type: ItemIFF
+    factions:
+    - LGD
 
 - type: entity
-  parent: CMIDCardBase
+  parent: CMIDCardStandardDogtag
   id: CMUIDCardLGDLightInfantryMachinegunner
-  name: Legion of the Golden Dragon machine gunner ID card
+  name: Legion of the Golden Dragon machine gunner dog tags
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
     job: CMUJobLGDLightInfantryMachinegunner
+  - type: ItemIFF
+    factions:
+    - LGD
 
 - type: entity
   parent: CMIDCardBase

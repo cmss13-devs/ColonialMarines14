@@ -8,8 +8,16 @@
       roleplayText: cmu-insfor-faction-heavenly-kingdom-roleplay
       recruitedMessage: cmu-insfor-faction-heavenly-kingdom-recruited
       opposedGovforFactions:
+      - WEYU
+      - VAIPO
+      - HAZOPS
+      - USCM
       - UPP
       - RMC
+      - BEAR
+      - LACN
+      - CMBCIU
+      - ProdigySF
       - WYPMC
       flagEntity: OrganSkeletonPersonHead
       statusIcon: RevolutionaryFaction

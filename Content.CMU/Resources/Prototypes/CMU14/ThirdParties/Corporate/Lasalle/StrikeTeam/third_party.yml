@@ -4,8 +4,7 @@
   leadersToSpawn:
     CMUJobLasalleStrikeTeamLeader: 1
   gruntsToSpawn:
-    CMUJobLasalleStrikeTeamMedic: 1
-    CMUJobLasalleStrikeTeamEngineer: 1
+    CMUJobLasalleStrikeTeamXenobiologist: 1
     CMUJobLasalleStrikeTeamOperator: 2
     CMUJobLasalleStrikeTeamLiaison: 1
   scalewithpop: false

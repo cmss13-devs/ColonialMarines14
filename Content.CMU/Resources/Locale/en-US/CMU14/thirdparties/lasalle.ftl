@@ -51,8 +51,7 @@ cmu-objective-issuer-lasalle-survivor = Survival Instinct
 
 ## Lasalle Bionational Strike Team
 cmu-job-name-lasalle-strike-team-leader = Lasalle Strike Team Squad Leader
-cmu-job-name-lasalle-strike-team-medic = Lasalle Strike Team Medical Specialist
-cmu-job-name-lasalle-strike-team-engineer = Lasalle Strike Team Engineer
+cmu-job-name-lasalle-strike-team-xenobiologist = Lasalle Strike Team Xenobiologist
 cmu-job-name-lasalle-strike-team-operator = Lasalle Strike Team Operator
 cmu-job-name-lasalle-strike-team-liaison = Lasalle Strike Team Liaison
 cmu-lasalle-strike-team-description = A Lasalle Bionational strike team sent into the AO to capture a WY facility and have it operate under their corporation.

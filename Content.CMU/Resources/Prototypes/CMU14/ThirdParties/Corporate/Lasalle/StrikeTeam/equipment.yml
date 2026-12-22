@@ -75,21 +75,21 @@
     - CMUMagazineSMGMP5Drum
 
 - type: startingGear
-  id: CMUGearLasalleStrikeTeamMedicalSpecialist
+  id: CMUGearLasalleStrikeTeamXenobiologist
   equipment:
-    jumpsuit: AU14UniversalBlackFatigues
-    outerClothing: CMUArmorHIG
+    jumpsuit: CMUJumpsuitLasalleScientistBlue
+    outerClothing: CMULabcoatLasalleBlue
     back: RMCSatchelMedicpack
     shoes: CMUBootsHIGFilled
     gloves: CMUGlovesHIG
     head: CMUHelmetHIG
     mask: CMUMaskGasLasalle
-    eyes: RMCGlassesMedicalHUDGlasses
+    eyes: CMUGlassesReagentHUDBlue
     ears: CMUHeadsetDistressLasalleHIG
-    pocket1: CMUPouchMagazineLargeLasalleAM36
+    pocket1: CMU14PouchMedicalLassalleFilled
     pocket2: CMUPouchMedicalLasalleFilled
     belt: CMUBeltMedicBagLasalleHIGFilled
-    suitstorage: CMU14WeaponSMGMP5SD
+    suitstorage: CMU14WeaponBeltPistolLasalleB92FS
     id: CMUIDCardLasalleLiaison
   inhand:
   - CMHealthAnalyzer
@@ -108,39 +108,10 @@
     - CMUMREFSR
 
 - type: startingGear
-  id: CMUGearLasalleStrikeTeamEngineer
-  equipment:
-    jumpsuit: AU14UniversalBlackFatigues
-    outerClothing: CMUArmorHIG
-    back: RMCSatchelWelderPMC
-    shoes: CMUBootsHIGFilled
-    gloves: CMUGlovesHIG
-    head: CMUHelmetHIGEngineer
-    mask: CMUMaskGasLasalle
-    ears: CMUHeadsetDistressLasalleHIG
-    pocket1: AU14PouchPoliceEquipmentMP
-    pocket2: RMCPouchMagazineLargePMC
-    belt: CMUBeltHolsterPistolLasalleB92FS
-    suitstorage: CMU14WeaponSMGMP5SD
-    id: CMUIDCardLasalleLiaison
-  storage:
-    back:
-    - RMCExplosiveBreachingChargeRubber
-    - RMCExplosiveBreachingChargeRubber
-    - CMSheetPlasteel50
-    - CMSheetMetal50
-    - AU14PouchToolsFilledComtech
-    head:
-    - RMCAttachmentRailFlashlight
-    - CMUFieldOxygenTankHAZOPSFilled
-    outerClothing:
-    - CMUMREFSR
-
-- type: startingGear
   id: CMUGearLasalleStrikeTeamOperator
   equipment:
-    jumpsuit: AU14UniversalBlackFatigues
-    outerClothing: CMUArmorHIG
+    jumpsuit: CMUJumpsuitLasalleSecurityPatch
+    outerClothing: CMUArmorLasalleSecurity
     back: RMCSatchelLightpackBlack5Slot
     shoes: CMUBootsHIGFilled
     gloves: CMUGlovesHIG
