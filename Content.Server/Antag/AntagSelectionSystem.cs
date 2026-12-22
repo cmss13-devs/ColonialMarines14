@@ -19,6 +19,7 @@ using Content.Server.Roles.Jobs;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Antag;
+using Content.Shared.CCVar;
 using Content.Shared.Clothing;
 using Content.Shared.Database;
 using Content.Shared.Follower;
@@ -32,6 +33,7 @@ using JetBrains.Annotations;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
+using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -62,6 +64,7 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IPrototypeManager _proto = default!; // CMU14: antag gamemode-blacklist lookups
+    [Dependency] private IConfigurationManager _cfgManager = default!;
     [Dependency] private IServerPreferencesManager _pref = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private ArrivalsSystem _arrivals = default!;

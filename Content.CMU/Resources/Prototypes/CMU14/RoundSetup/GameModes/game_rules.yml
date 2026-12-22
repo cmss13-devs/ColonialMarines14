@@ -123,6 +123,16 @@
       AU14JobOPFORCombatCorrespondent: 1
       CMUJobOPFORMortarOperator: 1 # Force on Force only
 
+- type: entity
+  id: AddCMUMobJobs
+  parent: BaseGameRule
+  name: Add CMU Mob Jobs
+  components:
+  - type: AddJobsRule
+    jobs:
+      AU14JobMobGoon: 1
+      AU14JobMobBoss: 1
+
 # GOVFOR roles for Force on Force only (AddGovfor and AddGovforAuxiliaryStaff are shared with Insurgency).
 - type: entity
   id: CMUAddGovforForceOnForce

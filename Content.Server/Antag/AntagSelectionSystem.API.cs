@@ -4,6 +4,7 @@ using Content.Server.Antag.Components;
 using Content.Server.Antag.Selectors;
 using Content.Shared.CMU14.Threats;
 using Content.Shared.Antag;
+using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Ghost.Components;
@@ -566,6 +567,10 @@ public sealed partial class AntagSelectionSystem
     [PublicAPI]
     public IEnumerable<ProtoId<AntagPrototype>> GetValidAntagPreferences(ICommonSession session, List<ProtoId<AntagPrototype>>? filter = null)
     {
+        // CMU14: player antag rolling is disabled by default while keeping the systems intact.
+        if (!_cfgManager.GetCVar(CCVars.CMUAntagRollingEnabled))
+            yield break;
+
         if (!_pref.TryGetCachedPreferences(session.UserId, out var prefs))
             yield break;
 

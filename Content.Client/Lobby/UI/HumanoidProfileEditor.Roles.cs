@@ -628,6 +628,16 @@ public sealed partial class HumanoidProfileEditor
 
     public void RefreshAntags()
     {
+        // CMU14: player antag rolling is disabled by default while keeping the systems intact.
+        if (!_cfgManager.GetCVar(CCVars.CMUAntagRollingEnabled))
+        {
+            InsurgencyAntagList.ReleaseChildren();
+            ColonyAntagList.ReleaseChildren();
+            DistressAntagList.ReleaseChildren();
+            _antagPreferences.Clear();
+            return;
+        }
+
         InsurgencyAntagList.ReleaseChildren();
         ColonyAntagList.ReleaseChildren();
         DistressAntagList.ReleaseChildren();
