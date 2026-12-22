@@ -75,7 +75,7 @@
   whitelistedInsurgencyFactions:
   - CMUInsforHeavenlyKingdom
   entrymethod: shuttle
-  dropshippath: /Maps/CMU14/Dropships/rmc_ert_clf_shuttle.yml
+  dropshippath: /Maps/_RMC14/Shuttles/dropship_alamo_pve.yml
   weight: 0
   minplayers: 0
   maxplayers: 400
@@ -176,6 +176,8 @@
   spawnMenuRoleName: Heavenly Martyr Platoon leader
   startingGear: CMUGearLGDLightInfantrySquadLeader
   joinNotifyCrew: false
+  accessGroups:
+  - AU14OpforPilot
   hidden: false
 
 - type: entity
@@ -250,6 +252,8 @@
   spawnMenuRoleName: Legion of the Golden Dragon Fireteam Leader
   startingGear: CMUGearLGDLightInfantryFireteamLeader
   joinNotifyCrew: false
+  accessGroups:
+  - AU14OpforPilot
   hidden: false
 
 - type: entity
@@ -303,6 +307,8 @@
   spawnMenuRoleName: Legion of the Golden Dragon Rifleman
   startingGear: CMUGearLGDLightInfantryRifleman
   joinNotifyCrew: false
+  accessGroups:
+  - AU14OpforPilot
   hidden: false
 
 - type: entity
@@ -356,6 +362,8 @@
   spawnMenuRoleName: Legion of the Golden Dragon Medical Specialist
   startingGear: CMUGearLGDLightInfantryMedicalSpecialist
   joinNotifyCrew: false
+  accessGroups:
+  - AU14OpforPilot
   hidden: false
 
 - type: entity
@@ -436,6 +444,8 @@
   spawnMenuRoleName: Legion of the Golden Dragon Machine Gunner
   startingGear: CMUGearLGDLightInfantryMachinegunner
   joinNotifyCrew: false
+  accessGroups:
+  - AU14OpforPilot
   hidden: false
 
 - type: entity

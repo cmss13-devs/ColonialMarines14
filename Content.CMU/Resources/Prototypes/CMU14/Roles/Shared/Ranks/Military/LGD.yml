@@ -37,24 +37,24 @@
 
 - type: rank
   id: CMURankLGDSecondLieutenant
-  name: Junior Brother
-  prefix: JrBrot.
+  name: Watch Officer
+  prefix: W.O.
   paygrade: O1
 
 - type: rank
   id: CMURankLGDLieutenant
-  name: Senior Brother
-  prefix: SnrBrot.
+  name: Lieutenant First Class
+  prefix: 1stLt.
   paygrade: O2
 
 - type: rank
   id: CMURankLGDCaptain
-  name: Field Commander
-  prefix:FldCmd.
+  name: Captain
+  prefix: Cpt.
   paygrade: O3
 
 - type: rank
   id: CMURankLGDGrandmaster
-  name: Unit Observer
-  prefix: UObsr.
+  name: Centurion
+  prefix: Cntr.
   paygrade: O6
