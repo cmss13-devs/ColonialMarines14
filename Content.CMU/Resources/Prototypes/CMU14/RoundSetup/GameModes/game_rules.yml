@@ -123,6 +123,7 @@
       AU14JobOPFORCombatCorrespondent: 1
       CMUJobOPFORMortarOperator: 1 # Force on Force only
 
+# Insurgency only, for now: Shepherds Pride and Stable Garrison get 1 Mob Boss and 4 Mob Goons.
 - type: entity
   id: AddCMUMobJobs
   parent: BaseGameRule
@@ -130,8 +131,8 @@
   components:
   - type: AddJobsRule
     jobs:
-      AU14JobMobGoon: 1
       AU14JobMobBoss: 1
+      AU14JobMobGoon: 4
 
 # GOVFOR roles for Force on Force only (AddGovfor and AddGovforAuxiliaryStaff are shared with Insurgency).
 - type: entity

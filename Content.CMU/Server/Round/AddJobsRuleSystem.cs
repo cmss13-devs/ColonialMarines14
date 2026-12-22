@@ -38,7 +38,11 @@ public sealed partial class AddJobsRuleSystem : GameRuleSystem<AddJobsRuleCompon
     private static bool IsCMUMobJob(ProtoId<JobPrototype> job)
         => job.Id is "AU14JobMobGoon" or "AU14JobMobBoss";
 
-    private void AddJobSlot(EntityUid station, StationJobsComponent stationJobs, ProtoId<JobPrototype> job, int amount)
+    private static bool IsCMUMobJobMap(string mapId)
+        => mapId.Equals("Sheperds", StringComparison.OrdinalIgnoreCase)
+        || mapId.Equals("StableGarrisonRedux", StringComparison.OrdinalIgnoreCase);
+
+    private void AddJobSlot(EntityUid station, StationJobsComponent stationJobs, ProtoId<JobPrototype> job, int amount, string mapId)
     {
         if (!IsCMUMobJob(job))
         {
@@ -47,30 +51,13 @@ public sealed partial class AddJobsRuleSystem : GameRuleSystem<AddJobsRuleCompon
             return;
         }
 
-        // Mob jobs need at least one slot on every Insurgency map, but preserve map-specific counts
-        // such as Chances Claim's nine goons instead of adding another slot on top of the map entry.
-        if (!_stationJobs.TryGetJobSlot(station, job.Id, out var slots, stationJobs))
-        {
-            // Maps without an explicit mob slot still need at least one goon and one boss.
-            _stationJobs.TrySetJobSlot(station, job.Id, amount, true, stationJobs);
-            _stationJobs.AdjustRoundStartJobSlot(station, job.Id, amount, stationJobs);
-            return;
-        }
-
-        // Unlimited mob slots are intentionally left unlimited.
-        if (slots is null)
+        // Temporary Insurgency-only rollout: Shepherds Pride and Stable Garrison get one boss
+        // and four goons. Other maps intentionally do not receive mob job slots.
+        if (!IsCMUMobJobMap(mapId))
             return;
 
-        var desired = Math.Max(amount, slots.Value);
-        if (desired != slots.Value)
-            _stationJobs.TrySetJobSlot(station, job.Id, desired, true, stationJobs);
-
-        var roundStart = _stationJobs.GetRoundStartJobs(station).TryGetValue(job.Id, out var start) ? start : null;
-        if (roundStart is null || roundStart.Value < desired)
-        {
-            var delta = desired - (roundStart ?? 0);
-            _stationJobs.AdjustRoundStartJobSlot(station, job.Id, delta, stationJobs);
-        }
+        _stationJobs.TrySetJobSlot(station, job.Id, amount, true, stationJobs);
+        _stationJobs.SetRoundStartJobSlot(station, job.Id, amount, stationJobs);
     }
 
     protected override void Started(EntityUid uid, AddJobsRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
@@ -310,7 +297,7 @@ public sealed partial class AddJobsRuleSystem : GameRuleSystem<AddJobsRuleCompon
 
                     foreach (var entry in component.Jobs)
                     {
-                        AddJobSlot(stationUid.Value, stationJobs, entry.Key, entry.Value);
+                        AddJobSlot(stationUid.Value, stationJobs, entry.Key, entry.Value, planet?.MapId ?? string.Empty);
                     }
                     // Only add to the first matching ship's station
                     break;
@@ -330,7 +317,7 @@ public sealed partial class AddJobsRuleSystem : GameRuleSystem<AddJobsRuleCompon
                     {
                         foreach (var entry in component.Jobs)
                         {
-                            AddJobSlot(stationUid.Value, stationJobs, entry.Key, entry.Value);
+                            AddJobSlot(stationUid.Value, stationJobs, entry.Key, entry.Value, planet?.MapId ?? string.Empty);
                         }
                     }
                 }
@@ -375,7 +362,7 @@ public sealed partial class AddJobsRuleSystem : GameRuleSystem<AddJobsRuleCompon
 
                         foreach (var entry in component.Jobs)
                         {
-                            AddJobSlot(stationUid.Value, stationJobs, entry.Key, entry.Value);
+                            AddJobSlot(stationUid.Value, stationJobs, entry.Key, entry.Value, planet?.MapId ?? string.Empty);
                         }
                     }
                 }
