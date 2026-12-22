@@ -4,6 +4,9 @@ using System.Linq;
 using Content.Server.Administration.Managers;
 using Content.Server.Antag.Components;
 using Content.Server.Chat.Managers;
+using Content.Server.Administration.Managers;
+using Content.Server.Antag.Components;
+using Content.Server.Chat.Managers;
 using Content.Server.CMU14.Round; // CMU14
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Events;
@@ -19,7 +22,6 @@ using Content.Server.Roles.Jobs;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Antag;
-using Content.Shared.CCVar;
 using Content.Shared.Clothing;
 using Content.Shared.Database;
 using Content.Shared.Follower;
@@ -64,7 +66,6 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IPrototypeManager _proto = default!; // CMU14: antag gamemode-blacklist lookups
-    [Dependency] private IConfigurationManager _cfgManager = default!;
     [Dependency] private IServerPreferencesManager _pref = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private ArrivalsSystem _arrivals = default!;
@@ -152,14 +153,6 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
     {
         if (args.TookRole)
             return;
-
-        // CMU14: player antag rolling is disabled by default for Insurgency only; ghost-role antags are off too.
-        if (!_cfgManager.GetCVar(CCVars.CMUAntagRollingEnabled))
-        {
-            var presetId = GameTicker.CurrentPreset?.ID;
-            if (presetId != null && presetId.Equals("Insurgency", StringComparison.OrdinalIgnoreCase))
-                return;
-        }
 
         if (ent.Comp.Rule is not { } rule || ent.Comp.Definition is not { } proto)
             return;

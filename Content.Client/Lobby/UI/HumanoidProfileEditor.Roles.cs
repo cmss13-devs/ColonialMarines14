@@ -633,12 +633,9 @@ public sealed partial class HumanoidProfileEditor
         DistressAntagList.ReleaseChildren();
         _antagPreferences.Clear();
 
+        PopulateAntagPreferences(InsurgencyAntagList, GamemodeInsurgency);
         PopulateAntagPreferences(ColonyAntagList, GamemodeColonyFall);
         PopulateAntagPreferences(DistressAntagList, GamemodeDistressSignal);
-
-        // CMU14: player antag rolling is disabled by default for Insurgency only while keeping the systems intact.
-        if (_cfgManager.GetCVar(CCVars.CMUAntagRollingEnabled))
-            PopulateAntagPreferences(InsurgencyAntagList, GamemodeInsurgency);
     }
 
     private void PopulateAntagPreferences(BoxContainer target, string gamemode)
