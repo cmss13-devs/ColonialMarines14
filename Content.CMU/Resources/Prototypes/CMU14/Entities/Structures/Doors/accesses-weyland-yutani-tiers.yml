@@ -1000,6 +1000,53 @@
   - type: AccessReader
     access: [["AU14AccessCorporateWEYULiaison"]]
 
+# Executive versions of Charon's Crucible's tinted WY windoors (CharonsCrucible/windows.yml)
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroRed
+  id: CMUWYExecutiveRMCWindoorSoroRed
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, Red tint
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroGrey
+  id: CMUWYExecutiveRMCWindoorSoroGrey
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, Grey tint
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroTeal
+  id: CMUWYExecutiveRMCWindoorSoroTeal
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, Teal tint
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSecureRed
+  id: CMUWYExecutiveRMCWindoorSecureRed
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, Secure, Red tint
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSecureTeal
+  id: CMUWYExecutiveRMCWindoorSecureTeal
+  name: Weyland-Yutani executive office
+  suffix: WY Executive, Locked, Secure, Teal tint
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYULiaison"]]
+
 # ── Security ──
 
 - type: entity
@@ -1985,6 +2032,53 @@
   id: CMUWYSecurityCMWindoorSecure
   name: Weyland-Yutani security
   suffix: WY Security, Locked, reinforced windoor
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+# Security versions of Charon's Crucible's tinted WY windoors (CharonsCrucible/windows.yml)
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroRed
+  id: CMUWYSecurityRMCWindoorSoroRed
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, Red tint
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroGrey
+  id: CMUWYSecurityRMCWindoorSoroGrey
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, Grey tint
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroTeal
+  id: CMUWYSecurityRMCWindoorSoroTeal
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, Teal tint
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSecureRed
+  id: CMUWYSecurityRMCWindoorSecureRed
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, Secure, Red tint
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYSecurity"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSecureTeal
+  id: CMUWYSecurityRMCWindoorSecureTeal
+  name: Weyland-Yutani security
+  suffix: WY Security, Locked, Secure, Teal tint
   components:
   - type: AccessReader
     access: [["CMUAccessWYSecurity"]]
@@ -2978,6 +3072,53 @@
   - type: AccessReader
     access: [["CMUAccessWYResearch"]]
 
+# Research versions of Charon's Crucible's tinted WY windoors (CharonsCrucible/windows.yml)
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroRed
+  id: CMUWYResearchRMCWindoorSoroRed
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, Red tint
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroGrey
+  id: CMUWYResearchRMCWindoorSoroGrey
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, Grey tint
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroTeal
+  id: CMUWYResearchRMCWindoorSoroTeal
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, Teal tint
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSecureRed
+  id: CMUWYResearchRMCWindoorSecureRed
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, Secure, Red tint
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSecureTeal
+  id: CMUWYResearchRMCWindoorSecureTeal
+  name: Weyland-Yutani research
+  suffix: WY Research, Locked, Secure, Teal tint
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYResearch"]]
+
 # ── Armory ──
 
 - type: entity
@@ -3963,6 +4104,53 @@
   id: CMUWYArmoryCMWindoorSecure
   name: Weyland-Yutani armory
   suffix: WY Armory, Locked, reinforced windoor
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+# Armory versions of Charon's Crucible's tinted WY windoors (CharonsCrucible/windows.yml)
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroRed
+  id: CMUWYArmoryRMCWindoorSoroRed
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, Red tint
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroGrey
+  id: CMUWYArmoryRMCWindoorSoroGrey
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, Grey tint
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroTeal
+  id: CMUWYArmoryRMCWindoorSoroTeal
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, Teal tint
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSecureRed
+  id: CMUWYArmoryRMCWindoorSecureRed
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, Secure, Red tint
+  components:
+  - type: AccessReader
+    access: [["CMUAccessWYArmory"]]
+
+- type: entity
+  parent: CMUWYRMCWindoorSecureTeal
+  id: CMUWYArmoryRMCWindoorSecureTeal
+  name: Weyland-Yutani armory
+  suffix: WY Armory, Locked, Secure, Teal tint
   components:
   - type: AccessReader
     access: [["CMUAccessWYArmory"]]

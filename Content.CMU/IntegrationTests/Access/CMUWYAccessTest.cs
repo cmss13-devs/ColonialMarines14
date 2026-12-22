@@ -111,7 +111,9 @@ public sealed class CMUWYAccessTest
         await pair.CleanReturnAsync();
     }
 
-    // Every WY access level offers the same door styles, so a good-looking door isn't stuck at one tier.
+    // Every WY access level offers the same door styles, so a good-looking door isn't stuck at one
+    // tier. A WY door's ID is CMUWY, then its tier (none for the plain WY level), then the door it's
+    // a version of, so map-specific WY doors defined elsewhere are held to this too.
     [Test]
     public async Task EveryAccessLevelHasEveryDoorStyle()
     {
@@ -125,19 +127,15 @@ public sealed class CMUWYAccessTest
 
         foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
         {
-            // Map-specific recolours of a WY door (parented to one) aren't styles of their own.
-            if (!proto.ID.StartsWith("CMUWY") ||
-                proto.Parents is not [var parent] ||
-                parent.StartsWith("CMUWY") ||
-                !proto.TryGetComponent<DoorComponent>(out _, factory))
-            {
+            if (proto.Abstract || !proto.ID.StartsWith("CMUWY") || !proto.TryGetComponent<DoorComponent>(out _, factory))
                 continue;
-            }
 
-            var level = levels.FirstOrDefault(l => proto.ID == $"CMUWY{l}{parent}") ?? "General";
-            styles[level].Add(parent);
+            var rest = proto.ID["CMUWY".Length..];
+            var level = levels.FirstOrDefault(l => rest.StartsWith(l)) ?? "General";
+            styles[level].Add(level == "General" ? rest : rest[level.Length..]);
         }
 
+        Assert.That(styles["General"], Is.Not.Empty);
         Assert.Multiple(() =>
         {
             foreach (var level in levels)
