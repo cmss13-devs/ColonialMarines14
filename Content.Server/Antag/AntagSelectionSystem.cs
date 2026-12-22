@@ -153,6 +153,10 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         if (args.TookRole)
             return;
 
+        // CMU14: player antag rolling is disabled by default; ghost-role antags are off too.
+        if (!_cfgManager.GetCVar(CCVars.CMUAntagRollingEnabled))
+            return;
+
         if (ent.Comp.Rule is not { } rule || ent.Comp.Definition is not { } proto)
             return;
 

@@ -21,8 +21,8 @@ public sealed partial class CCVars
         CVarDef.Create("cmu.intel_claim.force_govfor_announcement", false, CVar.SERVERONLY | CVar.ARCHIVE);
 
     /// <summary>
-    ///     Disables player antagonist rolling and antagonist preferences in the lobby across all CMU14
-    ///     gamemodes. Admin-forced antags and ghost roles still work. Default: false.
+    ///     Disables player antagonist rolling, lobby preferences, and taking antag ghost roles
+    ///     across all CMU14 gamemodes. Admin-forced antags still work. Default: false.
     /// </summary>
     public static readonly CVarDef<bool> CMUAntagRollingEnabled =
         CVarDef.Create("cmu.antags.rolling_enabled", false, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);

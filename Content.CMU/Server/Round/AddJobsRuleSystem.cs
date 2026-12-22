@@ -49,7 +49,15 @@ public sealed partial class AddJobsRuleSystem : GameRuleSystem<AddJobsRuleCompon
 
         // Mob jobs need at least one slot on every Insurgency map, but preserve map-specific counts
         // such as Chances Claim's nine goons instead of adding another slot on top of the map entry.
-        _stationJobs.TryGetJobSlot(station, job.Id, out var slots, stationJobs);
+        if (!_stationJobs.TryGetJobSlot(station, job.Id, out var slots, stationJobs))
+        {
+            // Maps without an explicit mob slot still need at least one goon and one boss.
+            _stationJobs.TrySetJobSlot(station, job.Id, amount, true, stationJobs);
+            _stationJobs.AdjustRoundStartJobSlot(station, job.Id, amount, stationJobs);
+            return;
+        }
+
+        // Unlimited mob slots are intentionally left unlimited.
         if (slots is null)
             return;
 
