@@ -30,6 +30,7 @@ public sealed partial class ColonyAntagsRuleSystem : GameRuleSystem<ColonyAntags
 
     // Every entry is a per round weighted coin flip. Extreme antags sit below the
     // drama antags; keep the total draw roughly constant when tuning for ~5 draws.
+    // Only used by Colony Fall and Insurgency presets.
     public static readonly Dictionary<string, float> AntagRulePrototypes = new()
     {
         { "DrugDealer", 0.20f },
@@ -43,11 +44,11 @@ public sealed partial class ColonyAntagsRuleSystem : GameRuleSystem<ColonyAntags
         { "Vigilante", 0.10f },
         { "Replicant", 0.05f },
         { "Cannibal", 0.05f },
+        { "CLFSleeperAgent", 0.05f },
+        { "CLFSleeperAgentCommand", 0.02f },
         { "SerialKiller", 0.05f },
         { "Rider", 0.05f },
-        { "CLFSleeperAgent", 0.05f },
-        { "EWJoe", 0.02f },
-        { "CLFSleeperAgentCommand", 0.02f }
+        { EarlyWarning.EWJoeRuleSystem.AntagId, 0.02f }
     };
 
     /// <summary>
@@ -74,6 +75,12 @@ public sealed partial class ColonyAntagsRuleSystem : GameRuleSystem<ColonyAntags
     protected override void Added(EntityUid uid, ColonyAntagsRuleComponent component, GameRuleComponent gameRule, GameRuleAddedEvent args)
     {
         base.Added(uid, component, gameRule, args);
+
+        var presetId = GameTicker.CurrentPreset?.ID ?? GameTicker.Preset?.ID;
+        if (presetId == null
+            || (!presetId.Equals("ColonyFall", StringComparison.InvariantCultureIgnoreCase)
+                && !presetId.Equals("Insurgency", StringComparison.InvariantCultureIgnoreCase)))
+            return;
 
         var demand = _cfg.GetCVar(CCVars.AntagDemandEnabled)
             ? ComputeDemand()

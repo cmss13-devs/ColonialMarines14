@@ -168,6 +168,18 @@
   - type: GameRule
   - type: ColonyAntagsRule
 
+# Insurgency only: Shepherds Pride, Stable Garrison Redux, and Hope's Retreat get
+# 1 Mob Boss and 4 Mob Goons via this rule; other maps are intentionally unaltered.
+- type: entity
+  id: AddCMUMobJobs
+  parent: BaseGameRule
+  name: Add CMU Mob Jobs
+  components:
+  - type: AddJobsRule
+    jobs:
+      AU14JobMobBoss: 1
+      AU14JobMobGoon: 4
+
 - type: entity
   id: DistressAntags
   parent: BaseGameRule
