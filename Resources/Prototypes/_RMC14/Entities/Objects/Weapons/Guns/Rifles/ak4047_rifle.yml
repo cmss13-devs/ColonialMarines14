@@ -538,8 +538,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 25.5
-        Poison: 5
+        Piercing: 35
+        Poison: 15
 
 - type: Tag
   id: RMCWeaponRifleAK40476x38
