@@ -59,7 +59,7 @@ public sealed partial class ColonyAntagsRuleSystem : GameRuleSystem<ColonyAntags
         EarlyWarning.EWJoeRuleSystem.AntagId
     };
 
-    public const float CorporateAntagChance = 0.35f;
+    public const float CorporateAntagChance = 0.20f;
     public static readonly Dictionary<string, float> CorporateRuleWeights = new()
     {
         { "CorporateRivals", 2f },
