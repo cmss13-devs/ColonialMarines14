@@ -40,7 +40,8 @@ public sealed partial class AddJobsRuleSystem : GameRuleSystem<AddJobsRuleCompon
 
     private static bool IsCMUMobJobMap(string mapId)
         => mapId.Equals("Sheperds", StringComparison.OrdinalIgnoreCase)
-        || mapId.Equals("StableGarrisonRedux", StringComparison.OrdinalIgnoreCase);
+        || mapId.Equals("StableGarrisonRedux", StringComparison.OrdinalIgnoreCase)
+        || mapId.Equals("hopesretreat", StringComparison.OrdinalIgnoreCase);
 
     private void AddJobSlot(EntityUid station, StationJobsComponent stationJobs, ProtoId<JobPrototype> job, int amount, string mapId)
     {
