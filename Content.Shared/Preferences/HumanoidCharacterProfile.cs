@@ -6,7 +6,6 @@ using Content.Shared._RMC14.NamedItems;
 using Content.Shared._RMC14.Xenonids.Name;
 using Content.Shared.CMU14.Medical.Blood; // CMU14
 using Content.Shared.CMU14.Allegiance;
-using Content.Shared.CMU14.CriminalBackground;
 using Content.Shared.CMU14.Origin;
 using Content.Shared.CMU14.Preferences; // CMU14
 using Content.Shared.CMU14.Threats;
@@ -234,13 +233,6 @@ namespace Content.Shared.Preferences
         public ProtoId<OriginPrototype>? Origin { get; private set; } = "UAAmerica";
 
         /// <summary>
-        /// The criminal background selected for this character. Grants starting items when spawning
-        /// as a colonist on Insurgency. Null means no background ("none").
-        /// </summary>
-        [DataField]
-        public ProtoId<CriminalBackgroundPrototype>? CriminalBackground { get; private set; } = null;
-
-        /// <summary>
         /// The platoon selected for this character.
         /// </summary>
         [DataField]
@@ -332,8 +324,7 @@ namespace Content.Shared.Preferences
             bool hideMetaInformation = false,
             YautjaCharacterProfile? yautjaProfile = null,
             int syntheticGeneration = MinSyntheticGeneration, // CMU14
-            string syntheticModelSuffix = "", // CMU14
-            ProtoId<CriminalBackgroundPrototype>? criminalBackground = null) // CMU14
+            string syntheticModelSuffix = "") // CMU14
         {
             Name = name;
             FlavorText = flavortext;
@@ -358,7 +349,6 @@ namespace Content.Shared.Preferences
             XenoPostfix = xenoPostfix;
             Allegiance = allegiance;
             Origin = origin;
-            CriminalBackground = criminalBackground;
             Platoon = platoon;
             Synthetic = synthetic;
             SyntheticGeneration = Math.Clamp(syntheticGeneration, MinSyntheticGeneration, MaxSyntheticGeneration); // CMU14
@@ -872,11 +862,6 @@ namespace Content.Shared.Preferences
         public HumanoidCharacterProfile WithOrigin(ProtoId<OriginPrototype>? origin)
         {
             return new(this) { Origin = origin };
-        }
-
-        public HumanoidCharacterProfile WithCriminalBackground(ProtoId<CriminalBackgroundPrototype>? criminalBackground)
-        {
-            return new(this) { CriminalBackground = criminalBackground };
         }
 
         public HumanoidCharacterProfile WithPlatoon(ProtoId<PlatoonPrototype>? platoon)

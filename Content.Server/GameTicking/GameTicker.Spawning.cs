@@ -7,7 +7,6 @@ using Content.Server._RMC14.Xenonids.Hive;
 using Content.Server.Administration.Managers;
 using Content.Server.Administration.Systems;
 using Content.Server.CMU14.Allegiance;
-using Content.Server.CMU14.CriminalBackground;
 using Content.Server.CMU14.Lobby; // CMU14: event invitations and slot setup.
 using Content.Server.CMU14.Origin;
 using Content.Server.CMU14.Round;
@@ -52,7 +51,6 @@ namespace Content.Server.GameTicking
         [Dependency] private ThirdPartySystem _thirdParty = default!;
         [Dependency] private AllegianceSystem _allegianceSystem = default!;
         [Dependency] private OriginSystem _originSystem = default!;
-        [Dependency] private CriminalBackgroundSystem _criminalBackgroundSystem = default!;
 
         public static readonly EntProtoId ObserverPrototypeName = "MobObserver";
         public static readonly EntProtoId MentorObserverPrototypeName = "MentorObserver";
@@ -969,7 +967,6 @@ namespace Content.Server.GameTicking
             // cmu edit start: the job decides who carries a passport
             // _originSystem.ApplyOrigin(mob, character);
             _originSystem.ApplyOrigin(mob, character, jobPrototype);
-            _criminalBackgroundSystem.ApplyCriminalBackground(mob, character, jobPrototype);
             // cmu edit end
 
             var newMind = _mind.CreateMind(data.UserId, Name(mob));

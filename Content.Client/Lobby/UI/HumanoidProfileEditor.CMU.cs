@@ -22,7 +22,6 @@ using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.NamedItems;
 using Content.Shared._RMC14.Prototypes;
 using Content.Shared.CMU14.Allegiance;
-using Content.Shared.CMU14.CriminalBackground;
 using Content.Shared.CMU14.Origin;
 using Content.Shared.Body;
 using Content.Shared.CMU14.Threats;
@@ -62,7 +61,6 @@ public sealed partial class HumanoidProfileEditor
 
     private readonly List<AllegiancePrototype> _allegiances = new();
     private readonly List<OriginPrototype> _origins = new();
-    private readonly List<CriminalBackgroundPrototype> _criminalBackgrounds = new();
     private readonly List<(string Gamemode, string Id, Button Yes, Button No)> _threatPreferenceButtons = new();
     private readonly List<LobbyHighJobPreviewEntry> _previewJobs = new();
 
@@ -138,13 +136,6 @@ public sealed partial class HumanoidProfileEditor
         {
             OriginButton.SelectId(args.Id);
             SetOrigin(args.Id == 0 ? null : _origins[args.Id - 1].ID);
-        };
-
-        RefreshCriminalBackgrounds();
-        CriminalBackgroundButton.OnItemSelected += args =>
-        {
-            CriminalBackgroundButton.SelectId(args.Id);
-            SetCriminalBackground(args.Id == 0 ? null : _criminalBackgrounds[args.Id - 1].ID);
         };
 
         // cmu edit start
@@ -375,7 +366,6 @@ public sealed partial class HumanoidProfileEditor
         UpdateRegulationHairPickers();
         UpdateAllegianceControls();
         UpdateOriginControls();
-        UpdateCriminalBackgroundControls();
         // cmu edit start
         UpdateReligionControls();
         UpdateGearFlavorControls();
@@ -723,35 +713,6 @@ public sealed partial class HumanoidProfileEditor
         OriginButton.SelectId(selected is null
             ? 0
             : _origins.FindIndex(origin => origin.ID == selected.Value.Id) + 1);
-    }
-
-    public void RefreshCriminalBackgrounds()
-    {
-        CriminalBackgroundButton.Clear();
-        _criminalBackgrounds.Clear();
-        CriminalBackgroundButton.AddItem(Loc.GetString("cmu-humanoid-profile-editor-criminal-background-none"), 0);
-        _criminalBackgrounds.AddRange(_prototypeManager.EnumeratePrototypes<CriminalBackgroundPrototype>()
-            .Where(background => background.RoundStart)
-            .OrderBy(background => Loc.GetString(background.Name)));
-        for (var i = 0; i < _criminalBackgrounds.Count; i++)
-            CriminalBackgroundButton.AddItem(Loc.GetString(_criminalBackgrounds[i].Name), i + 1);
-        UpdateCriminalBackgroundControls();
-    }
-
-    private void UpdateCriminalBackgroundControls()
-    {
-        var selected = Profile?.CriminalBackground;
-        CriminalBackgroundButton.SelectId(selected is null
-            ? 0
-            : _criminalBackgrounds.FindIndex(background => background.ID == selected.Value.Id) + 1);
-    }
-
-    private void SetCriminalBackground(string? value)
-    {
-        Profile = Profile?.WithCriminalBackground(value is null
-            ? (ProtoId<CriminalBackgroundPrototype>?) null
-            : new ProtoId<CriminalBackgroundPrototype>(value));
-        SetDirty();
     }
 
     private void UpdateArmorPreferenceControls()
