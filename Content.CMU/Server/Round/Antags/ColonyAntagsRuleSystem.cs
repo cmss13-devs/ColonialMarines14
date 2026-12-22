@@ -32,22 +32,22 @@ public sealed partial class ColonyAntagsRuleSystem : GameRuleSystem<ColonyAntags
     // drama antags; keep the total draw roughly constant when tuning for ~5 draws.
     public static readonly Dictionary<string, float> AntagRulePrototypes = new()
     {
-        { "DrugDealer", 0.55f },
-        { "Fugitive", 0.55f },
-        { "RunawaySynth", 0.45f },
-        { "StrikeOrganizer", 0.45f },
-        { "CLFVeteran", 0.45f },
-        { "BountyHunter", 0.40f },
-        { "Arsonist", 0.35f },
-        { "CLFSaboteur", 0.35f },
-        { "Vigilante", 0.35f },
-        { "Replicant", 0.35f },
-        { "Cannibal", 0.25f },
-        { "CLFSleeperAgent", 0.15f },
-        { "CLFSleeperAgentCommand", 0.05f },
-        { "SerialKiller", 0.20f },
-        { "Rider", 0.20f },
-        { EarlyWarning.EWJoeRuleSystem.AntagId, 0.10f }
+        { "DrugDealer", 0.20f },
+        { "Fugitive", 0.20f },
+        { "RunawaySynth", 0.05f },
+        { "StrikeOrganizer", 0.20f },
+        { "CLFVeteran", 0.10f },
+        { "BountyHunter", 0.10f },
+        { "Arsonist", 0.05f },
+        { "CLFSaboteur", 0.10f },
+        { "Vigilante", 0.10f },
+        { "Replicant", 0.05f },
+        { "Cannibal", 0.05f },
+        { "SerialKiller", 0.05f },
+        { "Rider", 0.05f },
+        { "CLFSleeperAgent", 0.05f },
+        { "EWJoe", 0.02f },
+        { "CLFSleeperAgentCommand", 0.02f }
     };
 
     /// <summary>
