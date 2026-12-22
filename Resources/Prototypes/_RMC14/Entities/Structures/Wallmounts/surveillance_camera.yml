@@ -27,14 +27,12 @@
   - type: Sprite
     drawdepth: WallMountedItems
     sprite: _RMC14/Structures/Wallmounts/camera.rsi
-    # CMU14: maps put these on the floor tile in front of the wall, turned to face away from it,
-    # and the art is drawn in the middle of the tile, so shift it half a tile back onto the wall.
-    offset: 0, 0.5
     layers:
     - map: [ "enum.SurveillanceCameraVisualsKey.Layer" ]
       state: camera
       cycle: true
   - type: Appearance
+  - type: CMUWallMountedCamera # CMU14: the art is mid-tile; the client slides it onto the wall
   - type: SurveillanceCameraVisuals
     sprites:
       Active: camera
