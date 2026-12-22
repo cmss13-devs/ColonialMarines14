@@ -1,0 +1,79 @@
+# Stub item prototypes for criminal background starting items.
+# These are referenced by criminal_backgrounds.yml and need to exist for the YAML linter.
+
+- type: entity
+  id: au14pouchtoolsfilledcomtech
+  name: criminal-background-item-pouch-tools
+  description: criminal-background-item-pouch-tools-desc
+  components:
+  - type: Item
+
+- type: entity
+  id: cmhandsinsulated
+  name: criminal-background-item-insulated-gloves
+  description: criminal-background-item-insulated-gloves-desc
+  components:
+  - type: Item
+
+- type: entity
+  id: rmcexplosivebreachingcharge
+  name: criminal-background-item-breaching-charge
+  description: criminal-background-item-breaching-charge-desc
+  components:
+  - type: Item
+
+- type: entity
+  id: cmudeployablezlevelladder
+  name: criminal-background-item-z-level-ladder
+  description: criminal-background-item-z-level-ladder-desc
+  components:
+  - type: Item
+
+- type: entity
+  id: au14toolshovel
+  name: criminal-background-item-shovel
+  description: criminal-background-item-shovel-desc
+  components:
+  - type: Item
+
+- type: entity
+  id: RUMCropecoil
+  name: criminal-background-item-rope-coil
+  description: criminal-background-item-rope-coil-desc
+  components:
+  - type: Item
+
+- type: entity
+  id: rmcguncasepistolhg45aguila
+  name: criminal-background-item-gun-case
+  description: criminal-background-item-gun-case-desc
+  components:
+  - type: Item
+
+- type: entity
+  id: rmcspacecash1000
+  name: criminal-background-item-space-cash-1000
+  description: criminal-background-item-space-cash-1000-desc
+  components:
+  - type: Item
+
+- type: entity
+  id: rmcspacecash200
+  name: criminal-background-item-space-cash-200
+  description: criminal-background-item-space-cash-200-desc
+  components:
+  - type: Item
+
+- type: entity
+  id: au14drugdealerdrugbottle
+  name: criminal-background-item-drug-bottle
+  description: criminal-background-item-drug-bottle-desc
+  components:
+  - type: Item
+
+- type: entity
+  id: au14pillbottlespacedrugs
+  name: criminal-background-item-pill-bottle
+  description: criminal-background-item-pill-bottle-desc
+  components:
+  - type: Item

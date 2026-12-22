@@ -1,0 +1,62 @@
+# Criminal backgrounds for Insurgency colonists. Only one may be selected; "none" disables it.
+# Items listed under startingItems are spawned and given to the character at round start.
+
+- type: CriminalBackground
+  id: cmu-criminal-background-none
+  name: criminal-background-none-name
+  description: criminal-background-none-description
+  roundStart: true
+
+- type: CriminalBackground
+  id: cmu-criminal-background-thief
+  name: criminal-background-thief-name
+  description: criminal-background-thief-description
+  icon: au14pouchtoolsfilledcomtech
+  roundStart: true
+  startingItems:
+    - au14pouchtoolsfilledcomtech
+    - cmhandsinsulated
+
+- type: CriminalBackground
+  id: cmu-criminal-background-heister
+  name: criminal-background-heister-name
+  description: criminal-background-heister-description
+  icon: rmcexplosivebreachingcharge
+  roundStart: true
+  startingItems:
+    - rmcexplosivebreachingcharge
+    - rmcexplosivebreachingcharge
+    - cmudeployablezlevelladder
+    - au14toolshovel
+    - RUMCropecoil
+    - RUMCropecoil
+
+- type: CriminalBackground
+  id: cmu-criminal-background-outlaw
+  name: criminal-background-outlaw-name
+  description: criminal-background-outlaw-description
+  icon: rmcguncasepistolhg45aguila
+  roundStart: true
+  startingItems:
+    - rmcguncasepistolhg45aguila
+
+- type: CriminalBackground
+  id: cmu-criminal-background-con-artist
+  name: criminal-background-con-artist-name
+  description: criminal-background-con-artist-description
+  icon: rmcspacecash1000
+  roundStart: true
+  startingItems:
+    - rmcspacecash200
+
+- type: CriminalBackground
+  id: cmu-criminal-background-drug-dealer
+  name: criminal-background-drug-dealer-name
+  description: criminal-background-drug-dealer-description
+  icon: au14drugdealerdrugbottle
+  roundStart: true
+  startingItems:
+    - au14drugdealerdrugbottle
+    - au14pillbottlespacedrugs
+    - au14pillbottlespacedrugs
+    - au14pillbottlespacedrugs
