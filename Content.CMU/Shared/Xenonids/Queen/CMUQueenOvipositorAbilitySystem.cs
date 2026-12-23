@@ -78,6 +78,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private const string DefenderRoleId = "CMXenoDefender";
     private const string DespoilerRoleId = "RMCXenoDespoiler";
     private const string QueenRoleId = "CMXenoQueen";
+    private const string CarrierRoleId = "CMXenoCarrier";
     private const string HivelordRoleId = "CMXenoHivelord";
     private const string WarriorRoleId = "CMXenoWarrior";
     private const string HedgehogRavagerPrototypeId = "RMCXenoRavagerHedgehog";
@@ -1849,8 +1850,11 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 
     private void OnAegisGetTackle(Entity<CMUQueenBroodAegisAuraComponent> ent, ref RMCGetTackleEvent args)
     {
-        // CMU14 balance: Hivelords (and strains) and Warriors (and strains) keep their normal tackle attempts under Frenzy Brood Aegis.
-        if (ent.Comp.Pheromones != XenoPheromones.Frenzy || IsHivelord(ent.Owner) || IsWarrior(ent.Owner))
+        // CMU14 balance: Carriers (and Eggsac Carriers), Hivelords (and strains), and Warriors (and strains) keep their normal tackle attempts under Frenzy Brood Aegis.
+        if (ent.Comp.Pheromones != XenoPheromones.Frenzy ||
+            IsCarrier(ent.Owner) ||
+            IsHivelord(ent.Owner) ||
+            IsWarrior(ent.Owner))
             return;
 
         args.Max = Math.Max(args.Min, args.Max - AegisFrenzyMaxTackleReduction);
@@ -1884,6 +1888,11 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private bool IsValkyriePraetorian(EntityUid uid)
     {
         return Prototype(uid)?.ID == ValkyriePraetorianPrototypeId;
+    }
+
+    private bool IsCarrier(EntityUid uid)
+    {
+        return TryComp<XenoComponent>(uid, out var xeno) && xeno.Role == CarrierRoleId;
     }
 
     private bool IsHivelord(EntityUid uid)

@@ -1187,7 +1187,7 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             defenderArmorWithHiveAegis = defenderHiveArmor.XenoArmor;
             despoilerArmorWithHiveAegis = despoilerHiveArmor.XenoArmor;
 
-            // 2. Frenzy: Drone and Carrier get max tackle reduced by 1, Hivelord and Warrior are exempt.
+            // 2. Frenzy: Drone gets max tackle reduced by 1, Carrier, Hivelord, and Warrior are exempt.
             SEntMan.GetComponent<XenoActivePheromonesComponent>(queen).Pheromones = XenoPheromones.Frenzy;
         });
 
@@ -1202,8 +1202,8 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
 
             var carrierTackle = new RMCGetTackleEvent(2, 4);
             SEntMan.EventBus.RaiseLocalEvent(carrier, ref carrierTackle);
-            Assert.That(carrierTackle.Max, Is.EqualTo(3),
-                "Carriers must receive Brood Aegis Frenzy max-tackle reduction.");
+            Assert.That(carrierTackle.Max, Is.EqualTo(4),
+                "Carriers must be exempt from Brood Aegis Frenzy max-tackle reduction.");
 
             var hivelordTackle = new RMCGetTackleEvent(2, 4);
             SEntMan.EventBus.RaiseLocalEvent(hivelord, ref hivelordTackle);
