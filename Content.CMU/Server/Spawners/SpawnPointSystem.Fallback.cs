@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Content.Server.CMU14.Round;
 using Content.Server.Hands.Systems;
 using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
@@ -15,17 +14,6 @@ namespace Content.Server.Spawners.EntitySystems;
 public sealed partial class SpawnPointSystem
 {
     [Dependency] private HandsSystem _hands = default!;
-
-    private static bool IsCMUMobJob(ProtoId<JobPrototype> job)
-        => job.Id is "AU14JobMobGoon" or "AU14JobMobBoss";
-
-    // Only Shepherds Pride (map id "Sheperds"), Stable Garrison Redux, and Hope's Retreat
-    // receive CMU mob job/spawn behavior. Every other map is left untouched.
-    private static bool IsCMUMobSpawnMap(string? mapId)
-        => mapId is not null
-        && (mapId.Equals("Sheperds", StringComparison.OrdinalIgnoreCase)
-            || mapId.Equals("StableGarrisonRedux", StringComparison.OrdinalIgnoreCase)
-            || mapId.Equals("hopesretreat", StringComparison.OrdinalIgnoreCase));
 
     // the job's own marker isn't on this station's map (prey presets, odd planets, ship jobs on a
     // planet round). try that job's marker anywhere, then any job or late-join marker on the
@@ -74,22 +62,12 @@ public sealed partial class SpawnPointSystem
         }
     }
 
-    // cmu edit start: a spawn point can take jobs besides its own, like detectives at the deputy spawns.
-    // CMU mob extra jobs only take effect on Shepherds Pride, Stable Garrison Redux, and Hope's Retreat;
-    // other maps are intentionally left unaltered.
+    // cmu edit start: a spawn point can take jobs besides its own, like detectives at the deputy spawns
     private bool CMUTakesJob(EntityUid spawnPoint, Robust.Shared.Prototypes.ProtoId<Content.Shared.Roles.JobPrototype>? job)
     {
-        if (job == null ||
-            !TryComp(spawnPoint, out Content.Shared.CMU14.Spawners.CMUSpawnPointExtraJobsComponent? extra) ||
-            !extra.Jobs.Contains(job.Value))
-        {
-            return false;
-        }
-
-        if (!IsCMUMobJob(job.Value))
-            return true;
-
-        return IsCMUMobSpawnMap(_auRoundSystem.GetSelectedPlanet()?.MapId);
+        return job != null &&
+               TryComp(spawnPoint, out Content.Shared.CMU14.Spawners.CMUSpawnPointExtraJobsComponent? extra) &&
+               extra.Jobs.Contains(job.Value);
     }
     // cmu edit end
 
@@ -118,9 +96,6 @@ public sealed partial class SpawnPointSystem
             return false;
 
         if (args.Station is not { } station)
-            return false;
-
-        if (!IsCMUMobSpawnMap(_auRoundSystem.GetSelectedPlanet()?.MapId))
             return false;
 
         // A mapped mob boss spawn point exists; let normal spawn logic use it.

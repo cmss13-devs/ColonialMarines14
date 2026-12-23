@@ -110,20 +110,6 @@ public sealed partial class AddJobsRuleSystem : GameRuleSystem<AddJobsRuleCompon
         if (insurgency && component.Jobs != null)
             component.Jobs = component.Jobs.Where(job => !IsFighterAircrew(job.Key)).ToDictionary();
 
-        // CMU mob jobs only apply on Shepherds Pride, Stable Garrison Redux, and Hope's Retreat.
-        // Every other map is intentionally left unaltered.
-        if (component.Jobs != null && component.Jobs.ContainsKey(new ProtoId<JobPrototype>("AU14JobMobBoss")))
-        {
-            var mapId = planet?.MapId ?? string.Empty;
-            if (!mapId.Equals("Sheperds", StringComparison.OrdinalIgnoreCase)
-                && !mapId.Equals("StableGarrisonRedux", StringComparison.OrdinalIgnoreCase)
-                && !mapId.Equals("hopesretreat", StringComparison.OrdinalIgnoreCase))
-            {
-                component.Jobs.Remove(new ProtoId<JobPrototype>("AU14JobMobBoss"));
-                component.Jobs.Remove(new ProtoId<JobPrototype>("AU14JobMobGoon"));
-            }
-        }
-
         // --- Job Scaling Logic ---
         // ForceOnForce: read from planet's JobScalingFof
         // Insurgency: read from planet's JobScalingIns
