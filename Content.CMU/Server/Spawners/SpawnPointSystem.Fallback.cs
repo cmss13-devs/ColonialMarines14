@@ -71,7 +71,7 @@ public sealed partial class SpawnPointSystem
     }
     // cmu edit end
 
-    private bool HasCMUMobBossSpawn(EntityUid station)
+    private bool HasCMUMobSpawn(EntityUid station, ProtoId<JobPrototype> job)
     {
         var points = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
         while (points.MoveNext(out var uid, out var spawnPoint, out var xform))
@@ -83,7 +83,7 @@ public sealed partial class SpawnPointSystem
                 continue;
 
             if (spawnPoint.SpawnType == SpawnPointType.Job
-                && spawnPoint.Job?.Id == "AU14JobMobBoss")
+                && spawnPoint.Job?.Id == job.Id)
                 return true;
         }
 
@@ -92,17 +92,17 @@ public sealed partial class SpawnPointSystem
 
     private bool TrySpawnCMUMobBossFallback(PlayerSpawningEvent args)
     {
-        if (args.Job?.Id != "AU14JobMobBoss")
+        if (args.Job?.Id is not ("AU14JobMobBoss" or "AU14JobMobGoon"))
             return false;
 
         if (args.Station is not { } station)
             return false;
 
-        // A mapped mob boss spawn point exists; let normal spawn logic use it.
-        if (HasCMUMobBossSpawn(station))
+        // A mapped mob spawn point exists; let normal spawn logic use it.
+        if (HasCMUMobSpawn(station, args.Job.Value))
             return false;
 
-        // No mapped mob boss spawn point: default to a civilian colonist spawn point.
+        // No mapped mob spawn point: default to a civilian colonist spawn point.
         var colonistSpots = new List<(EntityUid SpawnPoint, EntityCoordinates Coordinates)>();
         var points = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
         while (points.MoveNext(out var uid, out var spawnPoint, out var xform))
@@ -127,12 +127,15 @@ public sealed partial class SpawnPointSystem
             return false;
 
         // Mob boss starts with the drug dealer's drug backpack when defaulting to a colonist spawn point.
-        var item = Spawn("CMUDrugDealerDrugBackpack", Transform(mob).Coordinates);
-        if (!_hands.TryPickupAnyHand(mob, item))
-            Del(item);
+        if (args.Job.Value.Id == "AU14JobMobBoss")
+        {
+            var item = Spawn("CMUDrugDealerDrugBackpack", Transform(mob).Coordinates);
+            if (!_hands.TryPickupAnyHand(mob, item))
+                Del(item);
+        }
 
-        Log.Warning($"[SpawnPointSystem] No CMU mob boss spawn point on station {ToPrettyString(station)}; " +
-                    $"spawning Mob Boss on civilian colonist spawn point {chosen.Coordinates}.");
+        Log.Warning($"[SpawnPointSystem] No CMU mob spawn point on station {ToPrettyString(station)}; " +
+                    $"spawning {args.Job.Value.Id} on civilian colonist spawn point {chosen.Coordinates}.");
         args.SpawnResult = mob;
         return true;
     }
