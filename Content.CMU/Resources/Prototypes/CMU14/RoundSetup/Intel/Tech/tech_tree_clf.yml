@@ -84,15 +84,3 @@
           icon:
             sprite: _RMC14/Interface/tech_tree.rsi
             state: upgrade
-# ├──[ Tier 2: Hammer Down Platoon ]──────────────────────────────────┤
-      -
-        - name: cmu-tech-clf-reinforcements
-          description: cmu-tech-clf-reinforcements-desc
-          cost: 75
-          repurchasable: false
-          events:
-          - !type:TechPartySpawnEvent
-            thirdPartyId: CMULGDLightInfantryPlatoon
-          icon:
-            sprite: _RMC14/Interface/tech_tree.rsi
-            state: beacon
