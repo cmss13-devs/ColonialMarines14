@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      575: Critical
-      675: Dead
+      625: Critical
+      725: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -106,8 +106,8 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2.75
-    baseSprintSpeed: 4.5
+    baseWalkSpeed: 2.85
+    baseSprintSpeed: 4.85
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.6
@@ -123,22 +123,22 @@
         components:
         - XenoHeavy
   - type: MeleeWeapon
-    attackRate: 1.1
+    attackRate: 1.3
     damage:
       types:
-        Blunt: 13.33
-        Slash: 13.33
-        Piercing: 13.34
+        Blunt: 14
+        Slash: 14
+        Piercing: 14
   - type: XenoTailStab
     tailDamage:
       types:
-        Blunt: 16
-        Slash: 16
-        Piercing: 16
+        Blunt: 17
+        Slash: 17
+        Piercing: 17
   - type: XenoDevour
   - type: CMArmor
     explosionArmor: 20
-    xenoArmor: 15
+    xenoArmor: 20
   - type: XenoClaws
     clawType: VerySharp
   - type: CMUNeoCapture

@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      475: Critical
-      575: Dead
+      500: Critical
+      600: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -83,7 +83,7 @@
   - type: XenoPlasma
     plasma: 1000
     maxPlasma: 1000
-    plasmaRegenOnWeeds: 8
+    plasmaRegenOnWeeds: 9
   - type: XenoDevolve
     devolvesTo:
     - CMU14XenoNeomorph
@@ -112,8 +112,8 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2.75
-    baseSprintSpeed: 4.5
+    baseWalkSpeed: 3.0
+    baseSprintSpeed: 5.0
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.7
@@ -129,7 +129,7 @@
         components:
         - XenoHeavy
   - type: MeleeWeapon
-    attackRate: 1.0
+    attackRate: 1.1
     damage:
       types:
         Blunt: 11.66
@@ -146,7 +146,7 @@
     size: Big
   - type: CMArmor
     explosionArmor: 10
-    xenoArmor: 10
+    xenoArmor: 15
   - type: CMUNeoCapture
     struggleSpeed: 0.3
     struggleDuration: 2

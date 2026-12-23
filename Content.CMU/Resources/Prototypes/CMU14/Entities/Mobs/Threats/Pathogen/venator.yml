@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      550: Critical
-      650: Dead
+      600: Critical
+      700: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -69,7 +69,7 @@
     slowTime: 2
   - type: XenoRegen
     healOffWeeds: false
-    restHealMultiplier: 1.1
+    restHealMultiplier: 1.25
   - type: XenoPlasma
     plasma: 300
     maxPlasma: 300
@@ -99,8 +99,8 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2.75
-    baseSprintSpeed: 4.75
+    baseWalkSpeed: 2.85
+    baseSprintSpeed: 5.0
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.6
@@ -118,15 +118,15 @@
   - type: RMCSize
     size: Big
   - type: MeleeWeapon
-    attackRate: 1.2
+    attackRate: 1.35
     damage:
       types:
-        Blunt: 13.33
-        Slash: 13.33
-        Piercing: 13.34
+        Blunt: 14
+        Slash: 14
+        Piercing: 14
   - type: CMArmor
     explosionArmor: 20
-    xenoArmor: 20
+    xenoArmor: 25
   - type: XenoClaws
     clawType: VerySharp
   - type: CMUNeoCapture
@@ -199,27 +199,27 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      500: Critical
-      600: Dead
+      625: Critical
+      725: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
       Dead: XenoDead
     displayDamageInAlert: true
   - type: MovementSpeedModifier
-    baseWalkSpeed: 3.0
-    baseSprintSpeed: 5.0
+    baseWalkSpeed: 3.25
+    baseSprintSpeed: 5.25
   - type: MeleeWeapon
-    attackRate: 1.2
+    attackRate: 1.35
     damage:
       types:
-        Slash: 35
+        Slash: 38
   - type: XenoClawBloodloss
     bloodloss: 10
   - type: XenoScissorCut
     damage:
       types:
-        Slash: 35
+        Slash: 38
     bloodloss: 18
     alwaysSlows: true
   - type: XenoTailStab
@@ -243,7 +243,7 @@
     bloodloss: 100
   - type: CMArmor
     explosionArmor: 20
-    xenoArmor: 15
+    xenoArmor: 20
   - type: XenoLifesteal  
     basePercentage: 0.065  
     maxPercentage: 0.085  

@@ -366,27 +366,27 @@ public sealed class CMUPathogenWalkerTest : GameTest
             var venatorFling = SComp<XenoFlingComponent>(venator);
             Assert.That(venatorFling.ParalyzeTime, Is.EqualTo(TimeSpan.FromSeconds(1)));
             Assert.That(venatorFling.SlowTime, Is.EqualTo(TimeSpan.FromSeconds(2)));
-            Assert.That(SComp<MobThresholdsComponent>(venator).Thresholds[FixedPoint2.New(550)], Is.EqualTo(MobState.Critical));
-            Assert.That(SComp<CMArmorComponent>(venator).XenoArmor, Is.EqualTo(20));
+            Assert.That(SComp<MobThresholdsComponent>(venator).Thresholds[FixedPoint2.New(600)], Is.EqualTo(MobState.Critical));
+            Assert.That(SComp<CMArmorComponent>(venator).XenoArmor, Is.EqualTo(25));
 
             var blThresholds = SComp<MobThresholdsComponent>(bloodletter);
-            Assert.That(blThresholds.Thresholds[FixedPoint2.New(500)], Is.EqualTo(MobState.Critical));
-            Assert.That(blThresholds.Thresholds[FixedPoint2.New(600)], Is.EqualTo(MobState.Dead));
-            Assert.That(SComp<MovementSpeedModifierComponent>(bloodletter).BaseSprintSpeed, Is.EqualTo(5.0f));
-            Assert.That(SComp<CMArmorComponent>(bloodletter).XenoArmor, Is.EqualTo(15));
+            Assert.That(blThresholds.Thresholds[FixedPoint2.New(625)], Is.EqualTo(MobState.Critical));
+            Assert.That(blThresholds.Thresholds[FixedPoint2.New(725)], Is.EqualTo(MobState.Dead));
+            Assert.That(SComp<MovementSpeedModifierComponent>(bloodletter).BaseSprintSpeed, Is.EqualTo(5.25f));
+            Assert.That(SComp<CMArmorComponent>(bloodletter).XenoArmor, Is.EqualTo(20));
 
-            Assert.That(SComp<MobThresholdsComponent>(harbinger).Thresholds[FixedPoint2.New(575)], Is.EqualTo(MobState.Critical));
-            Assert.That(SComp<CMArmorComponent>(harbinger).XenoArmor, Is.EqualTo(15));
+            Assert.That(SComp<MobThresholdsComponent>(harbinger).Thresholds[FixedPoint2.New(625)], Is.EqualTo(MobState.Critical));
+            Assert.That(SComp<CMArmorComponent>(harbinger).XenoArmor, Is.EqualTo(20));
             Assert.That(SComp<XenoRegenComponent>(harbinger).HealOffWeeds, Is.False);
 
-            Assert.That(SComp<MobThresholdsComponent>(conditor).Thresholds[FixedPoint2.New(475)], Is.EqualTo(MobState.Critical));
-            Assert.That(SComp<CMArmorComponent>(conditor).XenoArmor, Is.EqualTo(10));
+            Assert.That(SComp<MobThresholdsComponent>(conditor).Thresholds[FixedPoint2.New(500)], Is.EqualTo(MobState.Critical));
+            Assert.That(SComp<CMArmorComponent>(conditor).XenoArmor, Is.EqualTo(15));
             Assert.That(SComp<XenoRegenComponent>(conditor).HealOffWeeds, Is.False);
 
-            Assert.That(SComp<MobThresholdsComponent>(brute).Thresholds[FixedPoint2.New(700)], Is.EqualTo(MobState.Critical));
-            Assert.That(SComp<CMArmorComponent>(brute).XenoArmor, Is.EqualTo(25));
+            Assert.That(SComp<MobThresholdsComponent>(brute).Thresholds[FixedPoint2.New(750)], Is.EqualTo(MobState.Critical));
+            Assert.That(SComp<CMArmorComponent>(brute).XenoArmor, Is.EqualTo(30));
             Assert.That(SComp<XenoRegenComponent>(brute).HealOffWeeds, Is.False);
-            Assert.That(SComp<MovementSpeedModifierComponent>(brute).BaseSprintSpeed, Is.EqualTo(3.5f));
+            Assert.That(SComp<MovementSpeedModifierComponent>(brute).BaseSprintSpeed, Is.EqualTo(3.75f));
             Assert.That(SComp<MeleeWeaponComponent>(brute).AttackRate, Is.EqualTo(0.75f).Within(0.01f));
 
             Assert.That(SComp<MobThresholdsComponent>(blight).Thresholds[FixedPoint2.New(380)], Is.EqualTo(MobState.Critical));
@@ -402,7 +402,7 @@ public sealed class CMUPathogenWalkerTest : GameTest
             Assert.That(evasion.EvasionBonus, Is.EqualTo(FixedPoint2.New(45)));
             Assert.That(evasion.EvasionDuration, Is.EqualTo(TimeSpan.FromSeconds(2.5)));
 
-            Assert.That(SComp<CMArmorComponent>(root).XenoArmor, Is.EqualTo(25));
+            Assert.That(SComp<CMArmorComponent>(root).XenoArmor, Is.EqualTo(30));
             Assert.That(SComp<TacticalMapIconComponent>(root).Icon?.RsiState, Is.EqualTo("root"));
 
             // Popper spawns a death spore cloud AND gibs cleanly instead of leaving a corpse

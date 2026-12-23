@@ -64,9 +64,9 @@
     plasmaRegenOnWeeds: 3
   - type: XenoRegen
     healOffWeeds: false
-    restHealMultiplier: 1.5
+    restHealMultiplier: 1.75
   - type: CMArmor
-    xenoArmor: 25
+    xenoArmor: 30
     explosionArmor: 60
   - type: MeleeWeapon
     damage:
@@ -110,7 +110,7 @@
         - BulletImpassable
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.2
-    baseSprintSpeed: 3.75
+    baseSprintSpeed: 4.0
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.64
