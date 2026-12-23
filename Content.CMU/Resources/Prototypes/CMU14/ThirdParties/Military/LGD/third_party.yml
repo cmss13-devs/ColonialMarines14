@@ -127,7 +127,7 @@
     ears: AU14CLFHeadset
     belt: CMBeltMarine
     pocket1: AU14PouchIFAKFill
-    back: RMCSatchelLightpackWelder
+    back: RuMCUPPNavalInfantrySatchel
   inhand:
   - CMUWeaponRifleLW317
 
@@ -211,7 +211,7 @@
     belt: RuMCUPPNavalInfantryBeltAmmo
     pocket1: AU14PouchIFAKFill
     pocket2: AU14PouchIFAKFill
-    back: RMCSatchelLightpackWelder
+    back: RuMCUPPNavalInfantrySatchel
     suitstorage: CM14WeaponRifleType45
   storage:
     belt:
@@ -478,7 +478,7 @@
     ears: AU14CLFHeadset
     belt: RuMCUPPNavalInfantryBeltMachinegunner
     pocket1: RuMCUPPPouchIFAKFill
-    back: RMCSatchelLightpackWelder
+    back: RuMCUPPNavalInfantrySatchel
     suitstorage: RMCWeaponLMGQYJ72
   storage:
     belt:
@@ -554,7 +554,7 @@
     belt: CMBeltMarine
     pocket1: AU14PouchIFAKFill
     pocket2: AU14PouchIFAKFill
-    back: RMCSatchelLightpackWelder
+    back: RuMCUPPNavalInfantrySatchel
     suitstorage: CM14WeaponRifleType45
   storage:
     belt:
@@ -678,7 +678,7 @@
     belt: CMBeltMarine
     pocket1: AU14PouchIFAKFill
     pocket2: AU14PouchIFAKFill
-    back: RMCSatchelLightpackWelder
+    back: RuMCUPPNavalInfantrySatchel
     suitstorage: RMCWeaponLauncherHJRA12
   storage:
     back:
@@ -749,7 +749,7 @@
     belt: CMBeltMarine
     pocket1: AU14PouchIFAKFill
     pocket2: AU14PouchIFAKFill
-    back: RMCSatchelLightpackWelder
+    back: RuMCUPPNavalInfantrySatchel
     suitstorage: RMCType88SniperRifle
   storage:
     belt:
@@ -823,40 +823,52 @@
     - LGD
 
 - type: entity
-  parent: CMIDCardBase
+  parent: CMIDCardStandardDogtag
   id: CMUIDCardLGDHeavyInfantrySquadLeader
-  name: Legion of the Golden Dragon heavy infantry squad leader ID card
+  name: Legion of the Golden Dragon heavy infantry squad leader dog tags
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
     job: CMUJobLGDHeavyInfantrySquadLeader
+  - type: ItemIFF
+    factions:
+    - LGD
 
 - type: entity
-  parent: CMIDCardBase
+  parent: CMIDCardStandardDogtag
   id: CMUIDCardLGDHeavyInfantryMedic
-  name: Legion of the Golden Dragon heavy infantry medic ID card
+  name: Legion of the Golden Dragon heavy infantry medic dog tags
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
     job: CMUJobLGDHeavyInfantryMedic
+  - type: ItemIFF
+    factions:
+    - LGD
 
 - type: entity
-  parent: CMIDCardBase
+  parent: CMIDCardStandardDogtag
   id: CMUIDCardLGDHeavyInfantryAntiTankSpecialist
-  name: Legion of the Golden Dragon heavy infantry anti-tank specialist ID card
+  name: Legion of the Golden Dragon heavy infantry anti-tank specialist dog tags
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
     job: CMUJobLGDHeavyInfantryAntiTankSpecialist
+  - type: ItemIFF
+    factions:
+    - LGD
 
 - type: entity
-  parent: CMIDCardBase
+  parent: CMIDCardStandardDogtag
   id: CMUIDCardLGDHeavyInfantrySniper
-  name: Legion of the Golden Dragon heavy infantry sniper ID card
+  name: Legion of the Golden Dragon heavy infantry sniper dog tags
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
     job: CMUJobLGDHeavyInfantrySniper
+  - type: ItemIFF
+    factions:
+    - LGD
 
 - type: playTimeTracker
   id: CMUJobLGDLightInfantrySquadLeader

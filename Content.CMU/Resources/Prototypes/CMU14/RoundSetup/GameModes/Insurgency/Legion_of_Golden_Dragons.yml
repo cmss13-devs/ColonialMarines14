@@ -40,32 +40,41 @@
         - name: Field Armor
           entries:
           - id: AU14ArmorArmyUPP
+            points: 5 
           - id: CMUCANCArmorT62
-            max: 10
+            max: 25
+            points: 10
           - id: AU14UPPArmorMinimalisticNRA
-            max: 10
+            max: 25
+            points: 15
           - id: CMUCANCGk77Helmet
           - id: RMCHeadCapSPPPolBlack
         - name: Biological Warfare Protection
           entries:
           - id: AU14NRAT79
-            max: 10
+            points: 25
           - id: AU146B79
             max: 10
+            points: 15
           - id: CMUMaskGas
           - id: CMUMaskGasBlack
           - id: CMUGasMaskFilterUPP
           - id: RMCMaskGasSPP
         - name: Field Equipment
           entries:
-          - id: AU14BeltMarineUPP
-          - id: AU14BeltUtilityGeneralUPP
+          - id: RuMCUPPNavalInfantryBeltAmmo
+          - id: RuMCUPPNavalInfantryBeltGeneral
           - id: AU14WebbingDropPouchUPP
           - id: AU14WebbingMagazine
           - id: CMAdvFirstAidKitFilled
+            points: 15
           - id: CMFirstAidKitFilled
+            points: 15
           - id: RMCFlashlight
           - id: AU14CLFHeadset
+          - id: RuMCUPPNavalInfantrySatchel
+            points: 5
+          - id: AU14UPPAmmoPouch
             points: 5
           - id: ANPRCFillCardCLF
             amount: 3
@@ -90,7 +99,6 @@
           - id: AU14GogglesM60
           - id: CMBootsBlackFilled
           - id: CMBootsBrownFilled
-          - id: CMBootsGreyFilled
         - name: Rank Pins
           entries:
           - id: CMUChevronLGDRecruit
@@ -146,12 +154,24 @@
           - id: RMCRocketHJRA12Incen
             amount: 15
             points: 15
+        - name: Long Range Artillery
+          entries:
+          - id: RMCMortarEquipmentCase
+            amount: 1
+            points: 25
+            max: 1
+          - id: CMUMortarShellWP
+            amount: 30
+            points: 30
+            max: 30
         - name: Explosives
           entries:
           - id: AU14PacketGrenadeNeuroRMCFilled
             points: 30
           - id: AU14PacketGrenadeSmokePoisonUPPFilled
             points: 15
+          - id: AU14PacketGrenadeHiExplosiveUPPFilled
+            points: 25  
       roleLoadouts:
       - role: AU14JobCLFCellLeader
         contents:

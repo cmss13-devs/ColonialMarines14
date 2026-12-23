@@ -20,7 +20,7 @@
       -
         - name: Declare Heavenly War
           description: THE HEAVENS DEMAND YOU DECLARE WAR! Be warned, this will alert everyone in the colony.
-          cost: 3
+          cost: 0
           events:
           - !type:TechAnnounceEvent
             author: cmu-tech-author-lgd-heavenly-emperor
