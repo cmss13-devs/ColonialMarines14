@@ -25,24 +25,24 @@ public sealed partial class ColonyAntagsRuleSystem : GameRuleSystem<ColonyAntags
     // Only used by Colony Fall and Insurgency presets.
     public static readonly Dictionary<string, float> AntagRulePrototypes = new()
     {
-        { "Arsonist", 0.20f },
+        { "Arsonist", 0.33f },
         { "BountyHunter", 0.33f },
         { "Cannibal", 0.20f },
         { "CLFSaboteur", 0.33f },
         { "CLFSleeperAgent", 0.20f },
         { "CLFSleeperAgentCommand", 0.10f },
         { "CLFVeteran", 0.33f },
-        { "CorporateSpy", 0.33f },
-        { "DrugDealer", 0.33f },
+        { "CorporateSpy", 0.50f },
+        { "DrugDealer", 0.50f },
         { EarlyWarning.EWJoeRuleSystem.AntagId, 0.00f },
-        { "RunawaySynth", 0.10f },
-        { "SerialKiller", 0.10f },
-        { "StrikeOrganizer", 0.35f },
+        { "RunawaySynth", 0.20f },
+        { "SerialKiller", 0.20f },
+        { "StrikeOrganizer", 0.50f },
         { "Replicant", 0.20f },
         { "Rider", 0.20f },
         { "Vigilante", 0.33f },
-        { "Fugitive", 0.33f },
-        { "WeylandYutaniAgent", 0.33f },
+        { "Fugitive", 0.50f },
+        { "WeylandYutaniAgent", 0.50f },
     };
 
     public static bool IsColonyAntagRule(string protoId)
