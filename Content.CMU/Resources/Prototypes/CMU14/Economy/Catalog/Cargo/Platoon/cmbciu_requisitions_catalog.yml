@@ -206,6 +206,8 @@
         crate: RMCCrateMortarShellIncendiary
       - cost: 750
         crate: CMUCrateMortarShellWP
+      - cost: 550
+        crate: CMUCrateMortarShellFrag # 12 shells
       - cost: 800
         crate: AU14CrateMortarShellHEATMP
       - cost: 950
@@ -503,6 +505,8 @@
         crate: RMCCrateBoxShellsShotgunFlechette
       - cost: 300
         crate: RMCCrateBoxShellsShotgunBuckshot
+      - cost: 300
+        crate: CMUCrateBoxShellsShotgunBeanbag
       - cost: 300
         crate: CMUBoxBulletsPistol9MMAP
       - cost: 700

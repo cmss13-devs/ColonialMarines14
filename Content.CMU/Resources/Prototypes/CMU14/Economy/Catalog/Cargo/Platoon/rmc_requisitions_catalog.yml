@@ -194,6 +194,8 @@
         crate: AU14CrateMortarShellIncendiaryRMC # 12 shells
       - cost: 750
         crate: CMUCrateMortarShellWPRMC
+      - cost: 550
+        crate: CMUCrateMortarShellFragRMC # 12 shells
       - cost: 800
         crate: AU14CrateMortarShellHEATRMC # 12 shells
       - cost: 950
@@ -513,6 +515,8 @@
         crate: RMCCrateBoxShellsShotgunFlechette
       - cost: 300
         crate: RMCCrateBoxShellsShotgunBuckshot
+      - cost: 300
+        crate: CMUCrateBoxShellsShotgunBeanbag
       - cost: 1000
         crate: AU14CrateM7SLAWAPRocket
       - cost: 1250

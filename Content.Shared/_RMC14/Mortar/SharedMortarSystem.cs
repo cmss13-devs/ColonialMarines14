@@ -8,6 +8,7 @@ using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Rangefinder;
 using Content.Shared._RMC14.Rules;
+using Content.Shared.CMU14.Sprite; // CMU14
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.CMU14.ZLevels.Ordnance;
 using Content.Shared.Administration.Logs;
@@ -58,6 +59,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
     [Dependency] private RMCCameraShakeSystem _rmcCameraShake = default!;
     [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private RMCPlanetSystem _rmcPlanet = default!;
+    [Dependency] private CMUSpriteDescentSystem _spriteDescent = default!; // CMU14: particle explosions
     [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private CMUTopDownOrdnanceSystem _topDownOrdnance = default!;
@@ -290,10 +292,15 @@ public abstract partial class SharedMortarSystem : EntitySystem
 
         var active = new ActiveMortarShellComponent
         {
+            User = user,
             Coordinates = _transform.ToCoordinates(coordinates),
             WarnAt = time + travelTime,
             ImpactWarnAt = time + travelTime + shell.ImpactWarningDelay,
             LandAt = time + travelTime + shell.ImpactDelay,
+            // CMU14: falling shell
+            FallEffect = shell.FallEffect,
+            FallAt = time + travelTime + shell.ImpactDelay - _spriteDescent.GetDuration(shell.FallEffect),
+            // CMU14
             CarvesZLevels = shell.CarvesZLevels,
             CreatesZLevelOpening = shell.CreatesZLevelOpening || shell.CarvesZLevels,
             CarveOpeningTile = shell.CarveOpeningTile,
@@ -627,6 +634,10 @@ public abstract partial class SharedMortarSystem : EntitySystem
             WarnAt = time + shell.TravelDelay,
             ImpactWarnAt = time + shell.TravelDelay + shell.ImpactWarningDelay,
             LandAt = time + shell.TravelDelay + shell.ImpactDelay,
+            // CMU14: falling shell
+            FallEffect = shell.FallEffect,
+            FallAt = time + shell.TravelDelay + shell.ImpactDelay - _spriteDescent.GetDuration(shell.FallEffect),
+            // CMU14
             CarvesZLevels = shell.CarvesZLevels,
             CreatesZLevelOpening = shell.CreatesZLevelOpening || shell.CarvesZLevels,
             CarveOpeningTile = shell.CarveOpeningTile,
@@ -680,6 +691,14 @@ public abstract partial class SharedMortarSystem : EntitySystem
                     "rmc-mortar-shell-impact-warning-above");
             }
 
+            // CMU14: particle explosions
+            if (active.FallEffect is { } fallEffect && time >= active.FallAt)
+            {
+                active.FallEffect = null;
+                SpawnAtPosition(fallEffect, active.Coordinates);
+            }
+            // CMU14
+
             if (time >= active.LandAt)
                 ImpactMortarShell((uid, active), time);
         }
@@ -689,7 +708,10 @@ public abstract partial class SharedMortarSystem : EntitySystem
     {
         _transform.SetCoordinates(shell.Owner, shell.Comp.Coordinates);
 
-        var ev = new MortarShellLandEvent(shell.Comp.Coordinates);
+        EntityUid? user = shell.Comp.User is { } activeUser && Exists(activeUser)
+            ? activeUser
+            : null;
+        var ev = new MortarShellLandEvent(shell.Comp.Coordinates, user);
         RaiseLocalEvent(shell.Owner, ref ev);
 
         var exploded = TriggerMortarShellExplosion(shell.Owner);

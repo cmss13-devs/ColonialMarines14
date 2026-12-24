@@ -50,6 +50,8 @@
     - AU14JobLEOBase
     - AU14JobLEOLeaderBase
     - AU14JobCivilianCMBDeputy
+    - CMUJobCMBWarden
+    - CMUJobCMBGuard
     - AU14JobCivilianCMBDetective
     - AU14JobCivilianCMBMarshal
     - AU14JobCivilianCWPSRanger
@@ -114,6 +116,7 @@
     - AU14JobGOVFOREngineeringTech
     - AU14JobGOVFORSquadRifleman
     - CMUJobGOVFORDroneOperator
+    - CMUJobGOVFORMortarOperator
     - AU14JobGOVFORAuxSupportSynth
     - AU14JobGOVFORWorkingJoe
     - AU14JobGOVFORDSPilot
@@ -149,6 +152,7 @@
     - AU14JobOPFORPlatoonCorpsman
     - AU14JobOPFORSquadRifleman
     - CMUJobOPFORDroneOperator
+    - CMUJobOPFORMortarOperator
     - AU14JobOPFOREngineeringTech
     - AU14JobOPFORNurse
     - AU14JobOPFORCombatCorrespondent

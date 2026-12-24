@@ -337,6 +337,8 @@
         amount: 20
       - id: RMCZipties
         amount: 30
+      - id: CMURiotBaton
+        amount: 3
 
 #corpsman
 - type: entity
@@ -1391,6 +1393,10 @@
       - id: AU14TentBigFoldedSurgical
         amount: 1
       - id: RMCTentUNMCExtendedMessFolded
+        amount: 1
+      - id: CMUTentExtraLargeFolded
+        amount: 1
+      - id: CMUTentExtraLargeMPFolded
         amount: 1
 
 - type: entity

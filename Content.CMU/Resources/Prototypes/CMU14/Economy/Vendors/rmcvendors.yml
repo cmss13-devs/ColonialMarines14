@@ -406,6 +406,8 @@
         amount: 3
       - id: AU14GuidebookLawMarine
         amount: 3
+      - id: CMURiotBaton
+        amount: 5
 
 #corpsman
 - type: entity
@@ -1129,8 +1131,8 @@
     sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/clothing.rsi
   - type: CMAutomatedVendor
     jobs:
-    - AU14JobGOVFORRadioTrafficOperator
-    - AU14JobOPFORRadioTrafficOperator
+    - AU14JobGOVFORRadioTelephoneOperator
+    - AU14JobOPFORRadioTelephoneOperator
     sections:
     - name: Equipment
       takeAll: CMStandard
@@ -1258,12 +1260,13 @@
       takeAll: CMEngineerSet
       entries:
       - id: AU14VendorBundleCombatTechnicianEssentials
-    - name: Automated Sentry Gun
+    - name: Support Equipment
       choices:  { CMHandheldDefense : 1 }
       entries:
       - id: AU14CaseSentry
       - id: AU14CaseSentryFlamer
       - id: CMUConstructionRobotVendorKit
+      - id: RMCM271A2BruteLauncherRigFilled
       - id: CMUPlantedFlagRoyalMarines # stopgap until a TWE planted flag sprite exists
     - name: Sentry Gun Upgrade Kit
       entries:
@@ -1691,6 +1694,10 @@
       - id: AU14TentBigFoldedSurgical
         amount: 1
       - id: RMCTentUNMCExtendedMessFolded
+        amount: 1
+      - id: CMUTentExtraLargeFolded
+        amount: 1
+      - id: CMUTentExtraLargeMPFolded
         amount: 1
 
 - type: entity

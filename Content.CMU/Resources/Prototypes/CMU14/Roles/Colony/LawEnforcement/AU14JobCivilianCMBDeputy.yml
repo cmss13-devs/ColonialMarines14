@@ -24,6 +24,9 @@
     icon:
       sprite: /Textures/_RMC14/Interface/cm_job_icons.rsi
       state: cmb_dep
+  - type: CMVendorUser
+    id: AU14JobCivilianCMBDeputy
+    points: 150
 
   name: au14-job-name-civiliancmbdeputy
   description: au14-job-description-civiliancmbdeputy
@@ -48,19 +51,19 @@
   ranks:
     RMCRankCivilian: []
   chevrons:
-    SrDeputy:
+    AU14RankCMBSrDeputy:
       entity: AU14ChevronCMBSrDeputy
       requirements:
       - !type:RoleTimeRequirement
         role: AU14JobCivilianCMBDeputy
         time: 72000 # 20 hours
-    Deputy:
+    AU14RankCMBDeputy:
       entity: AU14ChevronCMBDeputy
       requirements:
       - !type:RoleTimeRequirement
         role: AU14JobCivilianCMBDeputy
         time: 7200 # 2 hours
-    ProbDeputy:
+    AU14RankCMBProbDeputy:
       entity: AU14ChevronCMBProbDeputy
       requirements: []
   startingGear: AU14GearCivilianCMBDeputy
@@ -81,12 +84,12 @@
     head: RMCHeadCapBureau
     jumpsuit: AU14CMBUniform
     back: CMSatchelSecurity
-    belt: CMBeltSecurityMarshalFilled
+    belt: CMUBeltCMBDeputyM45E2
     shoes: RMCBootsPMCFilled
+    gloves: AU14PVEHandsInsulatedBlackMarine
     id: AU14IDCardColonyCMBDeputy
     ears: AU14CMBHeadset
     outerClothing: RMCCoatBureauDeputy
-    suitstorage: AU14BeltHolsterPistolBlack
     pocket1: AU14PouchIFAKFill
     pocket2: AU14PouchGeneralLargeLEOFilled
   storage:
@@ -106,5 +109,7 @@
   - type: CMUSpawnPointExtraJobs
     jobs:
     - AU14JobCivilianCMBDetective
+    - CMUJobCMBWarden
+    - CMUJobCMBGuard
   - type: Sprite
     state: syn_spawn

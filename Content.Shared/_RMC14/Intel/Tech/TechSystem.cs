@@ -41,6 +41,7 @@ public sealed partial class TechSystem : EntitySystem
 
     public override void Initialize()
     {
+        InitializeCellSupport(); // CMU14
         SubscribeLocalEvent<TechAnnounceEvent>(OnTechAnnounce);
         SubscribeLocalEvent<TechUnlockTierEvent>(OnTechUnlockTier);
         SubscribeLocalEvent<TechRequisitionsBudgetEvent>(OnTechRequisitionsBudget);
@@ -120,7 +121,12 @@ public sealed partial class TechSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        var team = !string.IsNullOrEmpty(args.Team) && args.Team != Team.None ? args.Team : ent.Comp.Team;
+        // CMU14: Only the console determines which team's points a purchase may spend.
+        // var team = !string.IsNullOrEmpty(args.Team) && args.Team != Team.None ? args.Team : ent.Comp.Team;
+        var team = ent.Comp.Team;
+        if (!string.IsNullOrEmpty(args.Team) && args.Team != Team.None && args.Team != team)
+            return;
+        // CMU14 end
 
         var tree = _intel.EnsureTechTree(team);
         if (tree.Comp.Tree.Tier < args.Tier ||
@@ -141,6 +147,9 @@ public sealed partial class TechSystem : EntitySystem
         if (!option.IsAllowedInMode(_ticker.CurrentPresetId))
             return;
         // CMU14 end
+        // CMU14: validate before spending intel or consuming a shared cooldown.
+        if (team == Team.CLF && option.Events.Exists(ev => ev is TechPartySpawnEvent) && !CanCallCellSupport(args.Actor))
+            return;
 
         if (option.TimeLock  > _ticker.RoundDuration())
             return;

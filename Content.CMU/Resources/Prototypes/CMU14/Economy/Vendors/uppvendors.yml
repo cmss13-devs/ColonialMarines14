@@ -383,6 +383,8 @@
         amount: 3
       - id: AU14GuidebookSOP
         amount: 3
+      - id: CMURiotBaton
+        amount: 5
 
 - type: entity
   parent: ColMarTechBase
@@ -1717,6 +1719,10 @@
       - id: AU14TentBigFoldedSurgical
         amount: 1
       - id: RMCTentUNMCExtendedMessFolded
+        amount: 1
+      - id: CMUTentExtraLargeFolded
+        amount: 1
+      - id: CMUTentExtraLargeMPFolded
         amount: 1
     - name: Flag
       entries:

@@ -297,6 +297,8 @@
         amount: 10
       - id: CMUPepperSprayAntidote
         amount: 10
+      - id: CMURiotBaton
+        amount: 10
 
 - type: entity
   parent: ColMarTechBase
@@ -693,6 +695,8 @@
         amount: 5
     - name: Outerwear
       entries:
+      - id: AU14CivilianBrownTrenchCoat
+        amount: 5
       - id: AU14CMBMarshalWindbreaker
         amount: 5
       - id: RMCArmorM4RMarshallMedium
@@ -972,7 +976,6 @@
       entries:
       - id: CMUMagazineRifleM20AAP
       - id: CMUMagazineSMGMP5AP
-      - id: RMCMagazineSMGPDW90AP
       - id: RMCMagazinePistolM1984AP
 
 - type: entity
@@ -1202,9 +1205,7 @@
       - id: CMMagazineSMGMP5
         amount: 200
       - id: RMCMagazineSMGPDW90
-        amount: 200
-      - id: RMCMagazineSMGPDW90AP
-        amount: 25
+        amount: 245
       - id: RMCBoxShotgunBuckshot
         amount: 25
       - id: RMCBoxShotgunFlechette
@@ -1220,8 +1221,6 @@
       - id: RMCMagazineLMGM60
         amount: 40
       - id: RMCMagazineMar50LMG
-        amount: 20
-      - id: RMCMagazineSMGPDW90AP
         amount: 20
       - id: CMUMagazineSMGMP5AP
         amount: 20
@@ -1459,6 +1458,10 @@
       - id: AU14TentBigFoldedSurgical
         amount: 1
       - id: RMCTentUNMCExtendedMessFolded
+        amount: 1
+      - id: CMUTentExtraLargeFolded
+        amount: 1
+      - id: CMUTentExtraLargeMPFolded
         amount: 1
 
 - type: entity
