@@ -126,12 +126,14 @@ public sealed partial class SpawnPointSystem
         if (mob == EntityUid.Invalid)
             return false;
 
-        // Mob boss starts with the drug dealer's drug backpack when defaulting to a colonist spawn point.
+        // Every mob member who falls back to a colonist spawn point gets a pistol case.
+        var pistolCase = Spawn("rmcguncasepistolm44custom", Transform(mob).Coordinates);
+
+        // Mob boss also starts with the drug dealer's drug backpack and an admin medical pamphlet.
         if (args.Job.Value.Id == "AU14JobMobBoss")
         {
-            var item = Spawn("CMUDrugDealerDrugBackpack", Transform(mob).Coordinates);
-            if (!_hands.TryPickupAnyHand(mob, item))
-                Del(item);
+            Spawn("CMUDrugDealerDrugBackpack", Transform(mob).Coordinates);
+            Spawn("rmcpamphletadminmedical3", Transform(mob).Coordinates);
         }
 
         Log.Warning($"[SpawnPointSystem] No CMU mob spawn point on station {ToPrettyString(station)}; " +
