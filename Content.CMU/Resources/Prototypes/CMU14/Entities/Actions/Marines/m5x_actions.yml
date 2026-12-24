@@ -1,0 +1,8 @@
+- type: entity
+  parent: RMCActionFireShield
+  id: CMU14ActionM5XFlamewalk
+  name: Activate Flamewalk
+  description: Activate the M5X Experimental Exoskeleton's FIREWALK protocol for a short duration.
+  components:
+  - type: Action
+    useDelay: 36

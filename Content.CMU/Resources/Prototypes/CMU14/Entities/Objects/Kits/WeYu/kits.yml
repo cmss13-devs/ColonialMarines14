@@ -59,3 +59,28 @@
       - id: CMUFatiguesWYCommandoSL
       - id: CMUGlovesWYCommandoSL
       - id: CMUBackpackWYCommandoSL
+
+- type: entity
+  parent: RMCKitBase
+  id: CMU14KitWYPMCFlamethrowerSpecialist
+  name: WY-PMC Hazardous Materials disposal specialist kit
+  description: A field kit for Whiteguard HAZMAT specialists, containing M5-Z exoskeleton armor and a Flammenwerfer 3 with two specialized fuel tanks.
+  components:
+  - type: Item
+    size: Ginormous
+  - type: Storage
+    maxItemSize: Ginormous
+    grid:
+    - 0,0,13,5
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: Icon
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: StorageFill
+    contents:
+    - id: CMU14WYPMCM5XHelmetIncinerator
+    - id: CMU14WYPMCM5XIncinerator
+    - id: RMCWeaponFL3Flamer
+    - id: CMU14WYPMCFlamerBackpackG2
+    - id: RMCTankFlamerFL3X
+    - id: RMCTankFlamerFL3B

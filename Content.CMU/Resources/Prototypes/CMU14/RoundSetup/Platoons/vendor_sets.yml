@@ -119,7 +119,7 @@
     OperationsOfficer: AU14WYdirectorequipmentvendor
     SectionSergeant: AU14WYsupervisorequipmentvendor
     SquadSergeant: AU14WYsquadleaderequipmentvendor
-    MilitaryPolice: AU14MilitaryPolicemanGenericVendor
+    MilitaryPolice: AU14MilitaryPolicemanVendorWYPMC
     ReqVend: AU14WYPMCRequisitionVendor
     SentryDeployer: AU14DeployerSentryWeYu
     EngiEquipment: AU14EngineeringStaffVendor

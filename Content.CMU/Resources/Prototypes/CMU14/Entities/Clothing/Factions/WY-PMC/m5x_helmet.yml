@@ -80,3 +80,15 @@
   - type: CMUItemStain
     wornStates:
       head: m10helmet_blood
+
+- type: entity
+  parent: CMU14WYPMCM5XHelmet
+  id: CMU14WYPMCM5XHelmetIncinerator
+  name: M5-Z Enhanced Combat Helmet
+  description: A fully enclosed combat helmet made to integrate with the M5-Z Powered Exoskeleton Harness
+  components:
+  - type: ParasiteResistance
+    maxCount: 5
+  - type: RemoveComponents
+    components:
+    - type: NightVisionItem

@@ -321,6 +321,105 @@
 
 - type: entity
   parent: ColMarTechBase
+  id: AU14MilitaryPolicemanVendorWYPMC
+  name: We-Yu PMC Corporate Enforcer equipment rack
+  description: An automated rack stocked with Weyland-Yutani Corporate Enforcer equipment for GovFor military police.
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Vendors/assortedequipment.rsi
+  - type: AccessReader
+    access: [["AU14AccessGovforSecurity"]]
+  - type: CMAutomatedVendor
+    sections:
+    - name: Standard Equipment
+      takeAll: CMStandard
+      entries:
+      - id: CMGlassesSecurity
+      - id: AU14BeltSecurityWeYaFilled
+      - id: RMCBoxZiptie
+      - id: AU14GuidebookLawMarine
+      - id: AU14GuidebookSOP
+      - id: CMUScissorsRegulation
+      - id: CMUPepperSpray
+      - id: CMUPepperSprayAntidote
+    - name: Uniform
+      choices: { AU14Uniform: 1 }
+      entries:
+      - id: AU14JumpsuitVeteranPMCCorporate
+    - name: Footwear
+      choices: { AU14FootWear: 1 }
+      entries:
+      - id: RMCBootsPMCFilled
+      - id: CMUBootsCorporateFilled
+    - name: Hat
+      choices: { CMHat: 2 }
+      entries:
+      - id: AU14CivBallCapBlack
+      - id: RMCHeadCapWestonYamadaDark
+      - id: AU14HeadCommandoBeanie
+    - name: Helmet
+      choices: { AU14Helmet: 1 }
+      entries:
+      - id: ArmorHelmetPMCCorporate
+      - id: ArmorHelmetPMCCorporateLead
+      - id: RMCArmorHelmetPMCCorporateHybrisa
+      - id: RMCArmorHelmetPMCKutjevoSecurity
+      - id: CMUArmorHelmetPMCRiotSWAT
+    - name: Vest
+      choices: { AU14vest: 1 }
+      entries:
+      - id: CMUArmorM4PMCCorporate
+      - id: AU14WYPPOArmor
+      - id: AU14M2CorpSecurityVest
+    - name: Backpack
+      choices: { CMBackpack: 1 }
+      entries:
+      - id: RMCSatchelLightpackWeYa
+      - id: RMCSatchelLightpackBlack
+      - id: CMSatchelSecurity
+    - name: Pouches
+      choices: { RMCPouch: 2 }
+      entries:
+      - id: RMCPouchGeneralLarge
+      - id: AU14PouchIFAKFill
+      - id: RMCPouchMagazinePistol
+      - id: RMCPouchPistol
+      - id: RMCPouchShotgunLarge
+      - id: AU14PouchPoliceEquipmentMP
+    - name: Record Keeping
+      takeAll: CMRecordKeeping
+      entries:
+      - id: RMCBoxRegulationTapesFull
+      - id: RMCUniversalRecorder
+      - id: CMHandLabeler
+      - id: RMCDigitalClock
+      - id: CMUPhotoCamera
+    - name: Inmate Restraining Gear
+      entries:
+      - id: AU14ClothingOuterStraitjacket
+        amount: 5
+    - name: Armbands
+      entries:
+      - id: RMCMPArmband
+        amount: 5
+    - name: Corporate Patrol Equipment
+      takeAll: WYGuardEquipment
+      entries:
+      - id: CMUWeaponRifleWYL90A3B
+      - id: AU14MagazineRifleL90
+      - id: CMUBeltPMCFilledL90
+      - id: AU14BoxMagazineRifleL90
+        amount: 4
+      - id: CMUGunCasePistolVP70MA6
+      - id: CMMagazinePistolM88Rubber
+        amount: 25
+      - id: RMCHandcuffs
+        amount: 10
+      - id: RMCZipties
+        amount: 30
+
+- type: entity
+  parent: ColMarTechBase
   id: AU14WYcorpsmanvendor
   name: We-Yu PMC medical vendor
   description: >-
@@ -1061,7 +1160,7 @@
         isAppendSquadRoleName: false
         givePrefix: rmc-job-prefix-weapons-specialist-shotgunner
         isAppendPrefix: true
-      - id: CMU14PyroSpecEquipmentCaseWeylandYutani
+      - id: CMU14KitWYPMCFlamethrowerSpecialist
         giveSquadRoleName: rmc-job-name-weapons-specialist-pyro
         isAppendSquadRoleName: false
         givePrefix: au14-job-prefix-specialist-pyro

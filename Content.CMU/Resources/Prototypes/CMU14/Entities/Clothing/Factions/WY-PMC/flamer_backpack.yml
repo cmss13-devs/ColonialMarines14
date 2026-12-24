@@ -1,0 +1,5 @@
+- type: entity
+  parent: RMCBackpackFlamer
+  id: CMU14WYPMCFlamerBackpackG2
+  name: G2 flamer backpack
+  description: A Weyland-Yutani fuel pack designed to carry spare tanks for a Flammenwerfer 3.
