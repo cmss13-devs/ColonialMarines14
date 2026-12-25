@@ -94,13 +94,13 @@ public sealed partial class CMUOperationEui
         var values = picker.Disabled ? new[] { "" } :
             _prototypes.Index<PlatoonPrototype>(id).PossibleShips
                 .Concat(_prototypes.EnumeratePrototypes<PlatoonPrototype>().SelectMany(p => p.PossibleShips).Order())
-                .Where(s => _prototypes.HasIndex<Content.Shared.Maps.GameMapPrototype>(s))
+                .Where(s => !string.IsNullOrWhiteSpace(s))
                 .Prepend("-").Prepend("").Distinct().ToArray();
         picker.Clear();
         picker.AddItem(Loc.GetString(picker.Disabled ? "cmu-pve-no-ship" : "cmu-op-ship-auto"), 0);
         for (var i = 1; i < values.Length; i++)
             picker.AddItem(i == 1 ? Loc.GetString("cmu-pve-ground") :
-                Short(_prototypes.Index<Content.Shared.Maps.GameMapPrototype>(values[i]).MapName, 28), i);
+                Short(ShipName(values[i]), 28), i);
         picker.SelectId(Math.Max(0, Array.IndexOf(values, selected)));
         return values;
     }
@@ -112,7 +112,7 @@ public sealed partial class CMUOperationEui
             Selected(_ui.GovShip, _govShips) != _state.GovforShip || Selected(_ui.OpShip, _opShips) != _state.OpforShip;
         _ui.ForceHint.Text = Loc.GetString(changed ? "cmu-op-forces-pending" : "cmu-op-forces-live");
         _ui.SetForces.Disabled = !_state.Lobby || !changed;
-        _ui.DraftMap.Disabled = changed;
+        UpdateDraftActions();
         _ui.Fleet.Visible = _state.Pve && _state.Lobby;
         _ui.Fleet.Disabled = changed || _state.Govfor.Length == 0 && _state.Opfor.Length == 0;
     }

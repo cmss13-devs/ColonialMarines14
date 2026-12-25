@@ -62,7 +62,7 @@ public sealed partial class CMUPveJoinWindow : DefaultWindow
         var profile = _preferences.Preferences?.SelectedCharacter as HumanoidCharacterProfile;
         foreach (var role in board.Roles)
         {
-            if (role.Locked || board.Options.Closed.Contains(role.Job) ||
+            if (role.Locked || !role.LateAvailable || board.Options.Closed.Contains(role.Job) ||
                 !_prototypes.TryIndex<JobPrototype>(role.Job, out var job) || !_requirements.IsAllowed(job, profile, out _))
                 continue;
             foreach (var (station, jobs) in _ticker.JobsAvailable)

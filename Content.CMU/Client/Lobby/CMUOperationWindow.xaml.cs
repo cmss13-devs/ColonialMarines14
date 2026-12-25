@@ -16,5 +16,14 @@ public sealed partial class CMUOperationWindow : DefaultWindow
         RoleOptions.SetTabTitle(1, Loc.GetString("cmu-op-option-0"));
         RoleOptions.SetTabTitle(3, Loc.GetString("cmu-pve-languages"));
         RoleOptions.SetTabTitle(2, Loc.GetString("cmu-op-option-2"));
+        CMUPageNav.Bind(PageNav, Pages);
+        CMUPageNav.Bind(RoleNav, RoleOptions);
+        Pages.OnTabChanged += ShowGuide;
+        ShowGuide(Pages.CurrentTab);
+    }
+
+    private void ShowGuide(int page)
+    {
+        Guide.SetMessage(Loc.GetString($"cmu-ui-guide-{page}"));
     }
 }

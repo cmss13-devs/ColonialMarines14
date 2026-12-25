@@ -52,6 +52,17 @@ public sealed partial class CMUOperationEui : BaseEui
         _ui.Fleet.OnPressed += _ => OpenFleet();
         _ui.OnClose += () => _fleetWindow?.Close();
         _ui.DraftMap.OnPressed += _ => OpenMapDrafts();
+        _ui.QuickDraft.OnPressed += _ =>
+        {
+            if (PlanetSource() is not { } planet)
+                return;
+            _ui.QuickDraft.Disabled = true;
+            _ui.Feedback.SetMessage(Loc.GetString("cmu-map-loading"));
+            SendMessage(new CMUOperationMessage(CMUOperationAction.NewMapDraft)
+            {
+                DraftMap = planet.Id, DraftName = CMUMapDraftWindow.NextName(planet, _state.Drafts),
+            });
+        };
         _ui.Availability.OnPressed += _ => OpenAvailability();
         _ui.SideFilter.OnItemSelected += e =>
         {
@@ -295,6 +306,7 @@ public sealed partial class CMUOperationEui : BaseEui
         var updateUnits = refreshTools || snapshot.Govfor != _state.Govfor || snapshot.Opfor != _state.Opfor ||
             snapshot.Planet != _state.Planet || snapshot.GovforShip != _state.GovforShip || snapshot.OpforShip != _state.OpforShip;
         _state = snapshot;
+        _availability?.Refresh(snapshot);
         _ui.Availability.Visible = snapshot.Pve;
         _ui.NoPlaytime.Visible = snapshot.Pve;
         _ui.GhostOffers.Visible = snapshot.Pve && !snapshot.Lobby;
@@ -304,10 +316,10 @@ public sealed partial class CMUOperationEui : BaseEui
         if (snapshot.Pve)
             _ui.Exclusive.Pressed = true;
         _ui.DraftMap.Visible = snapshot.CanDraft;
+        _ui.QuickDraft.Visible = _ui.DraftHint.Visible = snapshot.CanDraft;
+        UpdateDraftActions();
         if (!snapshot.CanDraft)
             _mapsWindow?.Close();
-        else
-            _mapsWindow?.RefreshDrafts(snapshot);
         if (_revision < 0)
         {
             var roster = CMUEventJobCatalog.GetJobs(_prototypes, snapshot.Pve);

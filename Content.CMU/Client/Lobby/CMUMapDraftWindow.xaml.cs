@@ -13,6 +13,44 @@ public sealed partial class CMUOperationEui
 {
     private CMUMapDraftWindow? _mapsWindow;
 
+    private string ShipName(string id) =>
+        _prototypes.TryIndex<GameMapPrototype>(id, out var map) && !string.IsNullOrWhiteSpace(map.MapName)
+            ? map.MapName : Readable(id);
+
+    // Game map resources can be server-only. The planet prototype still carries the map ID.
+    private CMUDraftSource? PlanetSource()
+    {
+        var planet = Selected(_ui.Planet, _planets);
+        if (!_prototypes.TryIndex<EntityPrototype>(planet, out var entity) ||
+            !entity.TryComp(out RMCPlanetMapPrototypeComponent? surface, _factory) ||
+            string.IsNullOrWhiteSpace(surface.MapId))
+            return null;
+        return new CMUDraftSource(surface.MapId, PlanetName(planet));
+    }
+
+    private List<CMUDraftSource> DraftSources()
+    {
+        var sources = new List<CMUDraftSource>();
+        if (PlanetSource() is { } planet)
+            sources.Add(planet);
+        foreach (var id in new[] { _state.EffectiveGovShip, _state.EffectiveOpShip })
+        {
+            if (id.Length > 0 && !sources.Any(s => s.Id == id))
+                sources.Add(new CMUDraftSource(id, ShipName(id)));
+        }
+        return sources;
+    }
+
+    private void UpdateDraftActions()
+    {
+        var world = PlanetSource();
+        _ui.QuickDraft.Disabled = world == null || !_state.CanDraft;
+        var selected = _state.Drafts.FirstOrDefault(d => d.Selected && d.Map == world?.Id);
+        _ui.DraftHint.Text = selected != null ? Loc.GetString("cmu-map-active", ("name", selected.Name)) :
+            Loc.GetString(world == null ? "cmu-map-choose" : "cmu-map-quick-help");
+        _mapsWindow?.RefreshDrafts(_state, DraftSources());
+    }
+
     private void OpenMapDrafts()
     {
         if (_mapsWindow != null)
@@ -20,44 +58,71 @@ public sealed partial class CMUOperationEui
             _mapsWindow.MoveToFront();
             return;
         }
-        var maps = new List<GameMapPrototype>();
-        var planet = Selected(_ui.Planet, _planets);
-        if (_prototypes.TryIndex<EntityPrototype>(planet, out var entity) &&
-            entity.TryComp(out RMCPlanetMapPrototypeComponent? surface, _factory) &&
-            _prototypes.TryIndex<GameMapPrototype>(surface.MapId, out var world))
-            maps.Add(world);
-        foreach (var id in new[] { _state.EffectiveGovShip, _state.EffectiveOpShip })
-            if (id.Length > 0 && _prototypes.TryIndex<GameMapPrototype>(id, out var ship) && !maps.Contains(ship))
-                maps.Add(ship);
         _mapsWindow = new CMUMapDraftWindow();
-        _mapsWindow.Setup(maps, _prototypes, SendMessage);
-        _mapsWindow.RefreshDrafts(_state);
+        _mapsWindow.Setup(SendMessage);
+        _mapsWindow.RefreshDrafts(_state, DraftSources());
         _mapsWindow.OnClose += () => _mapsWindow = null;
         _mapsWindow.OpenCentered();
     }
 }
 
+internal sealed record CMUDraftSource(string Id, string Name);
+
 [GenerateTypedNameReferences]
 public sealed partial class CMUMapDraftWindow : DefaultWindow
 {
-    private IPrototypeManager _prototypes = default!;
+    private List<CMUDraftSource> _sources = new();
+    private List<CMUMapDraftInfo> _drafts = new();
     private CMUMapDraftInfo? _chosen;
 
     public CMUMapDraftWindow() => RobustXamlLoader.Load(this);
 
-    internal void Setup(List<GameMapPrototype> maps, IPrototypeManager prototypes, Action<CMUOperationMessage> send)
+    internal static string NextName(CMUDraftSource source, List<CMUMapDraftInfo> drafts)
     {
-        _prototypes = prototypes;
-        for (var i = 0; i < maps.Count; i++)
-            Source.AddItem(maps[i].MapName, i);
-        if (maps.Count != 0)
-            Source.SelectId(0);
-        Source.OnItemSelected += args => Source.SelectId(args.Id);
-        DraftName.OnTextChanged += _ => CreateDraft.Disabled = maps.Count == 0 || DraftName.Text.Trim().Length is 0 or > 36;
-        CreateDraft.OnPressed += _ => send(new CMUOperationMessage(CMUOperationAction.NewMapDraft)
+        var prefix = new string(source.Name.Where(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '-').Take(26).ToArray()).Trim();
+        if (prefix.Length == 0)
+            prefix = "Map";
+        var n = 1;
+        while (drafts.Any(d => d.Map == source.Id && d.Name == $"{prefix} {n}"))
+            n++;
+        return $"{prefix} {n}";
+    }
+
+    private void ValidateName()
+    {
+        if (_sources.Count == 0)
         {
-            DraftMap = maps[Source.SelectedId].ID, DraftName = DraftName.Text.Trim(),
-        });
+            CreateDraft.Disabled = true;
+            DraftName.PlaceHolder = Loc.GetString("cmu-map-choose");
+            return;
+        }
+        var source = _sources[Source.SelectedId];
+        DraftName.PlaceHolder = NextName(source, _drafts);
+        var name = DraftName.Text.Trim();
+        var exists = _drafts.Any(d => d.Map == source.Id && d.Name == name);
+        var invalid = name.Length > 36 || name.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not (' ' or '_' or '-'));
+        CreateDraft.Disabled = exists || invalid;
+        NameHelp.Text = Loc.GetString(exists ? "cmu-map-exists" : invalid ? "cmu-map-invalid" : "cmu-map-how");
+    }
+
+    internal void Setup(Action<CMUOperationMessage> send)
+    {
+        Source.OnItemSelected += args => { Source.SelectId(args.Id); ValidateName(); };
+        DraftName.OnTextChanged += _ => ValidateName();
+        CreateDraft.OnPressed += _ =>
+        {
+            if (_sources.Count == 0)
+                return;
+            var source = _sources[Source.SelectedId];
+            CreateDraft.Disabled = true;
+            Status.SetMessage(Loc.GetString("cmu-map-loading"));
+            send(new CMUOperationMessage(CMUOperationAction.NewMapDraft)
+            {
+                DraftMap = source.Id,
+                DraftName = DraftName.Text.Trim().Length > 0 ? DraftName.Text.Trim() : NextName(source, _drafts),
+            });
+        };
+        FindDraft.OnTextChanged += _ => FillLibrary();
         Library.OnItemSelected += args =>
         {
             _chosen = Library[args.ItemIndex].Metadata as CMUMapDraftInfo;
@@ -73,14 +138,37 @@ public sealed partial class CMUMapDraftWindow : DefaultWindow
         Reload.OnPressed += _ => send(new CMUOperationMessage(CMUOperationAction.Refresh));
     }
 
-    internal void RefreshDrafts(CMUOperationState state)
+    internal void RefreshDrafts(CMUOperationState state, List<CMUDraftSource> sources)
+    {
+        _drafts = state.Drafts;
+        if (!_sources.SequenceEqual(sources))
+        {
+            var previous = _sources.ElementAtOrDefault(Source.SelectedId)?.Id;
+            _sources = sources;
+            Source.Clear();
+            for (var i = 0; i < sources.Count; i++)
+                Source.AddItem(sources[i].Name, i);
+            if (sources.Count > 0)
+                Source.SelectId(Math.Max(0, sources.FindIndex(source => source.Id == previous)));
+        }
+        Source.Visible = sources.Count > 0;
+        NameHelp.Text = Loc.GetString("cmu-map-choose");
+        ValidateName();
+        FillLibrary();
+        Status.SetMessage(state.Feedback == Loc.GetString("cmu-op-forces-saved") || state.Feedback.Length == 0
+            ? Loc.GetString("cmu-map-hint") : state.Feedback);
+    }
+
+    private void FillLibrary()
     {
         var previous = _chosen;
         _chosen = null;
         Library.Clear();
-        foreach (var draft in state.Drafts)
+        foreach (var draft in _drafts.OrderByDescending(d => d.Editors > 0).ThenByDescending(d => d.Selected))
         {
-            var map = _prototypes.TryIndex<GameMapPrototype>(draft.Map, out var proto) ? proto.MapName : draft.Map;
+            var map = _sources.FirstOrDefault(s => s.Id == draft.Map)?.Name ?? draft.Map;
+            if (!(draft.Name + " " + map).Contains(FindDraft.Text.Trim(), StringComparison.OrdinalIgnoreCase))
+                continue;
             var status = draft.Editors > 0 ? Loc.GetString("cmu-map-editors", ("count", draft.Editors)) : Loc.GetString("cmu-map-ready");
             var label = $"{(draft.Selected ? "★ " : "")}{draft.Name}   /   {map}   ·   {status}";
             var row = Library.AddItem(label, metadata: draft);
@@ -91,7 +179,13 @@ public sealed partial class CMUMapDraftWindow : DefaultWindow
                 _chosen = draft;
             }
         }
-        Status.SetMessage(state.Feedback.Length > 0 ? state.Feedback : Loc.GetString("cmu-map-hint"));
+        Empty.Visible = Library.Count == 0;
+        Empty.Text = Loc.GetString(_drafts.Count == 0 ? "cmu-map-empty" : "cmu-map-no-match");
+        if (_chosen == null && Library.Count > 0)
+        {
+            Library[0].Selected = true;
+            _chosen = Library[0].Metadata as CMUMapDraftInfo;
+        }
         UpdateButtons();
     }
 

@@ -66,21 +66,23 @@ Reservations are checked again on late join. Ghost roles and admin-created chara
    In **Spawn**, select a marked point from a selected draft, normal deployment, planet world coordinates
    or carrier grid coordinates.
    Missing grids, space and blocked tiles fall back to normal spawning and report an admin alert.
-6. Use **Save role** for each job. In **Review & launch**, check the roster, then choose
+6. Use **Save role** for each job. In **Review & start**, check the roster, then choose
    **Publish to players**. A PvE roster needs at least one role. **Reload published** discards local
    changes. Start the timer when players are ready.
 
 ## Save a map and mark spawns
 
-From the lobby, use **Draft a map**. Pick the active planet or a carrier, name your working copy
-and choose **Start editing**. Other editors can choose **Join editors** on that copy or open a
+From **Setup**, choose the planet and press **Edit this planet**. This creates a separate draft
+with the next available name, for example **Hopes Retreat 1**. To choose your own name or edit
+a carrier instead, open **Map drafts**, choose the source and press **Enter editor**.
+Other editors can choose **Join editors** on that copy or open a
 different draft. The lobby stays paused while anyone edits. Use the placement tools beside **Ghost Roles**.
 Stand on a clear tile and choose **Mark spawn**. Give the point a short name. Reuse its name to move it.
 **Save draft** writes a shared snapshot. **Save and leave** saves again and returns you to the lobby.
 
-Later, select the matching planet or carrier, apply it and open **Draft a map**. Select the saved name,
+Later, select the matching planet or carrier, apply it and open **Map drafts**. Select the saved name,
 then **Edit draft** or **Use this round**. A star marks the active copy. To use the original map,
-choose **Use original**. In **Jobs & equipment → Spawn**, choose a saved point, save the role and
+choose **Use original**. In **Jobs & gear → Spawn**, choose a saved point, save the role and
 publish. A point copies coordinates into the role. Select it again if you move the point.
 
 The server keeps saved map data and point files under **CMUPveDrafts** across restarts. Back up the
@@ -91,15 +93,23 @@ each round. The normal map loader, migrations and round initialization still app
 ## Manage a live round
 
 Observers with operation access can open **PvE operation** beside **Ghost Roles**.
-Use **Squads & late join** to choose which regular squads receive future spawns. Select only Alpha
-to put every new GOVFOR squad member there, or select several to balance between them.
-Close late joining globally or disable individual roles. Reopening preserves the role choices.
+In **Squads & late join**, each regular squad keeps its radio channel. Give it a display name
+or clear the field to restore the original. Click **No limit** to set the maximum size.
+Choose **Start and late join**, **Round start only**, **Late join only**, or **Off** for each squad.
+For example, set Alpha to eight at round start, Bravo to four for late joins, and Charlie to Off.
+The job roll counts the eight places across all regular roles together. Auxiliary staff use separate
+squads. Reducing a limit keeps existing members in place. No new members join a full squad.
+
+Under **Late join rules**, turn late joining on or off, optionally set a closing time in minutes
+from round start, and choose which jobs to allow. Search before using **Allow shown** or **Block shown**
+to change only the matching jobs. Closing late joining preserves those choices. Press **Apply changes**
+to update both tabs.
 In **GM tools → Reserve ghost roles**, select an available role and a player. They can claim it through
 **Ghost Roles** if eligible. Use **Open to all** to release the reservation.
 
 ## Event setup
 
-Open **Event setup** inside the operation menu to manage group codes or adjust live job limits.
+Open **Event access** inside the operation menu to manage group codes or adjust live job limits.
 The switch at the top activates event rules immediately. Use **Roles** to set limits on the published
 roster before launch. A group code does not override individual reservations or eligibility.
 

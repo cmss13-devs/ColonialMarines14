@@ -191,6 +191,25 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(op.Availability.Visible, Is.True);
             Assert.That(op.Exclusive.Visible, Is.False);
             Assert.That(op.Pages.ChildCount, Is.EqualTo(5));
+            Assert.That(op.PageNav.ChildCount, Is.EqualTo(5));
+            Assert.That(op.RoleNav.ChildCount, Is.EqualTo(4));
+            var planner = new Content.Client.CMU14.Lobby.CMUSquadPlanner(new CMUOperationState
+            {
+                Roles = CMUOperationDefaults.MarineSquad().ToList(),
+            }, role => role.Job, _ => { });
+            planner.OpenCentered();
+            planner.Close();
+            var drafts = new Content.Client.CMU14.Lobby.CMUMapDraftWindow();
+            drafts.Setup(_ => { });
+            drafts.RefreshDrafts(new CMUOperationState
+            {
+                Drafts = [new CMUMapDraftInfo("hopesretreat", "Hopes Retreat 1", 1, false, false)],
+            }, [new Content.Client.CMU14.Lobby.CMUDraftSource("hopesretreat", "Hope's Retreat")]);
+            Assert.That(drafts.Source.ItemCount, Is.EqualTo(1));
+            Assert.That(drafts.CreateDraft.Disabled, Is.False);
+            Assert.That(drafts.DraftName.PlaceHolder, Is.EqualTo("Hopes Retreat 2"));
+            Assert.That(drafts.EditDraft.Disabled, Is.False);
+            Assert.That(drafts.UseDraft.Disabled, Is.True);
             op.Pages.CurrentTab = 4;
             Assert.That(op.EventsPage.Children.Single(), Is.TypeOf<Content.Client.CMU14.Lobby.CMUEventSetupWindow>());
             Assert.That(op.LiveControls.Visible, Is.False);
@@ -202,6 +221,14 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(op.Countdown.Disabled, Is.False);
             Assert.That(op.Publish.Disabled, Is.True);
             var squad = windows.OfType<SquadWindow>().Single();
+            Assert.That(squad.CommandNav.ChildCount, Is.EqualTo(4));
+            Assert.That(squad.InspectNav.ChildCount, Is.EqualTo(2));
+            foreach (var tab in new[] { 0, 2, 3, 1 })
+            {
+                squad.CommandTabs.CurrentTab = tab;
+                Assert.That(squad.Deployment.Visible, Is.EqualTo(tab == 1));
+                Assert.That(squad.Inspector.Visible, Is.EqualTo(tab != 1));
+            }
             Assert.That(squad.Role.ItemCount, Is.GreaterThan(10));
             Assert.That(squad.KitTarget.ItemCount, Is.EqualTo(1));
             Assert.That(squad.ResetKit.Disabled, Is.True);
@@ -656,14 +683,40 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(slots.CanLateJoin(id, station, OpforJob), Is.False);
             Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.True);
             Assert.That(slots.CanLateJoin(id, EntityUid.Invalid, GovforJob), Is.False);
-            Assert.That(access.SetAvailability(new() { GovSquads = 0 }, access.Revision), Is.False);
-            Assert.That(access.SetAvailability(new() { GovSquads = 5, Closed = [GovforJob] }, access.Revision), Is.True);
+            Assert.That(access.SetAvailability(new() { GovSquads = [] }, access.Revision), Is.False);
+            Assert.That(access.SetAvailability(new() { GovSquads = [new(), new(Intake: CMUSquadIntake.Off), new()], Closed = [GovforJob] }, access.Revision), Is.True);
             Assert.That(access.SetAvailability(new(), access.Revision), Is.False);
             Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.False);
             Assert.That(access.SetAvailability(new() { Revision = access.Options.Revision, LateJoin = false }, access.Revision), Is.True);
             Assert.That(access.LateJoinAllowed(OfficerJob), Is.False);
             Assert.That(access.SetAvailability(new() { Revision = access.Options.Revision }, access.Revision), Is.True);
             Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.True);
+            bool SetRules(params CMUPveSquad[] rules) => access.SetAvailability(new()
+            {
+                Revision = access.Options.Revision, GovSquads = rules,
+            }, access.Revision);
+            var off = new CMUPveSquad(Intake: CMUSquadIntake.Off);
+            Assert.That(SetRules(new("Echo"), new("echo"), off), Is.False);
+            Assert.That(SetRules(new("[bad]"), off, off), Is.False);
+            Assert.That(SetRules(new(Limit: -1), off, off), Is.False);
+            Assert.That(SetRules(new("Ravens", 1, CMUSquadIntake.RoundStart), off, off), Is.True);
+            Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.False);
+            var squads = SEntMan.System<Content.Shared._RMC14.Marines.Squads.SquadSystem>();
+            Assert.That(squads.TryEnsureSquad("SquadGovfor", out var alpha), Is.True);
+            Assert.That(SEntMan.GetComponent<MetaDataComponent>(alpha.Owner).EntityName, Is.EqualTo("Ravens"));
+            var table = new Dictionary<ProtoId<JobPrototype>, int?> { [GovforJob] = 3, ["CMUEventTestTimed"] = null, [OfficerJob] = 1 };
+            var consume = access.LimitSquadRoll(new() { [station] = table });
+            Assert.That(consume, Is.Not.Null);
+            consume!(GovforJob);
+            Assert.That(table[GovforJob], Is.Zero);
+            Assert.That(table["CMUEventTestTimed"], Is.Zero);
+            Assert.That(table[OfficerJob], Is.EqualTo(1));
+            Assert.That(SetRules(new("Fox", 2, CMUSquadIntake.LateJoin), off, off), Is.True);
+            Assert.That(SEntMan.GetComponent<MetaDataComponent>(alpha.Owner).EntityName, Is.EqualTo("Fox"));
+            Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.True);
+            Assert.That(jobs.AssignJobs(profiles, [station])[id].Item1?.Id, Is.EqualTo(OfficerJob));
+            Assert.That(SetRules(new(), new(), new()), Is.True);
+            Assert.That(SEntMan.GetComponent<MetaDataComponent>(alpha.Owner).EntityName, Is.EqualTo("Alpha"));
             jobs.TrySetJobSlot(station, GovforJob, 0);
             Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.False);
         });

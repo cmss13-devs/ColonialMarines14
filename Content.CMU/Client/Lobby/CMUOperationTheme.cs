@@ -36,7 +36,8 @@ public sealed class CMUActionButton : Button
 
     public CMUActionButton()
     {
-        MinHeight = 29;
+        MinHeight = 31;
+        DrawModeChanged();
     }
 
     protected override void DrawModeChanged()
@@ -57,5 +58,35 @@ public sealed class CMUActionButton : Button
             ContentMarginTopOverride = 4,
             ContentMarginBottomOverride = 4,
         };
+    }
+}
+
+/// <summary>Large navigation targets with a consistent current-page marker across both GM tools.</summary>
+internal static class CMUPageNav
+{
+    public static void Bind(BoxContainer bar, TabContainer pages, params int[] order)
+    {
+        pages.TabsVisible = false;
+        pages.PanelStyleBoxOverride = new StyleBoxFlat
+        {
+            BackgroundColor = Color.FromHex("#101A23"),
+            BorderColor = Color.FromHex("#334955"),
+            BorderThickness = new Thickness(1),
+        };
+        var vertical = bar.Orientation == BoxContainer.LayoutOrientation.Vertical;
+        for (var i = 0; i < pages.ChildCount; i++)
+        {
+            var index = order.Length > 0 ? order[i] : i;
+            var button = new CMUActionButton
+            {
+                Text = pages.GetActualTabTitle(index),
+                HorizontalExpand = !vertical,
+                MinHeight = vertical ? 40 : 33,
+                Primary = pages.CurrentTab == index,
+            };
+            button.OnPressed += _ => pages.CurrentTab = index;
+            pages.OnTabChanged += selected => button.Primary = selected == index;
+            bar.AddChild(button);
+        }
     }
 }

@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Eui;
 using Content.Shared.Preferences;
 using Robust.Shared.Network;
@@ -54,6 +55,8 @@ public sealed class CMUOperationState : EuiStateBase
     public List<CMUGhostOffer> GhostOffers = new();
     public string OperationName = "";
     public CMUPveOptions Options = new();
+    public int[] SquadMembers = new int[6];
+    public bool LateJoinExpired;
     public List<CMUMapDraftInfo> Drafts = new();
     public bool Lobby;
     public bool Pve;
@@ -96,7 +99,8 @@ public sealed class CMUOperationMessage(CMUOperationAction action) : EuiMessageB
 // The public lobby never receives account lists or privileged editor state.
 [Serializable, NetSerializable]
 public sealed record CMUOperationListing(string Job, int Slots, bool Locked, bool Reserved, int PlayMinutes,
-    bool PersonalGear, string Rank, CMUDeployment Destination, JobPriority Priority, List<string> GearIcons, string Platoon = "");
+    bool PersonalGear, string Rank, CMUDeployment Destination, JobPriority Priority, List<string> GearIcons, string Platoon = "",
+    bool StartAvailable = true, bool LateAvailable = true);
 
 [Serializable, NetSerializable]
 public sealed class CMUOperationBoard(string briefing, List<CMUOperationListing> roles, bool exclusive,
@@ -131,9 +135,33 @@ public sealed class CMUPveOptions
 {
     public bool LateJoin = true;
     public List<string> Closed = new();
-    public int GovSquads = 7;
-    public int OpSquads = 7;
+    public int CloseAfterMinutes;
+    public CMUPveSquad[] GovSquads = [new(), new(), new()];
+    public CMUPveSquad[] OpSquads = [new(), new(), new()];
     public int Revision;
+
+    public CMUPveSquad[] Squads(bool gov) => gov ? GovSquads : OpSquads;
+}
+
+[Serializable, NetSerializable]
+public enum CMUSquadIntake : byte
+{
+    Both, RoundStart, LateJoin, Off,
+}
+
+[Serializable, NetSerializable]
+public sealed record CMUPveSquad(string Name = "", int Limit = 0, CMUSquadIntake Intake = CMUSquadIntake.Both)
+{
+    public const int MaxLength = 24;
+    public const int MaxSize = 500;
+
+    public bool Accepts(bool late, int members) =>
+        (Intake == CMUSquadIntake.Both || Intake == (late ? CMUSquadIntake.LateJoin : CMUSquadIntake.RoundStart)) &&
+        (Limit == 0 || members < Limit);
+
+    public bool Valid() => Limit is >= 0 and <= MaxSize && Enum.IsDefined(Intake) &&
+        Name is { Length: <= MaxLength } && Name == Name.Trim() &&
+        Name.All(c => char.IsLetterOrDigit(c) || c is ' ' or '-' or '\'' or '.');
 }
 
 [Serializable, NetSerializable]

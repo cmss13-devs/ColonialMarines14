@@ -560,7 +560,9 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             {
                 var candidates = team == "govfor" ? _govforSquads : _opforSquads;
                 var isSergeant = IsSquadLeaderRole(originalPrototype, originalJobId);
-                protoId = CMUPickSquad(candidates, job, originalPrototype, originalJobId, isSergeant, profile);
+                if (CMUPickSquad(candidates, job, originalPrototype, originalJobId, isSergeant, profile) is not { } picked)
+                    return; // CMU14: never overflow into a closed or full squad.
+                protoId = picked;
             }
             // cmu edit end
         }

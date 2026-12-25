@@ -5,11 +5,13 @@
             <ui:CMUActionButton Name="Undo" Access="Public" Text="{Loc cmu-kit-undo}" />
             <ui:CMUActionButton Name="ResetKit" Access="Public" Text="{Loc cmu-kit-reset}" />
         </BoxContainer>
+        <RichTextLabel Text="{Loc cmu-ui-kit-guide}" MaxWidth="812" />
         <BoxContainer VerticalExpand="True" SeparationOverride="10">
             <ui:CMUSection MinWidth="302" MaxWidth="302">
                 <BoxContainer Orientation="Vertical" SeparationOverride="6">
                     <Label Text="{Loc cmu-kit-slots}" StyleClasses="LabelHeading" FontColorOverride="#8FD9CD" />
                     <ItemList Access="Public" Name="Worn" VerticalExpand="True" />
+                    <Label Text="{Loc cmu-ui-kit-extra}" FontColorOverride="#8FD9CD" />
                     <BoxContainer SeparationOverride="5">
                         <ui:CMUActionButton Name="Hand" Access="Public" Text="{Loc cmu-kit-hand}" HorizontalExpand="True" />
                         <ui:CMUActionButton Name="Pack" Access="Public" Text="{Loc cmu-kit-pack}" HorizontalExpand="True" />

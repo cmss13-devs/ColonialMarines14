@@ -22,6 +22,19 @@ public sealed partial class CMUSquadPanelEui
     private static string BehaviorLabel(string name) => NamedBehavior(name)
         ? Loc.GetString($"cmu-ai-{name}") : OutfitLabel(name);
 
+    private void UpdateDeployment()
+    {
+        if (_window is not { } w)
+            return;
+
+        var count = w.Custom.Pressed ? _composition.Count : int.TryParse(w.Count.Text, out var parsed) ? parsed : 0;
+        var valid = count is >= 1 and <= 12;
+        var point = w.Location.SelectedId == 2 && _position == null;
+        w.DeploySummary.Text = Loc.GetString(!valid ? "cmu-ai-size-invalid" : point ? "cmu-ai-pick-player" :
+            "cmu-ai-summary", ("count", count), ("where", Loc.GetString($"cmu-ai-point-{w.Location.SelectedId}")));
+        w.Spawn.Disabled = !valid || point || !_optionsLoaded;
+    }
+
     private void SetupChoices(CMUSquadPanelWindow w)
     {
         for (var i = 0; i < 3; i++)
@@ -31,11 +44,13 @@ public sealed partial class CMUSquadPanelEui
         {
             w.Location.SelectId(e.Id);
             DisplayPoint();
+            UpdateDeployment();
         };
         w.PositionPlayer.OnItemSelected += e =>
         {
             w.PositionPlayer.SelectId(e.Id);
             _position = e.Id == 0 ? null : _state.Positions[e.Id - 1].Body;
+            UpdateDeployment();
         };
         w.Recipient.OnItemSelected += e =>
         {
@@ -149,7 +164,7 @@ public sealed partial class CMUSquadPanelEui
         _removeIndex = -1;
         w.RemoveRole.Disabled = true;
         w.ClearRoles.Disabled = _composition.Count == 0;
-        w.Spawn.Disabled = w.Custom.Pressed && _composition.Count == 0;
+        UpdateDeployment();
         w.AddRole.Disabled = _composition.Count >= 12;
         w.Total.Text = Loc.GetString("cmu-ai-count", ("count", _composition.Count));
     }

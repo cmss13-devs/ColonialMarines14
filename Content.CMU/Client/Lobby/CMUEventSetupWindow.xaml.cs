@@ -12,5 +12,6 @@ public sealed partial class CMUEventSetupWindow : BoxContainer
         RobustXamlLoader.Load(this);
         Tabs.SetTabTitle(0, Loc.GetString("cmu-event-setup-access-tab"));
         Tabs.SetTabTitle(1, Loc.GetString("cmu-event-setup-slots-tab"));
+        CMUPageNav.Bind(EventNav, Tabs);
     }
 }

@@ -79,7 +79,7 @@ public sealed partial class HumanoidProfileEditor
 
     private void AddPveRole(JobPrototype job, CMUOperationListing role)
     {
-        var allowed = _requirements.IsAllowed(job, Profile, out var reason) && !role.Locked;
+        var allowed = _requirements.IsAllowed(job, Profile, out var reason) && !role.Locked && role.StartAvailable;
         var card = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
@@ -104,7 +104,8 @@ public sealed partial class HumanoidProfileEditor
             var show = new Button { Text = Loc.GetString("cmu-pve-why"), ToggleMode = true };
             show.OnToggled += args => why.Visible = args.Pressed;
             row.AddChild(show);
-            why.SetMessage(role.Locked ? FormattedMessage.FromUnformatted(Loc.GetString(
+            why.SetMessage(!role.StartAvailable && !role.Locked
+                ? FormattedMessage.FromUnformatted(Loc.GetString("cmu-squads-no-start")) : role.Locked ? FormattedMessage.FromUnformatted(Loc.GetString(
                 role.Reserved ? "cmu-pve-reserved" : role.PlayMinutes > 0 ? "cmu-pve-requirements" : "cmu-event-job-locked",
                 ("minutes", role.PlayMinutes))) : reason!);
         }

@@ -81,21 +81,25 @@ public sealed partial class CMUEventAccessSystem
     public bool SetAvailability(CMUPveOptions? options, int rosterRevision)
     {
         if (!PveLobby || rosterRevision != Revision || options == null || options.Revision != Options.Revision ||
-            options.GovSquads is < 1 or > 7 || options.OpSquads is < 1 or > 7 ||
+            !ValidSquads(options.GovSquads, true) || !ValidSquads(options.OpSquads, false) ||
+            options.CloseAfterMinutes is < 0 or > 1440 ||
             options.Closed is not { Count: <= 96 } ||
             options.Closed.Any(id => id == null || !_roles.ContainsKey(id)))
             return false;
         Options = new CMUPveOptions
         {
             LateJoin = options.LateJoin, Closed = options.Closed.Distinct().ToList(),
-            GovSquads = options.GovSquads, OpSquads = options.OpSquads, Revision = Options.Revision + 1,
+            CloseAfterMinutes = options.CloseAfterMinutes,
+            GovSquads = options.GovSquads.ToArray(), OpSquads = options.OpSquads.ToArray(), Revision = Options.Revision + 1,
         };
+        ApplySquadNames();
         RefreshDeployment();
         return true;
     }
 
     public bool LateJoinAllowed(string job) => !PveLobby ||
-        Options.LateJoin && _roles.ContainsKey(job) && !Options.Closed.Contains(job);
+        Options.LateJoin && !LateJoinExpired && _roles.ContainsKey(job) && !Options.Closed.Contains(job) &&
+        HasSquadSpace(_prototypes.Index<JobPrototype>(job), true);
 
 
     public PlatoonPrototype? OperationPlatoon(JobPrototype job, CMUOperationRole role)
@@ -250,6 +254,7 @@ public sealed partial class CMUEventAccessSystem
 
     public override void Update(float frameTime)
     {
+        RefreshSquadChanges();
         if (_nextRelease == null || _timing.RealTime < _nextRelease)
             return;
 
@@ -292,7 +297,8 @@ public sealed partial class CMUEventAccessSystem
             var platoon = PveLobby ? OperationPlatoon(job, role) : null;
             roles.Add(new CMUOperationListing(role.Job, role.Slots, locked.Contains(role.Job), Reserved(rule),
                 role.PlayMinutes, role.Gear.Length == 0 && role.Items.Length == 0, role.Rank, role.Destination,
-                GetOperationPriority(player.UserId, role.Job), GearIcons(role, job, platoon), platoon?.ID ?? ""));
+                GetOperationPriority(player.UserId, role.Job), GearIcons(role, job, platoon), platoon?.ID ?? "",
+                !PveLobby || HasSquadSpace(job, false), LateJoinAllowed(role.Job)));
         }
         RaiseNetworkEvent(new CMUOperationBoard(Briefing, roles, Exclusive, GetOperationChoice(player.UserId), PveLobby) { Options = Options },
             player.Channel);

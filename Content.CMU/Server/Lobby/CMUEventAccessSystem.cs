@@ -90,6 +90,7 @@ public sealed partial class CMUEventAccessSystem : EntitySystem
     {
         base.Initialize();
         SetLobbyDefaults();
+        InitializeSquadRules();
         SubscribeNetworkEvent<CMUEventCodeRequestEvent>(OnCodeRequest);
         SubscribeNetworkEvent<CMUChooseOperationRole>(OnChooseRole);
         SubscribeLocalEvent<CMUJobPlaytimeQuery>((ref CMUJobPlaytimeQuery query) =>

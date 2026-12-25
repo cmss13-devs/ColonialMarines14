@@ -107,6 +107,8 @@ public sealed partial class CMUOperationEui : BaseEui
         Exclusive = _access.Exclusive,
         Pve = _access.PveLobby,
         Options = _access.Options,
+        SquadMembers = _access.SquadMemberCounts(),
+        LateJoinExpired = _access.LateJoinExpired,
         GovFleet = _access.GovFleet, OpFleet = _access.OpFleet,
         VehicleParts = _access.PveLobby && _ticker.RunLevel == GameRunLevel.PreRoundLobby ?
             _systems.GetEntitySystem<Content.Server._RMC14.Vehicle.VehicleSupplySystem>().OperationEquipment() : new(),

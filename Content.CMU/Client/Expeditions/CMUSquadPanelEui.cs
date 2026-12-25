@@ -27,6 +27,9 @@ public sealed partial class CMUSquadPanelEui : BaseEui
     {
         _window = new CMUSquadPanelWindow();
         _window.OnClose += () => SendMessage(new CloseEuiMessage());
+        _window.Count.OnTextChanged += _ => UpdateDeployment();
+        _window.Custom.OnToggled += _ => UpdateDeployment();
+        _window.CommandTabs.OnTabChanged += _ => UpdateDeployment();
         _window.Refresh.OnPressed += _ => Send(CMUSquadPanelAction.Refresh);
         _window.CopyDiagnostics.OnPressed += _ => CopyDiagnostics();
         _window.Squad.OnItemSelected += args =>
@@ -179,6 +182,7 @@ public sealed partial class CMUSquadPanelEui : BaseEui
             if (panel.Squads.Count == 0)
                 _window.CommandTabs.CurrentTab = 1;
         }
+        UpdateDeployment();
         if (panel.Status.Length > 0)
             _window.Status.SetMessage(FormattedMessage.FromUnformatted(panel.Status));
         _window.Overview.SetMessage(FormattedMessage.FromUnformatted(panel.Overview.Length > 0 ? panel.Overview : Loc.GetString("cmu-squads-select")));
