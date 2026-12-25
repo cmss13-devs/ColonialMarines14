@@ -47,18 +47,7 @@ public sealed partial class CMUOperationEui : BaseEui
     {
         _events = new CMUEventSetupControls(SendMessage);
         _ui.EventsPage.AddChild(_events.Panel);
-        var roster = CMUEventJobCatalog.GetJobs(_prototypes);
-        var variants = roster.GroupBy(job => (job.LocalizedName, job.RoundSide))
-            .Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet();
-        _catalog = roster.ToDictionary(job => job.ID, job =>
-            variants.Contains((job.LocalizedName, job.RoundSide))
-                ? $"{job.LocalizedName} · {job.RoundSide} · {Readable(job.ID)}"
-                : $"{job.LocalizedName} · {job.RoundSide}");
-        _sides = roster.Select(job => job.RoundSide.ToString()).Distinct().Order().ToArray();
-        _ui.SideFilter.AddItem(Loc.GetString("cmu-op-all-sides"), 0);
-        for (var i = 0; i < _sides.Length; i++)
-            _ui.SideFilter.AddItem(_sides[i], i + 1);
-        _ui.SideFilter.SelectId(0);
+        SetupForces();
         _ui.SideFilter.OnItemSelected += e =>
         {
             _ui.SideFilter.SelectId(e.Id);
@@ -72,16 +61,35 @@ public sealed partial class CMUOperationEui : BaseEui
             _ui.Destination.AddItem(Loc.GetString($"cmu-operation-place-{(int) destination}"), (int) destination);
         _ui.Destination.SelectId(0);
         _ui.Search.OnTextChanged += _ => ShowJobs();
-        _ui.RankSearch.OnTextChanged += _ => _ranks = Fill(_ui.Rank, _grades, _ui.RankSearch.Text);
+        _ui.RankSearch.OnTextChanged += _ => _ranks = Fill(_ui.Rank, _grades, _ui.RankSearch.Text, Selected(_ui.Rank, _ranks));
         _ui.GearSearch.OnTextChanged += _ =>
         {
-            _gear = Fill(_ui.Gear, _kits, _ui.GearSearch.Text);
+            _gear = Fill(_ui.Gear, _kits, _ui.GearSearch.Text, Selected(_ui.Gear, _gear));
             PreviewGear();
         };
-        _ui.Gear.OnItemSelected += _ => PreviewGear();
-        ShowJobs();
+        _ui.Gear.OnItemSelected += _ =>
+        {
+            _kit?.Close();
+            PreviewGear();
+        };
         SetItems("");
         _ui.Customize.OnPressed += _ => OpenKit();
+        _ui.FieldGear.OnPressed += _ =>
+        {
+            if (_prototypes.Index<JobPrototype>(_job).DummyStartingGear is not { } field)
+                return;
+            _kit?.Close();
+            _ui.GearSearch.Text = "";
+            _gear = Fill(_ui.Gear, _kits, "", field.Id);
+            PreviewGear();
+        };
+        _ui.ResetGear.OnPressed += _ =>
+        {
+            _kit?.Close();
+            _ui.GearSearch.Text = "";
+            _gear = Fill(_ui.Gear, _kits, "");
+            SetItems("");
+        };
         _ranks = Fill(_ui.Rank, _grades, "");
         _gear = Fill(_ui.Gear, _kits, "");
         SetupDraft();
@@ -89,7 +97,8 @@ public sealed partial class CMUOperationEui : BaseEui
         {
             var text = await _clipboard.GetText();
             if (!_closed && text.Length <= 2048)
-                _ui.Roster.Text = string.Join(",", text.Split([',', ' ', '\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries));
+                _ui.Roster.SetText(string.Join(",", text.Split([',', ' ', '\r', '\n', '\t'],
+                    StringSplitOptions.RemoveEmptyEntries)), invokeEvent: true);
         };
         _ui.CopyPlan.OnPressed += _ => _clipboard.SetText(string.Join("\n", _draft.Select(Format)));
         _ui.PastePlan.OnPressed += async _ =>
@@ -101,8 +110,8 @@ public sealed partial class CMUOperationEui : BaseEui
         _ui.AddPlayer.OnPressed += _ =>
         {
             if (CurrentPlayer(_ui.Invite) is { } player)
-                _ui.Roster.Text = string.Join(",", _ui.Roster.Text.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                    .Append(player.Name).Distinct(StringComparer.OrdinalIgnoreCase));
+                _ui.Roster.SetText(string.Join(",", _ui.Roster.Text.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Append(player.Name).Distinct(StringComparer.OrdinalIgnoreCase)), invokeEvent: true);
         };
         _ui.Appoint.OnPressed += _ => Staff(CMUOperationAction.Appoint);
         _ui.Revoke.OnPressed += _ => Staff(CMUOperationAction.Revoke);
@@ -274,7 +283,36 @@ public sealed partial class CMUOperationEui : BaseEui
         var previous = CurrentPlayer(_ui.Player);
         var invite = CurrentPlayer(_ui.Invite);
         var refreshTools = _revision < 0 || _state.Lobby != snapshot.Lobby;
+        var updateUnits = refreshTools || snapshot.Govfor != _state.Govfor || snapshot.Opfor != _state.Opfor ||
+            snapshot.Planet != _state.Planet || snapshot.GovforShip != _state.GovforShip || snapshot.OpforShip != _state.OpforShip;
         _state = snapshot;
+        if (_revision < 0)
+        {
+            var roster = CMUEventJobCatalog.GetJobs(_prototypes, snapshot.Pve);
+            var variants = roster.GroupBy(job => (UnitJobName(job), job.RoundSide))
+                .Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet();
+            _catalog = roster.ToDictionary(job => job.ID, job =>
+                variants.Contains((UnitJobName(job), job.RoundSide))
+                    ? $"{UnitJobName(job)} · {job.RoundSide} · {Readable(job.ID)}"
+                    : $"{UnitJobName(job)} · {job.RoundSide}");
+            _sides = roster.Select(job => job.RoundSide.ToString()).Distinct().Order().ToArray();
+            _ui.SideFilter.AddItem(Loc.GetString("cmu-op-all-sides"), 0);
+            for (var i = 0; i < _sides.Length; i++)
+                _ui.SideFilter.AddItem(_sides[i], i + 1);
+            _ui.SideFilter.SelectId(0);
+        }
+        if (updateUnits)
+        {
+            ShowForces();
+            ShowJobs();
+            if (_job.Length > 0)
+            {
+                ShowUnit(Selected(_ui.Unit, _units));
+                _kit?.Close();
+                PreviewGear();
+                Render();
+            }
+        }
         if (snapshot.Events != null)
             _events.Update(snapshot.Events);
         if (_revision < 0 && snapshot.OpenEvents)
@@ -302,7 +340,8 @@ public sealed partial class CMUOperationEui : BaseEui
             _ui.Invite.SelectId(Math.Max(0, snapshot.Players.FindIndex(p => p.Id == invite?.Id)));
         }
         _ui.AddPlayer.Disabled = _ui.Appoint.Disabled = _ui.Revoke.Disabled = snapshot.Players.Count == 0;
-        _ui.Staff.Visible = snapshot.CanAppoint;
+        _ui.StaffPanel.Visible = snapshot.CanAppoint;
+        _ui.EndControls.Visible = !snapshot.Lobby;
         _ui.Phase.Text = Loc.GetString(!snapshot.Lobby ? "cmu-op-running" :
             snapshot.Paused ? "cmu-op-paused" : "cmu-op-counting");
         _ui.Pause.Disabled = !snapshot.Lobby || snapshot.Paused;
@@ -334,17 +373,29 @@ public sealed partial class CMUOperationEui : BaseEui
         _ui.PickJob.Disabled = true;
         var side = _ui.SideFilter.SelectedId;
         var query = _ui.Search.Text.Trim();
-        foreach (var (id, title) in _catalog.OrderBy(pair => pair.Value))
+        var unit = Selected(_ui.UnitFilter, _units);
+        var canAdd = false;
+        foreach (var (id, original) in _catalog.OrderBy(pair => pair.Value))
         {
-            if (side > 0 && _prototypes.Index<JobPrototype>(id).RoundSide.ToString() != _sides[side - 1])
+            var job = _prototypes.Index<JobPrototype>(id);
+            if (side > 0 && job.RoundSide.ToString() != _sides[side - 1] ||
+                unit.Length > 0 && !CMUOperationUnits.Military(job))
                 continue;
-            if (!title.Contains(query, StringComparison.OrdinalIgnoreCase) &&
-                !id.Contains(query, StringComparison.OrdinalIgnoreCase))
+            var title = TitleFor(id, unit);
+            var variant = CMUOperationUnits.Variant(_prototypes, job, unit.Length > 0 ? unit : DefaultUnit(job));
+            if (!original.Contains(query, StringComparison.OrdinalIgnoreCase) &&
+                !variant.ID.Contains(query, StringComparison.OrdinalIgnoreCase) &&
+                !title.Contains(query, StringComparison.OrdinalIgnoreCase))
                 continue;
             var existing = _draft.Any(role => role.Job == id);
             var text = existing ? Loc.GetString("cmu-op-on-roster", ("job", title)) : title;
-            _ui.Jobs.AddItem(text, metadata: id).TooltipText = id;
+            canAdd |= !existing;
+            _ui.Jobs.AddItem(Short(text, 57), metadata: id).TooltipText = $"{title} · {variant.ID}";
         }
+        _ui.AddUnit.Disabled = unit.Length == 0 || side == 0 || !canAdd || _draft.Count >= 96;
+        if (unit.Length > 0 && side == 0)
+            _ui.JobId.Text = Loc.GetString("cmu-op-pick-side");
+        _ui.AddUnit.ToolTip = Loc.GetString("cmu-op-add-unit-help");
         if (_ui.Jobs.Count == 0)
             _ui.JobId.Text = Loc.GetString("cmu-op-no-match");
     }
@@ -368,6 +419,7 @@ public sealed partial class CMUOperationEui : BaseEui
     private void Edit(CMUOperationRole role)
     {
         _job = role.Job;
+        ShowUnit(role.Platoon);
         _ui.RolePicker.Visible = false;
         _ui.RoleEditor.Visible = true;
         _ui.RankSearch.Text = _ui.GearSearch.Text = "";
@@ -393,11 +445,11 @@ public sealed partial class CMUOperationEui : BaseEui
     private string[] Fields() =>
         [_job, _ui.Limited.Pressed ? _ui.Slots.Value.ToString(Invariant) : "-1", _ui.Roster.Text, _ui.Minutes.Text, _ui.Playtime.Text,
             Selected(_ui.Rank, _ranks), Selected(_ui.Gear, _gear), _ui.Destination.SelectedId.ToString(),
-            _ui.PosX.Text, _ui.PosY.Text, _itemEdits];
+            _ui.PosX.Text, _ui.PosY.Text, _itemEdits, Selected(_ui.Unit, _units)];
 
     private void Save()
     {
-        if (!Parse(Fields(), out var role))
+        if (!Parse(Fields(), out var role) || _draft.Count >= 96 && _draft.All(entry => entry.Job != _job))
         {
             _ui.Feedback.SetMessage(Loc.GetString("cmu-op-invalid-role"));
             return;
@@ -417,7 +469,7 @@ public sealed partial class CMUOperationEui : BaseEui
     {
         role.Job, role.Slots.ToString(Invariant), role.Roster, role.LockMinutes.ToString(Invariant),
         role.PlayMinutes.ToString(Invariant), role.Rank, role.Gear, role.Destination.ToString(),
-        role.X.ToString(Invariant), role.Y.ToString(Invariant), role.Items,
+        role.X.ToString(Invariant), role.Y.ToString(Invariant), role.Items, role.Platoon,
     });
 
     private void Import(string text)
@@ -447,19 +499,21 @@ public sealed partial class CMUOperationEui : BaseEui
     private bool Parse(string[] cells, out CMUOperationRole role)
     {
         role = default!;
-        if (cells.Length is < 2 or > 11 || !_catalog.ContainsKey(cells[0]))
+        if (cells.Length is < 2 or > 12 || !_catalog.ContainsKey(cells[0]))
             return false;
         string Field(int index, string fallback = "") => index < cells.Length && cells[index].Length > 0 ? cells[index] : fallback;
         if (!int.TryParse(cells[1], out var slots) || slots is not -1 and (< 1 or > 500) ||
             !int.TryParse(Field(3, "0"), out var duration) || duration is < 0 or > 1440 ||
             !int.TryParse(Field(4, "0"), out var playtime) || playtime is < 0 or > 1000000 ||
             !CMUOperationKit.Valid(Field(10), _prototypes, _factory) ||
+            Field(11) != "" && (!_state.Pve || !_units.Contains(Field(11)) ||
+                !CMUOperationUnits.Military(_prototypes.Index<JobPrototype>(cells[0]))) ||
             Field(5) != "" && !_grades.Contains(Field(5)) || Field(6) != "" && !_kits.Contains(Field(6)) ||
             !Enum.TryParse<CMUDeployment>(Field(7, "Default"), true, out var place) || !Enum.IsDefined(place) ||
             !float.TryParse(Field(8, "0"), NumberStyles.Float, Invariant, out var x) || !float.IsFinite(x) ||
             !float.TryParse(Field(9, "0"), NumberStyles.Float, Invariant, out var y) || !float.IsFinite(y))
             return false;
-        role = new CMUOperationRole(cells[0], slots, Field(2), duration, playtime, Field(5), Field(6), place, x, y, Field(10));
+        role = new CMUOperationRole(cells[0], slots, Field(2), duration, playtime, Field(5), Field(6), place, x, y, Field(10), Field(11));
         return true;
     }
 
@@ -468,8 +522,9 @@ public sealed partial class CMUOperationEui : BaseEui
         _ui.Draft.Clear();
         foreach (var role in _draft)
         {
-            var item = _ui.Draft.AddItem(Short(_catalog[role.Job].Split('·')[0].Trim(), 25));
-            item.TooltipText = $"{_catalog[role.Job]} ({role.Job})";
+            var title = TitleFor(role.Job, role.Platoon);
+            var item = _ui.Draft.AddItem(Short(title.Split('·')[0].Trim(), 26));
+            item.TooltipText = $"{title} ({role.Job})";
         }
         _ui.RosterTitle.Text = Loc.GetString("cmu-op-count", ("roles", _draft.Count));
         UpdateJob();

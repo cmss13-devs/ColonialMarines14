@@ -16,7 +16,8 @@ where available. **GM kit** and **GM rank** mean the GM supplies that part of th
 The clothing preview uses regular equipment. Save your character edits, return to the lobby and ready up.
 **Operation briefing and roles** in the lobby uses the same priorities.
 
-The PvE server sets `cmu.game.pve_lobby = true`. Each new lobby starts with a squad leader, corpsman,
+The PvE server sets `cmu.game.pve_lobby = true` and uses the **PvE operation** preset. Shepherds’ Pride
+is the starting map. The game skips mode, map, platoon and ship votes. Each new lobby starts with a squad leader, corpsman,
 automatic rifleman and five riflemen. No GM action is needed to pick a role. A published roster
 replaces the default. Eligible priorities carry over when the same jobs remain available.
 The list applies to this round only. **Reset priorities** clears your applications. Saved job
@@ -25,24 +26,32 @@ Reservations are checked again on late join. Ghost roles and admin-created chara
 
 ## Prepare the operation
 
-1. In **Setup**, pause the lobby if needed. Use the selector beside **Apply** to choose the planet, platoons and ships
-   before maps load. These controls use the existing round commands, which stop the current vote.
-2. Enter a briefing. Keep the current roster, add any missing marine roles or start an empty draft.
-   In **Roles**, enable **Only these roles** to close other station jobs.
-3. Select **Add role**, search by name or ID, and filter by side. Select a result and choose **Use this role**.
-   New roles have no player limit until you enable **Limit players**. Leave accounts blank for an open role.
-   For a reserved role, use **Add to role** on connected accounts or paste names or account UUIDs.
-   Separate names with spaces, newlines or commas. Offline accounts require UUIDs.
+1. In **Setup**, choose the planet, GOVFOR and OPFOR platoons and their ships. **Ship from map** uses the
+   unit’s first ship when the planet places that side aboard a ship. **Apply map & units** updates the
+   lobby immediately. Set this before starting the countdown.
+2. Enter a briefing. Keep the current roster, add missing marine roles or start an empty draft.
+   In **Jobs & equipment**, enable **Only these roles** to close other station jobs.
+3. Select **Add role** and search for a job. Choose a side and a platoon to see that unit’s job names.
+   **Add matching** adds every filtered job that is missing from the draft. Select a job to use or edit it.
+   **Follow side** tracks the platoon set in Setup. Choose a specific platoon on an individual military job
+   to issue its equipment, language and unit profile while keeping the original station job and side.
+   A job has one assignment per roster. Existing job eligibility and bans still apply.
+   New roles have no player limit until you enable **Limit players**.
+   Under **Who can play**, leave accounts blank for an open role. For a reservation, use **Add to role**
+   on connected accounts or paste names or UUIDs. Separate entries with spaces, newlines or commas.
+   Offline accounts require UUIDs.
 4. Set the lock duration in minutes from publication. Zero keeps a reservation until round cleanup.
    Re-publishing the same roster and duration keeps its original deadline. Minimum playtime is an
    additional threshold in overall minutes. Existing role bans, requirements and event codes still apply.
-5. Search for a rank or starting gear ID. Open **Edit equipment** to customize a humanoid role. Search by name or ID, check the icon,
-   choose a slot and add the item. Wearable slots replace the selected preset's item or the job's regular
-   platoon gear. Use `hand` and `pack` to add supplies. Pick **Apply changes** to return to the role.
-   Custom kits skip personal loadouts. Job specials and identity setup still run. Use items that fit the
-   selected slots. Items that cannot be equipped or carried may be discarded.
-   Choose normal deployment, planet world coordinates or carrier grid coordinates. Nonexistent grids,
-   space and blocked tiles fall back to the normal spawn and report an admin alert.
+5. In **Equipment & rank**, keep the platoon kit, select **Field kit** for a job’s preview outfit when
+   available, or pick a preset. Open **Edit kit**. Select a worn slot on the left and click an item picture
+   to replace what’s there. Use **+ Hand item** or **+ Pack item** to add supplies. Click again for another.
+   Use **Remove item**, **Restore slot**, or **Undo** to revise the kit. **Use this kit** returns to the job.
+   **Job default** restores personal loadouts. GM kits replace personal loadouts and keep job identity setup.
+   Pack items need storage space. The slot filter checks clothing flags. Items that do not fit or cannot
+   be carried may be discarded at spawn.
+   Under **Spawn point**, choose normal deployment, planet world coordinates or carrier grid coordinates.
+   Missing grids, space and blocked tiles fall back to normal spawning and report an admin alert.
 6. Use **Save role** for each job. In **Review & launch**, check the roster, then choose
    **Publish to players**. A PvE roster needs at least one role. **Reload published** discards local
    changes. Start the timer when players are ready.
@@ -62,13 +71,14 @@ then save the draft role and publish. A lock duration of zero holds that slot fo
 **Copy roster** exports the current draft. **Paste roster** replaces it with tab-separated rows without a
 header. Include job ID and the player limit. Use -1 for no limit. Other columns are optional in this order.
 
-| Job | Slots | Accounts | Lock minutes | Minimum minutes | Rank | Gear | Destination | X | Y | Item edits |
-| --- | ---: | --- | ---: | ---: | --- | --- | --- | ---: | ---: | --- |
-| AU14JobGOVFORSquadSergeant | 1 | SquadLead | 0 | 120 | RMCRankSergeant | | Default | 0 | 0 | pocket1=Pen,pack=Paper |
-| AU14JobGOVFORSquadRifleman | 8 | | 0 | 0 | | | Default | 0 | 0 | |
+| Job | Slots | Accounts | Lock minutes | Minimum minutes | Rank | Gear | Destination | X | Y | Item edits | Platoon |
+| --- | ---: | --- | ---: | ---: | --- | --- | --- | ---: | ---: | --- | --- |
+| AU14JobGOVFORSquadSergeant | 1 | SquadLead | 0 | 120 | RMCRankSergeant | | Default | 0 | 0 | pocket1=Pen,pack=Paper | USCM |
+| AU14JobGOVFORSquadRifleman | 8 | | 0 | 0 | | | Default | 0 | 0 | | |
 
-The optional final column accepts up to 24 comma-separated `slot=itemID` edits. Use each clothing slot
-only once. You can repeat `hand` or `pack`. Identity cards are reserved for job setup.
+The optional item column accepts up to 24 comma-separated `slot=itemID` edits. Use each clothing slot
+only once. You can repeat `hand` or `pack`. Use `head=-` to remove a helmet or `hand=-` to clear held items.
+Identity cards are reserved for job setup. The last column is an optional platoon ID. Omit it to follow the side.
 Use `Default`, `Planet`, `GovforShip` or `OpforShip`. Replace the sample account with a connected
 username or UUID. The clipboard contains the private roster. The public briefing omits account details.
 Save the exported rows outside the game to reuse them after a restart.

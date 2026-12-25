@@ -32,13 +32,23 @@ public sealed partial class CMUOperationEui
             if (page == 2)
                 UpdateReview();
         };
-        _ui.Draft.OnItemSelected += e => Edit(_draft[e.ItemIndex]);
+        _ui.Draft.OnItemSelected += e =>
+        {
+            if (_draft[e.ItemIndex].Job != _job && KeepChanges())
+                Edit(_draft[e.ItemIndex]);
+        };
         _ui.Review.OnItemSelected += e =>
         {
-            Edit(_draft[e.ItemIndex]);
+            var index = e.ItemIndex;
+            if (KeepChanges())
+                Edit(_draft[index]);
             _ui.Pages.CurrentTab = 1;
         };
-        _ui.NewRole.OnPressed += _ => NewRole();
+        _ui.NewRole.OnPressed += _ =>
+        {
+            if (KeepChanges())
+                NewRole();
+        };
         _ui.Slots.IsValid = value => value is >= 1 and <= 500;
         _ui.Slots.InitDefaultButtons();
         _ui.Limited.OnToggled += _ => UpdateCapacity();
@@ -53,9 +63,18 @@ public sealed partial class CMUOperationEui
         };
         _ui.PickJob.OnPressed += _ =>
         {
-            if (pending != null)
-                Edit(_draft.FirstOrDefault(role => role.Job == pending) ??
-                    new CMUOperationRole(pending, -1, "", 0, 0, "", "", CMUDeployment.Default, 0, 0));
+            if (pending == null)
+                return;
+            var role = _draft.FirstOrDefault(entry => entry.Job == pending) ??
+                new CMUOperationRole(pending, -1, "", 0, 0, "", "", CMUDeployment.Default, 0, 0);
+            var unit = Selected(_ui.UnitFilter, _units);
+            Edit(role);
+            if (unit.Length > 0)
+            {
+                _ui.Unit.SelectId(_ui.UnitFilter.SelectedId);
+                UpdateJob();
+                PreviewGear();
+            }
         };
         _ui.SaveRole.OnPressed += _ => Save();
         _ui.RemoveRole.OnPressed += _ =>
@@ -70,6 +89,15 @@ public sealed partial class CMUOperationEui
             UpdateAccess();
         };
         _ui.Destination.OnItemSelected += _ => UpdateDestination();
+    }
+
+    // Keep completed kit edits in the local draft when switching jobs. Publishing is always explicit.
+    private bool KeepChanges()
+    {
+        if (_job.Length == 0 || _baseline.SequenceEqual(Fields()))
+            return true;
+        Save();
+        return _baseline.SequenceEqual(Fields());
     }
 
     private void ResetEditor()
@@ -89,6 +117,7 @@ public sealed partial class CMUOperationEui
         _ui.RoleEditor.Visible = false;
         _ui.RolePicker.Visible = true;
         _ui.Search.Text = "";
+        _ui.UnitFilter.SelectId(0);
         _ui.SideFilter.SelectId(0);
         ShowJobs();
         UpdateJob();
@@ -105,7 +134,7 @@ public sealed partial class CMUOperationEui
 
     private void UpdateJob()
     {
-        _ui.Editing.Text = _catalog.GetValueOrDefault(_job, "");
+        _ui.Editing.Text = _job.Length > 0 ? TitleFor(_job, Selected(_ui.Unit, _units)) : "";
         _ui.Editing.ToolTip = _job;
         _ui.SaveRole.Disabled = _job.Length == 0;
         _ui.RemoveRole.Disabled = _draft.All(role => role.Job != _job);
@@ -154,7 +183,7 @@ public sealed partial class CMUOperationEui
             if (role.Destination != CMUDeployment.Default)
                 spawn += $" ({role.X}, {role.Y})";
             var limit = role.Slots == -1 ? Loc.GetString("cmu-op-unlimited") : $"× {role.Slots}";
-            var details = $"{_catalog[role.Job]} {limit}  ·  {AccessLabel(role.Roster)}  ·  {gear}  ·  {spawn}  {role.Rank}";
+            var details = $"{TitleFor(role.Job, role.Platoon)} {limit}  ·  {AccessLabel(role.Roster)}  ·  {gear}  ·  {spawn}  {role.Rank}";
             _ui.Review.AddItem(Short(details, 91)).TooltipText = details;
         }
         var stale = _revision != _state.Revision;

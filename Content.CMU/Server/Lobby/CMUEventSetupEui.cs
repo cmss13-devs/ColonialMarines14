@@ -71,7 +71,7 @@ public sealed partial class CMUEventSetupEui : BaseEui
     internal CMUEventSetupState Snapshot()
     {
         var sides = _targets.GetSides();
-        var roster = CMUEventJobCatalog.GetJobs(_prototypes);
+        var roster = CMUEventJobCatalog.GetJobs(_prototypes, _access.PveLobby);
         var repeatedNames = roster.GroupBy(job => (job.RoundSide, job.LocalizedName))
             .Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet();
         var jobs = roster

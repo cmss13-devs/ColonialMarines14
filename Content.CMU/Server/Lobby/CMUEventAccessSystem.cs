@@ -130,7 +130,7 @@ public sealed partial class CMUEventAccessSystem : EntitySystem
         if (!Enabled && !HasOperation)
             return profile;
 
-        var jobs = CMUEventJobCatalog.GetJobs(_prototypes);
+        var jobs = CMUEventJobCatalog.GetJobs(_prototypes, PveLobby);
         var govfor = jobs.Any(job => job.RoundSide == RoundJobSide.Govfor && CanAccessJob(player, job.ID));
         var opfor = jobs.Any(job => job.RoundSide == RoundJobSide.Opfor && CanAccessJob(player, job.ID));
         if (govfor == opfor)

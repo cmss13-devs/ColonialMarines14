@@ -133,7 +133,7 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(op.LiveControls.Visible, Is.False);
             Assert.That(op.SpawnTool.Disabled, Is.True);
             Assert.That(op.Jobs.Count, Is.GreaterThan(4));
-            var preferences = jobs.Children.Last().Children.OfType<BoxContainer>().First().Children.OfType<BoxContainer>().Single();
+            var preferences = jobs.Children.Last().Children.Single().Children.OfType<BoxContainer>().First().Children.OfType<BoxContainer>().Single();
             Assert.That(preferences.Children.OfType<Button>().Count(), Is.EqualTo(4));
             op.Pages.CurrentTab = 2;
             Assert.That(op.Countdown.Disabled, Is.False);
@@ -184,7 +184,7 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(jobs.ChildCount, Is.EqualTo(1));
             Assert.That(board.Roles.Single().Slots, Is.EqualTo(-1));
             Assert.That(board.Roles.Single().GearIcons, Is.EqualTo(new[] { "Paper" }));
-            var row = jobs.Children.Single().Children.OfType<BoxContainer>().ToArray();
+            var row = jobs.Children.Single().Children.Single().Children.OfType<BoxContainer>().ToArray();
             Assert.That(row.Last().Children.OfType<TextureRect>().Single().Texture, Is.Not.Null);
             Assert.That(row.First().Children.OfType<Button>().Reverse().Skip(1).First().Disabled, Is.True,
                 "The replacement role has a GM kit.");
@@ -196,6 +196,84 @@ public sealed class CMUEventLobbyTest : GameTest
             SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
             Assert.That(SEntMan.System<CMUEventAccessSystem>().OperationRoles, Is.EqualTo(CMUOperationDefaults.MarineSquad()));
             Server.CfgMan.SetCVar(CCVars.CMUPveLobby, false);
+        });
+    }
+
+    [Test]
+    public async Task OperationUsesUnitProfileAndKitWithoutStartingVotes()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, true);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            var round = SEntMan.System<Content.Server.CMU14.Round.AuRoundSystem>();
+            round.StartVoteSequence();
+            Assert.That(round.IsVoteSequenceRunning(), Is.False);
+            Assert.That(round.SelectedPreset?.ID, Is.EqualTo("CMUPveOperation"));
+            Assert.That(round.GetSelectedPlanetId(), Is.EqualTo("AUPlanetShepherdsPride"));
+            var votes = Server.ResolveDependency<Content.Server.Voting.Managers.IVoteManager>();
+            votes.CreateStandardVote(null, Content.Shared.Voting.StandardVoteType.Preset);
+            votes.CreateStandardVote(null, Content.Shared.Voting.StandardVoteType.Map);
+            Assert.That(votes.ActiveVotes, Is.Empty);
+
+            var access = SEntMan.System<CMUEventAccessSystem>();
+            const string rifle = "AU14JobGOVFORSquadRifleman";
+            var job = SProtoMan.Index<JobPrototype>(rifle);
+            var role = access.GetOperationRole(rifle)!;
+            var plan = new CMUOperationMessage(CMUOperationAction.Publish)
+            {
+                Revision = access.Revision,
+                Roles = [role with { Platoon = "BadPlatoon" }],
+                Exclusive = true,
+            };
+            Assert.That(access.TryPublish(plan, out _), Is.False);
+            plan.Roles = [role with { Platoon = "UPP", Items = "pocket1=Pen" }];
+            Assert.That(access.TryPublish(plan, out var feedback), Is.True, feedback);
+            Assert.That(CMUOperationUnits.Variant(SProtoMan, job, "UPP").ID, Is.EqualTo(rifle + "UPP"));
+            Assert.That(CMUOperationUnits.Variant(SProtoMan, job, "WEYU").ID, Is.EqualTo(rifle + "WYPMC"));
+            var tech = SProtoMan.Index<JobPrototype>("AU14JobGOVFOREngineeringTech");
+            var unit = SProtoMan.Index<Content.Shared.CMU14.util.PlatoonPrototype>("LACN");
+            var kit = CMUOperationUnits.Basis(SProtoMan, tech, unit, "");
+            Assert.That(kit?.ID, Is.EqualTo("CMUGearLACNGOVFOREngineeringTech"));
+            var basic = CMUOperationUnits.Basis(SProtoMan, job, null, "")!;
+            var edited = CMUOperationKit.Apply(basic, "ears=-,hand=Pen,hand=-,pack=Pen,pack=-");
+            Assert.That(edited.Equipment.ContainsKey("ears"), Is.False);
+            Assert.That(edited.Equipment.ContainsKey("id"), Is.True);
+            Assert.That(edited.Inhand, Is.Empty);
+            Assert.That(edited.Storage.ContainsKey("back"), Is.False);
+            Assert.That(basic.Equipment.ContainsKey("ears"), Is.True);
+
+            var station = CreateStation();
+            SEntMan.System<StationSystem>().AddGridToStation(station, map.Grid);
+            var spawn = SEntMan.AddComponent<SpawnPointComponent>(SEntMan.SpawnEntity(null, map.GridCoords));
+            spawn.Job = rifle;
+            spawn.SpawnType = SpawnPointType.Job;
+            var mob = SEntMan.System<StationSpawningSystem>().SpawnPlayerCharacterOnStation(station, rifle,
+                HumanoidCharacterProfile.DefaultWithSpecies(), player: ServerSession);
+            Assert.That(mob, Is.Not.Null);
+            Assert.That(SEntMan.GetComponent<CMUOperationUnitComponent>(mob!.Value).Platoon.ID, Is.EqualTo("UPP"));
+            var inventory = SEntMan.System<Content.Shared.Inventory.InventorySystem>();
+            Assert.That(inventory.TryGetSlotEntity(mob.Value, "pocket1", out var pen), Is.True);
+            Assert.That(SEntMan.GetComponent<MetaDataComponent>(pen!.Value).EntityPrototype?.ID, Is.EqualTo("Pen"));
+        });
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() =>
+        {
+            var role = CEntMan.System<ClientAccess>().Board!.Roles.Single();
+            Assert.That(role.Platoon, Is.EqualTo("UPP"));
+            Assert.That(role.GearIcons.First(), Is.EqualTo("Pen"));
+            var window = new Content.Client.CMU14.Lobby.CMUOperationKitWindow();
+            window.Setup(role.Job, null, "pocket1=Pen", ["Pen", "Paper"],
+                CEntMan.System<Robust.Client.GameObjects.SpriteSystem>(), CProtoMan,
+                CEntMan.ComponentFactory, _ => { });
+            Assert.That(window.Worn.Count, Is.GreaterThan(10));
+            Assert.That(window.Tiles.ChildCount, Is.EqualTo(2));
+            window.Query.SetText("Paper", invokeEvent: true);
+            Assert.That(window.Tiles.ChildCount, Is.EqualTo(1));
+            Assert.That(window.Tiles.Children.Single().Children.OfType<BoxContainer>().Single()
+                .Children.OfType<TextureRect>().Single().Texture, Is.Not.Null);
+            window.Dispose();
         });
     }
 

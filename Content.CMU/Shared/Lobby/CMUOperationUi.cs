@@ -28,7 +28,7 @@ public static class CMUOperationDefaults
 /// <summary>One canonical station job. An empty roster is open to all otherwise eligible players.</summary>
 [Serializable, NetSerializable]
 public sealed record CMUOperationRole(string Job, int Slots, string Roster, int LockMinutes, int PlayMinutes,
-    string Rank, string Gear, CMUDeployment Destination, float X, float Y, string Items = "");
+    string Rank, string Gear, CMUDeployment Destination, float X, float Y, string Items = "", string Platoon = "");
 
 [Serializable, NetSerializable]
 public sealed record CMUOperator(NetUserId Id, string Name, bool GameMaster);
@@ -41,6 +41,7 @@ public sealed class CMUOperationState : EuiStateBase
     public bool CanAppoint;
     public bool Lobby;
     public bool Pve;
+    public string Govfor = "", Opfor = "", Planet = "", GovforShip = "", OpforShip = "";
     public CMUEventSetupState? Events;
     public bool OpenEvents;
     public bool Paused;
@@ -53,7 +54,7 @@ public sealed class CMUOperationState : EuiStateBase
 [Serializable, NetSerializable]
 public enum CMUOperationAction : byte
 {
-    Refresh, Appoint, Revoke, Publish, Pause, Countdown,
+    Refresh, Appoint, Revoke, Publish, Pause, Countdown, SetForces,
 }
 
 [Serializable, NetSerializable]
@@ -66,12 +67,13 @@ public sealed class CMUOperationMessage(CMUOperationAction action) : EuiMessageB
     public int Revision;
     public string Briefing = "";
     public int Seconds;
+    public string Planet = "", Govfor = "", Opfor = "", GovforShip = "", OpforShip = "";
 }
 
 // The public lobby never receives account lists or privileged editor state.
 [Serializable, NetSerializable]
 public sealed record CMUOperationListing(string Job, int Slots, bool Locked, bool Reserved, int PlayMinutes,
-    bool PersonalGear, string Rank, CMUDeployment Destination, JobPriority Priority, List<string> GearIcons);
+    bool PersonalGear, string Rank, CMUDeployment Destination, JobPriority Priority, List<string> GearIcons, string Platoon = "");
 
 [Serializable, NetSerializable]
 public sealed class CMUOperationBoard(string briefing, List<CMUOperationListing> roles, bool exclusive,

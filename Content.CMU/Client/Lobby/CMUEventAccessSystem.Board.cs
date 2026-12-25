@@ -48,7 +48,7 @@ public sealed partial class CMUEventAccessSystem
         var row = new BoxContainer { SeparationOverride = 3 };
         foreach (var priority in new[] { JobPriority.High, JobPriority.Medium, JobPriority.Low, JobPriority.Never })
         {
-            var button = new Button
+            var button = new CMUActionButton
             {
                 Text = Loc.GetString($"humanoid-profile-editor-job-priority-{priority.ToString().ToLowerInvariant()}-button"),
                 ToggleMode = true,
@@ -86,10 +86,11 @@ public sealed partial class CMUEventAccessSystem
         if (_boardWindow == null || _board == null)
             return;
         _boardWindow.Contents.RemoveAllChildren();
-        var column = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 8 };
+        var column = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 9, Margin = new Thickness(10) };
         _boardWindow.Contents.AddChild(column);
         var briefing = new RichTextLabel { MaxWidth = 550 };
         briefing.SetMessage(FormattedMessage.FromUnformatted(_board.Briefing));
+        briefing.Visible = _board.Briefing.Length > 0;
         column.AddChild(briefing);
         var help = new RichTextLabel { MaxWidth = 550 };
         help.SetMessage(Loc.GetString(_board.Pve ? "cmu-pve-help" : _board.Exclusive ? "cmu-operation-limited" : "cmu-operation-open"));
@@ -106,11 +107,17 @@ public sealed partial class CMUEventAccessSystem
             {
                 var allowed = !role.Locked && _requirements.IsAllowed(job,
                     _preferences.Preferences?.SelectedCharacter as HumanoidCharacterProfile, out _);
-                var row = new BoxContainer { SeparationOverride = 5 };
-                var name = allowed ? job.LocalizedName : Loc.GetString("cmu-pve-locked-role", ("role", job.LocalizedName));
+                var row = new BoxContainer { SeparationOverride = 6 };
+                var unit = CMUOperationUnits.Variant(_prototypes, job, role.Platoon);
+                var title = Loc.TryGetString(unit.Name, out var text) ? text : unit.Name;
+                if (role.Platoon.Length > 0)
+                    title = $"{role.Platoon}  /  {title}";
+                var name = allowed ? title : Loc.GetString("cmu-pve-locked-role", ("role", title));
                 row.AddChild(new Label { Text = name, ClipText = true, HorizontalExpand = true, ToolTip = name });
                 row.AddChild(PriorityButtons(role, allowed));
-                roles.AddChild(row);
+                var panel = new CMUSection { Margin = new Thickness(0, 0, 0, 5) };
+                panel.AddChild(row);
+                roles.AddChild(panel);
                 continue;
             }
             var selected = _board.Selected == role.Job;
@@ -126,7 +133,7 @@ public sealed partial class CMUEventAccessSystem
             button.OnPressed += _ => ChooseOperationRole(role.Job);
             roles.AddChild(button);
         }
-        var clear = new Button { Text = Loc.GetString(_board.Pve ? "cmu-pve-clear" : "cmu-operation-preferences"), Disabled = _board.Selected == null };
+        var clear = new CMUActionButton { Text = Loc.GetString(_board.Pve ? "cmu-pve-clear" : "cmu-operation-preferences"), Disabled = _board.Selected == null };
         clear.OnPressed += _ => ChooseOperationRole(null);
         column.AddChild(clear);
     }

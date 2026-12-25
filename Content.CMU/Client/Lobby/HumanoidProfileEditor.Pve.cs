@@ -1,7 +1,9 @@
 using Content.Client.CMU14.Lobby;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Content.Shared.Clothing;
 using Content.Shared.CMU14.Lobby;
+using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
 using Robust.Client.UserInterface.Controls;
@@ -76,9 +78,19 @@ public sealed partial class HumanoidProfileEditor
     private void AddPveRole(JobPrototype job, CMUOperationListing role)
     {
         var allowed = _requirements.IsAllowed(job, Profile, out var reason) && !role.Locked;
-        var card = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 3 };
+        var card = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+            Margin = new Thickness(8, 6),
+        };
         var row = new BoxContainer { SeparationOverride = 5 };
-        var name = LobbyHighJobPreview.GetDisplayJobName(job);
+        var variant = CMUOperationUnits.Variant(_prototypeManager, job, role.Platoon);
+        var name = variant == job ? LobbyHighJobPreview.GetDisplayJobName(job) :
+            Loc.TryGetString(variant.Name, out var localized) ? localized : variant.Name;
+        if (role.Platoon.Length > 0)
+            row.AddChild(new Label { Text = role.Platoon, FontColorOverride = Color.FromHex("#7DE1AD"),
+                MinWidth = 68, MaxWidth = 96, ClipText = true, ToolTip = role.Platoon });
         if (role.Reserved && !role.Locked)
             name = Loc.GetString("cmu-pve-invited", ("role", name));
         if (role.Destination != CMUDeployment.Default)
@@ -127,6 +139,17 @@ public sealed partial class HumanoidProfileEditor
         if (!allowed)
             card.AddChild(why);
         CrtLobbyTheme.Apply(card);
-        PveJobs.AddChild(card);
+        var panel = new PanelContainer
+        {
+            PanelOverride = new StyleBoxFlat
+            {
+                BackgroundColor = Color.FromHex(allowed ? "#0C2119" : "#0C1713"),
+                BorderColor = Color.FromHex(!allowed ? "#3A514B" : role.Priority == JobPriority.High ? "#71F9AF" : "#278659"),
+                BorderThickness = new Thickness(3, 0, 0, 0),
+            },
+            Margin = new Thickness(0, 0, 0, 4),
+        };
+        panel.AddChild(card);
+        PveJobs.AddChild(panel);
     }
 }

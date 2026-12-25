@@ -293,7 +293,7 @@ namespace Content.Server.CMU14.Round
 
         public void StartFullVoteSequence()
         {
-            if (_voteSequenceRunning)
+            if (_voteSequenceRunning || _cfg.GetCVar(CCVars.CMUPveLobby))
                 return;
             _voteSequenceRunning = true;
             _selectedPreset = null;
@@ -1378,8 +1378,25 @@ namespace Content.Server.CMU14.Round
             return _voteSequenceRunning && _selectedPreset == null;
         }
 
+        // A new operation always has a valid map, even before a GM opens the editor.
+        internal void PrepareOperation()
+        {
+            _voteSequence.Restart();
+            _state.Reset();
+            SelectedPlanetMap = null;
+            _gameTicker.SetGamePreset("CMUPveOperation");
+            _selectedPreset = _prototypeManager.Index<GamePresetPrototype>("CMUPveOperation");
+            SetPlanet(_selectedPreset.SupportedPlanets![0]);
+        }
+
         public void StartVoteSequence(Action? onFinished = null)
         {
+            if (_cfg.GetCVar(CCVars.CMUPveLobby))
+            {
+                onFinished?.Invoke();
+                return;
+            }
+
             _voteSequence.Restart();
             _state.Reset();
             SelectedPlanetMap = null;

@@ -5,6 +5,8 @@ using Content.Server.Players.PlayTimeTracking;
 using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.Lobby;
+using Content.Shared.CMU14.util;
+using Content.Server.CMU14.Round;
 using Robust.Shared.Configuration;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
@@ -38,6 +40,24 @@ public sealed partial class CMUEventAccessSystem
         job == null ? null : _roles.GetValueOrDefault(job)?.Role;
 
     public bool PveLobby { get; private set; }
+
+    public PlatoonPrototype? OperationPlatoon(JobPrototype job, CMUOperationRole role)
+    {
+        if (role.Platoon.Length > 0)
+            return _prototypes.Index<PlatoonPrototype>(role.Platoon);
+        var side = EntityManager.System<PlatoonSpawnRuleSystem>();
+        var planet = EntityManager.System<AuRoundSystem>().GetSelectedPlanet();
+        var id = CMUOperationUnits.SidePlatoon(job,
+            side.SelectedGovforPlatoon?.ID ?? planet?.DefaultGovforPlatoon ?? "",
+            side.SelectedOpforPlatoon?.ID ?? planet?.DefaultOpforPlatoon ?? "");
+        return id.Length > 0 && _prototypes.TryIndex<PlatoonPrototype>(id, out var platoon) ? platoon : null;
+    }
+
+    public void RefreshDeployment()
+    {
+        SendStates();
+        Changed?.Invoke();
+    }
 
     private void SetLobbyDefaults()
     {
@@ -78,7 +98,7 @@ public sealed partial class CMUEventAccessSystem
             return false;
         }
 
-        var catalog = CMUEventJobCatalog.GetJobs(_prototypes).ToDictionary(job => job.ID);
+        var catalog = CMUEventJobCatalog.GetJobs(_prototypes, PveLobby).ToDictionary(job => job.ID);
         var edits = new Dictionary<string, Rule>();
         foreach (var role in request.Roles)
         {
@@ -86,6 +106,9 @@ public sealed partial class CMUEventAccessSystem
                 edits.ContainsKey(role.Job) || role.Slots is not -1 and (< 1 or > 500) ||
                 role.LockMinutes is < 0 or > 1440 || role.PlayMinutes is < 0 or > 1000000 ||
                 role.Roster is not { Length: <= 2048 } || role.Rank is not { Length: <= 128 } ||
+                role.Platoon is not { Length: <= 128 } ||
+                role.Platoon.Length > 0 && (!PveLobby || !CMUOperationUnits.Military(job) ||
+                    !_prototypes.HasIndex<PlatoonPrototype>(role.Platoon)) ||
                 role.Gear is not { Length: <= 128 } || !Enum.IsDefined(role.Destination) ||
                 !float.IsFinite(role.X) || !float.IsFinite(role.Y) || Math.Abs(role.X) > 10000 || Math.Abs(role.Y) > 10000 ||
                 role.Rank.Length > 0 && !_prototypes.HasIndex<RankPrototype>(role.Rank) ||
@@ -186,25 +209,27 @@ public sealed partial class CMUEventAccessSystem
     }
 
     // List a small sample of the issued kit without sending any private roster details.
-    private List<string> GearIcons(CMUOperationRole role)
+    private List<string> GearIcons(CMUOperationRole role, JobPrototype job, PlatoonPrototype? platoon)
     {
-        var items = role.Items.Split(',', StringSplitOptions.RemoveEmptyEntries)
-            .Select(edit => edit[(edit.IndexOf('=') + 1)..]);
-        if (role.Gear.Length > 0 && _prototypes.TryIndex<StartingGearPrototype>(role.Gear, out var gear))
-        {
-            var replaced = role.Items.Split(',').Select(edit => edit.Split('=')[0]).ToHashSet();
-            items = items.Concat(gear.Equipment.Where(pair => !replaced.Contains(pair.Key)).Select(pair => pair.Value.Id))
-                .Concat(gear.Inhand.Select(id => id.Id));
-        }
-        return items.Distinct().Take(5).ToList();
+        if (role.Items.Length == 0 && role.Gear.Length == 0)
+            return new();
+        var basis = CMUOperationUnits.Issued(_prototypes, _kitFactory, job, platoon, role.Gear);
+        var kit = CMUOperationKit.Apply(basis, role.Items);
+        return CMUOperationKit.Icons(kit, role.Items).Take(5).ToList();
     }
 
     private void SendBoard(ICommonSession player, HashSet<ProtoId<JobPrototype>> locked)
     {
-        var roles = _roles.Values.Select(rule => new CMUOperationListing(rule.Role.Job, rule.Role.Slots,
-            locked.Contains(rule.Role.Job), Reserved(rule), rule.Role.PlayMinutes,
-            rule.Role.Gear.Length == 0 && rule.Role.Items.Length == 0, rule.Role.Rank, rule.Role.Destination,
-            GetOperationPriority(player.UserId, rule.Role.Job), GearIcons(rule.Role))).ToList();
+        var roles = new List<CMUOperationListing>();
+        foreach (var rule in _roles.Values)
+        {
+            var role = rule.Role;
+            var job = _prototypes.Index<JobPrototype>(role.Job);
+            var platoon = PveLobby ? OperationPlatoon(job, role) : null;
+            roles.Add(new CMUOperationListing(role.Job, role.Slots, locked.Contains(role.Job), Reserved(rule),
+                role.PlayMinutes, role.Gear.Length == 0 && role.Items.Length == 0, role.Rank, role.Destination,
+                GetOperationPriority(player.UserId, role.Job), GearIcons(role, job, platoon), platoon?.ID ?? ""));
+        }
         RaiseNetworkEvent(new CMUOperationBoard(Briefing, roles, Exclusive, GetOperationChoice(player.UserId), PveLobby),
             player.Channel);
     }

@@ -4,7 +4,10 @@ using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.EUI;
 using Content.Server.GameTicking;
+using Content.Server.CMU14.Round;
 using Content.Shared.Administration;
+using Content.Shared.CMU14.util;
+using Robust.Shared.Prototypes;
 using Content.Shared.CMU14.Lobby;
 using Content.Shared.Database;
 using Content.Shared.Eui;
@@ -29,6 +32,7 @@ public sealed partial class CMUOperationCommand : LocalizedEntityCommands
 
 public sealed partial class CMUOperationEui : BaseEui
 {
+    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IAdminManager _admins = default!;
     [Dependency] private IAdminLogManager _logs = default!;
     [Dependency] private IPlayerManager _players = default!;
@@ -37,6 +41,8 @@ public sealed partial class CMUOperationEui : BaseEui
 
     private readonly CMUEventAccessSystem _access;
     private readonly GameTicker _ticker;
+    private readonly AuRoundSystem _round;
+    private readonly PlatoonSpawnRuleSystem _platoons;
     private readonly CMUEventSlotsSystem _slots;
     private readonly CMUEventSetupEui _events;
     public bool OpenEvents { get; init; }
@@ -50,6 +56,8 @@ public sealed partial class CMUOperationEui : BaseEui
         IoCManager.InjectDependencies(this);
         _access = _systems.GetEntitySystem<CMUEventAccessSystem>();
         _ticker = _systems.GetEntitySystem<GameTicker>();
+        _round = _systems.GetEntitySystem<AuRoundSystem>();
+        _platoons = _systems.GetEntitySystem<PlatoonSpawnRuleSystem>();
         _slots = _systems.GetEntitySystem<CMUEventSlotsSystem>();
         _events = new CMUEventSetupEui();
     }
@@ -89,6 +97,11 @@ public sealed partial class CMUOperationEui : BaseEui
         Roles = _access.OperationRoles.ToList(),
         Exclusive = _access.Exclusive,
         Pve = _access.PveLobby,
+        Planet = _round.GetSelectedPlanetId() ?? "",
+        Govfor = _platoons.SelectedGovforPlatoon?.ID ?? _round.GetSelectedPlanet()?.DefaultGovforPlatoon ?? "",
+        Opfor = _platoons.SelectedOpforPlatoon?.ID ?? _round.GetSelectedPlanet()?.DefaultOpforPlatoon ?? "",
+        GovforShip = _round.GetSelectedGovforShip() ?? "",
+        OpforShip = _round.GetSelectedOpforShip() ?? "",
         Briefing = _access.Briefing,
         Revision = _access.Revision,
         Feedback = _feedback,
@@ -129,8 +142,27 @@ public sealed partial class CMUOperationEui : BaseEui
                 break;
             case CMUOperationAction.Publish:
                 if (_admins.HasAdminFlag(Player, AdminFlags.Spawn) ||
-                    request.Roles?.All(role => role?.Items == "" && role.Gear == "") == true)
+                    request.Roles?.All(role => role?.Items == "" && role.Gear == "" && role.Platoon == "") == true)
                     changed = _access.TryPublish(request, out _feedback);
+                break;
+            case CMUOperationAction.SetForces:
+                if (_access.PveLobby && _ticker.RunLevel == GameRunLevel.PreRoundLobby && _ticker.CurrentPreset == null &&
+                    request.Planet is { Length: > 0 and <= 128 } &&
+                    request.Govfor is { Length: > 0 and <= 128 } && request.Opfor is { Length: > 0 and <= 128 } &&
+                    _prototypes.TryIndex<PlatoonPrototype>(request.Govfor, out var gov) &&
+                    _prototypes.TryIndex<PlatoonPrototype>(request.Opfor, out var op) &&
+                    (request.GovforShip == "" || gov.PossibleShips.Contains(request.GovforShip)) &&
+                    (request.OpforShip == "" || op.PossibleShips.Contains(request.OpforShip)) &&
+                    _round.SetPlanet(request.Planet))
+                {
+                    _platoons.SelectedGovforPlatoon = gov;
+                    _platoons.SelectedOpforPlatoon = op;
+                    _round.SetGovforShip(request.GovforShip);
+                    _round.SetOpforShip(request.OpforShip);
+                    _access.RefreshDeployment();
+                    changed = true;
+                    _feedback = Loc.GetString("cmu-op-forces-saved");
+                }
                 break;
             case CMUOperationAction.Pause:
                 changed = _ticker.RunLevel == GameRunLevel.PreRoundLobby && _ticker.PauseStart();

@@ -25,7 +25,7 @@ id = "cm14-pve"
 [game]
 hostname = "[EN][PvE] Colonial Marines 14"
 desc = "Game Master operations. Check the briefing and select a role before readying up."
-defaultpreset = "Insurgency"
+defaultpreset = "CMUPveOperation"
 lobbyenabled = true
 lobbyduration = 300
 maxplayers = 64

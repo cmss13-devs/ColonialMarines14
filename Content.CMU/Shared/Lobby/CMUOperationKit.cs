@@ -9,6 +9,7 @@ namespace Content.Shared.CMU14.Lobby;
 /// <summary>Per-job edits are stored alongside the roster, never on the shared gear prototype.</summary>
 public static class CMUOperationKit
 {
+    public const string Empty = "-";
     public const string Hand = "hand";
     public const string Pack = "pack";
     public const int MaxItems = 24;
@@ -38,12 +39,20 @@ public static class CMUOperationKit
             var parts = entry.Split('=');
             if (parts.Length != 2 || !slots.Contains(parts[0]) ||
                 (parts[0] is not (Hand or Pack) && !equipped.Add(parts[0])) ||
-                parts[1].Length is 0 or > 128 || !prototypes.TryIndex<EntityPrototype>(parts[1], out var prototype) ||
-                !IsItem(prototype, factory))
+                parts[1].Length is 0 or > 128 ||
+                parts[1] != Empty && (!prototypes.TryIndex<EntityPrototype>(parts[1], out var prototype) ||
+                    !IsItem(prototype, factory)))
                 return false;
         }
         return true;
     }
+
+    public static IEnumerable<string> Icons(StartingGearPrototype gear, string edits) =>
+        edits.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(edit => edit.Split('=')[1])
+            .Where(id => id != Empty)
+            .Concat(gear.Equipment.Where(pair => pair.Key != "id").Select(pair => pair.Value.Id))
+            .Concat(gear.Inhand.Select(item => item.Id))
+            .Concat(gear.Storage.Values.SelectMany(items => items).Select(item => item.Id)).Distinct();
 
     // Called only for a server-validated plan. Clone nested storage lists so repeated spawns stay independent.
     public static StartingGearPrototype Apply(StartingGearPrototype? basis, string edits)
@@ -61,6 +70,19 @@ public static class CMUOperationKit
         {
             var parts = entry.Split('=');
             var slot = parts[0];
+            if (parts[1] == Empty)
+            {
+                if (slot == Hand)
+                    gear.Inhand.Clear();
+                else if (slot == Pack)
+                    gear.Storage.Remove("back");
+                else
+                {
+                    gear.Equipment.Remove(slot);
+                    gear.Storage.Remove(slot);
+                }
+                continue;
+            }
             var item = new EntProtoId(parts[1]);
             if (slot == Hand)
                 gear.Inhand.Add(item);

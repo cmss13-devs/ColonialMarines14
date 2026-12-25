@@ -12,7 +12,8 @@ public sealed partial class CMUOperationWindow : DefaultWindow
         RobustXamlLoader.Load(this);
         for (var i = 0; i < 5; i++)
             Pages.SetTabTitle(i, Loc.GetString($"cmu-op-page-{i}"));
-        for (var i = 0; i < 3; i++)
-            RoleOptions.SetTabTitle(i, Loc.GetString($"cmu-op-option-{i}"));
+        RoleOptions.SetTabTitle(0, Loc.GetString("cmu-op-option-1"));
+        RoleOptions.SetTabTitle(1, Loc.GetString("cmu-op-option-0"));
+        RoleOptions.SetTabTitle(2, Loc.GetString("cmu-op-option-2"));
     }
 }

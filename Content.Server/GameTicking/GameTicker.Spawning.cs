@@ -109,6 +109,12 @@ namespace Content.Server.GameTicking
             if (string.IsNullOrEmpty(jobId))
                 return null;
 
+            // CMU14 Begin: check origin and allegiance against the unit the player will actually join.
+            if (EntityManager.System<CMUEventAccessSystem>() is { PveLobby: true } access &&
+                access.GetOperationRole(jobId) is { } role && _prototypeManager.TryIndex<JobPrototype>(jobId, out var operationJob))
+                return access.OperationPlatoon(operationJob, role);
+            // CMU14 End
+
             if (jobId.Contains("GOVFOR", StringComparison.OrdinalIgnoreCase))
                 return _platoonSpawnRuleSystem.SelectedGovforPlatoon;
 

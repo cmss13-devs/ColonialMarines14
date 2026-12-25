@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.CMU14.util;
 using Content.Shared.CMU14.Lobby;
 using Content.Shared.Roles;
 using Robust.Client.GameObjects;
@@ -24,117 +25,47 @@ public sealed partial class CMUOperationEui
         _ui.Customize.Text = Loc.GetString("cmu-kit-edit", ("count", count));
     }
 
+    private StartingGearPrototype? KitBasis()
+    {
+        if (_job.Length == 0)
+            return null;
+        var job = _prototypes.Index<JobPrototype>(_job);
+        var unit = Selected(_ui.Unit, _units);
+        if (unit.Length == 0)
+            unit = DefaultUnit(job);
+        var platoon = unit.Length > 0 ? _prototypes.Index<PlatoonPrototype>(unit) : null;
+        return CMUOperationUnits.Issued(_prototypes, _factory, job, platoon, Selected(_ui.Gear, _gear));
+    }
+
     private void PreviewGear()
     {
-        var id = Selected(_ui.Gear, _gear);
-        if (id.Length == 0 && _job.Length > 0 && _prototypes.TryIndex<JobPrototype>(_job, out var job))
-            id = job.StartingGear?.Id ?? "";
-        StartingGearPrototype? basis = null;
-        if (id.Length > 0)
-            _prototypes.TryIndex<StartingGearPrototype>(id, out basis);
-        var gear = CMUOperationKit.Apply(basis, _itemEdits);
-        var items = _itemEdits.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(edit => edit.Split('=')[1])
-            .Concat(gear.Equipment.Values.Select(item => item.Id)).Concat(gear.Inhand.Select(item => item.Id));
-        CMUKitIcons.Fill(_ui.GearIcons, items, Sprites, _prototypes);
-        _ui.Gear.ToolTip = id;
+        var gear = CMUOperationKit.Apply(KitBasis(), _itemEdits);
+        CMUKitIcons.Fill(_ui.GearIcons, CMUOperationKit.Icons(gear, _itemEdits), Sprites, _prototypes);
+        var preset = Selected(_ui.Gear, _gear);
+        _ui.Gear.ToolTip = preset.Length == 0 ? KitBasis()?.ID : preset;
+        var custom = _itemEdits.Length > 0 || preset.Length > 0;
+        var fixedBody = _job.Length > 0 && _prototypes.Index<JobPrototype>(_job).JobEntity != null;
+        _ui.Gear.Disabled = _ui.Customize.Disabled = fixedBody;
+        _ui.FieldGear.Visible = !fixedBody && _job.Length > 0 &&
+            _prototypes.Index<JobPrototype>(_job).DummyStartingGear != null;
+        _ui.ResetGear.Disabled = !custom;
+        _ui.GearSearch.Editable = !fixedBody;
+        _ui.Issued.Text = Loc.GetString(fixedBody ? "cmu-kit-body" : custom ? "cmu-kit-issued" : "cmu-kit-standard");
     }
 
     private void OpenKit()
     {
-        _kit?.Close();
-        var window = _kit = new CMUOperationKitWindow();
-        var changes = _itemEdits.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
-        var slots = CMUOperationKit.Slots(_prototypes);
+        if (_kit != null)
+        {
+            _kit.MoveToFront();
+            return;
+        }
+        _kit = new CMUOperationKitWindow();
         var ids = _itemIds ??= _prototypes.EnumeratePrototypes<EntityPrototype>()
             .Where(p => CMUOperationKit.IsItem(p, _factory)).Select(p => p.ID).Order().ToArray();
-        var catalog = ids.Select(id => _prototypes.Index<EntityPrototype>(id)).ToArray();
-        EntityPrototype[] matches = [];
-        var selected = -1;
-        var removal = -1;
-
-        void Search()
-        {
-            window.Matches.Clear();
-            window.AddItem.Disabled = true;
-            selected = -1;
-            var query = window.Query.Text.Trim();
-            matches = catalog.Where(item => item.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                    item.ID.Contains(query, StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(item => item.ID.Equals(query, StringComparison.OrdinalIgnoreCase))
-                .ThenByDescending(item => item.Name.StartsWith(query, StringComparison.OrdinalIgnoreCase))
-                .ThenBy(item => item.Name).Take(60).ToArray();
-            foreach (var item in matches)
-                AddItem(window.Matches, item, "");
-        }
-
-        void AddItem(ItemList list, EntityPrototype item, string prefix)
-        {
-            var icon = Sprites.GetPrototypeIcon(item).Default;
-            var name = string.IsNullOrWhiteSpace(item.Name) ? Readable(item.ID) : item.Name;
-            var scale = Math.Min(1f, 32f / Math.Max(1, Math.Max(icon.Width, icon.Height)));
-            list.AddItem(Short(prefix + name, 35), icon, iconScale: scale).TooltipText = $"{name} · {item.ID}";
-        }
-
-        void RenderChanges()
-        {
-            window.Changes.Clear();
-            window.RemoveItem.Disabled = true;
-            removal = -1;
-            foreach (var edit in changes)
-            {
-                var parts = edit.Split('=');
-                AddItem(window.Changes, _prototypes.Index<EntityPrototype>(parts[1]), Readable(parts[0]) + " · ");
-            }
-            window.Count.Text = Loc.GetString("cmu-kit-count", ("count", changes.Count), ("max", CMUOperationKit.MaxItems));
-            window.ApplyKit.Disabled = !CMUOperationKit.Valid(string.Join(",", changes), _prototypes, _factory);
-        }
-
-        for (var i = 0; i < slots.Length; i++)
-            window.Slot.AddItem(Readable(slots[i]), i);
-        window.Slot.SelectId(Array.IndexOf(slots, CMUOperationKit.Hand));
-        window.Slot.OnItemSelected += e => window.Slot.SelectId(e.Id);
-        window.Query.OnTextChanged += _ => Search();
-        window.Matches.OnItemSelected += e =>
-        {
-            selected = e.ItemIndex;
-            window.AddItem.Disabled = false;
-        };
-        window.Changes.OnItemSelected += e =>
-        {
-            removal = e.ItemIndex;
-            window.RemoveItem.Disabled = false;
-        };
-        window.AddItem.OnPressed += _ =>
-        {
-            if (selected < 0 || selected >= matches.Length)
-                return;
-            var slot = slots[window.Slot.SelectedId];
-            if (slot is not (CMUOperationKit.Hand or CMUOperationKit.Pack))
-                changes.RemoveAll(edit => edit.StartsWith(slot + "=", StringComparison.Ordinal));
-            if (changes.Count < CMUOperationKit.MaxItems)
-                changes.Add($"{slot}={matches[selected].ID}");
-            RenderChanges();
-        };
-        window.RemoveItem.OnPressed += _ =>
-        {
-            if (removal >= 0 && removal < changes.Count)
-                changes.RemoveAt(removal);
-            RenderChanges();
-        };
-        window.ResetKit.OnPressed += _ =>
-        {
-            changes.Clear();
-            RenderChanges();
-        };
-        window.ApplyKit.OnPressed += _ =>
-        {
-            SetItems(string.Join(",", changes));
-            window.Close();
-        };
-        window.OnClose += () => _kit = null;
-        Search();
-        RenderChanges();
-        window.OpenCentered();
+        _kit.Setup(_ui.Editing.Text ?? "", KitBasis(), _itemEdits, ids, Sprites, _prototypes, _factory, SetItems);
+        _kit.OnClose += () => _kit = null;
+        _kit.OpenCentered();
     }
 }
 
