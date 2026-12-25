@@ -50,6 +50,7 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private SharedToolSystem _tool = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
 
     public override void Initialize()
     {
@@ -117,7 +118,24 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
             }
 
             _popup.PopupEntity(Loc.GetString("cmu-slot-machine-tampering", ("machine", ent)), ent, args.User);
-            _tool.UseTool(args.Used, args.User, ent, (float) ent.Comp.HackDelay.TotalSeconds, [PulsingQuality], new CMUSlotMachineHackDoAfterEvent());
+
+            // Bypass UseTool so the access-tuner hack always takes exactly HackDelay
+            // regardless of the user's engineering skill (UseTool applies GetSkillDelayMultiplier).
+            if (!_tool.HasQuality(args.Used, PulsingQuality))
+                return;
+
+            var doAfterArgs = new DoAfterArgs(EntityManager, args.User, ent.Comp.HackDelay,
+                new CMUSlotMachineHackDoAfterEvent(), ent, target: ent, used: args.Used)
+            {
+                NeedHand = true,
+                BreakOnDamage = true,
+                BreakOnMove = true,
+                BreakOnWeightlessMove = false,
+                BreakOnHandChange = true,
+                AttemptFrequency = AttemptFrequency.Never,
+                DuplicateCondition = DuplicateConditions.None,
+            };
+            _doAfter.TryStartDoAfter(doAfterArgs);
             return;
         }
 
