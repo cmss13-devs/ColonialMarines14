@@ -472,13 +472,13 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
         player.Wagered += comp.SpinPrice;
         comp.CurrentPlayer = player;
         comp.Plays++;
-        comp.Spinning = true;
-        comp.SpinId++;
+
+        // Evaluate the would-be result before committing to a spin: if the machine
+        // can't afford the payout from stocked prize-pool funds, refuse to spin at
+        // all and refund the spin price instead of getting stuck mid-spin.
         comp.Grid = RollGrid(comp);
         comp.PendingResult = CMUSlotMachineScoring.Evaluate(comp.Grid, comp);
 
-        // A win must be payable from stocked prize-pool funds: refuse to spin when the machine
-        // can't afford the would-be payout, and refund the spin price.
         if (comp.PendingResult is { } pending && pending.Payout > 0 && pending.Payout > comp.PrizePool)
         {
             comp.Balance += comp.SpinPrice;
@@ -495,6 +495,8 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
             return;
         }
 
+        comp.Spinning = true;
+        comp.SpinId++;
         comp.SpinEnd = _timing.CurTime + comp.SpinTime;
         Dirty(ent);
 
