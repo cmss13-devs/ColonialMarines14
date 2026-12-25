@@ -71,7 +71,14 @@ dotnet run --project Content.Packaging -c Release -- server --platform linux-x64
 On the SS14 host the separate Compose project lives in `/srv/ss14-systems/cm14-pve`.
 It uses the existing Watchdog image as a .NET runtime, with its own process, network, content,
 SQLite data and configuration. It requires authenticated connections and does not advertise on the hub.
-Port 1213 must be reachable over TCP for status and client downloads and UDP for gameplay.
+Players can use `ss14s://cmu.cm-ss13.com/pve` in Direct Connect. The shared HTTPS proxy strips
+`/pve` when forwarding launcher requests to the dedicated instance. Port 1213 handles direct
+launcher connections over TCP and gameplay over UDP. The main game has a separate route.
+
+For HTTPS, set `PVE_GAME_ADDRESS` in the host's `.env` to `udp://<public-game-address>:1213`.
+The launcher reads this from `/pve/info` to reach the game outside the HTTP proxy. Leave it unset
+only for a direct connection on a single address and port. The proxy must preserve request and
+response headers for `/pve/manifest.txt` and `/pve/download` and disable caching for these paths.
 
 Copy `compose.yml` and `server.toml` into that directory. Keep `PVE_HOST_USER` in the host’s private
 `.env` file and set it to the authenticated host username. Set `PVE_REVISION` there to the full packaged

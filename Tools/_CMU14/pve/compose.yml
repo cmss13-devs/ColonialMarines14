@@ -12,6 +12,8 @@ services:
       - --data-dir
       - /data
       - --cvar
+      - "status.connectaddress=${PVE_GAME_ADDRESS:-}"
+      - --cvar
       - "build.source_commit_id=${PVE_REVISION:?Set PVE_REVISION to the packaged pve commit}"
       - --cvar
       - "console.login_host_user=${PVE_HOST_USER:?Set the authenticated host account}"
