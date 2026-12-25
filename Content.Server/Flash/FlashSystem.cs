@@ -20,24 +20,6 @@ public sealed partial class FlashSystem : SharedFlashSystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private MovementModStatusSystem _movementMod = default!;
-    [Dependency] private IConsoleHost _console = default!;
-
-    public override void Initialize()
-    {
-        base.Initialize();
-        _console.RegisterCommand("cmflashscreech", "Apply CMFlash first-hit screech effects to target", "cmflashscreech <uid>", CmFlashScreech);
-    }
-
-    [AdminCommand(AdminFlags.Fun)]
-    private void CmFlashScreech(IConsoleShell shell, string argStr, string[] args)
-    {
-        if (args.Length < 1 || !EntityUid.TryParse(args[0], out var uid))
-        {
-            shell.WriteError("Usage: cmflashscreech <uid>");
-            return;
-        }
-        ApplyFlashMeleeScreechEffects(uid, null, null);
-    }
 
     protected override bool ShouldSkipFlashDelay(EntityUid ent)
     {
