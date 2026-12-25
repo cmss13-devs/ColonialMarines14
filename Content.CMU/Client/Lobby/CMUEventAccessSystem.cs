@@ -39,6 +39,12 @@ public sealed partial class CMUEventAccessSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<CMUJobPlaytimeQuery>((ref CMUJobPlaytimeQuery query) =>
+        {
+            var job = query.Job;
+            query.Waived = _board is { Pve: true } && _board.Roles.Any(role =>
+                role.Job == job && role.PlayMinutes == CMUOperationDefaults.NoPlaytime);
+        });
         SubscribeNetworkEvent<CMUOperationBoard>(OnBoard);
         SubscribeNetworkEvent<CMUEventAccessStateEvent>(OnState);
         SubscribeNetworkEvent<CMUEventCodeResultEvent>(OnResult);

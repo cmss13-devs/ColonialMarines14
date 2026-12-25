@@ -92,6 +92,8 @@ public sealed partial class CMUEventAccessSystem : EntitySystem
         SetLobbyDefaults();
         SubscribeNetworkEvent<CMUEventCodeRequestEvent>(OnCodeRequest);
         SubscribeNetworkEvent<CMUChooseOperationRole>(OnChooseRole);
+        SubscribeLocalEvent<CMUJobPlaytimeQuery>((ref CMUJobPlaytimeQuery query) =>
+            query.Waived = PveLobby && GetOperationRole(query.Job)?.PlayMinutes == CMUOperationDefaults.NoPlaytime);
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnPlayerJoinedLobby);
         SubscribeLocalEvent<GameRunLevelChangedEvent>(_ => Changed?.Invoke());
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);

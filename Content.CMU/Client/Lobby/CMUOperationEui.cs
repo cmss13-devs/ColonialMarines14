@@ -296,6 +296,7 @@ public sealed partial class CMUOperationEui : BaseEui
             snapshot.Planet != _state.Planet || snapshot.GovforShip != _state.GovforShip || snapshot.OpforShip != _state.OpforShip;
         _state = snapshot;
         _ui.Availability.Visible = snapshot.Pve;
+        _ui.NoPlaytime.Visible = snapshot.Pve;
         _ui.GhostOffers.Visible = snapshot.Pve && !snapshot.Lobby;
         _ui.Pause.Visible = snapshot.Lobby && !snapshot.Paused;
         UpdateSpawnPoints();
@@ -459,7 +460,9 @@ public sealed partial class CMUOperationEui : BaseEui
         SetLanguages(role);
         _ui.Roster.Text = role.Roster;
         _ui.Minutes.Text = role.LockMinutes.ToString();
-        _ui.Playtime.Text = role.PlayMinutes.ToString();
+        _ui.NoPlaytime.Pressed = role.PlayMinutes == CMUOperationDefaults.NoPlaytime;
+        _ui.Playtime.Editable = !_ui.NoPlaytime.Pressed;
+        _ui.Playtime.Text = Math.Max(0, role.PlayMinutes).ToString(Invariant);
         _ui.Destination.SelectId((int) role.Destination);
         _ui.PosX.Text = role.X.ToString(Invariant);
         _ui.PosY.Text = role.Y.ToString(Invariant);
@@ -469,7 +472,8 @@ public sealed partial class CMUOperationEui : BaseEui
     }
 
     private string[] Fields() =>
-        [_job, _ui.Limited.Pressed ? _ui.Slots.Value.ToString(Invariant) : "-1", _ui.Roster.Text, _ui.Minutes.Text, _ui.Playtime.Text,
+        [_job, _ui.Limited.Pressed ? _ui.Slots.Value.ToString(Invariant) : "-1", _ui.Roster.Text, _ui.Minutes.Text,
+            _ui.NoPlaytime.Pressed ? CMUOperationDefaults.NoPlaytime.ToString(Invariant) : _ui.Playtime.Text,
             Selected(_ui.Rank, _ranks), Selected(_ui.Gear, _gear), _ui.Destination.SelectedId.ToString(),
             _ui.PosX.Text, _ui.PosY.Text, _itemEdits, Selected(_ui.Unit, _units), Languages(), _ui.OnlyLanguages.Pressed ? "1" : "0"];
 
@@ -530,7 +534,8 @@ public sealed partial class CMUOperationEui : BaseEui
         string Field(int index, string fallback = "") => index < cells.Length && cells[index].Length > 0 ? cells[index] : fallback;
         if (!int.TryParse(cells[1], out var slots) || slots is not -1 and (< 1 or > 500) ||
             !int.TryParse(Field(3, "0"), out var duration) || duration is < 0 or > 1440 ||
-            !int.TryParse(Field(4, "0"), out var playtime) || playtime is < 0 or > 1000000 ||
+            !int.TryParse(Field(4, "0"), out var playtime) || playtime is < CMUOperationDefaults.NoPlaytime or > 1000000 ||
+            playtime == CMUOperationDefaults.NoPlaytime && !_state.Pve ||
             Field(13, "0") is not ("0" or "1") ||
             !CMUOperationLanguages.Valid(Field(12), Field(13) == "1", _prototypes) ||
             !CMUOperationKit.Valid(Field(10), _prototypes, _factory) ||

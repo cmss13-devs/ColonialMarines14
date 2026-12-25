@@ -11,8 +11,14 @@ public enum CMUDeployment : byte
     Default, Planet, GovforShip, OpforShip,
 }
 
+[ByRefEvent]
+public record struct CMUJobPlaytimeQuery(string Job, bool Waived = false);
+
 public static class CMUOperationDefaults
 {
+    // Zero retains the default job timers. Positive minutes add a minimum overall playtime.
+    public const int NoPlaytime = -1;
+
     public static CMUOperationRole[] MarineSquad() =>
     [
         Marine("AU14JobGOVFORSquadSergeant", 1, "RMCRankSergeant"),

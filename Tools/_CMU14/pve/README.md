@@ -50,8 +50,11 @@ Reservations are checked again on late join. Ghost roles and admin-created chara
    on connected accounts or paste names or UUIDs. Separate entries with spaces, newlines or commas.
    Offline accounts require UUIDs.
 4. Set the lock duration in minutes from publication. Zero keeps a reservation until round cleanup.
-   Re-publishing the same roster and duration keeps its original deadline. Minimum playtime is an
-   additional threshold in overall minutes. Existing role bans, requirements and event codes still apply.
+   Re-publishing the same roster and duration keeps its original deadline. In **Access**, check
+   **No playtime required** to waive the job’s usual hours at round start and late join. Leave it off
+   with zero minutes for normal job timers or add an overall minimum in minutes. In pasted rosters,
+   use -1 in the playtime column for the waiver. Bans, whitelists, other character requirements,
+   reservations and event codes still apply.
 5. In **Gear & rank**, keep the platoon kit, select **Field kit** for a job’s preview outfit when
    available, or pick a preset. Open **Edit kit**. Select a worn slot on the left and click an item picture
    to replace what’s there. Use **+ Hand item** or **+ Pack item** to add supplies. Click again for another.

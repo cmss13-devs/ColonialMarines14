@@ -164,7 +164,8 @@ public sealed partial class CMUEventAccessSystem
         {
             if (role?.Job is not { Length: > 0 and <= 128 } || !catalog.TryGetValue(role.Job, out var job) ||
                 edits.ContainsKey(role.Job) || role.Slots is not -1 and (< 1 or > 500) ||
-                role.LockMinutes is < 0 or > 1440 || role.PlayMinutes is < 0 or > 1000000 ||
+                role.LockMinutes is < 0 or > 1440 || role.PlayMinutes is < CMUOperationDefaults.NoPlaytime or > 1000000 ||
+                role.PlayMinutes == CMUOperationDefaults.NoPlaytime && !PveLobby ||
                 role.Roster is not { Length: <= 2048 } || role.Rank is not { Length: <= 128 } ||
                 !CMUOperationLanguages.Valid(role.Languages, role.OnlyLanguages, _prototypes) ||
                 role.Platoon is not { Length: <= 128 } ||
@@ -266,7 +267,7 @@ public sealed partial class CMUEventAccessSystem
             return !Exclusive;
         if (Reserved(rule) && !rule.Accounts.Contains(player))
             return false;
-        return rule.Role.PlayMinutes == 0 || _players.TryGetSessionById(player, out var session) &&
+        return rule.Role.PlayMinutes <= 0 || _players.TryGetSessionById(player, out var session) &&
             _playtime.TryGetTrackerTimes(session, out _) &&
             _playtime.GetOverallPlaytime(session).TotalMinutes >= rule.Role.PlayMinutes;
     }

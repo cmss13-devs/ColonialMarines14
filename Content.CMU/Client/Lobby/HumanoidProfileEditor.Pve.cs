@@ -105,7 +105,8 @@ public sealed partial class HumanoidProfileEditor
             show.OnToggled += args => why.Visible = args.Pressed;
             row.AddChild(show);
             why.SetMessage(role.Locked ? FormattedMessage.FromUnformatted(Loc.GetString(
-                role.Reserved ? "cmu-pve-reserved" : "cmu-pve-requirements", ("minutes", role.PlayMinutes))) : reason!);
+                role.Reserved ? "cmu-pve-reserved" : role.PlayMinutes > 0 ? "cmu-pve-requirements" : "cmu-event-job-locked",
+                ("minutes", role.PlayMinutes))) : reason!);
         }
         row.AddChild(EventAccess.PriorityButtons(role, allowed));
         var gear = new Button { Text = Loc.GetString("loadout-window") };

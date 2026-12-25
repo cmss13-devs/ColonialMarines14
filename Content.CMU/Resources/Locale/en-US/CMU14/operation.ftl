@@ -34,7 +34,8 @@ cmu-operation-accounts = Account names or UUIDs, separated by commas
 cmu-operation-all = Everyone
 cmu-operation-names = Paste names
 cmu-operation-lock = Reserve minutes (0 = whole round)
-cmu-operation-playtime = Playtime required (minutes)
+cmu-operation-playtime = Minimum overall minutes (0 for default)
+cmu-pve-no-playtime = No playtime required
 cmu-operation-kit = Rank and starting equipment
 cmu-operation-rank = Find rank
 cmu-operation-gear = Find gear

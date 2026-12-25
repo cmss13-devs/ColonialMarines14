@@ -54,6 +54,7 @@ public sealed partial class CMUOperationEui
         };
         _ui.Slots.IsValid = value => value is >= 1 and <= 500;
         _ui.Slots.InitDefaultButtons();
+        _ui.NoPlaytime.OnToggled += args => _ui.Playtime.Editable = !args.Pressed;
         _ui.Limited.OnToggled += _ => UpdateCapacity();
         string? pending = null;
         _ui.Jobs.OnItemSelected += e =>
@@ -186,7 +187,10 @@ public sealed partial class CMUOperationEui
             if (role.Destination != CMUDeployment.Default)
                 spawn += $" ({role.X}, {role.Y})";
             var limit = role.Slots == -1 ? Loc.GetString("cmu-op-unlimited") : $"× {role.Slots}";
-            var details = $"{TitleFor(role.Job, role.Platoon)} {limit}  ·  {AccessLabel(role.Roster)}  ·  {gear}  ·  {spawn}  {role.Rank}";
+            var access = AccessLabel(role.Roster);
+            if (role.PlayMinutes == CMUOperationDefaults.NoPlaytime)
+                access += "  ·  " + Loc.GetString("cmu-pve-no-playtime");
+            var details = $"{TitleFor(role.Job, role.Platoon)} {limit}  ·  {access}  ·  {gear}  ·  {spawn}  {role.Rank}";
             _ui.Review.AddItem(Short(details, 91)).TooltipText = details;
         }
         var stale = _revision != _state.Revision;

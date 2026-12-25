@@ -65,6 +65,18 @@ public sealed class CMUEventLobbyTest : GameTest
   roundSide: Opfor
   roundRole: CMUEventTestCommander
 
+- type: job
+  id: CMUEventTestTimed
+  name: cmu-event-code-title
+  playTimeTracker: CMUEventTestPlaytime
+  roundSide: Govfor
+  roundRole: CMUEventTestRifleman
+  requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 36000
+  - !type:AgeRequirement
+    requiredAge: 18
+
 - type: gameMap
   id: CMUEventTestStation
   minPlayers: 0
@@ -86,6 +98,50 @@ public sealed class CMUEventLobbyTest : GameTest
     {
         var map = SProtoMan.Index(StationMap);
         return SEntMan.System<StationSystem>().InitializeNewStation(map.Stations["Empty"], null, "Event test", map);
+    }
+
+    [Test]
+    public async Task PveWaiverOnlyRemovesJobTimersWhilePublished()
+    {
+        const string job = "CMUEventTestTimed";
+        var role = new CMUOperationRole(job, 1, "", 0, CMUOperationDefaults.NoPlaytime, "", "", CMUDeployment.Default, 0, 0);
+        void Check(SharedRoleSystem roles, bool timed)
+        {
+            var requirements = roles.GetRoleRequirements(new ProtoId<JobPrototype>(job))!;
+            Assert.That(requirements.OfType<OverallPlaytimeRequirement>().Any(), Is.EqualTo(timed));
+            Assert.That(requirements.OfType<AgeRequirement>().Any(), Is.True);
+        }
+        await Server.WaitAssertion(() =>
+        {
+            var access = SEntMan.System<CMUEventAccessSystem>();
+            var roles = SEntMan.System<SharedRoleSystem>();
+            var plan = new CMUOperationMessage(CMUOperationAction.Publish) { Revision = access.Revision, Roles = [role] };
+            Assert.That(access.TryPublish(plan, out _), Is.False);
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, true);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            Check(roles, true);
+            plan.Revision = access.Revision;
+            plan.Roles = [role with { PlayMinutes = -2 }];
+            Assert.That(access.TryPublish(plan, out _), Is.False);
+            plan.Roles = [role];
+            Assert.That(access.TryPublish(plan, out var message), Is.True, message);
+            Assert.That(access.CanAccessJob(ServerSession!.UserId, job), Is.True);
+            Check(roles, false);
+        });
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() => Check(CEntMan.System<SharedRoleSystem>(), false));
+        await Server.WaitAssertion(() =>
+        {
+            var access = SEntMan.System<CMUEventAccessSystem>();
+            Assert.That(access.TryPublish(new CMUOperationMessage(CMUOperationAction.Publish)
+            {
+                Revision = access.Revision, Roles = [role with { PlayMinutes = 0 }],
+            }, out var message), Is.True, message);
+            Check(SEntMan.System<SharedRoleSystem>(), true);
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, false);
+        });
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() => Check(CEntMan.System<SharedRoleSystem>(), true));
     }
 
     [Test]
