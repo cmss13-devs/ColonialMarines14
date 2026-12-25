@@ -16,7 +16,3 @@
   - CMUDistressPlanetPool
   rules:
   - PlatoonSpawn
-  - AddGovfor
-  - AddGovforAuxiliaryStaff
-  - AddOpfor
-  - AddOpforAuxiliaryStaff

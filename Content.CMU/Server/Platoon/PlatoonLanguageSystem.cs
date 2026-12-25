@@ -79,6 +79,8 @@ public sealed partial class PlatoonLanguageSystem : EntitySystem
 
     private void OnDetermineLanguages(Entity<MarineComponent> ent, ref DetermineEntityLanguagesEvent args)
     {
+        if (HasComp<Content.Server.CMU14.Lobby.CMUReplacePlatoonLanguagesComponent>(ent.Owner))
+            return;
         var platoon = GetUnit(ent.Owner, ent.Comp.Faction);
         if (platoon == null)
             return;

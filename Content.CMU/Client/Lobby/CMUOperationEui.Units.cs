@@ -33,6 +33,8 @@ public sealed partial class CMUOperationEui
             .Select(p => p.ID).OrderBy(PlanetName).ToArray();
         for (var i = 0; i < _planets.Length; i++)
             _ui.Planet.AddItem(Short(PlanetName(_planets[i]), 44), i);
+        _ui.Gov.AddItem(Loc.GetString("cmu-pve-no-side"), 0);
+        _ui.Op.AddItem(Loc.GetString("cmu-pve-no-side"), 0);
         _ui.UnitFilter.AddItem(Loc.GetString("cmu-op-any-unit"), 0);
         _ui.UnitFilter.SelectId(0);
         for (var i = 1; i < _units.Length; i++)
@@ -88,11 +90,17 @@ public sealed partial class CMUOperationEui
     private string[] Ships(OptionButton unit, OptionButton picker, string selected)
     {
         var id = Selected(unit, _units);
-        var values = _prototypes.Index<PlatoonPrototype>(id).PossibleShips.Prepend("").Distinct().ToArray();
+        picker.Disabled = id.Length == 0;
+        var values = picker.Disabled ? new[] { "" } :
+            _prototypes.Index<PlatoonPrototype>(id).PossibleShips
+                .Concat(_prototypes.EnumeratePrototypes<PlatoonPrototype>().SelectMany(p => p.PossibleShips).Order())
+                .Where(s => _prototypes.HasIndex<Content.Shared.Maps.GameMapPrototype>(s))
+                .Prepend("-").Prepend("").Distinct().ToArray();
         picker.Clear();
-        picker.AddItem(Loc.GetString("cmu-op-ship-auto"), 0);
+        picker.AddItem(Loc.GetString(picker.Disabled ? "cmu-pve-no-ship" : "cmu-op-ship-auto"), 0);
         for (var i = 1; i < values.Length; i++)
-            picker.AddItem(Short(Readable(values[i]), 26), i);
+            picker.AddItem(i == 1 ? Loc.GetString("cmu-pve-ground") :
+                Short(_prototypes.Index<Content.Shared.Maps.GameMapPrototype>(values[i]).MapName, 28), i);
         picker.SelectId(Math.Max(0, Array.IndexOf(values, selected)));
         return values;
     }
@@ -104,6 +112,9 @@ public sealed partial class CMUOperationEui
             Selected(_ui.GovShip, _govShips) != _state.GovforShip || Selected(_ui.OpShip, _opShips) != _state.OpforShip;
         _ui.ForceHint.Text = Loc.GetString(changed ? "cmu-op-forces-pending" : "cmu-op-forces-live");
         _ui.SetForces.Disabled = !_state.Lobby || !changed;
+        _ui.DraftMap.Disabled = changed;
+        _ui.Fleet.Visible = _state.Pve && _state.Lobby;
+        _ui.Fleet.Disabled = changed || _state.Govfor.Length == 0 && _state.Opfor.Length == 0;
     }
 
     private void ShowForces()
@@ -114,8 +125,8 @@ public sealed partial class CMUOperationEui
             return;
         var gov = Array.IndexOf(_units, _state.Govfor);
         var op = Array.IndexOf(_units, _state.Opfor);
-        _ui.Gov.SelectId(gov > 0 ? gov : Array.IndexOf(_units, "USCM"));
-        _ui.Op.SelectId(op > 0 ? op : Array.IndexOf(_units, "UPP"));
+        _ui.Gov.SelectId(Math.Max(0, gov));
+        _ui.Op.SelectId(Math.Max(0, op));
         _govShips = Ships(_ui.Gov, _ui.GovShip, _state.GovforShip);
         _opShips = Ships(_ui.Op, _ui.OpShip, _state.OpforShip);
         if (_planets.Length > 0)

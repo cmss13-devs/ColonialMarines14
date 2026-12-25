@@ -34,6 +34,41 @@ public sealed class CMUCombatContinuityTest : GameTest
     private static readonly ProtoId<NpcFactionPrototype> FriendlyFaction = "CMUExpeditionHostile";
 
     [Test]
+    public async Task SquadEquipmentOverridesStayWithTheirMember()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            Floor(map.Grid, map.Tile.Tile);
+            var start = new EntityCoordinates(map.Grid, 7.5f, 6.5f);
+            var agents = Server.System<CMUExpeditionAgentSystem>();
+            var inventory = Server.System<Content.Shared.Inventory.InventorySystem>();
+            string? Prototype(EntityUid item) => SEntMan.GetComponent<MetaDataComponent>(item).EntityPrototype?.ID;
+            foreach (var invalid in new[] { "id=Pen", "head=BadItemId", "hand=Pen", "hand=WeaponRifleMAR40,hand=WeaponRifleMAR40" })
+                Assert.That(agents.SpawnSquad(start, 1, "regular", out _, kits: [invalid]), Is.Zero);
+            Assert.That(agents.SpawnSquad(start, 2, "regular", out _, kits: ["head=-"]), Is.Zero);
+            Assert.That(agents.SpawnSquad(start, 2, "regular", out _, kits: ["head=-", "head=Pen"]), Is.Zero);
+            Assert.That(agents.SquadPanelState(null, "").Members, Is.Empty);
+            Assert.That(agents.SpawnSquad(start, 2, "regular", out _, kits:
+                ["head=ArmorHelmetM10,hand=RMCWeaponRifleM54C,pack=Pen", ""]), Is.EqualTo(2));
+            var members = agents.SquadPanelState(null, "").Members.Select(m => SEntMan.GetEntity(m.Entity)).ToArray();
+            Assert.That(members, Has.Length.EqualTo(2));
+            foreach (var member in members)
+            {
+                Assert.That(inventory.TryGetSlotEntity(member, "head", out var head), Is.True);
+                var edited = Prototype(head!.Value) == "ArmorHelmetM10";
+                var gun = SEntMan.GetComponent<CMUExpeditionAgentComponent>(member).Rifle;
+                Assert.That(Prototype(gun!.Value), Is.EqualTo(edited ? "RMCWeaponRifleM54C" : "WeaponRifleMAR40"));
+                Assert.That(inventory.TryGetSlotEntity(member, "back", out var back), Is.True);
+                var bag = SEntMan.GetComponent<Content.Shared.Storage.StorageComponent>(back!.Value);
+                Assert.That(bag.Container.ContainedEntities.Any(item => Prototype(item) == "Pen"), Is.EqualTo(edited));
+            }
+            Assert.That(members.Count(member => Prototype(SEntMan.GetComponent<CMUExpeditionAgentComponent>(member).Rifle!.Value)
+                == "RMCWeaponRifleM54C"), Is.EqualTo(1));
+        });
+    }
+
+    [Test]
     public async Task FocusOrderUsesOneLivingBodyAndCanBeCleared()
     {
         var map = await Pair.CreateTestMap();

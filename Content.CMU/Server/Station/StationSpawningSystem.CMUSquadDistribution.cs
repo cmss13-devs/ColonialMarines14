@@ -33,9 +33,13 @@ public sealed partial class StationSpawningSystem
                 ? CMUSquadPickRole.Rifleman
                 : CMUSquadPickRole.Specialist;
 
+        var operation = EntityManager.System<Content.Server.CMU14.Lobby.CMUEventAccessSystem>();
+        var enabled = candidates == _govforSquads ? operation.Options.GovSquads : operation.Options.OpSquads;
         var squads = new List<CMUSquadPickCandidate>(candidates.Length);
         foreach (var candidate in candidates)
         {
+            if (operation.PveLobby && (enabled & (1 << CMUPlatoonSquads.GetSlot(candidate))) == 0)
+                continue;
             if (!_squadSystem.TryEnsureSquad(candidate, out var squad))
                 continue;
 
@@ -45,7 +49,7 @@ public sealed partial class StationSpawningSystem
         }
 
         var preferred = CMUPlatoonSquads.GetPreferred(profile?.SquadPreference?.Id, candidates);
-        return CMUSquadPicker.Pick(squads, role, preferred) ?? candidates[0];
+        return CMUSquadPicker.Pick(squads, role, preferred) ?? candidates[System.Numerics.BitOperations.TrailingZeroCount((uint) enabled)];
     }
 
     /// <summary>

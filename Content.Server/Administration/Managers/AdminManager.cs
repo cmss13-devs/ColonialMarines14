@@ -326,6 +326,7 @@ namespace Content.Server.Administration.Managers
 
         void IPostInjectInit.PostInject()
         {
+            LoadStandingGms(); // CMU14
             _playerManager.PlayerStatusChanged += PlayerStatusChanged;
             _conGroup.Implementation = this;
         }
@@ -389,7 +390,7 @@ namespace Content.Server.Administration.Managers
             var adminDat = await LoadAdminData(session);
             if (adminDat == null)
             {
-                // Not an admin.
+                RestoreStandingGm(session); // CMU14
                 return;
             }
 
@@ -432,6 +433,7 @@ namespace Content.Server.Administration.Managers
             }
 
             UpdateAdminStatus(session);
+            RestoreStandingGm(session); // CMU14
         }
 
         private async Task<(AdminData dat, int? rankId, bool specialLogin)?> LoadAdminData(ICommonSession session)

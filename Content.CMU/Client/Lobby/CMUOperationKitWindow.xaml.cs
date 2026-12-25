@@ -35,6 +35,9 @@ public sealed partial class CMUOperationKitWindow : DefaultWindow
     private string? _equipped;
     private int _page;
     private bool _rendering;
+    private bool _squad;
+    private bool PrimaryWeapon => _squad && _target == CMUOperationKit.Hand;
+    private bool AsIssued(string slot) => _squad && !_edits.Any(edit => edit.StartsWith(slot + "=", StringComparison.Ordinal));
     private int _supplyIndex = -1;
     private bool SuppliesTarget => _target is CMUOperationKit.Hand or CMUOperationKit.Pack;
     private string Edits => string.Join(",", _edits);
@@ -42,8 +45,11 @@ public sealed partial class CMUOperationKitWindow : DefaultWindow
     public CMUOperationKitWindow() => RobustXamlLoader.Load(this);
 
     internal void Setup(string title, StartingGearPrototype? basis, string edits, string[] ids,
-        SpriteSystem sprites, IPrototypeManager prototypes, IComponentFactory factory, Action<string> apply)
+        SpriteSystem sprites, IPrototypeManager prototypes, IComponentFactory factory, Action<string> apply, bool squad = false)
     {
+        _squad = squad;
+        if (squad)
+            Hand.Text = Loc.GetString("cmu-ai-kit-primary");
         _basis = basis;
         _sprites = sprites;
         _prototypes = prototypes;
@@ -147,7 +153,7 @@ public sealed partial class CMUOperationKitWindow : DefaultWindow
 
     private void Equip(string id)
     {
-        var edits = SuppliesTarget ? _edits.ToList() : WithoutTarget();
+        var edits = SuppliesTarget && !PrimaryWeapon ? _edits.ToList() : WithoutTarget();
         edits.Add(_target + "=" + id);
         Change(edits);
     }
@@ -157,7 +163,7 @@ public sealed partial class CMUOperationKitWindow : DefaultWindow
         var edits = WithoutTarget();
         if (!SuppliesTarget)
         {
-            if (_basis?.Equipment.ContainsKey(_target) == true)
+            if (_squad || _basis?.Equipment.ContainsKey(_target) == true)
                 edits.Add(_target + "=" + Empty);
         }
         else
@@ -194,7 +200,7 @@ public sealed partial class CMUOperationKitWindow : DefaultWindow
         var icon = id != null && _prototypes.TryIndex<EntityPrototype>(id, out var proto)
             ? _sprites.GetPrototypeIcon(proto).Default : null;
         var scale = icon == null ? 1 : Math.Min(1f, 28f / Math.Max(1, Math.Max(icon.Width, icon.Height)));
-        var label = SlotName(slot) + "  ·  " + NameFor(id);
+        var label = SlotName(slot) + "  ·  " + (AsIssued(slot) ? Loc.GetString("cmu-ai-kit-issued") : NameFor(id));
         var item = list.AddItem(label.Length > 26 ? label[..25] + "…" : label, icon, metadata: slot, iconScale: scale);
         item.TooltipText = id == null ? label : $"{label}  /  {id}";
         item.Selected = selected;
@@ -219,13 +225,23 @@ public sealed partial class CMUOperationKitWindow : DefaultWindow
         Pack.Primary = _target == CMUOperationKit.Pack;
         _equipped = kit.Equipment.TryGetValue(_target, out var worn) ? worn.Id : null;
         Matching.Visible = !SuppliesTarget;
-        RemoveItem.Disabled = SuppliesTarget ? _supplyIndex < 0 : _equipped == null;
+        RemoveItem.Disabled = SuppliesTarget ? _supplyIndex < 0 : _equipped == null && !AsIssued(_target);
         Restore.Disabled = WithoutTarget().Count == _edits.Count;
         ResetKit.Disabled = _edits.Count == 0;
         Undo.Disabled = _undo.Count == 0;
         Target.Text = Loc.GetString(SuppliesTarget ? "cmu-kit-add-to" : "cmu-kit-replace", ("slot", SlotName(_target)));
         Current.Text = SuppliesTarget ? Loc.GetString(_target == CMUOperationKit.Pack && !kit.Equipment.ContainsKey("back")
             ? "cmu-kit-no-pack" : "cmu-kit-click") : Loc.GetString("cmu-kit-wearing", ("item", NameFor(_equipped)));
+        Category.Visible = !PrimaryWeapon;
+        if (PrimaryWeapon)
+        {
+            Target.Text = Loc.GetString("cmu-ai-kit-primary");
+            Current.Text = Loc.GetString("cmu-ai-kit-ammo");
+        }
+        else if (_squad && SuppliesTarget)
+            Current.Text = Loc.GetString("cmu-ai-kit-supplies");
+        else if (AsIssued(_target))
+            Current.Text = Loc.GetString("cmu-ai-kit-keep");
         Current.ToolTip = Current.Text;
         Count.Text = Loc.GetString("cmu-kit-count", ("count", _edits.Count), ("max", MaxItems));
         _rendering = false;
@@ -235,6 +251,8 @@ public sealed partial class CMUOperationKitWindow : DefaultWindow
 
     private bool Matches(EntityPrototype proto)
     {
+        if (PrimaryWeapon)
+            return proto.TryComp(out GunComponent? _, _factory);
         if (!SuppliesTarget && Matching.Pressed)
         {
             var flags = _slots[_target].SlotFlags;

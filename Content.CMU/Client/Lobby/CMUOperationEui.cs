@@ -48,6 +48,11 @@ public sealed partial class CMUOperationEui : BaseEui
         _events = new CMUEventSetupControls(SendMessage);
         _ui.EventsPage.AddChild(_events.Panel);
         SetupForces();
+        SetupDeploymentTools();
+        _ui.Fleet.OnPressed += _ => OpenFleet();
+        _ui.OnClose += () => _fleetWindow?.Close();
+        _ui.DraftMap.OnPressed += _ => OpenMapDrafts();
+        _ui.Availability.OnPressed += _ => OpenAvailability();
         _ui.SideFilter.OnItemSelected += e =>
         {
             _ui.SideFilter.SelectId(e.Id);
@@ -131,7 +136,7 @@ public sealed partial class CMUOperationEui : BaseEui
             _ui.Publish.Disabled = true;
             SendMessage(new CMUOperationMessage(CMUOperationAction.Publish)
             {
-                Revision = _revision, Roles = _draft.ToList(), Briefing = _ui.Briefing.Text, Exclusive = _ui.Exclusive.Pressed,
+                OperationName = _ui.OperationName.Text, Revision = _revision, Roles = _draft.ToList(), Briefing = _ui.Briefing.Text, Exclusive = _ui.Exclusive.Pressed,
             });
         };
         for (var i = 0; i < Tools.Length; i++)
@@ -165,6 +170,7 @@ public sealed partial class CMUOperationEui : BaseEui
         _ui.HoldEnd.OnPressed += _ => _console.ExecuteCommand("endroundhold true");
         _ui.ReleaseEnd.OnPressed += _ => _console.ExecuteCommand("endroundhold false");
         _ui.Squads.OnPressed += _ => _console.ExecuteCommand("cmu-squads");
+        _ui.OnClose += () => _ghostWindow?.Close();
         _ui.OnClose += OnClose;
         _ui.OpenCentered();
     }
@@ -260,19 +266,22 @@ public sealed partial class CMUOperationEui : BaseEui
     public override void Closed()
     {
         _closed = true;
+        _availability?.Close();
+        _mapsWindow?.Close();
         _kit?.Close();
         _ui.OnClose -= OnClose;
         _ui.Close();
         base.Closed();
     }
 
-    private CMUOperator? CurrentPlayer(OptionButton picker) => picker.SelectedId >= 0 && picker.SelectedId < _state.Players.Count
-        ? _state.Players[picker.SelectedId] : null;
+    private CMUOperator? CurrentPlayer(OptionButton picker) =>
+        picker.SelectedId >= 0 && picker.SelectedId < _state.Players.Count ? _state.Players[picker.SelectedId] :
+        picker == _ui.Player ? _state.OfflineGms.ElementAtOrDefault(picker.SelectedId - _state.Players.Count) : null;
 
     private void Staff(CMUOperationAction action)
     {
         if (CurrentPlayer(_ui.Player) is { } player)
-            SendMessage(new CMUOperationMessage(action) { Player = player.Id });
+            SendMessage(new CMUOperationMessage(action) { Player = player.Id, Standing = _ui.Standing.Pressed });
     }
 
     public override void HandleState(EuiStateBase state)
@@ -286,6 +295,18 @@ public sealed partial class CMUOperationEui : BaseEui
         var updateUnits = refreshTools || snapshot.Govfor != _state.Govfor || snapshot.Opfor != _state.Opfor ||
             snapshot.Planet != _state.Planet || snapshot.GovforShip != _state.GovforShip || snapshot.OpforShip != _state.OpforShip;
         _state = snapshot;
+        _ui.Availability.Visible = snapshot.Pve;
+        _ui.GhostOffers.Visible = snapshot.Pve && !snapshot.Lobby;
+        _ui.Pause.Visible = snapshot.Lobby && !snapshot.Paused;
+        UpdateSpawnPoints();
+        _ui.Exclusive.Visible = _ui.ExclusiveHelp.Visible = !snapshot.Pve;
+        if (snapshot.Pve)
+            _ui.Exclusive.Pressed = true;
+        _ui.DraftMap.Visible = snapshot.CanDraft;
+        if (!snapshot.CanDraft)
+            _mapsWindow?.Close();
+        else
+            _mapsWindow?.RefreshDrafts(snapshot);
         if (_revision < 0)
         {
             var roster = CMUEventJobCatalog.GetJobs(_prototypes, snapshot.Pve);
@@ -331,12 +352,15 @@ public sealed partial class CMUOperationEui : BaseEui
         for (var i = 0; i < snapshot.Players.Count; i++)
         {
             var player = snapshot.Players[i];
-            _ui.Player.AddItem(player.GameMaster ? $"★ {player.Name}" : player.Name, i);
+            _ui.Player.AddItem(player.Standing ? $"★★ {player.Name}" : player.GameMaster ? $"★ {player.Name}" : player.Name, i);
             _ui.Invite.AddItem(player.Name, i);
         }
+        _ui.Standing.Visible = snapshot.Pve;
+        foreach (var offline in snapshot.OfflineGms)
+            _ui.Player.AddItem($"★★ {offline.Name} · {Loc.GetString("cmu-pve-offline")}", _ui.Player.ItemCount);
         if (snapshot.Players.Count > 0)
         {
-            _ui.Player.SelectId(Math.Max(0, snapshot.Players.FindIndex(p => p.Id == previous?.Id)));
+            _ui.Player.SelectId(Math.Max(0, snapshot.Players.Concat(snapshot.OfflineGms).ToList().FindIndex(p => p.Id == previous?.Id)));
             _ui.Invite.SelectId(Math.Max(0, snapshot.Players.FindIndex(p => p.Id == invite?.Id)));
         }
         _ui.AddPlayer.Disabled = _ui.Appoint.Disabled = _ui.Revoke.Disabled = snapshot.Players.Count == 0;
@@ -359,6 +383,7 @@ public sealed partial class CMUOperationEui : BaseEui
     private void LoadDraft()
     {
         _revision = _state.Revision;
+        _ui.OperationName.Text = _state.OperationName;
         _ui.Briefing.Text = _state.Briefing;
         _ui.Exclusive.Pressed = _state.Exclusive;
         _draft.Clear();
@@ -431,6 +456,7 @@ public sealed partial class CMUOperationEui : BaseEui
         _ui.Slots.Value = Math.Max(role.Slots, 1);
         UpdateCapacity();
         UpdateJob();
+        SetLanguages(role);
         _ui.Roster.Text = role.Roster;
         _ui.Minutes.Text = role.LockMinutes.ToString();
         _ui.Playtime.Text = role.PlayMinutes.ToString();
@@ -445,7 +471,7 @@ public sealed partial class CMUOperationEui : BaseEui
     private string[] Fields() =>
         [_job, _ui.Limited.Pressed ? _ui.Slots.Value.ToString(Invariant) : "-1", _ui.Roster.Text, _ui.Minutes.Text, _ui.Playtime.Text,
             Selected(_ui.Rank, _ranks), Selected(_ui.Gear, _gear), _ui.Destination.SelectedId.ToString(),
-            _ui.PosX.Text, _ui.PosY.Text, _itemEdits, Selected(_ui.Unit, _units)];
+            _ui.PosX.Text, _ui.PosY.Text, _itemEdits, Selected(_ui.Unit, _units), Languages(), _ui.OnlyLanguages.Pressed ? "1" : "0"];
 
     private void Save()
     {
@@ -469,7 +495,7 @@ public sealed partial class CMUOperationEui : BaseEui
     {
         role.Job, role.Slots.ToString(Invariant), role.Roster, role.LockMinutes.ToString(Invariant),
         role.PlayMinutes.ToString(Invariant), role.Rank, role.Gear, role.Destination.ToString(),
-        role.X.ToString(Invariant), role.Y.ToString(Invariant), role.Items, role.Platoon,
+        role.X.ToString(Invariant), role.Y.ToString(Invariant), role.Items, role.Platoon, role.Languages, role.OnlyLanguages ? "1" : "0",
     });
 
     private void Import(string text)
@@ -499,12 +525,14 @@ public sealed partial class CMUOperationEui : BaseEui
     private bool Parse(string[] cells, out CMUOperationRole role)
     {
         role = default!;
-        if (cells.Length is < 2 or > 12 || !_catalog.ContainsKey(cells[0]))
+        if (cells.Length is < 2 or > 14 || !_catalog.ContainsKey(cells[0]))
             return false;
         string Field(int index, string fallback = "") => index < cells.Length && cells[index].Length > 0 ? cells[index] : fallback;
         if (!int.TryParse(cells[1], out var slots) || slots is not -1 and (< 1 or > 500) ||
             !int.TryParse(Field(3, "0"), out var duration) || duration is < 0 or > 1440 ||
             !int.TryParse(Field(4, "0"), out var playtime) || playtime is < 0 or > 1000000 ||
+            Field(13, "0") is not ("0" or "1") ||
+            !CMUOperationLanguages.Valid(Field(12), Field(13) == "1", _prototypes) ||
             !CMUOperationKit.Valid(Field(10), _prototypes, _factory) ||
             Field(11) != "" && (!_state.Pve || !_units.Contains(Field(11)) ||
                 !CMUOperationUnits.Military(_prototypes.Index<JobPrototype>(cells[0]))) ||
@@ -513,7 +541,7 @@ public sealed partial class CMUOperationEui : BaseEui
             !float.TryParse(Field(8, "0"), NumberStyles.Float, Invariant, out var x) || !float.IsFinite(x) ||
             !float.TryParse(Field(9, "0"), NumberStyles.Float, Invariant, out var y) || !float.IsFinite(y))
             return false;
-        role = new CMUOperationRole(cells[0], slots, Field(2), duration, playtime, Field(5), Field(6), place, x, y, Field(10), Field(11));
+        role = new CMUOperationRole(cells[0], slots, Field(2), duration, playtime, Field(5), Field(6), place, x, y, Field(10), Field(11), Field(12), Field(13) == "1");
         return true;
     }
 

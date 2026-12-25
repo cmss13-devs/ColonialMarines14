@@ -66,6 +66,8 @@ public sealed partial class CMUSquadPanelEui : BaseEui
         _window.AddFriendly.OnPressed += _ => Append(_window.Friendlies);
         _window.AddTarget.OnPressed += _ => Append(_window.Targets);
         SetupChoices(_window);
+        SetupKits(_window);
+        _window.Presets.OnPressed += _ => OpenPresets();
         _window.AimSkill.OnValueChanged += value =>
             _window.AimSkillLabel.Text = Loc.GetString("cmu-squads-aim-skill", ("percent", (int) value.Value));
         _window.AimSkill.OnReleased += _ => Send(CMUSquadPanelAction.AimSkill);
@@ -136,6 +138,7 @@ public sealed partial class CMUSquadPanelEui : BaseEui
             Member = action == CMUSquadPanelAction.Spawn ? null : _state.Member,
             PositionOf = usesPoint && w.Location.SelectedId == 2 ? _position : null,
             Composition = custom ? _composition.ToList() : new(),
+            Kits = action == CMUSquadPanelAction.Spawn ? SpawnKits(count, custom) : new(),
             Action = action, Root = _state.Selected, Count = count, Variant = _variants[w.Variant.SelectedId],
             Outfit = _outfits[w.Outfit.SelectedId], Doctrine = _doctrines[w.Doctrine.SelectedId],
             Here = w.Location.SelectedId == 0, Map = map, X = x, Y = y, Facing = _facings[w.Facing.SelectedId],
@@ -294,6 +297,8 @@ public sealed partial class CMUSquadPanelEui : BaseEui
     public override void Closed()
     {
         _closed = true;
+        _presets?.Close();
+        _kit?.Close();
         _window?.Release();
         _window = null;
     }

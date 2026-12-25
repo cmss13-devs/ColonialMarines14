@@ -1287,6 +1287,8 @@ namespace Content.Server.CMU14.Round
         /// </summary>
         public string? ResolveGovforShip(GamePresetPrototype? preset)
         {
+            if (ManualOperationSpawns && _entityManager.System<PlatoonSpawnRuleSystem>().GovforOff)
+                return null;
             if (!string.IsNullOrEmpty(_selectedGovforShip))
                 return _selectedGovforShip;
 
@@ -1304,6 +1306,8 @@ namespace Content.Server.CMU14.Round
         /// <summary>The ship OPFOR spawns on this round, falling back the same way as <see cref="ResolveGovforShip"/>.</summary>
         public string? ResolveOpforShip(GamePresetPrototype? preset)
         {
+            if (ManualOperationSpawns && _entityManager.System<PlatoonSpawnRuleSystem>().OpforOff)
+                return null;
             if (!string.IsNullOrEmpty(_selectedOpforShip))
                 return _selectedOpforShip;
 
@@ -1384,6 +1388,10 @@ namespace Content.Server.CMU14.Round
             _voteSequence.Restart();
             _state.Reset();
             SelectedPlanetMap = null;
+            var forces = _entityManager.System<PlatoonSpawnRuleSystem>();
+            forces.GovforOff = forces.OpforOff = false;
+            forces.GovforGround = forces.OpforGround = false;
+            forces.SelectedGovforPlatoon = forces.SelectedOpforPlatoon = null;
             _gameTicker.SetGamePreset("CMUPveOperation");
             _selectedPreset = _prototypeManager.Index<GamePresetPrototype>("CMUPveOperation");
             SetPlanet(_selectedPreset.SupportedPlanets![0]);
@@ -1466,6 +1474,23 @@ namespace Content.Server.CMU14.Round
         public void SetGovfor(string govfor)
         {
             _selectedGovforShip = govfor;
+        }
+
+        // A GM can deploy either platoon to the surface or choose a carrier regardless of map defaults.
+        // Copy the planet data so the next lobby and other presets retain their original settings.
+        public void SetOperationShips(string gov, string op)
+        {
+            if (_selectedPlanet == null || _selectedPlanetId == null)
+                return;
+            var forces = _entityManager.System<PlatoonSpawnRuleSystem>();
+            var copy = _selectedPlanet.ForOperation(IoCManager.Resolve<ISerializationManager>(),
+                !forces.GovforOff && gov != "-" && (gov.Length != 0 || _selectedPlanet.GovforInShip),
+                !forces.OpforOff && op != "-" && (op.Length != 0 || _selectedPlanet.OpforInShip));
+            _state.SetPlanet(_selectedPlanetId, copy);
+            forces.GovforGround = gov == "-";
+            forces.OpforGround = op == "-";
+            SetGovforShip(gov == "-" ? "" : gov);
+            SetOpforShip(op == "-" ? "" : op);
         }
 
         public bool SetPlanet(string planetId)

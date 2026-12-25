@@ -28,17 +28,27 @@ public static class CMUOperationDefaults
 /// <summary>One canonical station job. An empty roster is open to all otherwise eligible players.</summary>
 [Serializable, NetSerializable]
 public sealed record CMUOperationRole(string Job, int Slots, string Roster, int LockMinutes, int PlayMinutes,
-    string Rank, string Gear, CMUDeployment Destination, float X, float Y, string Items = "", string Platoon = "");
+    string Rank, string Gear, CMUDeployment Destination, float X, float Y, string Items = "", string Platoon = "", string Languages = "", bool OnlyLanguages = false);
 
 [Serializable, NetSerializable]
-public sealed record CMUOperator(NetUserId Id, string Name, bool GameMaster);
+public sealed record CMUOperator(NetUserId Id, string Name, bool GameMaster, bool Standing = false);
 
 [Serializable, NetSerializable]
 public sealed class CMUOperationState : EuiStateBase
 {
     public List<CMUOperator> Players = new();
     public List<CMUOperationRole> Roles = new();
+    public List<CMUOperator> OfflineGms = new();
     public bool CanAppoint;
+    public bool CanDraft;
+    public string EffectiveGovShip = "", EffectiveOpShip = "";
+    public List<CMUDraftPoint> Points = new();
+    public CMUOperationFleet GovFleet = new(), OpFleet = new();
+    public Dictionary<string, List<string>> VehicleParts = new();
+    public List<CMUGhostOffer> GhostOffers = new();
+    public string OperationName = "";
+    public CMUPveOptions Options = new();
+    public List<CMUMapDraftInfo> Drafts = new();
     public bool Lobby;
     public bool Pve;
     public string Govfor = "", Opfor = "", Planet = "", GovforShip = "", OpforShip = "";
@@ -54,7 +64,7 @@ public sealed class CMUOperationState : EuiStateBase
 [Serializable, NetSerializable]
 public enum CMUOperationAction : byte
 {
-    Refresh, Appoint, Revoke, Publish, Pause, Countdown, SetForces,
+    Refresh, Appoint, Revoke, Publish, Pause, Countdown, SetForces, NewMapDraft, EditMapDraft, UseMapDraft, ClearMapDraft, SetAvailability, ReserveGhost, SetFleet,
 }
 
 [Serializable, NetSerializable]
@@ -62,11 +72,18 @@ public sealed class CMUOperationMessage(CMUOperationAction action) : EuiMessageB
 {
     public CMUOperationAction Action = action;
     public NetUserId? Player;
+    public string DraftMap = "", DraftName = "";
+    public CMUPveOptions Options = new();
     public List<CMUOperationRole> Roles = new();
     public bool Exclusive;
     public int Revision;
     public string Briefing = "";
     public int Seconds;
+    public string OperationName = "";
+    public CMUOperationFleet Fleet = new();
+    public bool GovSide;
+    public bool Standing;
+    public uint GhostRole;
     public string Planet = "", Govfor = "", Opfor = "", GovforShip = "", OpforShip = "";
 }
 
@@ -80,6 +97,7 @@ public sealed class CMUOperationBoard(string briefing, List<CMUOperationListing>
     string? selected, bool pve) : EntityEventArgs
 {
     public bool Pve { get; } = pve;
+    public CMUPveOptions Options = new();
     public string Briefing { get; } = briefing;
     public List<CMUOperationListing> Roles { get; } = roles;
     public bool Exclusive { get; } = exclusive;
@@ -91,4 +109,45 @@ public sealed class CMUChooseOperationRole(string? job, JobPriority priority = J
 {
     public JobPriority Priority { get; } = priority;
     public string? Job { get; } = job;
+}
+
+[Serializable, NetSerializable]
+public sealed record CMUMapDraftInfo(string Map, string Name, int Editors, bool Saved, bool Selected);
+
+[Serializable, NetSerializable]
+public sealed class CMUMapDraftCommand(bool leave) : EntityEventArgs
+{
+    public bool Leave { get; } = leave;
+}
+
+[Serializable, NetSerializable]
+public sealed class CMUPveOptions
+{
+    public bool LateJoin = true;
+    public List<string> Closed = new();
+    public int GovSquads = 7;
+    public int OpSquads = 7;
+    public int Revision;
+}
+
+[Serializable, NetSerializable]
+public sealed record CMUGhostOffer(uint Id, string Label, NetUserId? Reserved);
+
+[Serializable, NetSerializable]
+public sealed record CMUDraftPoint(string Name, CMUDeployment Destination, float X, float Y);
+
+[Serializable, NetSerializable]
+public sealed class CMUMarkDraftPoint(string name, bool remove) : EntityEventArgs
+{
+    public string Name { get; } = name;
+    public bool Remove { get; } = remove;
+}
+
+[Serializable, NetSerializable]
+public sealed class CMUOperationFleet
+{
+    public int Revision;
+    public bool CustomAircraft;
+    public List<string> Aircraft = new();
+    public HashSet<string> Blocked = new();
 }

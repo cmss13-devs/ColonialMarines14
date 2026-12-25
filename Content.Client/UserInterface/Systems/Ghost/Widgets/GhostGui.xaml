@@ -5,6 +5,17 @@
         <Button Name="ReturnToBodyButton" Text="{Loc ghost-gui-return-to-body-button}" />
         <Button Name="GhostWarpButton" Text="{Loc ghost-gui-ghost-warp-button}" />
         <Button Name="GhostRolesButton" />
+        <!-- CMU14 Begin -->
+        <Button Name="PveOperation" Access="Public" Visible="False" Text="{Loc cmu-operation-title}" />
+        <BoxContainer Name="DraftButtons" Access="Public" Visible="False">
+            <Button Name="SaveMapDraft" Text="{Loc cmu-map-save}" />
+            <Button Name="MarkDraft" Text="{Loc cmu-pve-mark}" />
+            <Button Name="DraftObjects" Text="{Loc cmu-map-objects}" />
+            <Button Name="DraftTiles" Text="{Loc cmu-map-tiles}" />
+            <Button Name="DraftDecals" Text="{Loc cmu-map-decals}" />
+            <Button Name="LeaveMapDraft" Text="{Loc cmu-map-leave}" />
+        </BoxContainer>
+        <!-- CMU14 End -->
         <Button Name="LateJoinButton" Text="Respawn" />
     </BoxContainer>
 </widgets:GhostGui>

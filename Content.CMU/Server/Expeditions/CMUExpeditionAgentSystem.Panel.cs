@@ -241,7 +241,7 @@ public sealed partial class CMUExpeditionAgentSystem
         if (!_squadAdmin.HasAdminFlag(player, AdminFlags.Admin) || !Enum.IsDefined(message.Action) ||
             message.Value == null || message.Variant == null || message.Outfit == null || message.Doctrine == null || message.Facing == null ||
             message.Value.Length > 256 || message.Variant.Length > 32 || message.Outfit.Length > 32 || message.Doctrine.Length > 32 ||
-            message.Composition is not { Count: <= 12 } || message.AimSkillPercent is < 0 or > 100 ||
+            message.Kits is not { Count: <= 12 } || message.Composition is not { Count: <= 12 } || message.AimSkillPercent is < 0 or > 100 ||
             !float.IsFinite(message.X) || !float.IsFinite(message.Y))
             return Loc.GetString("cmu-squads-invalid");
         if (message.Action == CMUSquadPanelAction.Refresh)
@@ -273,7 +273,12 @@ public sealed partial class CMUExpeditionAgentSystem
                 return Loc.GetString("cmu-squads-invalid");
             if (!IsOutfit(message.Outfit) || !IsSquadVariant(message.Variant) || message.Count is < 1 or > 12)
                 return Loc.GetString("cmu-squads-invalid");
-            var spawned = SpawnSquad(point, message.Count, message.Variant, out var id, message.Outfit, message.Composition);
+            if (message.Kits.Count != 0 && (!_squadAdmin.HasAdminFlag(player, AdminFlags.Spawn) ||
+                message.Kits.Count != message.Count || message.Kits.Any(kit => !ValidSquadKit(kit))))
+                return Loc.GetString("cmu-squads-invalid");
+            var spawned = SpawnSquad(point, message.Count, message.Variant, out var id, message.Outfit, message.Composition, message.Kits);
+            if (spawned == 0 && message.Kits.Count > 0 && id != 0)
+                return Loc.GetString("cmu-ai-kit-failed");
             if (spawned == 0)
                 return Loc.GetString("cmu-expedition-ai-no-space");
             UpdateSquadPlans(_timing.CurTime);
@@ -285,7 +290,7 @@ public sealed partial class CMUExpeditionAgentSystem
                 foreach (var member in group.Value.Members)
                     SetDoctrine(member, message.Doctrine);
             }
-            _squadLog.Add(LogType.AdminCommands, LogImpact.Medium, $"{player.Name} spawned {spawned} expedition agents with squad panel");
+            _squadLog.Add(LogType.AdminCommands, LogImpact.Medium, $"{player.Name} spawned {spawned} expedition agents with squad panel, outfit {message.Outfit}, kit overrides {string.Join(" | ", message.Kits)}");
             return Loc.GetString("cmu-squads-deployed", ("count", spawned), ("total", message.Count));
         }
         if (message.Root is not { } networkRoot || !_squadPlans.TryGetValue(GetEntity(networkRoot), out var plan))

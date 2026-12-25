@@ -1,4 +1,6 @@
 using System.Linq;
+using CMUSquadPreset = Content.Client.CMU14.Expeditions.CMUSquadPreset;
+using Robust.Shared.ContentPack;
 using Content.Client.Lobby.UI;
 using Content.Client.Players.PlayTimeTracking;
 using Robust.Client.UserInterface;
@@ -114,6 +116,9 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(access.Board.Roles.All(role => role.PersonalGear && !role.Locked), Is.True);
             var ui = Client.ResolveDependency<IUserInterfaceManager>();
             var lobby = (LobbyGui) ui.ActiveScreen!;
+            var buttons = lobby.FindControl<BoxContainer>("ActionButtons").Children
+                .OfType<Content.Client.CMU14.Lobby.CMUEventLobbyButtons>().Single();
+            Assert.That(buttons.OperationButton.Visible, Is.False);
             lobby.SwitchState(LobbyGui.LobbyGuiState.CharacterSetup);
             var setup = lobby.CharacterSetupState.Children.OfType<CharacterSetupGui>().Single();
             var editor = setup.FindControl<BoxContainer>("CharEditor").Children.OfType<HumanoidProfileEditor>().Single();
@@ -127,6 +132,8 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(jobs.ChildCount, Is.EqualTo(4));
             var windows = ui.WindowRoot.Children;
             var op = windows.OfType<OperationWindow>().Single();
+            Assert.That(op.Availability.Visible, Is.True);
+            Assert.That(op.Exclusive.Visible, Is.False);
             Assert.That(op.Pages.ChildCount, Is.EqualTo(5));
             op.Pages.CurrentTab = 4;
             Assert.That(op.EventsPage.Children.Single(), Is.TypeOf<Content.Client.CMU14.Lobby.CMUEventSetupWindow>());
@@ -140,6 +147,18 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(op.Publish.Disabled, Is.True);
             var squad = windows.OfType<SquadWindow>().Single();
             Assert.That(squad.Role.ItemCount, Is.GreaterThan(10));
+            Assert.That(squad.KitTarget.ItemCount, Is.EqualTo(1));
+            Assert.That(squad.ResetKit.Disabled, Is.True);
+            var files = new VirtualWritableDirProvider();
+            var loadout = new CMUSquadPreset("Bravo", 2, "mixed", "scavenger", "balanced", "pack=CMPen",
+                ["regular", "medic"], [null, "pocket1=CMPen"]);
+            Assert.That(CMUSquadPreset.Write(files, 0, loadout), Is.True);
+            var saved = CMUSquadPreset.Read(files, 0)!;
+            Assert.That(saved.Kits, Is.EqualTo(loadout.Kits));
+            Assert.That(saved.Roles, Is.EqualTo(loadout.Roles));
+            Assert.That(saved.SquadKit, Is.EqualTo(loadout.SquadKit));
+            Assert.That(CMUSquadPreset.Write(files, 0, null), Is.True);
+            Assert.That(CMUSquadPreset.Read(files, 0), Is.Null);
             Assert.That(squad.Location.ItemCount, Is.EqualTo(3));
             Assert.That(squad.CommandTabs.CurrentTab, Is.EqualTo(1));
             op.Close();
@@ -200,6 +219,92 @@ public sealed class CMUEventLobbyTest : GameTest
     }
 
     [Test]
+    public async Task SharedMapDraftsIsolateEditorsAndReloadSavedChanges()
+    {
+        await Server.WaitPost(() => Server.CfgMan.SetCVar(CCVars.ConsoleLoginLocal, false));
+        var others = await Server.AddDummySessions(2);
+        await Pair.RunTicksSync(30);
+        await Server.WaitAssertion(() =>
+        {
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, true);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            var drafts = Server.System<CMUMapDraftSystem>();
+            var ticker = Server.System<GameTicker>();
+            var admin = (AdminManager) Server.ResolveDependency<IAdminManager>();
+            var gm = ServerSession!;
+            var source = SProtoMan.Index(StationMap);
+            CMUOperationMessage Request(string name, CMUOperationAction action = CMUOperationAction.NewMapDraft) =>
+                new(action) { DraftMap = source.ID, DraftName = name };
+            TransformComponent Position(Robust.Shared.Player.ICommonSession editor) =>
+                SEntMan.GetComponent<TransformComponent>(editor.AttachedEntity!.Value);
+            Assert.That(drafts.Request(others[0], Request("Alpha"), out _), Is.False);
+            Assert.That(drafts.Request(gm, Request("../bad"), out _), Is.False);
+            foreach (var other in others)
+                Assert.That(admin.SetGameMaster(gm, other, true), Is.True);
+            Assert.That(drafts.Request(gm, Request("Alpha"), out var message), Is.True, message);
+            Assert.That(ticker.Paused, Is.True);
+            Assert.That(drafts.Request(others[0], Request("Alpha"), out _), Is.False);
+            Assert.That(drafts.Request(others[0], Request("Alpha", CMUOperationAction.EditMapDraft), out message), Is.True, message);
+            Assert.That(drafts.Request(others[1], Request("Bravo"), out message), Is.True, message);
+            Assert.That(Position(gm).MapID, Is.EqualTo(Position(others[0]).MapID));
+            Assert.That(Position(gm).MapID, Is.Not.EqualTo(Position(others[1]).MapID));
+            Assert.That(drafts.ListDrafts().Single(d => d.Name == "Alpha").Editors, Is.EqualTo(2));
+            // Use the current mapped item. Legacy Pen is automatically migrated to CMPen on map load.
+            SEntMan.SpawnAtPosition("CMPen", Position(others[0]).Coordinates);
+            Assert.That(drafts.MarkPoint(gm, "../unsafe", false), Is.False);
+            Assert.That(drafts.MarkPoint(gm, "Bridge", false), Is.True);
+            Assert.That(drafts.MarkPoint(others[0], "To remove", false), Is.True);
+            Assert.That(drafts.MarkPoint(gm, "To remove", true), Is.True);
+            Assert.That(drafts.Finish(gm, false), Is.True);
+            Assert.That(drafts.Finish(others[0], true), Is.True);
+            Assert.That(drafts.Finish(others[1], true), Is.True);
+            Assert.That(drafts.Finish(gm, true), Is.True);
+            Assert.That(drafts.HasEditors, Is.False);
+            Assert.That(drafts.Request(gm, Request("Alpha", CMUOperationAction.EditMapDraft), out message), Is.True, message);
+            var pens = 0;
+            var ghosts = 0;
+            var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+            while (query.MoveNext(out var meta, out var transform))
+            {
+                if (transform.MapID != Position(gm).MapID)
+                    continue;
+                if (meta.EntityPrototype?.ID == "CMPen")
+                    pens++;
+                if (meta.EntityPrototype?.ID == "CMUMapDraftGhost")
+                    ghosts++;
+            }
+            Assert.That(pens, Is.EqualTo(1));
+            Assert.That(ghosts, Is.EqualTo(1));
+        });
+        await Pair.RunTicksSync(15);
+        await Client.WaitAssertion(() =>
+        {
+            var ui = Client.ResolveDependency<IUserInterfaceManager>();
+            var gui = ui.GetActiveUIWidgetOrNull<Content.Client.UserInterface.Systems.Ghost.Widgets.GhostGui>();
+            Assert.That(gui?.DraftButtons.Visible, Is.True);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            var gm = ServerSession!;
+            var drafts = Server.System<CMUMapDraftSystem>();
+            var source = SProtoMan.Index(StationMap);
+            var original = source.MapPath;
+            CMUOperationMessage Request(string name, CMUOperationAction action) =>
+                new(action) { DraftMap = source.ID, DraftName = name };
+            Assert.That(drafts.Finish(gm, true), Is.True);
+            Server.System<Content.Server.CMU14.Round.AuRoundSystem>().SetGovforShip(source.ID);
+            Assert.That(drafts.Request(gm, Request("Alpha", CMUOperationAction.UseMapDraft), out var message), Is.True, message);
+            Assert.That(drafts.SelectedPoints().Single().Name, Is.EqualTo("Bridge"));
+            Assert.That(drafts.SelectedPoints().Single().Destination, Is.EqualTo(CMUDeployment.GovforShip));
+            Assert.That(drafts.ResolveMap(source).MapPath, Is.Not.EqualTo(original));
+            Assert.That(source.MapPath, Is.EqualTo(original));
+            Assert.That(drafts.Request(gm, Request("Alpha", CMUOperationAction.ClearMapDraft), out _), Is.True);
+            Assert.That(drafts.ResolveMap(source), Is.SameAs(source));
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, false);
+        });
+    }
+
+    [Test]
     public async Task OperationUsesUnitProfileAndKitWithoutStartingVotes()
     {
         var map = await Pair.CreateTestMap();
@@ -212,6 +317,33 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(round.IsVoteSequenceRunning(), Is.False);
             Assert.That(round.SelectedPreset?.ID, Is.EqualTo("CMUPveOperation"));
             Assert.That(round.GetSelectedPlanetId(), Is.EqualTo("AUPlanetShepherdsPride"));
+            var original = round.GetSelectedPlanet()!;
+            round.SetOperationShips("-", "-");
+            Assert.That(round.ResolveGovforShip(round.SelectedPreset), Is.Null);
+            Assert.That(round.ResolveOpforShip(round.SelectedPreset), Is.Null);
+            Assert.That(round.GetSelectedPlanet(), Is.Not.SameAs(original));
+            var platoons = SEntMan.System<Content.Server.CMU14.Round.PlatoonSpawnRuleSystem>();
+            var uscm = SProtoMan.Index<Content.Shared.CMU14.util.PlatoonPrototype>("USCM");
+            platoons.SelectedGovforPlatoon = uscm;
+            var fleetAccess = SEntMan.System<CMUEventAccessSystem>();
+            var settings = new CMUOperationFleet { Revision = fleetAccess.GovFleet.Revision, CustomAircraft = true };
+            settings.Aircraft.Add("bad.yml");
+            Assert.That(fleetAccess.SetFleet(true, uscm.ID, settings), Is.False);
+            settings.Aircraft = [uscm.CompatibleDropships.First().ToString()];
+            settings.Blocked.Add("VehicleTank");
+            Assert.That(fleetAccess.SetFleet(true, uscm.ID, settings), Is.True);
+            var depot = SEntMan.System<Content.Server._RMC14.Vehicle.VehicleSupplySystem>();
+            var console = new Content.Shared._RMC14.Vehicle.Supply.VehicleSupplyConsoleComponent
+            {
+                Faction = "govfor",
+                Vehicles = [new() { Vehicle = "VehicleTank" }, new() { Vehicle = "VehicleAPC" }],
+            };
+            var terminal = SEntMan.SpawnEntity(null, map.GridCoords);
+            var instance = SEntMan.EnsureComponent<Content.Shared._RMC14.Vehicle.Supply.VehicleSupplyConsoleComponent>(terminal);
+            instance.Faction = console.Faction;
+            instance.Vehicles = console.Vehicles;
+            Assert.That(depot.GetCatalog(terminal, instance).Any(entry => entry.Vehicle.Id == "VehicleTank"), Is.False);
+            Assert.That(uscm.VehicleSupplyCatalog.Any(x => x.Id == "VehicleTank"), Is.True);
             var votes = Server.ResolveDependency<Content.Server.Voting.Managers.IVoteManager>();
             votes.CreateStandardVote(null, Content.Shared.Voting.StandardVoteType.Preset);
             votes.CreateStandardVote(null, Content.Shared.Voting.StandardVoteType.Map);
@@ -228,7 +360,12 @@ public sealed class CMUEventLobbyTest : GameTest
                 Exclusive = true,
             };
             Assert.That(access.TryPublish(plan, out _), Is.False);
-            plan.Roles = [role with { Platoon = "UPP", Items = "pocket1=Pen" }];
+            plan.Roles = [role with { Languages = "does-not-exist" }];
+            Assert.That(access.TryPublish(plan, out _), Is.False);
+            var languageIds = SProtoMan.EnumeratePrototypes<Content.Shared._RMC14.Language.Prototypes.LanguagePrototype>()
+                .Where(p => !p.IsInvisibleLanguage).Select(p => p.ID).Take(2).ToArray();
+            plan.OperationName = "Test landing";
+            plan.Roles = [role with { Platoon = "UPP", Items = "pocket1=Pen", OnlyLanguages = true, Languages = string.Join(",", languageIds) }];
             Assert.That(access.TryPublish(plan, out var feedback), Is.True, feedback);
             Assert.That(CMUOperationUnits.Variant(SProtoMan, job, "UPP").ID, Is.EqualTo(rifle + "UPP"));
             Assert.That(CMUOperationUnits.Variant(SProtoMan, job, "WEYU").ID, Is.EqualTo(rifle + "WYPMC"));
@@ -253,6 +390,19 @@ public sealed class CMUEventLobbyTest : GameTest
                 HumanoidCharacterProfile.DefaultWithSpecies(), player: ServerSession);
             Assert.That(mob, Is.Not.Null);
             Assert.That(SEntMan.GetComponent<CMUOperationUnitComponent>(mob!.Value).Platoon.ID, Is.EqualTo("UPP"));
+            Assert.That(access.OperationName, Is.EqualTo("Test landing"));
+            SEntMan.System<CMUOperationDeploymentSystem>().ApplyLanguages(mob.Value, rifle);
+            var linguist = SEntMan.System<Content.Server._RMC14.Language.Systems.LanguageSystem>();
+            Assert.That(linguist.GetSpokenLanguages(mob.Value).Select(id => id.Id), Is.EquivalentTo(languageIds));
+            var ghostSystem = SEntMan.System<Content.Server.Ghost.Roles.GhostRoleSystem>();
+            var offer = SEntMan.EnsureComponent<Content.Server.Ghost.Roles.Components.GhostRoleComponent>(mob.Value);
+            offer.RoleName = "Test offer";
+            ghostSystem.RegisterGhostRole((mob.Value, offer));
+            var reserved = new NetUserId(Guid.NewGuid());
+            Assert.That(ghostSystem.ReserveOperationRole(offer.Identifier, reserved), Is.True);
+            Assert.That(ghostSystem.OperationOffers().Single(o => o.Id == offer.Identifier).Reserved, Is.EqualTo(reserved));
+            Assert.That(ghostSystem.Takeover(ServerSession!, offer.Identifier), Is.False);
+            Assert.That(ghostSystem.ReserveOperationRole(offer.Identifier, null), Is.True);
             var inventory = SEntMan.System<Content.Shared.Inventory.InventorySystem>();
             Assert.That(inventory.TryGetSlotEntity(mob.Value, "pocket1", out var pen), Is.True);
             Assert.That(SEntMan.GetComponent<MetaDataComponent>(pen!.Value).EntityPrototype?.ID, Is.EqualTo("Pen"));
@@ -300,6 +450,15 @@ public sealed class CMUEventLobbyTest : GameTest
             SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
             Assert.That(manager.GetAdminData(gm, true), Is.Null);
             Assert.That(manager.CanAppoint(ServerSession!), Is.True);
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, true);
+            Assert.That(manager.SetGameMaster(ServerSession!, gm, true, standing: true), Is.True);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            Assert.That(manager.IsGameMaster(gm), Is.True);
+            Assert.That(manager.IsStandingGm(gm.UserId), Is.True);
+            Assert.That(manager.CanAppoint(gm), Is.False);
+            Assert.That(manager.RevokeStandingGm(ServerSession!, gm.UserId), Is.True);
+            Assert.That(manager.GetAdminData(gm, true), Is.Null);
+            Assert.That(manager.IsStandingGm(gm.UserId), Is.False);
         });
     }
 
@@ -391,6 +550,67 @@ public sealed class CMUEventLobbyTest : GameTest
         });
         await Pair.RunTicksSync(10);
         await Client.WaitAssertion(() => Assert.That(CEntMan.System<ClientAccess>().HasOperation, Is.False));
+    }
+
+    [Test]
+    public async Task PveRollsHighAndLimitsLateJoinToOpenRosterPositions()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid station = default;
+        await Server.WaitAssertion(() =>
+        {
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, true);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            var access = SEntMan.System<CMUEventAccessSystem>();
+            station = CreateStation();
+            SEntMan.System<StationSystem>().AddGridToStation(station, map.Grid);
+            var plan = new CMUOperationMessage(CMUOperationAction.Publish)
+            {
+                Revision = access.Revision, Exclusive = false,
+                Roles = [
+                    new CMUOperationRole(OfficerJob, 1, "", 0, 0, "", "", CMUDeployment.Planet, 1, 2),
+                    new CMUOperationRole(GovforJob, 2, "", 0, 0, "", "", CMUDeployment.Planet, 1, 2),
+                ],
+            };
+            Assert.That(access.TryPublish(plan, out var error), Is.True, error);
+            Assert.That(access.Exclusive, Is.True);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new CMURoundJobsReadyEvent());
+            var jobs = SEntMan.System<StationJobsSystem>();
+            Assert.That(jobs.GetJobs(station).Keys.Select(k => k.Id), Is.EquivalentTo(new[] { OfficerJob, GovforJob }));
+            Assert.That(jobs.GetRoundStartJobs(station).ContainsKey(OpforJob), Is.False);
+            Assert.That(jobs.GetOverflowJobs(station).Contains(OpforJob), Is.False);
+        });
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() =>
+        {
+            var client = CEntMan.System<ClientAccess>();
+            client.ChooseOperationRole(OfficerJob, JobPriority.High);
+            client.ChooseOperationRole(GovforJob, JobPriority.Low);
+        });
+        await Pair.RunTicksSync(10);
+        await Server.WaitAssertion(() =>
+        {
+            var access = SEntMan.System<CMUEventAccessSystem>();
+            var jobs = SEntMan.System<StationJobsSystem>();
+            var slots = SEntMan.System<CMUEventSlotsSystem>();
+            var id = ServerSession!.UserId;
+            var profiles = new Dictionary<NetUserId, HumanoidCharacterProfile> { [id] = HumanoidCharacterProfile.DefaultWithSpecies() };
+            access.ApplyOperationChoices(profiles);
+            Assert.That(jobs.AssignJobs(profiles, [station])[id].Item1?.Id, Is.EqualTo(OfficerJob));
+            Assert.That(slots.CanLateJoin(id, station, OpforJob), Is.False);
+            Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.True);
+            Assert.That(slots.CanLateJoin(id, EntityUid.Invalid, GovforJob), Is.False);
+            Assert.That(access.SetAvailability(new() { GovSquads = 0 }, access.Revision), Is.False);
+            Assert.That(access.SetAvailability(new() { GovSquads = 5, Closed = [GovforJob] }, access.Revision), Is.True);
+            Assert.That(access.SetAvailability(new(), access.Revision), Is.False);
+            Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.False);
+            Assert.That(access.SetAvailability(new() { Revision = access.Options.Revision, LateJoin = false }, access.Revision), Is.True);
+            Assert.That(access.LateJoinAllowed(OfficerJob), Is.False);
+            Assert.That(access.SetAvailability(new() { Revision = access.Options.Revision }, access.Revision), Is.True);
+            Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.True);
+            jobs.TrySetJobSlot(station, GovforJob, 0);
+            Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.False);
+        });
     }
 
     [Test]

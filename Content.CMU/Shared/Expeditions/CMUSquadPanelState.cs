@@ -59,6 +59,7 @@ public sealed class CMUSquadPanelMessage : EuiMessageBase
     public NetEntity? Member;
     public NetEntity? PositionOf;
     public List<string> Composition = new();
+    public List<string> Kits = new();
     public NetEntity? Focus;
     public string Value = "";
     public int Count = 3;

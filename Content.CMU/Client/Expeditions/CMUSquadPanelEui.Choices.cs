@@ -76,17 +76,22 @@ public sealed partial class CMUSquadPanelEui
             if (w.Role.SelectedId < 0 || w.Role.SelectedId >= _state.Roles.Count || _composition.Count >= 12)
                 return;
             _composition.Add(_state.Roles[w.Role.SelectedId]);
+            _memberKits.Add(null);
             RefreshComposition();
         };
         w.RemoveRole.OnPressed += _ =>
         {
             if (_removeIndex >= 0 && _removeIndex < _composition.Count)
+            {
                 _composition.RemoveAt(_removeIndex);
+                _memberKits.RemoveAt(_removeIndex);
+            }
             RefreshComposition();
         };
         w.ClearRoles.OnPressed += _ =>
         {
             _composition.Clear();
+            _memberKits.Clear();
             RefreshComposition();
         };
         w.LowAim.OnPressed += _ => SetAim(30);
@@ -135,6 +140,7 @@ public sealed partial class CMUSquadPanelEui
     {
         if (_window is not { } w)
             return;
+        RefreshKitTargets(w);
         w.CustomBuilder.Visible = w.Custom.Pressed;
         w.PresetBuilder.Visible = !w.Custom.Pressed;
         w.Composition.Clear();

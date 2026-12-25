@@ -30,7 +30,10 @@ public sealed partial class CMUOperationEui
         _ui.Pages.OnTabChanged += page =>
         {
             if (page == 2)
+            {
+                KeepChanges();
                 UpdateReview();
+            }
         };
         _ui.Draft.OnItemSelected += e =>
         {
@@ -189,12 +192,17 @@ public sealed partial class CMUOperationEui
         var stale = _revision != _state.Revision;
         var unsaved = _job.Length != 0 && (!_baseline.SequenceEqual(Fields()) || _draft.All(role => role.Job != _job));
         var changed = !_draft.SequenceEqual(_state.Roles) || _ui.Exclusive.Pressed != _state.Exclusive ||
-            _ui.Briefing.Text.Trim() != _state.Briefing;
+            _ui.OperationName.Text.Trim() != _state.OperationName || _ui.Briefing.Text.Trim() != _state.Briefing;
         var invalid = _draft.Count == 0 && (_ui.Exclusive.Pressed || _state.Pve);
         _ui.NextStep.SetMessage(Loc.GetString(!_state.Lobby ? "cmu-op-running" : stale ? "cmu-operation-stale" :
             unsaved ? "cmu-op-unsaved" : invalid ? "cmu-op-need-role" :
             changed ? "cmu-op-not-published" : "cmu-op-ready"));
         _ui.Publish.Disabled = !_state.Lobby || stale || unsaved || invalid || !changed || _publishing;
         _ui.Countdown.Disabled = !_state.Lobby || stale || unsaved || invalid || changed || _publishing;
+        if (_state.Pve && !_ui.SetForces.Disabled)
+        {
+            _ui.Countdown.Disabled = true;
+            _ui.NextStep.SetMessage(Loc.GetString("cmu-op-forces-pending"));
+        }
     }
 }

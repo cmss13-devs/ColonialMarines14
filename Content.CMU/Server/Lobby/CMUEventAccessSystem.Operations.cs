@@ -30,6 +30,7 @@ public sealed partial class CMUEventAccessSystem
     private readonly Dictionary<NetUserId, Dictionary<string, JobPriority>> _choices = new();
     private readonly Dictionary<NetUserId, (TimeSpan Reset, int Count)> _choiceRates = new();
     private TimeSpan? _nextRelease;
+    public string OperationName { get; private set; } = "";
     public string Briefing { get; private set; } = "";
     public bool Exclusive { get; private set; }
     public int Revision { get; private set; }
@@ -39,7 +40,63 @@ public sealed partial class CMUEventAccessSystem
     public CMUOperationRole? GetOperationRole(string? job) =>
         job == null ? null : _roles.GetValueOrDefault(job)?.Role;
 
+    public CMUOperationFleet GovFleet { get; private set; } = new();
+    public CMUOperationFleet OpFleet { get; private set; } = new();
+
+    public void ResetFleets(bool gov, bool op)
+    {
+        if (gov)
+            GovFleet = new() { Revision = GovFleet.Revision + 1 };
+        if (op)
+            OpFleet = new() { Revision = OpFleet.Revision + 1 };
+    }
+
+    public bool SetFleet(bool gov, string unit, CMUOperationFleet? fleet)
+    {
+        if (!PveLobby || _ticker.RunLevel != GameRunLevel.PreRoundLobby || _ticker.CurrentPreset != null ||
+            fleet == null || fleet.Revision != (gov ? GovFleet : OpFleet).Revision ||
+            fleet.Aircraft is not { Count: <= 16 } || fleet.Blocked is not { Count: <= 512 } ||
+            fleet.Blocked.Any(id => id is not { Length: > 0 and <= 128 } || !_prototypes.HasIndex<EntityPrototype>(id)) ||
+            !_prototypes.TryIndex<PlatoonPrototype>(unit, out var prototype))
+            return false;
+        var planet = EntityManager.System<AuRoundSystem>().GetSelectedPlanet();
+        var forces = EntityManager.System<PlatoonSpawnRuleSystem>();
+        var selected = gov ? forces.SelectedGovforPlatoon?.ID ?? planet?.DefaultGovforPlatoon :
+            forces.SelectedOpforPlatoon?.ID ?? planet?.DefaultOpforPlatoon;
+        var paths = prototype.CompatibleDropships.Concat(prototype.CompatibleFighters).Select(p => p.ToString()).ToHashSet();
+        if (unit != selected || (gov ? forces.GovforOff : forces.OpforOff) || fleet.Aircraft.Any(id => !paths.Contains(id)))
+            return false;
+        fleet.Revision++;
+        if (gov)
+            GovFleet = fleet;
+        else
+            OpFleet = fleet;
+        RefreshDeployment();
+        return true;
+    }
+
     public bool PveLobby { get; private set; }
+    public CMUPveOptions Options { get; private set; } = new();
+
+    public bool SetAvailability(CMUPveOptions? options, int rosterRevision)
+    {
+        if (!PveLobby || rosterRevision != Revision || options == null || options.Revision != Options.Revision ||
+            options.GovSquads is < 1 or > 7 || options.OpSquads is < 1 or > 7 ||
+            options.Closed is not { Count: <= 96 } ||
+            options.Closed.Any(id => id == null || !_roles.ContainsKey(id)))
+            return false;
+        Options = new CMUPveOptions
+        {
+            LateJoin = options.LateJoin, Closed = options.Closed.Distinct().ToList(),
+            GovSquads = options.GovSquads, OpSquads = options.OpSquads, Revision = Options.Revision + 1,
+        };
+        RefreshDeployment();
+        return true;
+    }
+
+    public bool LateJoinAllowed(string job) => !PveLobby ||
+        Options.LateJoin && _roles.ContainsKey(job) && !Options.Closed.Contains(job);
+
 
     public PlatoonPrototype? OperationPlatoon(JobPrototype job, CMUOperationRole role)
     {
@@ -48,8 +105,8 @@ public sealed partial class CMUEventAccessSystem
         var side = EntityManager.System<PlatoonSpawnRuleSystem>();
         var planet = EntityManager.System<AuRoundSystem>().GetSelectedPlanet();
         var id = CMUOperationUnits.SidePlatoon(job,
-            side.SelectedGovforPlatoon?.ID ?? planet?.DefaultGovforPlatoon ?? "",
-            side.SelectedOpforPlatoon?.ID ?? planet?.DefaultOpforPlatoon ?? "");
+            side.GovforOff ? "" : side.SelectedGovforPlatoon?.ID ?? planet?.DefaultGovforPlatoon ?? "",
+            side.OpforOff ? "" : side.SelectedOpforPlatoon?.ID ?? planet?.DefaultOpforPlatoon ?? "");
         return id.Length > 0 && _prototypes.TryIndex<PlatoonPrototype>(id, out var platoon) ? platoon : null;
     }
 
@@ -61,6 +118,8 @@ public sealed partial class CMUEventAccessSystem
 
     private void SetLobbyDefaults()
     {
+        ResetFleets(true, true);
+        Options = new CMUPveOptions();
         PveLobby = _configuration.GetCVar(CCVars.CMUPveLobby);
         if (!PveLobby)
             return;
@@ -79,7 +138,7 @@ public sealed partial class CMUEventAccessSystem
         _unlisted.Clear();
         _nextRelease = null;
         Exclusive = false;
-        Briefing = "";
+        OperationName = Briefing = "";
         SetLobbyDefaults();
         Revision++;
         if (_admins is AdminManager admins)
@@ -90,6 +149,7 @@ public sealed partial class CMUEventAccessSystem
     {
         feedback = Loc.GetString("cmu-operation-invalid");
         if (_ticker.RunLevel != GameRunLevel.PreRoundLobby || request.Roles is not { Count: <= 96 } ||
+            request.OperationName is not { Length: <= 48 } || request.OperationName.Any(char.IsControl) ||
             request.Briefing is not { Length: <= 500 } || (request.Exclusive || PveLobby) && request.Roles.Count == 0)
             return false;
         if (request.Revision != Revision)
@@ -106,6 +166,7 @@ public sealed partial class CMUEventAccessSystem
                 edits.ContainsKey(role.Job) || role.Slots is not -1 and (< 1 or > 500) ||
                 role.LockMinutes is < 0 or > 1440 || role.PlayMinutes is < 0 or > 1000000 ||
                 role.Roster is not { Length: <= 2048 } || role.Rank is not { Length: <= 128 } ||
+                !CMUOperationLanguages.Valid(role.Languages, role.OnlyLanguages, _prototypes) ||
                 role.Platoon is not { Length: <= 128 } ||
                 role.Platoon.Length > 0 && (!PveLobby || !CMUOperationUnits.Military(job) ||
                     !_prototypes.HasIndex<PlatoonPrototype>(role.Platoon)) ||
@@ -147,7 +208,9 @@ public sealed partial class CMUEventAccessSystem
         _roles.Clear();
         foreach (var (id, rule) in edits)
             _roles.Add(id, rule);
-        Exclusive = request.Exclusive;
+        Exclusive = PveLobby || request.Exclusive;
+        Options.Closed.RemoveAll(id => !_roles.ContainsKey(id));
+        OperationName = request.OperationName.Trim();
         Briefing = request.Briefing.Trim();
         UpdateUnlisted();
         foreach (var (player, choices) in _choices.ToArray())
@@ -230,7 +293,7 @@ public sealed partial class CMUEventAccessSystem
                 role.PlayMinutes, role.Gear.Length == 0 && role.Items.Length == 0, role.Rank, role.Destination,
                 GetOperationPriority(player.UserId, role.Job), GearIcons(role, job, platoon), platoon?.ID ?? ""));
         }
-        RaiseNetworkEvent(new CMUOperationBoard(Briefing, roles, Exclusive, GetOperationChoice(player.UserId), PveLobby),
+        RaiseNetworkEvent(new CMUOperationBoard(Briefing, roles, Exclusive, GetOperationChoice(player.UserId), PveLobby) { Options = Options },
             player.Channel);
     }
 

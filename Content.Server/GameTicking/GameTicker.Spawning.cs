@@ -426,7 +426,15 @@ namespace Content.Server.GameTicking
                 default:   Log.Debug("SpawnThreatAtRoundStart debug â€” no threat selected, skipping threat spawn."); break;
             }
 
-            _stationJobs.AssignOverflowJobs(ref assignedJobs, playerNetIds, assignmentProfiles, spawnableStations);
+            // CMU14 Begin: a PvE roll uses only explicit operation priorities, never a profile's fallback side.
+            if (EntityManager.System<CMUEventAccessSystem>().PveLobby)
+            {
+                foreach (var user in playerNetIds)
+                    assignedJobs.TryAdd(user, (null, EntityUid.Invalid));
+            }
+            else
+                _stationJobs.AssignOverflowJobs(ref assignedJobs, playerNetIds, assignmentProfiles, spawnableStations);
+            // CMU14 End
             if (_sawmill.Level <= LogLevel.Debug)
             {
                 AuAssignmentCounts overflowAssignmentCounts = GameTicker.CountAuAssignments(assignedJobs);
@@ -698,6 +706,13 @@ namespace Content.Server.GameTicking
                 station = stations.Count == 0 ? EntityUid.Invalid : stations[0];
             }
 
+            // CMU14 Begin: enforce operation availability even for old windows and console joins.
+            if (lateJoin && !EntityManager.System<CMUEventSlotsSystem>().CanLateJoin(player.UserId, station, jobId))
+            {
+                _chatManager.DispatchServerMessage(player, Loc.GetString("cmu-latejoin-selection-unavailable"));
+                return;
+            }
+            // CMU14 End
             if (lateJoin && DisallowLateJoin)
             {
                 JoinAsObserver(player);
@@ -828,7 +843,7 @@ namespace Content.Server.GameTicking
             }
 
             // cmu edit start: ask before taking a slot only the Foxtrot squad has left
-            if (lateJoin
+            if (lateJoin && !EntityManager.System<CMUEventAccessSystem>().PveLobby // CMU14
                 && EntityManager.System<Content.Server.CMU14.Squads.Foxtrot.CMUFoxtrotSquadSystem>()
                     .TryOpenReservedConfirm(player, character, station, jobId))
                 return;
@@ -914,6 +929,7 @@ namespace Content.Server.GameTicking
                 station,
                 character);
             RaiseLocalEvent(mob, aev, true);
+            EntityManager.System<CMUOperationDeploymentSystem>().ApplyLanguages(mob, jobId); // CMU14
 
             _marinePresenceAnnounce.AnnounceLateJoin(lateJoin, silent, mob, jobId, jobName, jobPrototype, character); // RMC14, CMU14: pass the profile for its chosen rank
         }

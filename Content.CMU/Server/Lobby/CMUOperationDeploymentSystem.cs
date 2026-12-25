@@ -10,6 +10,9 @@ using Robust.Shared.Map.Components;
 
 namespace Content.Server.CMU14.Lobby;
 
+[RegisterComponent]
+public sealed partial class CMUReplacePlatoonLanguagesComponent : Component;
+
 public sealed partial class CMUOperationDeploymentSystem : EntitySystem
 {
     [Dependency] private IChatManager _chat = default!;
@@ -17,6 +20,22 @@ public sealed partial class CMUOperationDeploymentSystem : EntitySystem
     [Dependency] private AuRoundSystem _round = default!;
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private TurfSystem _turf = default!;
+
+    // Apply after the job, origin and platoon have finished their normal language setup.
+    public void ApplyLanguages(EntityUid mob, string? jobId)
+    {
+        if (EntityManager.System<CMUEventAccessSystem>().GetOperationRole(jobId) is not { Languages.Length: > 0 } role)
+            return;
+        var system = EntityManager.System<Content.Server._RMC14.Language.Systems.LanguageSystem>();
+        var languages = role.Languages.Split(',');
+        if (role.OnlyLanguages)
+        {
+            EnsureComp<CMUReplacePlatoonLanguagesComponent>(mob);
+            system.SetExclusiveLanguage(mob, languages[0]);
+        }
+        foreach (var id in languages)
+            system.AddLanguage(mob, id);
+    }
 
     // Planet coordinates are world positions. Carrier coordinates move with the loaded grid.
     public EntityCoordinates Resolve(CMUOperationRole role, EntityCoordinates fallback)
@@ -55,7 +74,7 @@ public sealed partial class CMUOperationDeploymentSystem : EntitySystem
         return fallback;
     }
 
-    private bool Valid(EntityCoordinates point) =>
+    public bool Valid(EntityCoordinates point) =>
         _turf.TryGetTileRef(point, out var tile) && !_turf.IsSpace(tile.Value) &&
         !_turf.IsTileBlocked(tile.Value, CollisionGroup.Impassable);
 }

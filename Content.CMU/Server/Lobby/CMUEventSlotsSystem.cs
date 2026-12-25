@@ -7,6 +7,8 @@ using Content.Server.Station.Systems;
 using Content.Shared.CMU14.Round.Roles;
 using Content.Shared.GameTicking;
 using Content.Shared.Roles;
+using Content.Shared.CMU14.Lobby;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.CMU14.Lobby;
@@ -25,13 +27,23 @@ public sealed partial class CMUEventSlotsSystem : EntitySystem
 
     private sealed record PendingChange(string Side, string Role, int Amount, bool Set);
     private readonly List<PendingChange> _pending = new();
+    private readonly Dictionary<string, EntityUid> _pveStations = new();
+
+    public bool CanLateJoin(NetUserId player, EntityUid station, string? job) => !_access.PveLobby ||
+        job != null && _access.LateJoinAllowed(job) && _access.CanAccessJob(player, job) &&
+        _pveStations.TryGetValue(job, out var destination) && destination == station && HasComp<StationJobsComponent>(station) &&
+        _jobs.TryGetJobSlot(station, job, out var available) && available is null or > 0;
     public event Action? Changed;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<CMURoundJobsReadyEvent>(OnJobsReady);
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => ClearPending());
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
+        {
+            _pveStations.Clear();
+            ClearPending();
+        });
     }
 
     public void ClearPending()
@@ -50,6 +62,11 @@ public sealed partial class CMUEventSlotsSystem : EntitySystem
         if (!TryResolveJob(selector, role, out var job, out message))
             return false;
 
+        if (_access.PveLobby && _access.GetOperationRole(job.ID) == null)
+        {
+            message = Loc.GetString("cmu-pve-unpublished");
+            return false;
+        }
         if ((set && amount < -1) || (!set && amount == 0))
         {
             message = Loc.GetString("cmu-event-slots-invalid-amount");
@@ -58,6 +75,11 @@ public sealed partial class CMUEventSlotsSystem : EntitySystem
 
         if (_ticker.RunLevel == GameRunLevel.PreRoundLobby)
         {
+            if (_access.PveLobby)
+            {
+                message = Loc.GetString("cmu-pve-limit-in-draft");
+                return false;
+            }
             _pending.Add(new PendingChange(selector, job.ID, amount, set));
             Changed?.Invoke();
             message = Loc.GetString("cmu-event-slots-queued", ("side", selector), ("job", job.LocalizedName));
@@ -92,6 +114,8 @@ public sealed partial class CMUEventSlotsSystem : EntitySystem
     {
         // Use the same ship/planet routing as AddJobsRuleSystem. Other maps may retain closed
         // copies of the same job, so job-ID presence alone does not identify the active station.
+        if (_access.PveLobby && _pveStations.TryGetValue(job.ID, out station))
+            return Exists(station);
         var configured = new HashSet<EntityUid>();
         var planet = _round.GetSelectedPlanet();
         if (planet != null && job.RoundSide is RoundJobSide.Govfor or RoundJobSide.Opfor)
@@ -212,10 +236,46 @@ public sealed partial class CMUEventSlotsSystem : EntitySystem
         return lines;
     }
 
+    private void ApplyPveRoster()
+    {
+        var roster = new Dictionary<EntityUid, List<CMUOperationRole>>();
+        var stations = EntityQueryEnumerator<StationJobsComponent>();
+        while (stations.MoveNext(out var station, out _))
+            roster.Add(station, new());
+        _pveStations.Clear();
+        foreach (var role in _access.OperationRoles)
+        {
+            var job = _prototypes.Index<JobPrototype>(role.Job);
+            if (!TryFindStation(job, out var destination) || !HasComp<StationSpawningComponent>(destination))
+            {
+                var planet = _stations.GetStationInMap(_ticker.DefaultMap);
+                if (planet is { } main && roster.ContainsKey(main) && HasComp<StationSpawningComponent>(main))
+                    destination = main;
+                else if (roster.Count == 1)
+                    destination = roster.Keys.First();
+                else
+                {
+                    _chat.SendAdminAlert(Loc.GetString("cmu-event-slots-no-station", ("job", job.LocalizedName)));
+                    continue;
+                }
+            }
+            _pveStations[role.Job] = destination;
+            roster[destination].Add(role);
+        }
+        foreach (var (station, roles) in roster)
+            _jobs.ReplacePveRoster(station, roles);
+    }
+
     private void OnJobsReady(CMURoundJobsReadyEvent ev)
     {
         if (!_access.Enabled && !_access.HasOperation)
         {
+            ClearPending();
+            return;
+        }
+        if (_access.PveLobby)
+        {
+            ApplyPveRoster();
             ClearPending();
             return;
         }

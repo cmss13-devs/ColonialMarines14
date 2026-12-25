@@ -62,6 +62,7 @@ namespace Content.Client.Lobby
         // The faction choices, opened from JoinRoundButton. Held so a second press re-focuses the
         // one window rather than stacking another copy on top of it.
         private JoinRoundWindow? _joinRoundWindow;
+        private CMU14.Lobby.CMUPveJoinWindow? _pveJoin; // CMU14
         private CmuUiSetupWindow? _uiSetupWindow;
         // CMU14: whitelisted players ready up for the hunt from the lobby instead of late joining
         private Button? _huntReadyButton;
@@ -153,6 +154,7 @@ namespace Content.Client.Lobby
         {
             var chatController = _userInterfaceManager.GetUIController<ChatUIController>();
             chatController.SetMainChat(false);
+            _pveJoin?.Close(); // CMU14
             _gameTicker.InfoBlobUpdated -= UpdateLobbyUi;
             _gameTicker.LobbyStatusUpdated -= LobbyStatusUpdated;
             _gameTicker.LobbyLateJoinStatusUpdated -= LobbyLateJoinStatusUpdated;
@@ -200,7 +202,9 @@ namespace Content.Client.Lobby
 
         private void OnSetupPressed(BaseButton.ButtonEventArgs args)
         {
-            SetReady(false);
+            // CMU14: inspecting an operation roster must not withdraw a ready player from the roll.
+            if (_entityManager.System<CMU14.Lobby.CMUEventAccessSystem>().Board is not { Pve: true })
+                SetReady(false);
             Lobby?.SwitchState(LobbyGui.LobbyGuiState.CharacterSetup);
         }
 
@@ -471,6 +475,15 @@ namespace Content.Client.Lobby
         // CMU14: Gun Game uses the armory instead of faction jobs.
         private void UpdateJoinButton()
         {
+            // CMU14 Begin
+            if (_entityManager.System<CMU14.Lobby.CMUEventAccessSystem>().Board is { Pve: true } operation)
+            {
+                var closed = !operation.Options.LateJoin || _gameTicker.DisallowedLateJoin;
+                Lobby!.JoinRoundButton.Text = Loc.GetString(closed ? "cmu-pve-closed" : "cmu-pve-join");
+                Lobby.JoinRoundButton.Disabled = closed;
+                return;
+            }
+            // CMU14 End
             var gunGame = Lobby!.Lineup.IsGunGame;
             Lobby.JoinRoundButton.Text = Loc.GetString(gunGame ? "cmu-gun-game-join" : "cmu-lobby-join-round");
             Lobby.JoinRoundButton.Disabled = gunGame && _gameTicker.DisallowedLateJoin;
@@ -508,6 +521,7 @@ namespace Content.Client.Lobby
                 Lobby!.ReadyButton.Visible = true;
                 Lobby!.JoinRoundButton.Visible = false;
                 _joinRoundWindow?.Close();
+                _pveJoin?.Close(); // CMU14
                 UpdateHuntReadyButton(); // CMU14
 
             }
@@ -608,6 +622,20 @@ namespace Content.Client.Lobby
                 return;
             }
 
+            // CMU14 Begin
+            if (_entityManager.System<CMU14.Lobby.CMUEventAccessSystem>().Board is { Pve: true })
+            {
+                if (_pveJoin != null)
+                    _pveJoin.MoveToFront();
+                else
+                {
+                    _pveJoin = new CMU14.Lobby.CMUPveJoinWindow();
+                    _pveJoin.OnClose += () => _pveJoin = null;
+                    _pveJoin.OpenCentered();
+                }
+                return;
+            }
+            // CMU14 End
             if (_joinRoundWindow is { Disposed: false })
             {
                 _joinRoundWindow.MoveToFront();

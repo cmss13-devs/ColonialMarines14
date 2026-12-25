@@ -14,6 +14,7 @@ public sealed partial class CMUOperationWindow : DefaultWindow
             Pages.SetTabTitle(i, Loc.GetString($"cmu-op-page-{i}"));
         RoleOptions.SetTabTitle(0, Loc.GetString("cmu-op-option-1"));
         RoleOptions.SetTabTitle(1, Loc.GetString("cmu-op-option-0"));
+        RoleOptions.SetTabTitle(3, Loc.GetString("cmu-pve-languages"));
         RoleOptions.SetTabTitle(2, Loc.GetString("cmu-op-option-2"));
     }
 }

@@ -49,7 +49,7 @@ public sealed partial class CMUEventLobbyButtons : BoxContainer
     {
         CodeButton.Visible = _eventAccess?.Enabled == true;
         SetupButton.Visible = _admins.HasFlag(AdminFlags.Admin) && !_admins.HasFlag(AdminFlags.Admin | AdminFlags.Round);
-        OperationButton.Visible = _eventAccess?.HasOperation == true;
+        OperationButton.Visible = _eventAccess?.Board is { Pve: false };
         DirectorButton.Visible = _admins.HasFlag(AdminFlags.Admin | AdminFlags.Round);
         Visible = CodeButton.Visible || SetupButton.Visible || OperationButton.Visible || DirectorButton.Visible;
     }

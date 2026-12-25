@@ -45,6 +45,7 @@ public sealed partial class CMUOperationEui : BaseEui
     private readonly PlatoonSpawnRuleSystem _platoons;
     private readonly CMUEventSlotsSystem _slots;
     private readonly CMUEventSetupEui _events;
+    private readonly CMUMapDraftSystem _drafts;
     public bool OpenEvents { get; init; }
     private string _feedback = "";
     private TimeSpan _next;
@@ -59,6 +60,7 @@ public sealed partial class CMUOperationEui : BaseEui
         _round = _systems.GetEntitySystem<AuRoundSystem>();
         _platoons = _systems.GetEntitySystem<PlatoonSpawnRuleSystem>();
         _slots = _systems.GetEntitySystem<CMUEventSlotsSystem>();
+        _drafts = _systems.GetEntitySystem<CMUMapDraftSystem>();
         _events = new CMUEventSetupEui();
     }
 
@@ -67,6 +69,7 @@ public sealed partial class CMUOperationEui : BaseEui
         _admins.OnPermsChanged += OnPermissions;
         _access.Changed += OnChanged;
         _slots.Changed += OnChanged;
+        _drafts.Changed += OnChanged;
         OnChanged();
     }
 
@@ -75,6 +78,7 @@ public sealed partial class CMUOperationEui : BaseEui
         _admins.OnPermsChanged -= OnPermissions;
         _access.Changed -= OnChanged;
         _slots.Changed -= OnChanged;
+        _drafts.Changed -= OnChanged;
     }
 
     private void OnPermissions(AdminPermsChangedEventArgs args) => OnChanged();
@@ -90,24 +94,50 @@ public sealed partial class CMUOperationEui : BaseEui
     public override EuiStateBase GetNewState() => !Allowed ? new CMUOperationState() : new CMUOperationState
     {
         CanAppoint = Admins.CanAppoint(Player),
+        CanDraft = _drafts.CanEdit(Player),
+        Drafts = _drafts.CanEdit(Player) ? _drafts.ListDrafts() : new(),
         Events = _events.Snapshot(),
         OpenEvents = OpenEvents,
         Players = _players.Sessions.OrderBy(p => p.Name)
-            .Select(p => new CMUOperator(p.UserId, p.Name, Admins.IsGameMaster(p))).ToList(),
+            .Select(p => new CMUOperator(p.UserId, p.Name, Admins.IsGameMaster(p), Admins.IsStandingGm(p.UserId))).ToList(),
+        OfflineGms = Admins.CanAppoint(Player) ? Admins.StandingGms
+            .Where(p => !_players.TryGetSessionById(p.Id, out _))
+            .Select(p => new CMUOperator(p.Id, p.Name, true, true)).ToList() : new(),
         Roles = _access.OperationRoles.ToList(),
         Exclusive = _access.Exclusive,
         Pve = _access.PveLobby,
+        Options = _access.Options,
+        GovFleet = _access.GovFleet, OpFleet = _access.OpFleet,
+        VehicleParts = _access.PveLobby && _ticker.RunLevel == GameRunLevel.PreRoundLobby ?
+            _systems.GetEntitySystem<Content.Server._RMC14.Vehicle.VehicleSupplySystem>().OperationEquipment() : new(),
         Planet = _round.GetSelectedPlanetId() ?? "",
-        Govfor = _platoons.SelectedGovforPlatoon?.ID ?? _round.GetSelectedPlanet()?.DefaultGovforPlatoon ?? "",
-        Opfor = _platoons.SelectedOpforPlatoon?.ID ?? _round.GetSelectedPlanet()?.DefaultOpforPlatoon ?? "",
-        GovforShip = _round.GetSelectedGovforShip() ?? "",
-        OpforShip = _round.GetSelectedOpforShip() ?? "",
+        Govfor = _platoons.GovforOff ? "" : _platoons.SelectedGovforPlatoon?.ID ?? _round.GetSelectedPlanet()?.DefaultGovforPlatoon ?? "",
+        Opfor = _platoons.OpforOff ? "" : _platoons.SelectedOpforPlatoon?.ID ?? _round.GetSelectedPlanet()?.DefaultOpforPlatoon ?? "",
+        GovforShip = _platoons.GovforGround ? "-" : _round.GetSelectedGovforShip() ?? "",
+        OpforShip = _platoons.OpforGround ? "-" : _round.GetSelectedOpforShip() ?? "",
+        EffectiveGovShip = _round.ResolveGovforShip(_ticker.Preset) ?? "",
+        EffectiveOpShip = _round.ResolveOpforShip(_ticker.Preset) ?? "",
+        Points = _drafts.CanEdit(Player) ? _drafts.SelectedPoints() : new(),
+        OperationName = _access.OperationName,
+        GhostOffers = _access.PveLobby && _ticker.RunLevel == GameRunLevel.InRound
+            ? _systems.GetEntitySystem<Content.Server.Ghost.Roles.GhostRoleSystem>().OperationOffers() : new(),
         Briefing = _access.Briefing,
         Revision = _access.Revision,
         Feedback = _feedback,
         Paused = _ticker.Paused,
         Lobby = _ticker.RunLevel == GameRunLevel.PreRoundLobby,
     };
+
+    private bool TryForce(string? unit, string? ship, out PlatoonPrototype? platoon)
+    {
+        platoon = null;
+        if (unit == "")
+            return ship == "";
+        return unit is { Length: <= 128 } && ship is { Length: <= 128 } &&
+            _prototypes.TryIndex(unit, out platoon) && (ship is "" or "-" ||
+                _prototypes.EnumeratePrototypes<PlatoonPrototype>().Any(p => p.PossibleShips.Contains(ship)) &&
+                _prototypes.HasIndex<Content.Shared.Maps.GameMapPrototype>(ship));
+    }
 
     public override void HandleMessage(EuiMessageBase msg)
     {
@@ -137,28 +167,60 @@ public sealed partial class CMUOperationEui : BaseEui
                 return;
             case CMUOperationAction.Appoint:
             case CMUOperationAction.Revoke:
-                changed = request.Player is { } id && _players.TryGetSessionById(id, out var target) &&
-                    Admins.SetGameMaster(Player, target, request.Action == CMUOperationAction.Appoint);
+                if (request.Player is { } id)
+                    changed = request.Action == CMUOperationAction.Revoke && Admins.IsStandingGm(id)
+                        ? Admins.RevokeStandingGm(Player, id)
+                        : _players.TryGetSessionById(id, out var target) &&
+                          Admins.SetGameMaster(Player, target, request.Action == CMUOperationAction.Appoint, request.Standing);
+
                 break;
             case CMUOperationAction.Publish:
                 if (_admins.HasAdminFlag(Player, AdminFlags.Spawn) ||
                     request.Roles?.All(role => role?.Items == "" && role.Gear == "" && role.Platoon == "") == true)
                     changed = _access.TryPublish(request, out _feedback);
                 break;
+            case CMUOperationAction.NewMapDraft:
+            case CMUOperationAction.EditMapDraft:
+            case CMUOperationAction.UseMapDraft:
+            case CMUOperationAction.ClearMapDraft:
+                changed = _drafts.Request(Player, request, out _feedback);
+                if (changed && request.Action is CMUOperationAction.NewMapDraft or CMUOperationAction.EditMapDraft)
+                {
+                    Close();
+                    return;
+                }
+                break;
+            case CMUOperationAction.ReserveGhost:
+                changed = _access.PveLobby && _ticker.RunLevel == GameRunLevel.InRound &&
+                    _admins.HasAdminFlag(Player, AdminFlags.Spawn) &&
+                    (request.Player == null || _players.TryGetSessionById(request.Player.Value, out _)) &&
+                    _systems.GetEntitySystem<Content.Server.Ghost.Roles.GhostRoleSystem>().ReserveOperationRole(request.GhostRole, request.Player);
+                break;
+            case CMUOperationAction.SetAvailability:
+                changed = _access.SetAvailability(request.Options, request.Revision);
+                if (!changed)
+                    _feedback = Loc.GetString("cmu-operation-stale");
+                break;
+            case CMUOperationAction.SetFleet:
+                changed = _admins.HasAdminFlag(Player, AdminFlags.Spawn) &&
+                    (request.GovSide ? request.Govfor : request.Opfor) is { Length: > 0 and <= 128 } force &&
+                    _access.SetFleet(request.GovSide, force, request.Fleet);
+                break;
             case CMUOperationAction.SetForces:
+                var oldGov = _platoons.SelectedGovforPlatoon?.ID ?? _round.GetSelectedPlanet()?.DefaultGovforPlatoon;
+                var oldOp = _platoons.SelectedOpforPlatoon?.ID ?? _round.GetSelectedPlanet()?.DefaultOpforPlatoon;
                 if (_access.PveLobby && _ticker.RunLevel == GameRunLevel.PreRoundLobby && _ticker.CurrentPreset == null &&
                     request.Planet is { Length: > 0 and <= 128 } &&
-                    request.Govfor is { Length: > 0 and <= 128 } && request.Opfor is { Length: > 0 and <= 128 } &&
-                    _prototypes.TryIndex<PlatoonPrototype>(request.Govfor, out var gov) &&
-                    _prototypes.TryIndex<PlatoonPrototype>(request.Opfor, out var op) &&
-                    (request.GovforShip == "" || gov.PossibleShips.Contains(request.GovforShip)) &&
-                    (request.OpforShip == "" || op.PossibleShips.Contains(request.OpforShip)) &&
+                    TryForce(request.Govfor, request.GovforShip, out var gov) &&
+                    TryForce(request.Opfor, request.OpforShip, out var op) &&
                     _round.SetPlanet(request.Planet))
                 {
+                    _access.ResetFleets(oldGov != gov?.ID || _platoons.GovforOff, oldOp != op?.ID || _platoons.OpforOff);
+                    _platoons.GovforOff = gov == null;
+                    _platoons.OpforOff = op == null;
                     _platoons.SelectedGovforPlatoon = gov;
                     _platoons.SelectedOpforPlatoon = op;
-                    _round.SetGovforShip(request.GovforShip);
-                    _round.SetOpforShip(request.OpforShip);
+                    _round.SetOperationShips(request.GovforShip, request.OpforShip);
                     _access.RefreshDeployment();
                     changed = true;
                     _feedback = Loc.GetString("cmu-op-forces-saved");
@@ -168,6 +230,11 @@ public sealed partial class CMUOperationEui : BaseEui
                 changed = _ticker.RunLevel == GameRunLevel.PreRoundLobby && _ticker.PauseStart();
                 break;
             case CMUOperationAction.Countdown:
+                if (_drafts.HasEditors)
+                {
+                    _feedback = Loc.GetString("cmu-map-busy");
+                    break;
+                }
                 changed = request.Seconds is >= 5 and <= 86400 &&
                     _ticker.RestartLobbyCountdown(TimeSpan.FromSeconds(request.Seconds));
                 break;
@@ -175,7 +242,7 @@ public sealed partial class CMUOperationEui : BaseEui
 
         if (changed)
             _logs.Add(LogType.AdminCommands, LogImpact.High,
-                $"{Player.Name} used GM action {request.Action}, account {request.Player}, revision {_access.Revision}, seconds {request.Seconds}");
+                $"{Player.Name} used GM action {request.Action}, account {request.Player}, standing {request.Standing}, ghost role {request.GhostRole}, revision {_access.Revision}, seconds {request.Seconds}");
         if (_feedback.Length == 0)
             _feedback = Loc.GetString(changed ? "cmu-operation-saved" : "cmu-operation-invalid");
         StateDirty();

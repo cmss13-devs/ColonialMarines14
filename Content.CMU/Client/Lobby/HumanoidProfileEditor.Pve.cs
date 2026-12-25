@@ -64,7 +64,9 @@ public sealed partial class HumanoidProfileEditor
         if (board is not { Pve: true })
             return;
 
-        PveTitle.Text = Loc.GetString("cmu-pve-title");
+        var ticker = _entManager.System<Content.Client.GameTicking.Managers.ClientGameTicker>();
+        PveTitle.Text = Loc.GetString(ticker.IsGameStarted ? "cmu-pve-title" :
+            !ticker.AreWeReady ? "cmu-pve-not-ready" : board.Selected == null ? "cmu-pve-no-choice" : "cmu-pve-ready");
         PveBriefing.Visible = board.Briefing.Length != 0;
         PveBriefing.SetMessage(FormattedMessage.FromUnformatted(board.Briefing));
         ClearPveChoice.Disabled = board.Selected == null;

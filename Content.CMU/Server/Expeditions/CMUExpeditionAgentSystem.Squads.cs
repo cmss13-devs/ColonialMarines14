@@ -15,11 +15,12 @@ public sealed partial class CMUExpeditionAgentSystem
     public bool CanOrderSquadMember(EntityUid uid) => !HasComp<ActorComponent>(uid) && _mobs.IsAlive(uid);
 
     public int SpawnSquad(EntityCoordinates center, int count, string variant, out int squad, string outfit = "scavenger",
-        IReadOnlyList<string>? roles = null)
+        IReadOnlyList<string>? roles = null, IReadOnlyList<string>? kits = null)
     {
         squad = 0;
         if (count is < 1 or > 12 || !IsSquadVariant(variant) || !IsOutfit(outfit) ||
             roles is { Count: > 0 } && (roles.Count != count || roles.Any(role => !PanelRoles.Contains(role))) ||
+            kits is { Count: > 0 } && (kits.Count != count || kits.Any(kit => !ValidSquadKit(kit))) ||
             !TrySquadCoordinates(center, out center))
             return 0;
 
@@ -55,6 +56,7 @@ public sealed partial class CMUExpeditionAgentSystem
         if (map != null)
             map.NextSquad = squad + 1;
         var composition = SquadPresets[variant];
+        var staged = new List<EntityUid>();
         for (var i = 0; i < positions.Count; i++)
         {
             var prototype = roles is { Count: > 0 }
@@ -64,6 +66,16 @@ public sealed partial class CMUExpeditionAgentSystem
             var agent = Comp<CMUExpeditionAgentComponent>(uid);
             if (!ApplySpawnOutfit(uid, outfit, i))
                 Log.Error($"Expedition outfit {outfit} could not be equipped on {ToPrettyString(uid)}; retained original equipment.");
+            if (kits is { Count: > 0 })
+            {
+                staged.Add(uid);
+                if (kits[i].Length != 0 && !EquipSquadKit(uid, agent, kits[i]))
+                {
+                    foreach (var member in staged)
+                        Del(member);
+                    return 0;
+                }
+            }
             agent.Squad = squad;
             agent.Home = positions[i];
             agent.NextThink = _timing.CurTime + TimeSpan.FromSeconds(i * 0.02);
