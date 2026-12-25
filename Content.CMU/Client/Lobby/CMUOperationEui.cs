@@ -267,8 +267,13 @@ public sealed partial class CMUOperationEui : BaseEui
         Render();
     }
 
-    private static string Format(CMUOperationRole role) => string.Join("\t", role.Job, role.Slots, role.Roster,
-        role.LockMinutes, role.PlayMinutes, role.Rank, role.Gear, role.Destination, role.X.ToString(Invariant), role.Y.ToString(Invariant), role.Items);
+    // Use the array overload. The params-span overload emits an inline array the launcher cannot verify.
+    private static string Format(CMUOperationRole role) => string.Join("\t", new[]
+    {
+        role.Job, role.Slots.ToString(Invariant), role.Roster, role.LockMinutes.ToString(Invariant),
+        role.PlayMinutes.ToString(Invariant), role.Rank, role.Gear, role.Destination.ToString(),
+        role.X.ToString(Invariant), role.Y.ToString(Invariant), role.Items,
+    });
 
     private void Import(string text)
     {
