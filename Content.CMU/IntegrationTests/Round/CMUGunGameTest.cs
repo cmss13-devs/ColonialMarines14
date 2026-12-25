@@ -372,7 +372,7 @@ public sealed class CMUGunGameTest : GameTest
             Server.System<DamageableSystem>().TryChangeDamage(victim.Body,
                 new DamageSpecifier { DamageDict = { ["Blunt"] = crit!.Value + 5 } },
                 ignoreResistances: true, origin: attacker.Weapon);
-            Assert.That(attacker.Stage, Is.Zero, "Wait until critical grace expires.");
+            Assert.That(attacker.Stage, Is.EqualTo(1), "The critical hit should advance the attacker immediately.");
         });
 
         await Pair.RunSeconds(1.2f);
