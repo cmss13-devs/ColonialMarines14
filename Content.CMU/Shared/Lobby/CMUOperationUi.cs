@@ -13,7 +13,7 @@ public enum CMUDeployment : byte
 /// <summary>One canonical station job. An empty roster is open to all otherwise eligible players.</summary>
 [Serializable, NetSerializable]
 public sealed record CMUOperationRole(string Job, int Slots, string Roster, int LockMinutes, int PlayMinutes,
-    string Rank, string Gear, CMUDeployment Destination, float X, float Y);
+    string Rank, string Gear, CMUDeployment Destination, float X, float Y, string Items = "");
 
 [Serializable, NetSerializable]
 public sealed record CMUOperator(NetUserId Id, string Name, bool GameMaster);

@@ -18,8 +18,11 @@ Mapping, AdminGhost, GhostSenses, FreeZoom and PlayerList flags. Only appoint tr
 4. Set the lock duration in minutes from publication. Zero keeps a reservation until round cleanup.
    Re-publishing the same roster and duration keeps its original deadline. Minimum playtime is an
    additional threshold in overall minutes. Existing role bans, requirements and event codes still apply.
-5. Search for a rank or starting gear ID. An explicit starting gear preset replaces normal personal and
-   platoon equipment for humanoid station spawns. Job specials and normal identity setup still run.
+5. Search for a rank or starting gear ID. Open **Items** to customize a humanoid role. Search by item ID,
+   choose a slot and add the item. Wearable slots replace the selected preset's item or the job's regular
+   platoon gear. Use `hand` and `pack` to add supplies. Pick **Apply changes** to return to the role.
+   Custom kits skip personal loadouts. Job specials and identity setup still run. Use items that fit the
+   selected slots. Items that cannot be equipped or carried may be discarded.
    Choose normal deployment, planet world coordinates or carrier grid coordinates. Nonexistent grids,
    space and blocked tiles fall back to the normal spawn and report an admin alert.
 6. Choose **Add or update draft role** for each entry. **Publish roster** applies the complete draft
@@ -32,14 +35,20 @@ Mapping, AdminGhost, GhostSenses, FreeZoom and PlayerList flags. Only appoint tr
 
 ## Spreadsheet import
 
+For an eight-player starter squad, copy all four lines of [squad.tsv](squad.tsv) into **Paste rows**.
+All slots start open. Select the squad leader row, select a connected account, choose **Add to role**,
+then save the draft role and publish. A lock duration of zero holds that slot for the account all round.
+
 **Copy rows** exports the current draft. **Paste rows** replaces it with tab-separated rows without a
 header. Include job ID and slots. Other columns are optional in this order.
 
-| Job | Slots | Accounts | Lock minutes | Minimum minutes | Rank | Gear | Destination | X | Y |
-| --- | ---: | --- | ---: | ---: | --- | --- | --- | ---: | ---: |
-| AU14JobGOVFORSquadSergeant | 1 | SquadLead | 0 | 120 | RMCRankSergeant | | Default | 0 | 0 |
-| AU14JobGOVFORSquadRifleman | 8 | | 0 | 0 | | | Default | 0 | 0 |
+| Job | Slots | Accounts | Lock minutes | Minimum minutes | Rank | Gear | Destination | X | Y | Item edits |
+| --- | ---: | --- | ---: | ---: | --- | --- | --- | ---: | ---: | --- |
+| AU14JobGOVFORSquadSergeant | 1 | SquadLead | 0 | 120 | RMCRankSergeant | | Default | 0 | 0 | pocket1=Pen,pack=Paper |
+| AU14JobGOVFORSquadRifleman | 8 | | 0 | 0 | | | Default | 0 | 0 | |
 
+The optional final column accepts up to 24 comma-separated `slot=itemID` edits. Use each clothing slot
+only once. You can repeat `hand` or `pack`. Identity cards are reserved for job setup.
 Use `Default`, `Planet`, `GovforShip` or `OpforShip`. Replace the sample account with a connected
 username or UUID. The clipboard contains the private roster. The public briefing omits account details.
 Save the exported rows outside the game to reuse them after a restart.

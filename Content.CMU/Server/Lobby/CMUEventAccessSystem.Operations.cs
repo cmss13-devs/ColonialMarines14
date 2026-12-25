@@ -14,6 +14,7 @@ namespace Content.Server.CMU14.Lobby;
 
 public sealed partial class CMUEventAccessSystem
 {
+    [Dependency] private IComponentFactory _kitFactory = default!;
     [Dependency] private IAdminManager _admins = default!;
     [Dependency] private PlayTimeTrackingManager _playtime = default!;
 
@@ -70,7 +71,9 @@ public sealed partial class CMUEventAccessSystem
                 role.Gear is not { Length: <= 128 } || !Enum.IsDefined(role.Destination) ||
                 !float.IsFinite(role.X) || !float.IsFinite(role.Y) || Math.Abs(role.X) > 10000 || Math.Abs(role.Y) > 10000 ||
                 role.Rank.Length > 0 && !_prototypes.HasIndex<RankPrototype>(role.Rank) ||
-                role.Gear.Length > 0 && (job.JobEntity != null || !_prototypes.HasIndex<StartingGearPrototype>(role.Gear)))
+                !CMUOperationKit.Valid(role.Items, _prototypes, _kitFactory) ||
+                (role.Gear.Length > 0 || role.Items.Length > 0) && job.JobEntity != null ||
+                role.Gear.Length > 0 && !_prototypes.HasIndex<StartingGearPrototype>(role.Gear))
                 return false;
 
             var accounts = new HashSet<NetUserId>();

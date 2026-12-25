@@ -119,7 +119,7 @@ public sealed class CMUEventLobbyTest : GameTest
             var panel = new CMUOperationEui();
             Server.ResolveDependency<EuiManager>().OpenEui(panel, session);
             var role = new CMUOperationRole(OfficerJob, 3, session.Name, 0, 0, "RMCRankPrivate",
-                "", CMUDeployment.Default, 0, 0);
+                "", CMUDeployment.Default, 0, 0, "pocket1=Pen,hand=Paper,pack=Paper");
             var plan = new CMUOperationMessage(CMUOperationAction.Publish)
             {
                 Revision = access.Revision,
@@ -129,6 +129,18 @@ public sealed class CMUEventLobbyTest : GameTest
             };
             panel.HandleMessage(plan);
             Assert.That(access.Briefing, Is.EqualTo(plan.Briefing));
+            var basis = new StartingGearPrototype
+            {
+                Equipment = { ["pocket1"] = "Paper" },
+                Storage = { ["back"] = ["Pen"] },
+            };
+            var gear = CMUOperationKit.Apply(basis, access.GetOperationRole(OfficerJob)!.Items);
+            Assert.That(gear.Equipment["pocket1"].Id, Is.EqualTo("Pen"));
+            Assert.That(gear.Inhand.Single().Id, Is.EqualTo("Paper"));
+            Assert.That(gear.Storage["back"].Select(p => p.Id), Is.EqualTo(new[] { "Pen", "Paper" }));
+            Assert.That(basis.Equipment["pocket1"].Id, Is.EqualTo("Paper"));
+            Assert.That(basis.Inhand, Is.Empty);
+            Assert.That(basis.Storage["back"], Has.Count.EqualTo(1));
             Assert.That(access.CanAccessJob(session.UserId, OfficerJob), Is.True);
             Assert.That(access.CanAccessJob(outsider, OfficerJob), Is.False);
             Assert.That(access.CanAccessJob(session.UserId, GovforJob), Is.False);
@@ -138,6 +150,11 @@ public sealed class CMUEventLobbyTest : GameTest
             plan.Roles = [role with { Job = GovforJob }, role with { Gear = "CMUInvalidPreset" }];
             Assert.That(access.TryPublish(plan, out _), Is.False);
             Assert.That(access.OperationRoles.Single().Job, Is.EqualTo(OfficerJob));
+            foreach (var edits in new[] { "id=Pen", "hat=Pen", "pack=MissingItem", "pocket1=Pen,pocket1=Paper" })
+            {
+                plan.Roles = [role with { Items = edits }];
+                Assert.That(access.TryPublish(plan, out _), Is.False, edits);
+            }
             plan.Roles = [role with { Roster = "no-such-account" }];
             Assert.That(access.TryPublish(plan, out _), Is.False);
             Assert.That(access.Revision, Is.EqualTo(plan.Revision));

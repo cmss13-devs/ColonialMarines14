@@ -112,7 +112,9 @@ public sealed partial class CMUOperationEui : BaseEui
                     Admins.SetGameMaster(Player, target, request.Action == CMUOperationAction.Appoint);
                 break;
             case CMUOperationAction.Publish:
-                changed = _access.TryPublish(request, out _feedback);
+                if (_admins.HasAdminFlag(Player, AdminFlags.Spawn) ||
+                    request.Roles?.All(role => role?.Items == "" && role.Gear == "") == true)
+                    changed = _access.TryPublish(request, out _feedback);
                 break;
             case CMUOperationAction.Pause:
                 changed = _ticker.RunLevel == GameRunLevel.PreRoundLobby && _ticker.PauseStart();

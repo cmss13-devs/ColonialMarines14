@@ -68,7 +68,8 @@
                 </BoxContainer>
                 <BoxContainer SeparationOverride="6">
                     <LineEdit Access="Public" Name="GearSearch" PlaceHolder="{Loc cmu-operation-gear}" MinWidth="135" />
-                    <OptionButton Access="Public" Name="Gear" HorizontalExpand="True" MaxWidth="355" />
+                    <OptionButton Access="Public" Name="Gear" HorizontalExpand="True" MaxWidth="246" />
+                    <Button Access="Public" Name="Customize" />
                 </BoxContainer>
                 <Label Text="{Loc cmu-operation-deployment}" StyleClasses="LabelHeading" Margin="0 6 0 0" />
                 <BoxContainer SeparationOverride="6">

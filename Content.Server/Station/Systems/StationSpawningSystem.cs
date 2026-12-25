@@ -20,6 +20,7 @@ using Content.Shared.Access;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Administration.Logs;
+using Content.Shared.CMU14.Lobby; // CMU14: per-role equipment.
 using Content.Shared.CMU14.CharacterDescription;
 using Content.Shared.CMU14.Medical.Blood; // CMU14
 using Content.Shared.Body;
@@ -397,25 +398,26 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                 BakeCharacterDescription(entity.Value, profile, prototype?.ID); // cmu edit
         }
 
-        // CMU14 Begin: an explicit equipment preset replaces both platoon and personal gear.
-        var customGear = operationRole?.Gear is { Length: > 0 };
+        // CMU14 Begin: personal gear must not occupy slots configured by the operation.
+        var customGear = operationRole is { Gear.Length: > 0 } or { Items.Length: > 0 };
         if (customGear)
             loadout = null;
         // CMU14 End
         if (loadout != null && loadoutProto != null)
             EquipRoleLoadout(entity.Value, loadout, loadoutProto, applyEffects: false);
 
-        if (customGear) // CMU14: GM starting equipment.
-            EquipStartingGear(entity.Value, ProtoMan.Index<StartingGearPrototype>(operationRole!.Gear), raiseEvent: false);
+        // CMU14 Begin: start with the selected preset or the platoon's actual kit for this job.
+        StartingGearPrototype? startingGear = null;
+        if (operationRole is { Gear.Length: > 0 })
+            startingGear = ProtoMan.Index<StartingGearPrototype>(operationRole.Gear);
         else if (prototype?.StartingGear != null)
-        {
-            // cmu edit start: the platoon's own starting gear for this job, if it has one
-            var startingGear = ProtoMan.Index<StartingGearPrototype>(CMUPlatoonStartingGear(originalSide, prototype.ID, prototype.StartingGear.Value));
-            // cmu edit end
-            EquipStartingGear(entity.Value, startingGear, raiseEvent: false);
-        }
+            startingGear = ProtoMan.Index<StartingGearPrototype>(CMUPlatoonStartingGear(originalSide, prototype.ID, prototype.StartingGear.Value));
+        if (operationRole is { Items.Length: > 0 })
+            startingGear = CMUOperationKit.Apply(startingGear, operationRole.Items);
+        EquipStartingGear(entity.Value, startingGear, raiseEvent: false);
+        // CMU14 End
 
-        if (!Equals(job, originalJob) && originalPrototype?.StartingGear != null)
+        if (!customGear && !Equals(job, originalJob) && originalPrototype?.StartingGear != null)
         {
             var origGear = _prototypeManager.Index<StartingGearPrototype>(originalPrototype.StartingGear);
             // var newGear intentionally unused

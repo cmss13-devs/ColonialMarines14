@@ -53,6 +53,8 @@ public sealed partial class CMUOperationEui : BaseEui
         _ui.RankSearch.OnTextChanged += _ => _ranks = Fill(_ui.Rank, _grades, _ui.RankSearch.Text);
         _ui.GearSearch.OnTextChanged += _ => _gear = Fill(_ui.Gear, _kits, _ui.GearSearch.Text);
         ShowJobs();
+        SetItems("");
+        _ui.Customize.OnPressed += _ => OpenKit();
         _ranks = Fill(_ui.Rank, _grades, "");
         _gear = Fill(_ui.Gear, _kits, "");
         _ui.Draft.OnItemSelected += e => Edit(_draft[e.ItemIndex]);
@@ -154,6 +156,7 @@ public sealed partial class CMUOperationEui : BaseEui
     public override void Closed()
     {
         _closed = true;
+        _kit?.Close();
         _ui.OnClose -= OnClose;
         _ui.Close();
         base.Closed();
@@ -239,6 +242,8 @@ public sealed partial class CMUOperationEui : BaseEui
         ShowJobs(role.Job);
         _ranks = Fill(_ui.Rank, _grades, "", role.Rank);
         _gear = Fill(_ui.Gear, _kits, "", role.Gear);
+        _kit?.Close();
+        SetItems(role.Items);
         _ui.Slots.Text = role.Slots.ToString();
         _ui.Roster.Text = role.Roster;
         _ui.Minutes.Text = role.LockMinutes.ToString();
@@ -252,7 +257,7 @@ public sealed partial class CMUOperationEui : BaseEui
     {
         if (!Parse([Selected(_ui.Job, _jobs), _ui.Slots.Text, _ui.Roster.Text, _ui.Minutes.Text, _ui.Playtime.Text,
                 Selected(_ui.Rank, _ranks), Selected(_ui.Gear, _gear), _ui.Destination.SelectedId.ToString(),
-                _ui.PosX.Text, _ui.PosY.Text], out var role))
+                _ui.PosX.Text, _ui.PosY.Text, _itemEdits], out var role))
         {
             Error();
             return;
@@ -263,7 +268,7 @@ public sealed partial class CMUOperationEui : BaseEui
     }
 
     private static string Format(CMUOperationRole role) => string.Join("\t", role.Job, role.Slots, role.Roster,
-        role.LockMinutes, role.PlayMinutes, role.Rank, role.Gear, role.Destination, role.X.ToString(Invariant), role.Y.ToString(Invariant));
+        role.LockMinutes, role.PlayMinutes, role.Rank, role.Gear, role.Destination, role.X.ToString(Invariant), role.Y.ToString(Invariant), role.Items);
 
     private void Import(string text)
     {
@@ -292,18 +297,19 @@ public sealed partial class CMUOperationEui : BaseEui
     private bool Parse(string[] cells, out CMUOperationRole role)
     {
         role = default!;
-        if (cells.Length is < 2 or > 10 || !_catalog.ContainsKey(cells[0]))
+        if (cells.Length is < 2 or > 11 || !_catalog.ContainsKey(cells[0]))
             return false;
         string Field(int index, string fallback = "") => index < cells.Length && cells[index].Length > 0 ? cells[index] : fallback;
         if (!int.TryParse(cells[1], out var slots) || slots is < 1 or > 500 ||
             !int.TryParse(Field(3, "0"), out var duration) || duration is < 0 or > 1440 ||
             !int.TryParse(Field(4, "0"), out var playtime) || playtime is < 0 or > 1000000 ||
+            !CMUOperationKit.Valid(Field(10), _prototypes, _factory) ||
             Field(5) != "" && !_grades.Contains(Field(5)) || Field(6) != "" && !_kits.Contains(Field(6)) ||
             !Enum.TryParse<CMUDeployment>(Field(7, "Default"), true, out var place) || !Enum.IsDefined(place) ||
             !float.TryParse(Field(8, "0"), NumberStyles.Float, Invariant, out var x) || !float.IsFinite(x) ||
             !float.TryParse(Field(9, "0"), NumberStyles.Float, Invariant, out var y) || !float.IsFinite(y))
             return false;
-        role = new CMUOperationRole(cells[0], slots, Field(2), duration, playtime, Field(5), Field(6), place, x, y);
+        role = new CMUOperationRole(cells[0], slots, Field(2), duration, playtime, Field(5), Field(6), place, x, y, Field(10));
         return true;
     }
 
