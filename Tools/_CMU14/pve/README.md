@@ -9,40 +9,49 @@ Mapping, AdminGhost, GhostSenses, FreeZoom and PlayerList flags. Only appoint tr
 
 ## Join an operation
 
-Open **Customize → PvE**. Select **Choose role** for this round. Use the loadout and rank buttons
+Open **Customize → PvE**. Set one role to **High** and use **Medium** and **Low** for backups.
+Choosing a new High moves the previous High to Medium. **Never** removes an application.
+Click **Why locked?** for the requirements. Use the loadout and rank buttons
 where available. **GM kit** and **GM rank** mean the GM supplies that part of the role.
 The clothing preview uses regular equipment. Save your character edits, return to the lobby and ready up.
-**Operation briefing and roles** in the lobby also lets you choose a job.
+**Operation briefing and roles** in the lobby uses the same priorities.
 
 The PvE server sets `cmu.game.pve_lobby = true`. Each new lobby starts with a squad leader, corpsman,
 automatic rifleman and five riflemen. No GM action is needed to pick a role. A published roster
-replaces the default. An eligible choice carries over when the same job remains available.
-The choice only affects round-start assignment. Slot limits still apply and saved job priorities
-stay intact. Clearing the choice restores the usual preference and fallback rules.
+replaces the default. Eligible priorities carry over when the same jobs remain available.
+The list applies to this round only. **Reset priorities** clears your applications. Saved job
+preferences for other modes stay intact. Normal eligibility and fallback rules still apply.
 Reservations are checked again on late join. Ghost roles and admin-created characters are separate.
 
 ## Prepare the operation
 
-1. In **Setup**, pause the lobby if needed. Use the selector beside **Apply now** to choose the planet, platoons and ships
+1. In **Setup**, pause the lobby if needed. Use the selector beside **Apply** to choose the planet, platoons and ships
    before maps load. These controls use the existing round commands, which stop the current vote.
 2. Enter a briefing. Keep the current roster, add any missing marine roles or start an empty draft.
-   In **Roles**, enable **Limit to listed jobs** to close other station jobs.
-3. Search by job name, ID or side and choose the slot count. Leave the roster blank for an open role.
+   In **Roles**, enable **Only these roles** to close other station jobs.
+3. Select **Add role**, search by name or ID, and filter by side. Select a result and choose **Use this role**.
+   New roles have no player limit until you enable **Limit players**. Leave accounts blank for an open role.
    For a reserved role, use **Add to role** on connected accounts or paste names or account UUIDs.
    Separate names with spaces, newlines or commas. Offline accounts require UUIDs.
 4. Set the lock duration in minutes from publication. Zero keeps a reservation until round cleanup.
    Re-publishing the same roster and duration keeps its original deadline. Minimum playtime is an
    additional threshold in overall minutes. Existing role bans, requirements and event codes still apply.
-5. Search for a rank or starting gear ID. Open **Edit individual items** to customize a humanoid role. Search by item ID,
+5. Search for a rank or starting gear ID. Open **Edit equipment** to customize a humanoid role. Search by name or ID, check the icon,
    choose a slot and add the item. Wearable slots replace the selected preset's item or the job's regular
    platoon gear. Use `hand` and `pack` to add supplies. Pick **Apply changes** to return to the role.
    Custom kits skip personal loadouts. Job specials and identity setup still run. Use items that fit the
    selected slots. Items that cannot be equipped or carried may be discarded.
    Choose normal deployment, planet world coordinates or carrier grid coordinates. Nonexistent grids,
    space and blocked tiles fall back to the normal spawn and report an admin alert.
-6. Use **Save role to draft** for each job. In **Review & launch**, check the roster, then choose
+6. Use **Save role** for each job. In **Review & launch**, check the roster, then choose
    **Publish to players**. A PvE roster needs at least one role. **Reload published** discards local
    changes. Start the timer when players are ready.
+
+## Event setup
+
+Open **Event setup** inside the operation menu to manage group codes or adjust live job limits.
+The switch at the top activates event rules immediately. Use **Roles** to set limits on the published
+roster before launch. A group code does not override individual reservations or eligibility.
 
 ## Spreadsheet import
 
@@ -51,7 +60,7 @@ All slots start open. Select the squad leader row, select a connected account, c
 then save the draft role and publish. A lock duration of zero holds that slot for the account all round.
 
 **Copy roster** exports the current draft. **Paste roster** replaces it with tab-separated rows without a
-header. Include job ID and slots. Other columns are optional in this order.
+header. Include job ID and the player limit. Use -1 for no limit. Other columns are optional in this order.
 
 | Job | Slots | Accounts | Lock minutes | Minimum minutes | Rank | Gear | Destination | X | Y | Item edits |
 | --- | ---: | --- | ---: | ---: | --- | --- | --- | ---: | ---: | --- |
@@ -78,8 +87,10 @@ The designation can make a neutral contact hostile. Squadmates, ignored entities
 factions remain protected. Agents still have to perceive their target. **Clear** restores normal priorities.
 A body change does not transfer the designation.
 
-Refresh the operation editor after round start. In **GM tools**, use **Threat** for a threat without a win rule or
-**Third party** for immediate open ghost roles. **Hold round end** suppresses automatic endings during
+PvE skips automatic threats and scheduled third parties. After round start,
+open **GM tools → Show manual spawns**. Pick **Threat** for a threat without a win rule or **Third party**
+for immediate open ghost roles. Search, choose one result, then press **Spawn now**. The selection resets
+after each spawn. Direct calls from gameplay systems and explicit admin commands remain separate. **Hold round end** suppresses automatic endings during
 the scene. Release the hold when ready. The normal admin round controls remain available.
 
 ## Linux instance

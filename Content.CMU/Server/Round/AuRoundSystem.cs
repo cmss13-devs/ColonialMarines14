@@ -179,10 +179,13 @@ namespace Content.Server.CMU14.Round
             RaiseLocalEvent(ref ev);
         }
 
+        // PvE operations use explicit GM spawns. Keep ordinary preset voting and schedules on other servers.
+        public bool ManualOperationSpawns => _entityManager.System<Content.Server.CMU14.Lobby.CMUEventAccessSystem>().PveLobby;
+
         public bool UsesPostRoundstartThreatVote()
         {
             var presetId = _selectedPreset?.ID;
-            return IsPostRoundstartThreatVotePreset(presetId);
+            return !ManualOperationSpawns && IsPostRoundstartThreatVotePreset(presetId);
         }
 
         public static bool IsPostRoundstartThreatVotePreset(string? presetId)
@@ -477,6 +480,11 @@ namespace Content.Server.CMU14.Round
 
         private void PreselectThirdParties()
         {
+            if (ManualOperationSpawns)
+            {
+                _selectedThirdParties.Clear();
+                return;
+            }
             if (_state.DistressSignalThirdPartiesLocked &&
                 _selectedPreset?.ID.Equals(DistressSignalPresetId, StringComparison.OrdinalIgnoreCase) == true)
             {
@@ -808,6 +816,11 @@ namespace Content.Server.CMU14.Round
         /// </summary>
         public bool TryLockDistressSignalThirdParties(out int survivorCount, bool revalidate = false)
         {
+            if (ManualOperationSpawns)
+            {
+                survivorCount = 0;
+                return false;
+            }
             survivorCount = _state.DistressSignalSurvivorCount;
             if (_state.DistressSignalThirdPartiesLocked && (!revalidate || _state.LockedSurvivorSlots.Count > 0))
                 return true;
@@ -1479,10 +1492,10 @@ namespace Content.Server.CMU14.Round
             if (_cfg.GetCVar(CCVars.GameDummyTicker))
                 return;
 
-            if (_selectedPreset != null && NoThreatPresets.Contains(_selectedPreset.ID))
+            if (ManualOperationSpawns || _selectedPreset != null && NoThreatPresets.Contains(_selectedPreset.ID))
             {
                 _state.SelectedThreat = null;
-                _sawmill.Debug($"[AuRoundSystem] Skipping threat selection for preset: {_selectedPreset.ID}");
+                _sawmill.Debug($"[AuRoundSystem] Skipping threat selection for preset: {_selectedPreset?.ID}");
                 return;
             }
 

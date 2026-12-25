@@ -1,4 +1,5 @@
 using Content.Shared.Eui;
+using Content.Shared.Preferences;
 using Robust.Shared.Network;
 using Robust.Shared.Serialization;
 
@@ -40,6 +41,8 @@ public sealed class CMUOperationState : EuiStateBase
     public bool CanAppoint;
     public bool Lobby;
     public bool Pve;
+    public CMUEventSetupState? Events;
+    public bool OpenEvents;
     public bool Paused;
     public bool Exclusive;
     public int Revision;
@@ -68,7 +71,7 @@ public sealed class CMUOperationMessage(CMUOperationAction action) : EuiMessageB
 // The public lobby never receives account lists or privileged editor state.
 [Serializable, NetSerializable]
 public sealed record CMUOperationListing(string Job, int Slots, bool Locked, bool Reserved, int PlayMinutes,
-    bool PersonalGear, string Rank, CMUDeployment Destination);
+    bool PersonalGear, string Rank, CMUDeployment Destination, JobPriority Priority, List<string> GearIcons);
 
 [Serializable, NetSerializable]
 public sealed class CMUOperationBoard(string briefing, List<CMUOperationListing> roles, bool exclusive,
@@ -82,7 +85,8 @@ public sealed class CMUOperationBoard(string briefing, List<CMUOperationListing>
 }
 
 [Serializable, NetSerializable]
-public sealed class CMUChooseOperationRole(string? job) : EntityEventArgs
+public sealed class CMUChooseOperationRole(string? job, JobPriority priority = JobPriority.High) : EntityEventArgs
 {
+    public JobPriority Priority { get; } = priority;
     public string? Job { get; } = job;
 }

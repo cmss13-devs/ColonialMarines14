@@ -25,8 +25,8 @@ public sealed partial class CMUEventAccessSystem
 
     private readonly Dictionary<string, Rule> _roles = new();
     private readonly HashSet<ProtoId<JobPrototype>> _unlisted = new();
-    private readonly Dictionary<NetUserId, string> _choices = new();
-    private readonly Dictionary<NetUserId, TimeSpan> _nextChoice = new();
+    private readonly Dictionary<NetUserId, Dictionary<string, JobPriority>> _choices = new();
+    private readonly Dictionary<NetUserId, (TimeSpan Reset, int Count)> _choiceRates = new();
     private TimeSpan? _nextRelease;
     public string Briefing { get; private set; } = "";
     public bool Exclusive { get; private set; }
@@ -55,7 +55,7 @@ public sealed partial class CMUEventAccessSystem
     {
         _roles.Clear();
         _choices.Clear();
-        _nextChoice.Clear();
+        _choiceRates.Clear();
         _unlisted.Clear();
         _nextRelease = null;
         Exclusive = false;
@@ -83,7 +83,7 @@ public sealed partial class CMUEventAccessSystem
         foreach (var role in request.Roles)
         {
             if (role?.Job is not { Length: > 0 and <= 128 } || !catalog.TryGetValue(role.Job, out var job) ||
-                edits.ContainsKey(role.Job) || role.Slots is < 1 or > 500 ||
+                edits.ContainsKey(role.Job) || role.Slots is not -1 and (< 1 or > 500) ||
                 role.LockMinutes is < 0 or > 1440 || role.PlayMinutes is < 0 or > 1000000 ||
                 role.Roster is not { Length: <= 2048 } || role.Rank is not { Length: <= 128 } ||
                 role.Gear is not { Length: <= 128 } || !Enum.IsDefined(role.Destination) ||
@@ -127,9 +127,14 @@ public sealed partial class CMUEventAccessSystem
         Exclusive = request.Exclusive;
         Briefing = request.Briefing.Trim();
         UpdateUnlisted();
-        foreach (var (player, job) in _choices.ToArray())
+        foreach (var (player, choices) in _choices.ToArray())
         {
-            if (!_roles.ContainsKey(job) || !CanAccessJob(player, job))
+            foreach (var job in choices.Keys.ToArray())
+            {
+                if (!_roles.ContainsKey(job) || !CanAccessJob(player, job))
+                    choices.Remove(job);
+            }
+            if (choices.Count == 0)
                 _choices.Remove(player);
         }
         Revision++;
@@ -180,11 +185,26 @@ public sealed partial class CMUEventAccessSystem
             _playtime.GetOverallPlaytime(session).TotalMinutes >= rule.Role.PlayMinutes;
     }
 
+    // List a small sample of the issued kit without sending any private roster details.
+    private List<string> GearIcons(CMUOperationRole role)
+    {
+        var items = role.Items.Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(edit => edit[(edit.IndexOf('=') + 1)..]);
+        if (role.Gear.Length > 0 && _prototypes.TryIndex<StartingGearPrototype>(role.Gear, out var gear))
+        {
+            var replaced = role.Items.Split(',').Select(edit => edit.Split('=')[0]).ToHashSet();
+            items = items.Concat(gear.Equipment.Where(pair => !replaced.Contains(pair.Key)).Select(pair => pair.Value.Id))
+                .Concat(gear.Inhand.Select(id => id.Id));
+        }
+        return items.Distinct().Take(5).ToList();
+    }
+
     private void SendBoard(ICommonSession player, HashSet<ProtoId<JobPrototype>> locked)
     {
         var roles = _roles.Values.Select(rule => new CMUOperationListing(rule.Role.Job, rule.Role.Slots,
             locked.Contains(rule.Role.Job), Reserved(rule), rule.Role.PlayMinutes,
-            rule.Role.Gear.Length == 0 && rule.Role.Items.Length == 0, rule.Role.Rank, rule.Role.Destination)).ToList();
+            rule.Role.Gear.Length == 0 && rule.Role.Items.Length == 0, rule.Role.Rank, rule.Role.Destination,
+            GetOperationPriority(player.UserId, rule.Role.Job), GearIcons(rule.Role))).ToList();
         RaiseNetworkEvent(new CMUOperationBoard(Briefing, roles, Exclusive, GetOperationChoice(player.UserId), PveLobby),
             player.Channel);
     }
@@ -193,27 +213,71 @@ public sealed partial class CMUEventAccessSystem
     {
         var session = args.SenderSession;
         var id = session.UserId;
-        if (!HasOperation || _ticker.RunLevel != GameRunLevel.PreRoundLobby ||
-            _timing.RealTime < _nextChoice.GetValueOrDefault(id))
+        if (!HasOperation || _ticker.RunLevel != GameRunLevel.PreRoundLobby || !Enum.IsDefined(request.Priority))
             return;
-        _nextChoice[id] = _timing.RealTime + TimeSpan.FromMilliseconds(150);
+
+        // Allow quick successive clicks on different roles while limiting expensive board refreshes.
+        var rate = _choiceRates.GetValueOrDefault(id);
+        if (_timing.RealTime >= rate.Reset)
+            rate = (_timing.RealTime + TimeSpan.FromSeconds(1), 0);
+        if (rate.Count >= 20)
+            return;
+        _choiceRates[id] = (rate.Reset, rate.Count + 1);
+
         if (request.Job == null)
             _choices.Remove(id);
-        else if (request.Job.Length <= 128 && _roles.ContainsKey(request.Job) && CanAccessJob(id, request.Job))
-            _choices[id] = request.Job;
+        else if (request.Job is { Length: <= 128 } job && _roles.ContainsKey(job) &&
+                 (request.Priority == JobPriority.Never || CanAccessJob(id, job)))
+        {
+            if (!_choices.TryGetValue(id, out var choices))
+                _choices[id] = choices = new();
+            if (!PveLobby)
+                choices.Clear();
+            if (request.Priority == JobPriority.Never)
+                choices.Remove(job);
+            else
+            {
+                var priority = PveLobby ? request.Priority : JobPriority.High;
+                if (priority == JobPriority.High)
+                {
+                    foreach (var previous in choices.Keys.ToArray())
+                    {
+                        if (choices[previous] == JobPriority.High)
+                            choices[previous] = JobPriority.Medium;
+                    }
+                }
+                choices[job] = priority;
+            }
+            if (choices.Count == 0)
+                _choices.Remove(id);
+        }
         SendBoard(session, GetLockedJobs(id));
     }
 
-    public string? GetOperationChoice(NetUserId id) =>
-        _choices.TryGetValue(id, out var job) && CanAccessJob(id, job) ? job : null;
+    public JobPriority GetOperationPriority(NetUserId player, string job) =>
+        _choices.TryGetValue(player, out var choices) && choices.TryGetValue(job, out var priority) &&
+        _roles.ContainsKey(job) && CanAccessJob(player, job) ? priority : JobPriority.Never;
 
-    // Keep bans, playtime, character eligibility and the actual job lottery in the normal assignment path.
+    public string? GetOperationChoice(NetUserId id) => _choices.TryGetValue(id, out var choices)
+        ? choices.OrderByDescending(pair => pair.Value).FirstOrDefault(pair => CanAccessJob(id, pair.Key)).Key
+        : null;
+
+    // Apply the round's choices only to the copies used for assignment. Never means no application.
     public void ApplyOperationChoices(Dictionary<NetUserId, HumanoidCharacterProfile> profiles)
     {
-        foreach (var (id, job) in _choices)
+        foreach (var (id, profile) in profiles.ToArray())
         {
-            if (profiles.TryGetValue(id, out var profile) && _roles.ContainsKey(job) && CanAccessJob(id, job))
-                profiles[id] = profile.WithJobPriorities(new Dictionary<ProtoId<JobPrototype>, JobPriority> { [job] = JobPriority.High });
+            var priorities = new Dictionary<ProtoId<JobPrototype>, JobPriority>();
+            if (_choices.TryGetValue(id, out var choices))
+            {
+                foreach (var (job, priority) in choices)
+                {
+                    if (_roles.ContainsKey(job) && CanAccessJob(id, job))
+                        priorities[job] = priority;
+                }
+            }
+            if (PveLobby || priorities.Count > 0)
+                profiles[id] = profile.WithJobPriorities(priorities);
         }
     }
 }

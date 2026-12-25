@@ -93,6 +93,7 @@ public sealed partial class CMUEventAccessSystem : EntitySystem
         SubscribeNetworkEvent<CMUEventCodeRequestEvent>(OnCodeRequest);
         SubscribeNetworkEvent<CMUChooseOperationRole>(OnChooseRole);
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnPlayerJoinedLobby);
+        SubscribeLocalEvent<GameRunLevelChangedEvent>(_ => Changed?.Invoke());
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
         SubscribeLocalEvent<StationJobsGetCandidatesEvent>(OnGetCandidates);
         SubscribeLocalEvent<GetDisallowedJobsEvent>(OnGetDisallowedJobs);

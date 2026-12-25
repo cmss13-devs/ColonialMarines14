@@ -1,4 +1,5 @@
-using System.Linq;
+using Content.Client.CMU14.Lobby;
+using Robust.Client.UserInterface;
 using Content.Shared.Clothing;
 using Content.Shared.CMU14.Lobby;
 using Content.Shared.Preferences.Loadouts;
@@ -61,34 +62,38 @@ public sealed partial class HumanoidProfileEditor
         if (board is not { Pve: true })
             return;
 
-        PveTitle.Text = Loc.GetString("cmu-pve-title", ("count", board.Roles.Sum(r => r.Slots)));
+        PveTitle.Text = Loc.GetString("cmu-pve-title");
         PveBriefing.Visible = board.Briefing.Length != 0;
         PveBriefing.SetMessage(FormattedMessage.FromUnformatted(board.Briefing));
         ClearPveChoice.Disabled = board.Selected == null;
         foreach (var role in board.Roles)
         {
             if (_prototypeManager.TryIndex<JobPrototype>(role.Job, out var job))
-                AddPveRole(job, role, board.Selected == role.Job);
+                AddPveRole(job, role);
         }
     }
 
-    private void AddPveRole(JobPrototype job, CMUOperationListing role, bool selected)
+    private void AddPveRole(JobPrototype job, CMUOperationListing role)
     {
         var allowed = _requirements.IsAllowed(job, Profile, out var reason) && !role.Locked;
         var card = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 3 };
-        var name = Loc.GetString("cmu-pve-role", ("name", job.LocalizedName), ("count", role.Slots),
-            ("place", Loc.GetString($"cmu-operation-place-{(int) role.Destination}")));
-        card.AddChild(new Label { Text = name, ToolTip = job.ID, ClipText = true });
         var row = new BoxContainer { SeparationOverride = 5 };
-        var choose = new Button
+        var name = LobbyHighJobPreview.GetDisplayJobName(job);
+        if (role.Reserved && !role.Locked)
+            name = Loc.GetString("cmu-pve-invited", ("role", name));
+        if (role.Destination != CMUDeployment.Default)
+            name += " · " + Loc.GetString($"cmu-operation-place-{(int) role.Destination}");
+        row.AddChild(new Label { Text = name, ToolTip = $"{name} · {job.ID}", ClipText = true, HorizontalExpand = true });
+        var why = new RichTextLabel { Visible = false };
+        if (!allowed)
         {
-            Text = Loc.GetString(!allowed ? "cmu-operation-locked" : selected ? "cmu-operation-selected" :
-                role.Reserved ? "cmu-pve-accept" : "cmu-pve-choose"),
-            Disabled = !allowed || selected,
-            HorizontalExpand = true,
-        };
-        choose.OnPressed += _ => EventAccess.ChooseOperationRole(role.Job);
-        row.AddChild(choose);
+            var show = new Button { Text = Loc.GetString("cmu-pve-why"), ToggleMode = true };
+            show.OnToggled += args => why.Visible = args.Pressed;
+            row.AddChild(show);
+            why.SetMessage(role.Locked ? FormattedMessage.FromUnformatted(Loc.GetString(
+                role.Reserved ? "cmu-pve-reserved" : "cmu-pve-requirements", ("minutes", role.PlayMinutes))) : reason!);
+        }
+        row.AddChild(EventAccess.PriorityButtons(role, allowed));
         var gear = new Button { Text = Loc.GetString("loadout-window") };
         if (role.PersonalGear)
         {
@@ -113,13 +118,14 @@ public sealed partial class HumanoidProfileEditor
         }
         row.AddChild(rank);
         card.AddChild(row);
-        if (!allowed)
+        if (role.GearIcons.Count > 0)
         {
-            var why = new RichTextLabel();
-            why.SetMessage(role.Locked ? FormattedMessage.FromUnformatted(Loc.GetString(
-                role.Reserved ? "cmu-pve-reserved" : "cmu-pve-requirements", ("minutes", role.PlayMinutes))) : reason!);
-            card.AddChild(why);
+            var kit = new BoxContainer { SeparationOverride = 5 };
+            CMUKitIcons.Fill(kit, role.GearIcons, _sprite, _prototypeManager);
+            card.AddChild(kit);
         }
+        if (!allowed)
+            card.AddChild(why);
         CrtLobbyTheme.Apply(card);
         PveJobs.AddChild(card);
     }

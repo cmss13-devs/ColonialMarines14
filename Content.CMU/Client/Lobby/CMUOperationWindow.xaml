@@ -1,7 +1,7 @@
 <DefaultWindow xmlns="https://spacestation14.io" Title="{Loc cmu-operation-title}" MinSize="854 596">
     <BoxContainer Orientation="Vertical" Margin="12" SeparationOverride="8">
         <BoxContainer SeparationOverride="8">
-            <Label Access="Public" Name="Phase" StyleClasses="LabelHeading" HorizontalExpand="True" />
+            <Label Access="Public" Name="Phase" ClipText="True" StyleClasses="LabelHeading" HorizontalExpand="True" />
             <Button Access="Public" Name="Pause" Text="{Loc cmu-operation-pause}" />
             <Button Access="Public" Name="Squads" Text="{Loc cmu-squads-title}" />
             <Button Access="Public" Name="Refresh" Text="{Loc cmu-event-setup-refresh}" />
@@ -29,31 +29,40 @@
                 <Button Access="Public" Name="ToRoles" Text="{Loc cmu-op-next-roles}" MinHeight="36" />
             </BoxContainer>
             <BoxContainer Margin="10" SeparationOverride="14">
-                <BoxContainer Orientation="Vertical" MinWidth="280" MaxWidth="300" SeparationOverride="6">
-                    <Label Access="Public" Name="RosterTitle" StyleClasses="LabelHeading" />
-                    <RichTextLabel Text="{Loc cmu-op-draft-help}" MaxWidth="280" />
+                <BoxContainer Orientation="Vertical" MinWidth="246" MaxWidth="250" RectClipContent="True" SeparationOverride="6">
+                    <Label Access="Public" Name="RosterTitle" ClipText="True" StyleClasses="LabelHeading" />
+                    <RichTextLabel Text="{Loc cmu-op-draft-help}" MaxWidth="238" />
                     <ItemList Access="Public" Name="Draft" VerticalExpand="True" />
                     <BoxContainer SeparationOverride="5">
                         <Button Access="Public" Name="NewRole" Text="{Loc cmu-op-new}" HorizontalExpand="True" />
                         <Button Access="Public" Name="RemoveRole" Text="{Loc cmu-operation-remove}" />
                     </BoxContainer>
                     <CheckBox Access="Public" Name="Exclusive" Text="{Loc cmu-operation-exclusive}" />
-                    <RichTextLabel Text="{Loc cmu-op-exclusive-help}" MaxWidth="280" />
+                    <RichTextLabel Text="{Loc cmu-op-exclusive-help}" MaxWidth="238" />
                     <Button Access="Public" Name="ToReview" Text="{Loc cmu-op-next-review}" MinHeight="35" />
                 </BoxContainer>
-                <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="7">
-                    <Label Text="{Loc cmu-operation-role}" StyleClasses="LabelHeading" />
+                <BoxContainer Access="Public" Name="RolePicker" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="8">
+                    <Label Text="{Loc cmu-operation-role}" StyleClasses="LabelHeading" ClipText="True" />
                     <BoxContainer SeparationOverride="6">
                         <LineEdit Access="Public" Name="Search" PlaceHolder="{Loc cmu-operation-search}" HorizontalExpand="True" />
-                        <Label Text="{Loc cmu-operation-slots}" />
-                        <LineEdit Access="Public" Name="Slots" Text="1" MinWidth="58" />
+                        <OptionButton Access="Public" Name="SideFilter" MinWidth="130" MaxWidth="180" />
                     </BoxContainer>
-                    <OptionButton Access="Public" Name="Job" MaxWidth="490" />
+                    <ItemList Access="Public" Name="Jobs" VerticalExpand="True" />
+                    <Label Name="JobId" Access="Public" ClipText="True" />
+                    <Button Access="Public" Name="PickJob" Text="{Loc cmu-op-use-job}" MinHeight="34" />
+                </BoxContainer>
+                <BoxContainer Access="Public" Name="RoleEditor" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="7">
+                    <Label Access="Public" Name="Editing" StyleClasses="LabelHeading" ClipText="True" />
+                    <BoxContainer SeparationOverride="6">
+                        <CheckBox Access="Public" Name="Limited" Text="{Loc cmu-op-limit}" />
+                        <SpinBox Access="Public" Name="Slots" Value="1" MinWidth="105" />
+                        <Label Access="Public" Name="Unlimited" Text="{Loc cmu-op-unlimited}" />
+                    </BoxContainer>
                     <TabContainer Access="Public" Name="RoleOptions" VerticalExpand="True">
                         <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="7">
                             <RichTextLabel Text="{Loc cmu-op-access-help}" MaxWidth="452" />
                             <BoxContainer SeparationOverride="6">
-                                <OptionButton Access="Public" Name="Invite" HorizontalExpand="True" MaxWidth="280" />
+                                <OptionButton Access="Public" Name="Invite" HorizontalExpand="True" MaxWidth="238" />
                                 <Button Access="Public" Name="AddPlayer" Text="{Loc cmu-operation-add-player}" />
                             </BoxContainer>
                             <BoxContainer SeparationOverride="5">
@@ -61,10 +70,10 @@
                                 <Button Access="Public" Name="PasteNames" Text="{Loc cmu-operation-names}" />
                                 <Button Access="Public" Name="OpenRole" Text="{Loc cmu-op-open}" />
                             </BoxContainer>
-                            <RichTextLabel Access="Public" Name="Allowed" MaxWidth="455" MaxHeight="45" />
+                            <RichTextLabel Access="Public" Name="Allowed" MaxWidth="442" MaxHeight="45" />
                             <BoxContainer SeparationOverride="6">
                                 <Label Text="{Loc cmu-operation-lock}" HorizontalExpand="True" />
-                                <LineEdit Access="Public" Name="Minutes" Text="0" MinWidth="74" />
+                                <LineEdit Access="Public" Name="Minutes" Text="0" MinWidth="74" MaxWidth="95" />
                             </BoxContainer>
                             <BoxContainer SeparationOverride="6">
                                 <Label Text="{Loc cmu-operation-playtime}" HorizontalExpand="True" />
@@ -83,6 +92,7 @@
                                 <LineEdit Access="Public" Name="GearSearch" PlaceHolder="{Loc cmu-operation-gear}" MinWidth="130" />
                                 <OptionButton Access="Public" Name="Gear" HorizontalExpand="True" MaxWidth="308" />
                             </BoxContainer>
+                            <BoxContainer Access="Public" Name="GearIcons" MinHeight="32" SeparationOverride="5" />
                             <Button Access="Public" Name="Customize" />
                         </BoxContainer>
                         <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="10">
@@ -99,7 +109,7 @@
                 </BoxContainer>
             </BoxContainer>
             <BoxContainer Margin="12" Orientation="Vertical" SeparationOverride="8">
-                <Label Access="Public" Name="ReviewTitle" StyleClasses="LabelHeading" />
+                <Label Access="Public" Name="ReviewTitle" ClipText="True" StyleClasses="LabelHeading" />
                 <RichTextLabel Access="Public" Name="ReviewBriefing" MaxWidth="758" MaxHeight="65" />
                 <ItemList Access="Public" Name="Review" VerticalExpand="True" MinHeight="95" />
                 <RichTextLabel Access="Public" Name="NextStep" MaxWidth="760" />
@@ -128,20 +138,22 @@
                     </BoxContainer>
                 </BoxContainer>
                 <Label Text="{Loc cmu-op-live}" StyleClasses="LabelHeading" Margin="0 8 0 0" />
-                <RichTextLabel Text="{Loc cmu-op-live-help}" MaxWidth="755" />
-                <BoxContainer SeparationOverride="6">
-                    <OptionButton Access="Public" Name="LiveTool" MinWidth="185" />
-                    <OptionButton Access="Public" Name="LivePrototype" HorizontalExpand="True" MaxWidth="465" />
-                    <Button Access="Public" Name="SpawnTool" Text="{Loc cmu-op-spawn}" />
+                <RichTextLabel Access="Public" Name="LiveHelp" MaxWidth="755" />
+                <CheckBox Access="Public" Name="UseSpawns" Text="{Loc cmu-op-spawns-toggle}" />
+                <BoxContainer Access="Public" Name="LiveControls" Visible="False" Orientation="Vertical" SeparationOverride="7">
+                    <BoxContainer SeparationOverride="6">
+                        <OptionButton Access="Public" Name="LiveTool" MinWidth="185" />
+                        <LineEdit Access="Public" Name="LiveSearch" HorizontalExpand="True" PlaceHolder="{Loc cmu-op-live-search}" />
+                        <Button Access="Public" Name="SpawnTool" Disabled="True" Text="{Loc cmu-op-spawn}" />
+                    </BoxContainer>
+                    <ItemList Access="Public" Name="LiveList" MinHeight="110" VerticalExpand="True" />
                 </BoxContainer>
                 <BoxContainer SeparationOverride="6">
                     <Button Access="Public" Name="HoldEnd" Text="{Loc cmu-operation-hold}" />
                     <Button Access="Public" Name="ReleaseEnd" Text="{Loc cmu-operation-release}" />
                 </BoxContainer>
-                <Label Text="{Loc cmu-op-advanced}" StyleClasses="LabelHeading" Margin="0 10 0 0" />
-                <RichTextLabel Text="{Loc cmu-op-events-help}" MaxWidth="755" />
-                <Button Access="Public" Name="Events" Text="{Loc cmu-event-setup-title}" HorizontalAlignment="Left" />
             </BoxContainer>
+            <BoxContainer Access="Public" Name="EventsPage" Orientation="Vertical" />
         </TabContainer>
         <RichTextLabel Access="Public" Name="Feedback" MinHeight="24" MaxWidth="800" />
     </BoxContainer>

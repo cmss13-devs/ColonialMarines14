@@ -48,7 +48,7 @@ public sealed partial class CMUEventLobbyButtons : BoxContainer
     private void Refresh()
     {
         CodeButton.Visible = _eventAccess?.Enabled == true;
-        SetupButton.Visible = _admins.HasFlag(AdminFlags.Admin);
+        SetupButton.Visible = _admins.HasFlag(AdminFlags.Admin) && !_admins.HasFlag(AdminFlags.Admin | AdminFlags.Round);
         OperationButton.Visible = _eventAccess?.HasOperation == true;
         DirectorButton.Visible = _admins.HasFlag(AdminFlags.Admin | AdminFlags.Round);
         Visible = CodeButton.Visible || SetupButton.Visible || OperationButton.Visible || DirectorButton.Visible;

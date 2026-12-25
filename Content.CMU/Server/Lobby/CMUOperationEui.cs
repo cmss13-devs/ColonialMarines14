@@ -37,6 +37,9 @@ public sealed partial class CMUOperationEui : BaseEui
 
     private readonly CMUEventAccessSystem _access;
     private readonly GameTicker _ticker;
+    private readonly CMUEventSlotsSystem _slots;
+    private readonly CMUEventSetupEui _events;
+    public bool OpenEvents { get; init; }
     private string _feedback = "";
     private TimeSpan _next;
     private AdminManager Admins => (AdminManager) _admins;
@@ -47,12 +50,15 @@ public sealed partial class CMUOperationEui : BaseEui
         IoCManager.InjectDependencies(this);
         _access = _systems.GetEntitySystem<CMUEventAccessSystem>();
         _ticker = _systems.GetEntitySystem<GameTicker>();
+        _slots = _systems.GetEntitySystem<CMUEventSlotsSystem>();
+        _events = new CMUEventSetupEui();
     }
 
     public override void Opened()
     {
         _admins.OnPermsChanged += OnPermissions;
         _access.Changed += OnChanged;
+        _slots.Changed += OnChanged;
         OnChanged();
     }
 
@@ -60,6 +66,7 @@ public sealed partial class CMUOperationEui : BaseEui
     {
         _admins.OnPermsChanged -= OnPermissions;
         _access.Changed -= OnChanged;
+        _slots.Changed -= OnChanged;
     }
 
     private void OnPermissions(AdminPermsChangedEventArgs args) => OnChanged();
@@ -75,6 +82,8 @@ public sealed partial class CMUOperationEui : BaseEui
     public override EuiStateBase GetNewState() => !Allowed ? new CMUOperationState() : new CMUOperationState
     {
         CanAppoint = Admins.CanAppoint(Player),
+        Events = _events.Snapshot(),
+        OpenEvents = OpenEvents,
         Players = _players.Sessions.OrderBy(p => p.Name)
             .Select(p => new CMUOperator(p.UserId, p.Name, Admins.IsGameMaster(p))).ToList(),
         Roles = _access.OperationRoles.ToList(),
@@ -95,6 +104,12 @@ public sealed partial class CMUOperationEui : BaseEui
         if (!Allowed)
         {
             Close();
+            return;
+        }
+        if (msg is CMUEventSetupMessage events)
+        {
+            _events.Apply(events);
+            StateDirty();
             return;
         }
         if (msg is not CMUOperationMessage request || _timing.RealTime < _next)

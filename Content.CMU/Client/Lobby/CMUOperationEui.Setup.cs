@@ -39,11 +39,28 @@ public sealed partial class CMUOperationEui
             _ui.Pages.CurrentTab = 1;
         };
         _ui.NewRole.OnPressed += _ => NewRole();
-        _ui.Job.OnItemSelected += _ => UpdateJob();
+        _ui.Slots.IsValid = value => value is >= 1 and <= 500;
+        _ui.Slots.InitDefaultButtons();
+        _ui.Limited.OnToggled += _ => UpdateCapacity();
+        string? pending = null;
+        _ui.Jobs.OnItemSelected += e =>
+        {
+            pending = _ui.Jobs[e.ItemIndex].Metadata as string;
+            _ui.PickJob.Disabled = pending == null;
+            _ui.JobId.Text = pending ?? "";
+            _ui.JobId.ToolTip = pending;
+            _ui.PickJob.Text = Loc.GetString(_draft.Any(role => role.Job == pending) ? "cmu-op-edit-job" : "cmu-op-use-job");
+        };
+        _ui.PickJob.OnPressed += _ =>
+        {
+            if (pending != null)
+                Edit(_draft.FirstOrDefault(role => role.Job == pending) ??
+                    new CMUOperationRole(pending, -1, "", 0, 0, "", "", CMUDeployment.Default, 0, 0));
+        };
         _ui.SaveRole.OnPressed += _ => Save();
         _ui.RemoveRole.OnPressed += _ =>
         {
-            _draft.RemoveAll(role => role.Job == Selected(_ui.Job, _jobs));
+            _draft.RemoveAll(role => role.Job == _job);
             ResetEditor();
         };
         _ui.Roster.OnTextChanged += _ => UpdateAccess();
@@ -66,18 +83,32 @@ public sealed partial class CMUOperationEui
 
     private void NewRole()
     {
+        _kit?.Close();
         _ui.RoleOptions.CurrentTab = 0;
-        Edit(new CMUOperationRole("", 1, "", 0, 0, "", "", CMUDeployment.Default, 0, 0));
+        _job = "";
+        _ui.RoleEditor.Visible = false;
+        _ui.RolePicker.Visible = true;
+        _ui.Search.Text = "";
+        _ui.SideFilter.SelectId(0);
+        ShowJobs();
+        UpdateJob();
+        _baseline = Fields();
         if (_ui.Pages.CurrentTab == 1)
             _ui.Search.GrabKeyboardFocus();
     }
 
+    private void UpdateCapacity()
+    {
+        _ui.Slots.Visible = _ui.Limited.Pressed;
+        _ui.Unlimited.Visible = !_ui.Limited.Pressed;
+    }
+
     private void UpdateJob()
     {
-        var job = Selected(_ui.Job, _jobs);
-        _ui.Job.ToolTip = job;
-        _ui.SaveRole.Disabled = job.Length == 0;
-        _ui.RemoveRole.Disabled = _draft.All(role => role.Job != job);
+        _ui.Editing.Text = _catalog.GetValueOrDefault(_job, "");
+        _ui.Editing.ToolTip = _job;
+        _ui.SaveRole.Disabled = _job.Length == 0;
+        _ui.RemoveRole.Disabled = _draft.All(role => role.Job != _job);
     }
 
     private void UpdateDestination()
@@ -112,7 +143,7 @@ public sealed partial class CMUOperationEui
     private void UpdateReview()
     {
         _ui.ReviewTitle.Text = Loc.GetString(_ui.Exclusive.Pressed ? "cmu-op-only" : "cmu-op-other",
-            ("count", _draft.Sum(role => role.Slots)));
+            ("count", _draft.Count));
         _ui.ReviewBriefing.SetMessage(FormattedMessage.FromUnformatted(_ui.Briefing.Text));
         _ui.Review.Clear();
         foreach (var role in _draft)
@@ -122,11 +153,12 @@ public sealed partial class CMUOperationEui
             var spawn = Loc.GetString($"cmu-operation-place-{(int) role.Destination}");
             if (role.Destination != CMUDeployment.Default)
                 spawn += $" ({role.X}, {role.Y})";
-            var details = $"{role.Slots} × {_catalog[role.Job]}  ·  {AccessLabel(role.Roster)}  ·  {gear}  ·  {spawn}  {role.Rank}";
-            _ui.Review.AddItem(details).TooltipText = details;
+            var limit = role.Slots == -1 ? Loc.GetString("cmu-op-unlimited") : $"× {role.Slots}";
+            var details = $"{_catalog[role.Job]} {limit}  ·  {AccessLabel(role.Roster)}  ·  {gear}  ·  {spawn}  {role.Rank}";
+            _ui.Review.AddItem(Short(details, 91)).TooltipText = details;
         }
         var stale = _revision != _state.Revision;
-        var unsaved = !_baseline.SequenceEqual(Fields());
+        var unsaved = _job.Length != 0 && (!_baseline.SequenceEqual(Fields()) || _draft.All(role => role.Job != _job));
         var changed = !_draft.SequenceEqual(_state.Roles) || _ui.Exclusive.Pressed != _state.Exclusive ||
             _ui.Briefing.Text.Trim() != _state.Briefing;
         var invalid = _draft.Count == 0 && (_ui.Exclusive.Pressed || _state.Pve);

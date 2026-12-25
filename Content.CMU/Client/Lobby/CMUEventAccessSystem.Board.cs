@@ -1,4 +1,6 @@
 using Content.Client.Lobby.UI;
+using Content.Client.Lobby;
+using Content.Shared.Preferences;
 using Content.Shared.CMU14.Lobby;
 using Content.Shared.Roles;
 using Robust.Client.UserInterface.Controls;
@@ -9,6 +11,7 @@ namespace Content.Client.CMU14.Lobby;
 
 public sealed partial class CMUEventAccessSystem
 {
+    [Dependency] private IClientPreferencesManager _preferences = default!;
     private CMUOperationBoard? _board;
     private DefaultWindow? _boardWindow;
     public CMUOperationBoard? Board => _board;
@@ -37,7 +40,31 @@ public sealed partial class CMUEventAccessSystem
         Updated?.Invoke();
     }
 
-    public void ChooseOperationRole(string? job) => RaiseNetworkEvent(new CMUChooseOperationRole(job));
+    public void ChooseOperationRole(string? job, JobPriority priority = JobPriority.High) =>
+        RaiseNetworkEvent(new CMUChooseOperationRole(job, priority));
+
+    internal BoxContainer PriorityButtons(CMUOperationListing role, bool allowed)
+    {
+        var row = new BoxContainer { SeparationOverride = 3 };
+        foreach (var priority in new[] { JobPriority.High, JobPriority.Medium, JobPriority.Low, JobPriority.Never })
+        {
+            var button = new Button
+            {
+                Text = Loc.GetString($"humanoid-profile-editor-job-priority-{priority.ToString().ToLowerInvariant()}-button"),
+                ToggleMode = true,
+                Pressed = allowed && role.Priority == priority,
+                Disabled = !allowed && (role.Priority == JobPriority.Never || priority != JobPriority.Never),
+                MinWidth = 55,
+            };
+            button.OnPressed += _ =>
+            {
+                button.Pressed = role.Priority == priority;
+                ChooseOperationRole(role.Job, priority);
+            };
+            row.AddChild(button);
+        }
+        return row;
+    }
 
     public void OpenBriefing()
     {
@@ -65,7 +92,7 @@ public sealed partial class CMUEventAccessSystem
         briefing.SetMessage(FormattedMessage.FromUnformatted(_board.Briefing));
         column.AddChild(briefing);
         var help = new RichTextLabel { MaxWidth = 550 };
-        help.SetMessage(Loc.GetString(_board.Exclusive ? "cmu-operation-limited" : "cmu-operation-open"));
+        help.SetMessage(Loc.GetString(_board.Pve ? "cmu-pve-help" : _board.Exclusive ? "cmu-operation-limited" : "cmu-operation-open"));
         column.AddChild(help);
         var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
         var roles = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true };
@@ -75,10 +102,21 @@ public sealed partial class CMUEventAccessSystem
         {
             if (!_prototypes.TryIndex<JobPrototype>(role.Job, out var job))
                 continue;
+            if (_board.Pve)
+            {
+                var allowed = !role.Locked && _requirements.IsAllowed(job,
+                    _preferences.Preferences?.SelectedCharacter as HumanoidCharacterProfile, out _);
+                var row = new BoxContainer { SeparationOverride = 5 };
+                var name = allowed ? job.LocalizedName : Loc.GetString("cmu-pve-locked-role", ("role", job.LocalizedName));
+                row.AddChild(new Label { Text = name, ClipText = true, HorizontalExpand = true, ToolTip = name });
+                row.AddChild(PriorityButtons(role, allowed));
+                roles.AddChild(row);
+                continue;
+            }
             var selected = _board.Selected == role.Job;
             var button = new Button
             {
-                Text = Loc.GetString("cmu-operation-entry", ("count", role.Slots), ("name", job.LocalizedName),
+                Text = Loc.GetString("cmu-operation-entry", ("count", role.Slots < 0 ? "∞" : role.Slots.ToString()), ("name", job.LocalizedName),
                     ("side", job.RoundSide.ToString()), ("minutes", role.PlayMinutes),
                     ("status", Loc.GetString(role.Locked ? "cmu-operation-locked" : selected ?
                         "cmu-operation-selected" : role.Reserved ? "cmu-operation-invited" : "cmu-operation-available"))),
@@ -88,7 +126,7 @@ public sealed partial class CMUEventAccessSystem
             button.OnPressed += _ => ChooseOperationRole(role.Job);
             roles.AddChild(button);
         }
-        var clear = new Button { Text = Loc.GetString("cmu-operation-preferences"), Disabled = _board.Selected == null };
+        var clear = new Button { Text = Loc.GetString(_board.Pve ? "cmu-pve-clear" : "cmu-operation-preferences"), Disabled = _board.Selected == null };
         clear.OnPressed += _ => ChooseOperationRole(null);
         column.AddChild(clear);
     }
