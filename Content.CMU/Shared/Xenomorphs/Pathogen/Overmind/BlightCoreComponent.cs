@@ -24,6 +24,13 @@ public sealed partial class CMUBlightCoreComponent : Component
     [DataField, AutoNetworkedField]
     public int MaxHealth = 600;
 
+    /// <summary>
+    /// Do-after duration for an Archon or previous Overmind to merge directly into the Blight Core.
+    /// Matches CMSS13 PR #13560 (5 seconds).
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan DirectMergeDuration = TimeSpan.FromSeconds(5);
+
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan LastDamageAnnounceAt = TimeSpan.Zero;
 }

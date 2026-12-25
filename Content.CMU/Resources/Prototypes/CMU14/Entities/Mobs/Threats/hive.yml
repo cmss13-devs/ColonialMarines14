@@ -21,6 +21,7 @@
       CMU14PathogenPlasmaTree: 3
       CMU14PathogenRecoveryNode: 6
       CMU14PathogenSporecaster: 6
+      CMU14PathogenFogPillar: 4
 
 - type: entity
   id: CMUAlphaHive
@@ -44,6 +45,7 @@
       CMU14PathogenPlasmaTree: 3
       CMU14PathogenRecoveryNode: 6
       CMU14PathogenSporecaster: 6
+      CMU14PathogenFogPillar: 4
 
 - type: entity
   id: CMUHunterShipAlphaHive
@@ -89,6 +91,7 @@
       CMU14PathogenPlasmaTree: 3
       CMU14PathogenRecoveryNode: 6
       CMU14PathogenSporecaster: 6
+      CMU14PathogenFogPillar: 4
 
 - type: entity
   id: CMUCharlieHive
@@ -112,6 +115,7 @@
       CMU14PathogenPlasmaTree: 3
       CMU14PathogenRecoveryNode: 6
       CMU14PathogenSporecaster: 6
+      CMU14PathogenFogPillar: 4
 
 - type: entity
   id: CMUDeltaHive
@@ -135,6 +139,7 @@
       CMU14PathogenPlasmaTree: 3
       CMU14PathogenRecoveryNode: 6
       CMU14PathogenSporecaster: 6
+      CMU14PathogenFogPillar: 4
 
 # serpents on the yautja preserve, kept out of the prime hive's slots and larva queue
 - type: entity

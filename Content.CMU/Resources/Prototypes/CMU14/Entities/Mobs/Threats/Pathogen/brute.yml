@@ -41,6 +41,7 @@
   - type: Xeno
     role: CMU14JobPathogenBrute
     tier: 3
+    unlockAt: 900 # 15 minutes
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:
@@ -70,7 +71,7 @@
         Blunt: 65
     selfEffect: CMEffectSelfStomp
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.2
   - type: XenoPlasma
     plasma: 200
@@ -101,8 +102,8 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2.5
-    baseSprintSpeed: 4
+    baseWalkSpeed: 2.4
+    baseSprintSpeed: 3.75
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.7
@@ -121,7 +122,7 @@
     attackRate: 0.75
     damage:
       types:
-        Blunt: 75
+        Blunt: 70
     soundHit:
       collection: MetalThud 
     animation: WeaponArcSmash
@@ -136,10 +137,10 @@
   - type: Tackle
     marineStunDuration: 7
     min: 2
-    max: 3
-    chance: 0.35
-    stunMin: 5
-    stunMax: 6
+    max: 5
+    chance: 0.32
+    stunMin: 3
+    stunMax: 4
   - type: RMCSize
     size: Big
   - type: XenoDevour

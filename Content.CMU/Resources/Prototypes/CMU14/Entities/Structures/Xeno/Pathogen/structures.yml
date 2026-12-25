@@ -29,7 +29,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 700
+        damage: 600
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -38,7 +38,7 @@
         acts: ["Destruction"]
   - type: VehicleSmashable
     deleteOnHit: true
-    damageOnHit: 700
+    damageOnHit: 600
     selfDamageMultiplier: 0.6
     slowdownMultiplier: 0.2
     slowdownDuration: 1.5
@@ -80,7 +80,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 1100
+        damage: 950
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -89,7 +89,7 @@
         acts: ["Destruction"]
   - type: VehicleSmashable
     deleteOnHit: true
-    damageOnHit: 1100
+    damageOnHit: 950
     selfDamageMultiplier: 1.2
     slowdownMultiplier: 0.2
     slowdownDuration: 1.5
@@ -285,7 +285,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 500
+        damage: 450
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -294,7 +294,7 @@
         acts: ["Destruction"]
   - type: VehicleSmashable
     deleteOnHit: true
-    damageOnHit: 500
+    damageOnHit: 450
     selfDamageMultiplier: 0.1
     slowdownMultiplier: 0.2
     slowdownDuration: 1.5
@@ -364,7 +364,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 800
+        damage: 700
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -373,7 +373,7 @@
         acts: ["Destruction"]
   - type: VehicleSmashable
     deleteOnHit: true
-    damageOnHit: 800
+    damageOnHit: 700
     selfDamageMultiplier: 0.25
     slowdownMultiplier: 0.2
     slowdownDuration: 1.5

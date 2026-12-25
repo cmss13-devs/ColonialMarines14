@@ -62,7 +62,13 @@
             "name": "harbinger"
         },
         {
+            "name": "root"
+        },
+        {
             "name": "neophyte"
+        },
+        {
+            "name": "haze"
         },
         {
             "name": "conditor"

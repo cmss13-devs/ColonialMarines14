@@ -29,7 +29,7 @@
     - HideContextMenu
   - type: Appearance
   - type: MycotoxinInjector
-    mycotoxinPerSecond: 10
+    mycotoxinPerSecond: 8
     timeBetweenInjects: 0.5
     embryoSpawn: CMU14XenoBloodburster
   - type: DeleteOnExplosion
@@ -58,7 +58,7 @@
   - type: Physics
     bodyType: Dynamic
   - type: TimedDespawn
-    lifetime: 45
+    lifetime: 30
   - type: MycotoxinInjector
     mycotoxinPerSecond: 10
     timeBetweenInjects: 0.5
@@ -68,3 +68,58 @@
   - type: Tag
     tags:
     - HideContextMenu
+
+- type: entity
+  id: CMUPathogenHazeCloud
+  name: mycelial haze
+  description: A dense billowing veil of purple mycelial fog that obscures sightlines and slows anyone caught inside.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Occluder
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        mask:
+        - MobMask
+        layer:
+        - MidImpassable
+  - type: Sprite
+    sprite: _RMC14/Effects/smoke.rsi
+    state: smoke2
+    color: "#9a6ca8cc"
+  - type: TimedDespawn
+    lifetime: 8
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Appearance
+  - type: CMUPathogenHazeCloud
+    slowDuration: 2
+    blindDuration: 2.0
+  - type: DeleteOnExplosion
+
+- type: entity
+  id: CMUPathogenFogPillarCloud
+  name: mycelial spore fog
+  description: A dense, harmless cloud of pale mycelial spores that obscures vision and smothers flames.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _RMC14/Effects/smoke.rsi
+    state: smoke2
+    color: "#5f5f5f88"
+    drawdepth: Effects
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Appearance
+  - type: CMUPathogenFogPillarCloud

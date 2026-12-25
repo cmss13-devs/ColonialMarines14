@@ -9,12 +9,12 @@
     canMakeAlliances: true
     corrupted: false
     burrowedLarvaId: CMU14XenoBloodburster
+    kingPrototype: CMU14XenoMatriarch
     tierLimits:
       2: 0.5
-      3: 0.4
+      3: 0.3
     freeSlots:
-      CMU14XenoConditor: 2
-      CMU14XenoHarbinger: 1
+      CMU14XenoConditor: 1
       CMU14XenoNeomorph: 1
     announceSound:
       path: /Audio/CMU14/Xeno/Pathogen/pathogen_distant_roar.ogg
@@ -28,3 +28,4 @@
       CMU14PathogenPlasmaTree: 3
       CMU14PathogenRecoveryNode: 6
       CMU14PathogenSporecaster: 6
+      CMU14PathogenFogPillar: 4

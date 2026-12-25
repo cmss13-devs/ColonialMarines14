@@ -43,10 +43,15 @@ public sealed class CMUNeoEvolutionSlotsTest : GameTest
             SEntMan.DeleteEntity(neos[2]);
             SpawnMember("CMU14XenoBlight");
             SpawnMember("CMU14XenoConditor");
-            SpawnMember("CMU14XenoConditor");
-            SpawnMember("CMU14XenoHarbinger");
             Assert.That(CanEvolve("CMU14XenoBlight"), Is.True,
                 "Castes occupying free slots must not exhaust the ordinary tier-two allowance.");
+
+            // Harbinger no longer has a free slot; verify hive free slots reflect Phase 2 balance.
+            Assert.That(hives.TryGetFreeSlots(hive, "CMU14XenoHarbinger", out _), Is.False);
+            Assert.That(hives.TryGetFreeSlots(hive, "CMU14XenoConditor", out var conditorSlots), Is.True);
+            Assert.That(conditorSlots, Is.EqualTo(1));
+            Assert.That(hives.TryGetFreeSlots(hive, "CMU14XenoNeomorph", out var neoSlots), Is.True);
+            Assert.That(neoSlots, Is.EqualTo(1));
         });
     }
 }

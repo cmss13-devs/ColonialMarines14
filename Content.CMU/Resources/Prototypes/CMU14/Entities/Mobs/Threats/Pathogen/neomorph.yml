@@ -17,8 +17,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      425: Critical
-      525: Dead
+      400: Critical
+      500: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -45,6 +45,7 @@
   - type: Xeno
     role: CMU14JobPathogenNeomorph
     tier: 2
+    unlockAt: 360 # 6 minutes
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:
@@ -65,7 +66,7 @@
   - type: TunnelRenamer
   - type: XenoBurrow
   - type: XenoConstruction
-    buildDelay: 2
+    buildDelay: 1.5
     canBuild:
     - CMU14XenoMyceliumWall
     - CMU14XenoMyceliumMembrane
@@ -76,6 +77,7 @@
     - CMU14PathogenPlasmaTreeConstructionNode
     - CMU14PathogenRecoveryNodeConstructionNode
     - CMU14PathogenSporecasterConstructionNode
+    - CMU14PathogenFogPillarConstructionNode
   - type: XenoDevour
   - type: XenoHeadbite
     damage:
@@ -98,12 +100,12 @@
         Slash: 16.67
         Piercing: 16.67
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.0
   - type: XenoPlasma
     plasma: 1000
     maxPlasma: 1000
-    plasmaRegenOnWeeds: 8
+    plasmaRegenOnWeeds: 6
   - type: XenoEvolution
     actionId: CMU14ActionXenoPathogenEvolve
     canEvolveWithoutGranter: true
@@ -115,10 +117,12 @@
     - CMU14XenoRoot
     - CMU14XenoHarbinger
     - CMU14XenoVenator
+    evolvesToWithoutPoints:
+    - CMU14XenoArchon
   - type: XenoDevolve
     devolvesTo:
+    - CMU14XenoNeophyte
     - CMU14XenoSprinter
-    - CMU14XenoHaze
     canBeDevolvedByOther: false
   - type: XenoHide
   - type: Fixtures
@@ -142,10 +146,10 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 4.5
-    baseSprintSpeed: 8.5
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 6.0
   - type: MeleeWeapon
-    attackRate: 1.5
+    attackRate: 1.2
     damage:
       types:
         Blunt: 11.66
@@ -154,9 +158,9 @@
   - type: XenoTailStab
     tailDamage:
       types:
-        Blunt: 18
-        Slash: 18
-        Piercing: 18
+        Blunt: 14
+        Slash: 14
+        Piercing: 14
   - type: CMArmor
     explosionArmor: 10
     xenoArmor: 10

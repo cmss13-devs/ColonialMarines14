@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Prototypes;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -5,7 +6,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared.CMU14.Xenomorphs.Pathogen.Cyclone;
 
 /// <summary>
-/// Harbinger Cyclone ability.
+/// Harbinger / Archon Cyclone ability.
 /// Channels briefly, then executes SpinsPerCycle sweeping hits per "cycle".
 /// If the first cycle hits MinHitsForCycles targets, triggers additional
 /// expanding cycles — each one wider and slightly weaker.
@@ -28,8 +29,22 @@ public sealed partial class CMUXenoCycloneComponent : Component
     public float BaseDamage = 30;
 
     /// <summary>
+    /// Optional fixed damage per follow-up cycle. When null, falls back to BaseDamage * CycleDamageMultiplier.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float? CycleDamage;
+
+    /// <summary>Armor penetration on the opening spin; extra cycles use half this value.</summary>
+    [DataField, AutoNetworkedField]
+    public int ArmorPenetration = 20;
+
+    /// <summary>Damage type dealt by each Cyclone spin tick (Blunt for Harbinger, Piercing for Archon).</summary>
+    [DataField, AutoNetworkedField]
+    public ProtoId<DamageTypePrototype> DamageType = "Blunt";
+
+    /// <summary>
     /// Number of rapid hit-ticks per cycle.
-    /// Each tick deals BaseDamage / SpinsPerCycle, fires SpinInterval apart.
+    /// Each tick deals damage / SpinsPerCycle, fires SpinInterval apart.
     /// </summary>
     [DataField, AutoNetworkedField]
     public int SpinsPerCycle = 3;
@@ -39,6 +54,10 @@ public sealed partial class CMUXenoCycloneComponent : Component
 
     [DataField, AutoNetworkedField]
     public TimeSpan KnockdownTime = TimeSpan.FromSeconds(0.8);
+
+    /// <summary>Slow applied to targets hit by follow-up cycles.</summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan CycleSlowTime = TimeSpan.Zero;
 
     /// <summary>Min targets hit in first cycle to trigger extra cycles.</summary>
     [DataField, AutoNetworkedField]
@@ -50,9 +69,15 @@ public sealed partial class CMUXenoCycloneComponent : Component
     [DataField, AutoNetworkedField]
     public float CycleDamageMultiplier = 0.6f;
 
-    /// <summary>Delay between extra cycles, reduced by 0.4s each time.</summary>
+    /// <summary>Delay between extra cycles, reduced by CycleDelayReduction each time.</summary>
     [DataField, AutoNetworkedField]
     public TimeSpan CycleDelay = TimeSpan.FromSeconds(3);
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan CycleDelayReduction = TimeSpan.FromSeconds(0.4);
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan MinCycleDelay = TimeSpan.FromSeconds(1.5);
 
     /// <summary>Range grows this much per extra cycle.</summary>
     [DataField, AutoNetworkedField]
@@ -60,6 +85,23 @@ public sealed partial class CMUXenoCycloneComponent : Component
 
     [DataField, AutoNetworkedField]
     public float MaxRange = 4.5f;
+
+    /// <summary>
+    /// Per-cycle shield value granted upon activation (total = CycleShieldValue * ExtraCycles).
+    /// Zero disables the shield.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float CycleShieldValue;
+
+    /// <summary>
+    /// Per-cycle shield duration (total = (CycleShieldDuration * ExtraCycles) - min(0.5s * ExtraCycles, 2s)).
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan CycleShieldDuration = TimeSpan.FromSeconds(2);
+
+    /// <summary>If true, immobilizes the caster during the opening ActivationDelay windup.</summary>
+    [DataField, AutoNetworkedField]
+    public bool ImmobilizeDuringWindup;
 
     [DataField, AutoNetworkedField]
     public SoundSpecifier WindupSound = new SoundPathSpecifier(
@@ -82,3 +124,9 @@ public sealed partial class CMUXenoCycloneComponent : Component
     [DataField, AutoNetworkedField]
     public EntProtoId? SpinAnimationId = "RMCEffectTailHit";
 }
+
+/// <summary>
+/// Marker component preventing movement while winding up Cyclone.
+/// </summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class CMUXenoCycloneWindupComponent : Component;

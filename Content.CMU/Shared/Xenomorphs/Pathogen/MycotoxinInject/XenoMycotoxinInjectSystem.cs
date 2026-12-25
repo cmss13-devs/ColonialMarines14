@@ -3,6 +3,7 @@ using Content.Shared._RMC14.Xenonids;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared._RMC14.Xenonids.Plasma;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Overmind;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Walker;
 using Content.Shared.DoAfter;
 using Content.Shared.Jittering;
@@ -22,6 +23,7 @@ public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedJitteringSystem _jitter = default!;
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
+    [Dependency] private CMUPathogenWalkerSharedSystem _walkerShared = default!;
 
     public override void Initialize()
     {
@@ -98,12 +100,30 @@ public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
     /// <summary>Shared validity check used both when starting and finishing the channel.</summary>
     private bool ValidateTarget(Entity<CMUXenoMycotoxinInjectComponent> xeno, EntityUid target)
     {
+        if (TryComp<CMUXenoOvermindComponent>(xeno.Owner, out var overmind))
+        {
+            if (!overmind.Strengthened)
+            {
+                _popup.PopupEntity(Loc.GetString("cmu14-overmind-mycotoxin-requires-strengthened"), xeno, xeno, PopupType.SmallCaution);
+                return false;
+            }
+
+            if (TryComp<CMUXenoOvermindAppearanceComponent>(xeno.Owner, out var appearance) && appearance.Incorporeal)
+                return false;
+        }
+
         if (!_transform.InRange(xeno.Owner, target, xeno.Comp.Range))
             return false;
 
         if (HasComp<CMUBloodburstedHostComponent>(target))
         {
             _popup.PopupEntity(Loc.GetString("cmu-walker-host-spent"), xeno, xeno, PopupType.SmallCaution);
+            return false;
+        }
+
+        if (HasComp<VictimBurstComponent>(target))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu-walker-host-bursted"), xeno, xeno, PopupType.SmallCaution);
             return false;
         }
 
@@ -125,6 +145,12 @@ public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
         if (HasComp<VictimInfectedComponent>(target) || HasComp<CMUPathogenWalkerComponent>(target))
         {
             _popup.PopupEntity(Loc.GetString("cmu14-mycotoxin-inject-already-infected"), xeno, xeno, PopupType.SmallCaution);
+            return false;
+        }
+
+        if (_walkerShared.IsCorpseTooDegraded(target, xeno.Comp.MaxCorpseDeadTime))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu-walker-host-degraded"), xeno, xeno, PopupType.SmallCaution);
             return false;
         }
 

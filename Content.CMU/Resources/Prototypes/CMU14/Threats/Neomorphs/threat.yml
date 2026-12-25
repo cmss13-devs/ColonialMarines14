@@ -18,7 +18,7 @@
 - type: partySpawn
   id: NeomorphsThreatSpawns
   leadersToSpawn:
-    CMU14XenoOvermind: 1
+    CMU14XenoArchon: 1
   gruntsToSpawn:
     CMU14XenoBloodburster: 5
   spawnTogether: true
@@ -47,7 +47,7 @@
 - type: partySpawn
   id: NeomorphsThreatSpawnsCF
   leadersToSpawn:
-    CMU14XenoOvermind: 1
+    CMU14XenoArchon: 1
   gruntsToSpawn:
     CMU14XenoBloodburster: 1
   spawnTogether: true

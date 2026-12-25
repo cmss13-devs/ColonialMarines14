@@ -1,4 +1,5 @@
 using Content.Shared.CMU14.Xenomorphs.Pathogen;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Archon;
 using Content.Shared.CMU14.Xenonids;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.TacticalMap;
@@ -137,7 +138,7 @@ public sealed partial class XenoWatchSystem
                 counted.Add((caste, xeno.Tier));
 
             var leader = HasComp<HiveLeaderComponent>(uid);
-            var isQueen = HasComp<XenoEvolutionGranterComponent>(uid);
+            var isQueen = HasComp<XenoEvolutionGranterComponent>(uid) || HasComp<CMUXenoArchonComponent>(uid);
             var isKing = xeno.CMUWatchWindowKing;
 
             EntProtoId? strainOf = null;

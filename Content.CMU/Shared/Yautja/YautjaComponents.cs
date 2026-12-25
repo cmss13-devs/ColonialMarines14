@@ -1845,6 +1845,9 @@ public sealed partial class YautjaHivebreakerComponent : Component
     {
         "CMXenoQueen",
         "RMCXenoKing",
+        "CMU14JobPathogenArchon",
+        "CMU14JobPathogenOvermind",
+        "CMU14JobPathogenMatriarch",
         "CMUXenoPredalienLarva",
         "CMXenoDrone",
         "CMXenoCarrier",
