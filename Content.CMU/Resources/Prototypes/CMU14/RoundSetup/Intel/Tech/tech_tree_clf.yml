@@ -65,16 +65,6 @@
           icon:
             sprite: _RMC14/Interface/tech_tree.rsi
             state: humvee
-        - name: cmu-tech-clf-lasalle-strike-team
-          description: cmu-tech-clf-lasalle-strike-team-desc
-          cost: 40
-          repurchasable: false
-          events:
-          - !type:TechPartySpawnEvent
-            thirdPartyId: CMULasalleStrikeTeam
-          icon:
-            sprite: _RMC14/Interface/tech_tree.rsi
-            state: beacon
         - name: cmu-tech-clf-commandos
           description: cmu-tech-clf-commandos-desc
           cost: 45
