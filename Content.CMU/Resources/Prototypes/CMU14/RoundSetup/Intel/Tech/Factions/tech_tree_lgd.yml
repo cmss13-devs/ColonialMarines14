@@ -50,6 +50,7 @@
         - name: Volunteer Infantry Platoon
           description: Calls in a Volunteer Infantry Platoon.
           cost: 75
+          timeLock: 90m
           events:
           - !type:TechPartySpawnEvent
             thirdPartyId: CMULGDLightInfantryPlatoon
