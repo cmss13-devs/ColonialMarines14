@@ -171,6 +171,7 @@
     - 0,0,5,1 #3 slots
     whitelist:
       tags:
+      - CMUMagazineSniperProdigy  #CMU14
       - CMMagazinePistol
       - RMCMagazineRevolver
       - CMMagazineRifle

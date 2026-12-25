@@ -39,7 +39,7 @@
     - SemiAuto
     recoilWielded: 1
     scatterWielded: 1
-    baseFireRate: 3
+    baseFireRate: 1
   - type: RMCWeaponAccuracy
     accuracyMultiplier: 3
   - type: WieldableSpeedModifiers
