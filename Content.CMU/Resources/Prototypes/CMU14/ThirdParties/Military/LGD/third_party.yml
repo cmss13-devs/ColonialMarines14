@@ -896,3 +896,273 @@
 
 - type: playTimeTracker
   id: CMUJobLGDHeavyInfantrySniper
+
+- type: entity
+  parent: SquadBase
+  id: CMUSquadLGDAzureDragonCommandos
+  name: Azure Dragon Commandos
+  components:
+  - type: SquadTeam
+    color: "#a84a3a"
+    blacklistedSquadArmor:
+    - Helmet
+    - Goggles
+    - Armor
+    - Gloves
+    radio: Colony
+    minimapBackground:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_spp
+    canSupplyDrop: false
+    group: LGD
+  - type: Tag
+    tags:
+    - CMUSquadLGDAzureDragonCommandos
+
+- type: Tag
+  id: CMUSquadLGDAzureDragonCommandos
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobLGDAzureDragonCaptain
+  roundSide: ThirdParty
+  roundForce: LGD
+  roundRole: CMUJobLGDAzureDragonCaptain
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLGDAzureDragonCommandos
+  - type: Skills
+    preset: AU14SkillPresetPlatoonSeniorSergeant
+  - type: MarineOrders
+  - type: RMCTrackable
+  - type: SquadLeader
+  - type: RMCPointing
+  name: Azure Dragon Captain
+  description: Lead the Azure Dragon Commandos.
+  playTimeTracker: CMUJobLGDAzureDragonCaptain
+  ranks:
+    CMURankLGDSergeant: []
+  chevrons:
+    LGD_Sergeant:
+      entity: CMUChevronLGDSergeant
+      requirements: []
+  spawnMenuRoleName: Azure Dragon Captain
+  startingGear: CMUGearLGDAzureDragonCaptain
+  joinNotifyCrew: false
+  accessGroups:
+  - AU14OpforPilot
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDAzureDragonCaptain
+  name: Azure Dragon Captain
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLGDAzureDragonCommandos
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: Azure Dragon Captain
+    description: Lead the Azure Dragon Commandos.
+    reregister: false
+    job: CMUJobLGDAzureDragonCaptain
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMUGearLGDLightInfantrySquadLeader
+  id: CMUGearLGDAzureDragonCaptain
+  equipment:
+    id: CMUIDCardLGDAzureDragonCaptain
+    outerClothing: CMUCANCArmorT62Commando
+    head: CMUCANCGk77HelmetCommando
+    eyes: CMUGlassesJingtiLongType23NightVision
+
+- type: entity
+  parent: CMIDCardStandardDogtag
+  id: CMUIDCardLGDAzureDragonCaptain
+  name: Azure Dragon captain dog tags
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobLGDAzureDragonCaptain
+  - type: ItemIFF
+    factions:
+    - LGD
+
+- type: playTimeTracker
+  id: CMUJobLGDAzureDragonCaptain
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobLGDAzureDragonCombatLifesaver
+  roundSide: ThirdParty
+  roundForce: LGD
+  roundRole: CMUJobLGDAzureDragonCombatLifesaver
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLGDAzureDragonCommandos
+  - type: Skills
+    preset: AU14SkillPresetPlatoonHospitalCorpsman
+  - type: RMCPointing
+  name: Azure Dragon Combat Lifesaver
+  description: Keep the Azure Dragon Commandos alive in the field.
+  playTimeTracker: CMUJobLGDAzureDragonCombatLifesaver
+  ranks:
+    CMURankLGDPrivate: []
+  chevrons:
+    LGD_Private:
+      entity: CMUChevronLGDPrivate
+      requirements: []
+  spawnMenuRoleName: Azure Dragon Combat Lifesaver
+  startingGear: CMUGearLGDAzureDragonCombatLifesaver
+  joinNotifyCrew: false
+  accessGroups:
+  - AU14OpforPilot
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDAzureDragonCombatLifesaver
+  name: Azure Dragon Combat Lifesaver
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLGDAzureDragonCommandos
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: Azure Dragon Combat Lifesaver
+    description: Keep the Azure Dragon Commandos alive in the field.
+    reregister: false
+    job: CMUJobLGDAzureDragonCombatLifesaver
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMUGearLGDLightInfantryMedicalSpecialist
+  id: CMUGearLGDAzureDragonCombatLifesaver
+  equipment:
+    id: CMUIDCardLGDAzureDragonCombatLifesaver
+    outerClothing: CMUCANCArmorT62Commando
+    head: CMUCANCGk77HelmetCommando
+
+- type: entity
+  parent: CMIDCardStandardDogtag
+  id: CMUIDCardLGDAzureDragonCombatLifesaver
+  name: Azure Dragon combat lifesaver dog tags
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobLGDAzureDragonCombatLifesaver
+  - type: ItemIFF
+    factions:
+    - LGD
+
+- type: playTimeTracker
+  id: CMUJobLGDAzureDragonCombatLifesaver
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobLGDAzureDragonCommando
+  roundSide: ThirdParty
+  roundForce: LGD
+  roundRole: CMUJobLGDAzureDragonCommando
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLGDAzureDragonCommandos
+  - type: Skills
+    preset: AU14SkillPresetPlatoonRifleman
+  - type: RMCPointing
+  name: Azure Dragon Commando
+  description: Fight alongside the Azure Dragon Commandos.
+  playTimeTracker: CMUJobLGDAzureDragonCommando
+  ranks:
+    CMURankLGDRecruit: []
+  chevrons:
+    LGD_Recruit:
+      entity: CMUChevronLGDRecruit
+      requirements: []
+  spawnMenuRoleName: Azure Dragon Commando
+  startingGear: CMUGearLGDAzureDragonCommando
+  joinNotifyCrew: false
+  accessGroups:
+  - AU14OpforPilot
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDAzureDragonCommando
+  name: Azure Dragon Commando
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLGDAzureDragonCommandos
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: Azure Dragon Commando
+    description: Fight alongside the Azure Dragon Commandos.
+    reregister: false
+    job: CMUJobLGDAzureDragonCommando
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMUGearLGDLightInfantryRifleman
+  id: CMUGearLGDAzureDragonCommando
+  equipment:
+    id: CMUIDCardLGDAzureDragonCommando
+    outerClothing: CMUCANCArmorT62Commando
+    head: CMUCANCGk77HelmetCommando
+    eyes: CMUGlassesJingtiLongType23NightVision
+
+- type: entity
+  parent: CMIDCardStandardDogtag
+  id: CMUIDCardLGDAzureDragonCommando
+  name: Azure Dragon commando dog tags
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobLGDAzureDragonCommando
+  - type: ItemIFF
+    factions:
+    - LGD
+
+- type: playTimeTracker
+  id: CMUJobLGDAzureDragonCommando
+
+- type: partySpawn
+  id: CMULGDAzureDragonCommandosSpawn
+  leadersToSpawn:
+    CMUJobLGDAzureDragonCaptain: 1
+  gruntsToSpawn:
+    CMUJobLGDAzureDragonCombatLifesaver: 1
+    CMUJobLGDAzureDragonCommando: 3
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: CMULGDAzureDragonCommandos
+  announceAsSurvivors: true
+  displayName: Azure Dragon Commandos
+  partyspawn: CMULGDAzureDragonCommandosSpawn
+  whitelistedGamemodes:
+  - insurgency
+  whitelistedInsurgencyFactions:
+  - CMUInsforHeavenlyKingdom
+  entrymethod: shuttle
+  dropshippath: /Maps/CMU14/Dropships/rmc_ert_clf_shuttle.yml
+  weight: 0
+  minplayers: 0
+  maxplayers: 400
+  ghostsNeeded: 5
+  roundstart: false

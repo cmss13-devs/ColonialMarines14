@@ -35,12 +35,25 @@
       -
         - name: Heavy Martyr Squad
           description: Calls in a Heavy Martyr Squad.
+          cost: 25
+          repurchasable: true
+          maxPurchases: 1
+          events:
+          - !type:TechPartySpawnEvent
+            thirdPartyId: CMULGDHeavyInfantrySquad
+          - !type:TechUnlockTierEvent
+            tier: 3
+          icon:
+            sprite: _RMC14/Interface/tech_tree.rsi
+            state: beacon
+        - name: Azure Dragon Commandos
+          description: Calls in the Azure Dragon Commandos.
           cost: 35
           repurchasable: true
           maxPurchases: 2
           events:
           - !type:TechPartySpawnEvent
-            thirdPartyId: CMULGDHeavyInfantrySquad
+            thirdPartyId: CMULGDAzureDragonCommandos
           - !type:TechUnlockTierEvent
             tier: 3
           icon:
