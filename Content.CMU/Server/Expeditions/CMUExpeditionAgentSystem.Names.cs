@@ -12,7 +12,6 @@ public sealed partial class CMUExpeditionAgentSystem
 {
     [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private NamingSystem _naming = default!;
-    [Dependency] private IRobustRandom _nameRandom = default!;
 
     private void NameSoldier(EntityUid uid, string unit, HashSet<string> used)
     {
@@ -31,8 +30,8 @@ public sealed partial class CMUExpeditionAgentSystem
 
             var first = gender == Gender.Female ? "AU14NamesFemaleFirst" : "AU14NamesMaleFirst";
             return Loc.GetString("namepreset-firstlast",
-                ("first", _nameRandom.Pick(ProtoMan.Index<LocalizedDatasetPrototype>(first + pool))),
-                ("last", _nameRandom.Pick(ProtoMan.Index<LocalizedDatasetPrototype>("AU14NamesLast" + pool))));
+                ("first", _visionRandom.Pick(ProtoMan.Index<LocalizedDatasetPrototype>(first + pool))),
+                ("last", _visionRandom.Pick(ProtoMan.Index<LocalizedDatasetPrototype>("AU14NamesLast" + pool))));
         }
 
         var name = PickName();
