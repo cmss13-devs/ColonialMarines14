@@ -14,12 +14,12 @@
     size: Small
     sprite: _RMC14/Objects/Weapons/Melee/flash.rsi
   - type: LimitedCharges
-    maxCharges: 3
-    lastCharges: 3
+    maxCharges: 2
+    lastCharges: 2
   - type: AutoRecharge
     rechargeDuration: 30
   - type: UseDelay
-    delay: 0
+    delay: 5
   - type: Appearance
   - type: GenericVisualizer
     visuals:
