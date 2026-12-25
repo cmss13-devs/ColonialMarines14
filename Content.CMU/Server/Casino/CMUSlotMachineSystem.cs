@@ -461,6 +461,14 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
             return;
         }
 
+        // A machine can't pay out anything unless its stocked prize pool can cover the largest
+        // possible non-jackpot win; refuse to spin entirely until the owner stocks enough.
+        if (comp.PrizePool < GetMaxBasePayout(comp))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu-slot-machine-insufficient-prize", ("machine", ent)), ent, user);
+            return;
+        }
+
         comp.Balance -= comp.SpinPrice;
         comp.PrizePool += comp.SpinPrice;
         var playerId = _mind.TryGetMind(user, out var mind, out _) ? mind : user;
@@ -505,6 +513,33 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
         comp.RevealSoundPending = true;
         _popup.PopupEntity(Loc.GetString("cmu-slot-machine-pull", ("user", user), ("machine", ent)), ent);
         UpdateAppearance(ent);
+    }
+
+    /// <summary>The largest single non-jackpot payout this machine could possibly produce, across all paylines.
+    /// Used to gate spins so an under-stocked machine can't ever refuse a big win.</summary>
+    private static int GetMaxBasePayout(CMUSlotMachineComponent comp)
+    {
+        if (comp.ScoreDivisor <= 0 || comp.Symbols.Count == 0)
+            return 0;
+
+        var maxSymbolChips = 0;
+        foreach (var symbol in comp.Symbols)
+            maxSymbolChips = Math.Max(maxSymbolChips, symbol.Chips);
+
+        int maxLinePayout = 0;
+        if (comp.Hands.TryGetValue(CMUSlotHand.FiveOfAKind, out var five))
+            maxLinePayout = Math.Max(maxLinePayout, (five.Chips + maxSymbolChips * 5) * five.Mult / comp.ScoreDivisor);
+        if (comp.Hands.TryGetValue(CMUSlotHand.FourOfAKind, out var four))
+            maxLinePayout = Math.Max(maxLinePayout, (four.Chips + maxSymbolChips * 4) * four.Mult / comp.ScoreDivisor);
+        if (comp.Hands.TryGetValue(CMUSlotHand.FullHouse, out var full))
+            maxLinePayout = Math.Max(maxLinePayout, (full.Chips + maxSymbolChips * 5) * full.Mult / comp.ScoreDivisor);
+        if (comp.Hands.TryGetValue(CMUSlotHand.Flush, out var flush))
+            maxLinePayout = Math.Max(maxLinePayout, (flush.Chips + maxSymbolChips * 5) * flush.Mult / comp.ScoreDivisor);
+        if (comp.Hands.TryGetValue(CMUSlotHand.ThreeOfAKind, out var three))
+            maxLinePayout = Math.Max(maxLinePayout, (three.Chips + maxSymbolChips * 3) * three.Mult / comp.ScoreDivisor);
+
+        // Every payline can theoretically hit the max simultaneously (all cells identical), so scale by line count.
+        return maxLinePayout * 5;
     }
 
     private void CashOut(Entity<CMUSlotMachineComponent> ent, EntityUid user)
