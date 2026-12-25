@@ -79,6 +79,7 @@ public sealed partial class CMUOperationEui : BaseEui
             .Select(p => new CMUOperator(p.UserId, p.Name, Admins.IsGameMaster(p))).ToList(),
         Roles = _access.OperationRoles.ToList(),
         Exclusive = _access.Exclusive,
+        Pve = _access.PveLobby,
         Briefing = _access.Briefing,
         Revision = _access.Revision,
         Feedback = _feedback,

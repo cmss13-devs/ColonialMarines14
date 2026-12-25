@@ -109,6 +109,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
 
     private void OnRequirementsUpdated()
     {
+        _lobbyPreviewJobsDirty = true; // CMU14
         if (_profileEditor != null)
         {
             _profileEditor.RefreshAntags();
@@ -309,7 +310,10 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         var previousSignature = _lobbyPreviewJobSignature;
 
         _lobbyPreviewJobs.Clear();
-        _lobbyPreviewJobs.AddRange(LobbyHighJobPreview.GetHighPriorityJobs(profile, _prototypeManager));
+        // CMU14 Begin
+        _lobbyPreviewJobs.AddRange(EntityManager.System<Content.Client.CMU14.Lobby.CMUEventAccessSystem>().PvePreview()
+            ?? LobbyHighJobPreview.GetHighPriorityJobs(profile, _prototypeManager));
+        // CMU14 End
         _lobbyPreviewJobsProfile = profile;
         _lobbyPreviewJobsDirty = false;
         _lobbyPreviewJobSignature = LobbyHighJobPreview.GetSignature(_lobbyPreviewJobs);
@@ -488,7 +492,10 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
     /// </summary>
     public JobPrototype GetPreferredJob(HumanoidCharacterProfile profile)
     {
-        var highPriorityJobs = LobbyHighJobPreview.GetHighPriorityJobs(profile, _prototypeManager);
+        // CMU14 Begin
+        var highPriorityJobs = EntityManager.System<Content.Client.CMU14.Lobby.CMUEventAccessSystem>().PvePreview()
+            ?? LobbyHighJobPreview.GetHighPriorityJobs(profile, _prototypeManager);
+        // CMU14 End
         if (highPriorityJobs.Count > 0)
             return highPriorityJobs[0].Job;
 

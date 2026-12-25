@@ -1,5 +1,5 @@
 <controls:CMUSquadPanelWindow xmlns="https://spacestation14.io" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="clr-namespace:Content.Client.CMU14.Expeditions" Title="{Loc cmu-squads-title}" MinSize="1040 760">
+    xmlns:controls="clr-namespace:Content.Client.CMU14.Expeditions" Title="{Loc cmu-squads-title}" MinSize="960 686">
     <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="8">
         <BoxContainer Orientation="Horizontal" SeparationOverride="8">
             <OptionButton Access="Public" Name="Squad" MinHeight="28" HorizontalExpand="True" />
@@ -7,18 +7,24 @@
             <Button Access="Public" Name="CopyDiagnostics" Text="{Loc cmu-squads-copy}" ToolTip="{Loc cmu-squads-copy-tip}" Disabled="True" />
             <CheckBox Access="Public" Name="Live" Text="{Loc cmu-squads-live}" Pressed="True" />
         </BoxContainer>
+        <BoxContainer SeparationOverride="8">
+            <Label Text="{Loc cmu-ai-recipients}" StyleClasses="LabelHeading" />
+            <OptionButton Access="Public" Name="Recipient" HorizontalExpand="True" MinWidth="200" />
+            <Label Text="{Loc cmu-ai-point}" StyleClasses="LabelHeading" />
+            <OptionButton Access="Public" Name="Location" MinWidth="150" />
+            <BoxContainer Access="Public" Name="Coordinates" Visible="False" SeparationOverride="4">
+                <Label Text="{Loc cmu-squads-map}" /><LineEdit Access="Public" Name="Map" Text="1" MinWidth="44" />
+                <Label Text="X" /><LineEdit Access="Public" Name="X" Text="0" MinWidth="66" />
+                <Label Text="Y" /><LineEdit Access="Public" Name="Y" Text="0" MinWidth="66" />
+            </BoxContainer>
+            <OptionButton Access="Public" Name="PositionPlayer" Visible="False" MinWidth="160" MaxWidth="285" HorizontalExpand="True" />
+        </BoxContainer>
         <RichTextLabel Access="Public" Name="Overview" Text="{Loc cmu-squads-select}" HorizontalExpand="True" />
         <BoxContainer Orientation="Horizontal" VerticalExpand="True" SeparationOverride="12">
-            <TabContainer Access="Public" Name="CommandTabs" MinWidth="360" MaxWidth="400" VerticalExpand="True">
+            <TabContainer Access="Public" Name="CommandTabs" MinWidth="385" MaxWidth="400" VerticalExpand="True">
                 <ScrollContainer HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
                     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="8" HorizontalExpand="True">
-                        <Label Text="{Loc cmu-squads-destination}" />
-                        <CheckBox Access="Public" Name="Here" Text="{Loc cmu-squads-here}" Pressed="True" />
-                        <BoxContainer Orientation="Horizontal" SeparationOverride="5">
-                            <Label Text="{Loc cmu-squads-map}" /><LineEdit Access="Public" Name="Map" Text="1" MinWidth="45" HorizontalExpand="True" />
-                            <Label Text="X" /><LineEdit Access="Public" Name="X" Text="0" MinWidth="65" HorizontalExpand="True" />
-                            <Label Text="Y" /><LineEdit Access="Public" Name="Y" Text="0" MinWidth="65" HorizontalExpand="True" />
-                        </BoxContainer>
+                        <RichTextLabel Text="{Loc cmu-ai-orders-help}" />
                         <BoxContainer Orientation="Horizontal" SeparationOverride="5">
                             <Label Text="{Loc cmu-squads-facing}" /><OptionButton Access="Public" Name="Facing" MinHeight="28" HorizontalExpand="True" />
                         </BoxContainer>
@@ -42,27 +48,37 @@
                             <Button Access="Public" Name="PatrolStop" Text="{Loc cmu-squads-patrol-stop}" HorizontalExpand="True" />
                         </BoxContainer>
                         <Button Access="Public" Name="PatrolClear" Text="{Loc cmu-squads-patrol-clear}" />
-                        <Label Text="{Loc cmu-squads-coordination-heading}" Margin="0 10 0 0" />
-                        <Label Access="Public" Name="AimSkillLabel" Text="" />
-                        <Slider Access="Public" Name="AimSkill" MinValue="0" MaxValue="100" Value="65" Rounded="True"
-                            HorizontalExpand="True" ToolTip="{Loc cmu-squads-aim-skill-tip}" />
-                        <CheckBox Access="Public" Name="Cooperate" Text="{Loc cmu-squads-cooperate}" ToolTip="{Loc cmu-squads-cooperate-tip}" />
-                        <OptionButton Access="Public" Name="OrderDoctrine" MinHeight="28" />
-                        <Button Access="Public" Name="ApplyDoctrine" Text="{Loc cmu-squads-doctrine}" />
+                        <Button Access="Public" Name="Resume" Text="{Loc cmu-ai-resume}" ToolTip="{Loc cmu-ai-resume-tip}" Margin="0 8 0 0" />
                     </BoxContainer>
                 </ScrollContainer>
                 <ScrollContainer HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
                     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="8" HorizontalExpand="True">
-                        <Label Text="{Loc cmu-squads-deploy-note}" />
-                        <Label Text="{Loc cmu-squads-count}" />
-                        <LineEdit Access="Public" Name="Count" Text="6" />
-                        <Label Text="{Loc cmu-squads-composition}" />
-                        <OptionButton Access="Public" Name="Variant" MinHeight="28" />
+                        <RichTextLabel Text="{Loc cmu-squads-deploy-note}" />
+                        <CheckBox Access="Public" Name="Custom" Text="{Loc cmu-ai-custom}" />
+                        <BoxContainer Access="Public" Name="PresetBuilder" Orientation="Vertical" SeparationOverride="6">
+                            <Label Text="{Loc cmu-squads-composition}" />
+                            <OptionButton Access="Public" Name="Variant" MinHeight="28" />
+                            <Label Text="{Loc cmu-squads-count}" />
+                            <LineEdit Access="Public" Name="Count" Text="6" />
+                        </BoxContainer>
+                        <BoxContainer Access="Public" Name="CustomBuilder" Orientation="Vertical" Visible="False" SeparationOverride="6">
+                            <BoxContainer SeparationOverride="4">
+                                <OptionButton Access="Public" Name="Role" HorizontalExpand="True" MaxWidth="250" />
+                                <Button Access="Public" Name="AddRole" Text="{Loc cmu-ai-add}" />
+                            </BoxContainer>
+                            <ItemList Access="Public" Name="Composition" MinHeight="104" MaxHeight="120" />
+                            <BoxContainer SeparationOverride="4">
+                                <Label Access="Public" Name="Total" HorizontalExpand="True" />
+                                <Button Access="Public" Name="RemoveRole" Text="{Loc cmu-ai-remove}" />
+                                <Button Access="Public" Name="ClearRoles" Text="{Loc cmu-ai-clear}" />
+                            </BoxContainer>
+                        </BoxContainer>
                         <Label Text="{Loc cmu-squads-outfit}" />
                         <OptionButton Access="Public" Name="Outfit" MinHeight="28" />
                         <Label Text="{Loc cmu-squads-doctrine-label}" />
                         <OptionButton Access="Public" Name="Doctrine" MinHeight="28" />
-                        <Label Text="{Loc cmu-squads-clothing-note}" />
+                        <RichTextLabel Access="Public" Name="SpawnDoctrineHelp" />
+                        <RichTextLabel Text="{Loc cmu-squads-clothing-note}" />
                         <Button Access="Public" Name="Spawn" Text="{Loc cmu-squads-spawn}" Margin="0 8 0 0" />
                     </BoxContainer>
                 </ScrollContainer>
@@ -70,12 +86,15 @@
                     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="8" HorizontalExpand="True">
                         <RichTextLabel Text="{Loc cmu-squads-relations-note}" HorizontalExpand="True" />
                         <Label Text="{Loc cmu-operation-focus}" StyleClasses="LabelHeading" />
+                        <LineEdit Access="Public" Name="FindPlayer" PlaceHolder="{Loc cmu-ai-find}" />
                         <OptionButton Access="Public" Name="Focus" MinHeight="28" />
                         <BoxContainer SeparationOverride="6">
                             <Button Access="Public" Name="SetFocus" Text="{Loc cmu-operation-designate}" HorizontalExpand="True" />
                             <Button Access="Public" Name="ClearFocus" Text="{Loc cmu-operation-clear}" />
                         </BoxContainer>
                         <RichTextLabel Access="Public" Name="ActiveFocus" />
+                        <Button Access="Public" Name="UsePoint" Text="{Loc cmu-ai-use-point}" />
+                        <Label Text="{Loc cmu-ai-factions}" StyleClasses="LabelHeading" Margin="0 8 0 0" />
                         <OptionButton Access="Public" Name="Faction" MinHeight="28" />
                         <Label Text="{Loc cmu-squads-friendly-heading}" Margin="0 8 0 0" />
                         <LineEdit Access="Public" Name="Friendlies" PlaceHolder="{Loc cmu-squads-factions}" />
@@ -85,11 +104,36 @@
                         <LineEdit Access="Public" Name="Targets" PlaceHolder="{Loc cmu-squads-factions}" />
                         <Button Access="Public" Name="AddTarget" Text="{Loc cmu-squads-add-target}" />
                         <Button Access="Public" Name="SetTarget" Text="{Loc cmu-squads-set-target}" />
+                        <BoxContainer SeparationOverride="5">
+                            <Button Access="Public" Name="AllHostile" Text="{Loc cmu-ai-armed}" HorizontalExpand="True" />
+                            <Button Access="Public" Name="ResetTargets" Text="{Loc cmu-ai-defaults}" />
+                        </BoxContainer>
+                    </BoxContainer>
+                </ScrollContainer>
+                <ScrollContainer HScrollEnabled="False" VerticalExpand="True" HorizontalExpand="True">
+                    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="8" HorizontalExpand="True">
+                        <RichTextLabel Text="{Loc cmu-ai-tactics-help}" />
+                        <Label Text="{Loc cmu-squads-coordination-heading}" Margin="0 10 0 0" />
+                        <Label Access="Public" Name="AimSkillLabel" Text="" />
+                        <Slider Access="Public" Name="AimSkill" MinValue="0" MaxValue="100" Value="65" Rounded="True"
+                            HorizontalExpand="True" ToolTip="{Loc cmu-squads-aim-skill-tip}" />
+                        <BoxContainer SeparationOverride="4">
+                            <Button Access="Public" Name="LowAim" Text="{Loc cmu-ai-aim-low}" HorizontalExpand="True" />
+                            <Button Access="Public" Name="MidAim" Text="{Loc cmu-ai-aim-mid}" HorizontalExpand="True" />
+                            <Button Access="Public" Name="HighAim" Text="{Loc cmu-ai-aim-high}" HorizontalExpand="True" />
+                        </BoxContainer>
+                        <CheckBox Access="Public" Name="Cooperate" Text="{Loc cmu-squads-cooperate}" ToolTip="{Loc cmu-squads-cooperate-tip}" />
+                        <OptionButton Access="Public" Name="OrderDoctrine" MinHeight="28" />
+                        <RichTextLabel Access="Public" Name="DoctrineHelp" />
+                        <Button Access="Public" Name="ApplyDoctrine" Text="{Loc cmu-squads-doctrine}" />
                     </BoxContainer>
                 </ScrollContainer>
             </TabContainer>
             <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="6">
-                <OptionButton Access="Public" Name="Member" MinHeight="28" HorizontalExpand="True" />
+                <BoxContainer SeparationOverride="6">
+                    <Label Text="{Loc cmu-ai-inspect}" />
+                    <OptionButton Access="Public" Name="Member" MinHeight="28" HorizontalExpand="True" />
+                </BoxContainer>
                 <RichTextLabel Access="Public" Name="MemberSummary" Text="" HorizontalExpand="True" />
                 <TabContainer Access="Public" Name="InspectTabs" HorizontalExpand="True" VerticalExpand="True">
                     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
@@ -111,7 +155,7 @@
                             <RichTextLabel Access="Public" Name="ActivityStatus" HorizontalExpand="True" />
                         </BoxContainer>
                         <Label Text="{Loc cmu-squads-diagram}" />
-                        <controls:CMUSquadDiagram Access="Public" Name="Diagram" MinHeight="240" VerticalExpand="True" HorizontalExpand="True" />
+                        <controls:CMUSquadDiagram Access="Public" Name="Diagram" MinHeight="150" VerticalExpand="True" HorizontalExpand="True" />
                         <Label Text="{Loc cmu-squads-legend}" />
                     </BoxContainer>
                     <ScrollContainer HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True" Margin="8">

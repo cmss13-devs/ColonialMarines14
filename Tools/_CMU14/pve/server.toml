@@ -36,6 +36,7 @@ lobby_start_paused = true
 lobby_min_players = 1
 
 [cmu.game]
+pve_lobby = true
 vote_start_delay = 0
 
 [database]

@@ -6,6 +6,10 @@ namespace Content.Shared.CCVar;
 
 public sealed partial class CCVars
 {
+    /// <summary>Use the PvE role picker and seed each lobby with the marine squad.</summary>
+    public static readonly CVarDef<bool> CMUPveLobby =
+        CVarDef.Create("cmu.game.pve_lobby", false, CVar.SERVERONLY | CVar.ARCHIVE);
+
     /// <summary>
     /// Replace marine HUD identifiers with a question mark for other factions without a uniform recognized by the viewer.
     /// </summary>

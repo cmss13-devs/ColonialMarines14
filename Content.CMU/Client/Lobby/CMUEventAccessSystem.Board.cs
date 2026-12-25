@@ -1,3 +1,4 @@
+using Content.Client.Lobby.UI;
 using Content.Shared.CMU14.Lobby;
 using Content.Shared.Roles;
 using Robust.Client.UserInterface.Controls;
@@ -10,15 +11,26 @@ public sealed partial class CMUEventAccessSystem
 {
     private CMUOperationBoard? _board;
     private DefaultWindow? _boardWindow;
+    public CMUOperationBoard? Board => _board;
     public bool HasOperation => _board != null;
+
+    internal List<LobbyHighJobPreviewEntry>? PvePreview()
+    {
+        if (_board is not { Pve: true })
+            return null;
+        if (_board.Selected is { } selected && _prototypes.TryIndex<JobPrototype>(selected, out var job))
+            return [new LobbyHighJobPreviewEntry(job, new[] { Loc.GetString("cmu-pve-tab") })];
+        return [];
+    }
 
     private void OnBoard(CMUOperationBoard board)
     {
-        _board = board.Roles.Count == 0 && board.Briefing.Length == 0 ? null : board;
+        _board = !board.Pve && board.Roles.Count == 0 && board.Briefing.Length == 0 ? null : board;
         if (_board == null)
             _boardWindow?.Close();
         else if (_boardWindow != null)
             RenderBriefing();
+        _requirements.RefreshEventAccess();
         Updated?.Invoke();
     }
 

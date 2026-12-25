@@ -14,6 +14,7 @@ public sealed partial class CMUSquadPanelWindow : DefaultWindow
         CommandTabs.SetTabTitle(0, Loc.GetString("cmu-squads-orders-tab"));
         CommandTabs.SetTabTitle(1, Loc.GetString("cmu-squads-deploy-tab"));
         CommandTabs.SetTabTitle(2, Loc.GetString("cmu-squads-relations-tab"));
+        CommandTabs.SetTabTitle(3, Loc.GetString("cmu-ai-behavior"));
         InspectTabs.SetTabTitle(0, Loc.GetString("cmu-squads-map-tab"));
         InspectTabs.SetTabTitle(1, Loc.GetString("cmu-squads-diagnostics-tab"));
     }

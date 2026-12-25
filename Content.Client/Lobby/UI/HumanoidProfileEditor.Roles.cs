@@ -135,6 +135,7 @@ public sealed partial class HumanoidProfileEditor
     public void RefreshJobs()
     {
         UpdateEventSideControls(); // CMU14
+        RefreshPveRoles(); // CMU14
         // CMU14: several profile and requirements updates can arrive before the player opens a role tab.
         _jobsNeedRefresh = true;
         RefreshJobSelectorsIfNeeded(TabContainer.CurrentTab);
@@ -322,30 +323,8 @@ public sealed partial class HumanoidProfileEditor
             StyleClasses = { StyleNano.StyleClassCrtButton },
         };
 
-        var (loadoutKey, loadoutProto) = LoadoutSystem.GetJobLoadoutInfo(job.ID, _prototypeManager);
-        if (loadoutProto == null)
-        {
-            loadoutButton.Disabled = true;
-        }
-        else
-        {
-            loadoutButton.OnPressed += _ =>
-            {
-                RoleLoadout? loadout = null;
-                if (Profile?.Loadouts.TryGetValue(loadoutKey, out var existing) == true)
-                    loadout = existing.Clone();
+        ConfigureJobLoadout(job, loadoutButton); // CMU14
 
-                if (loadout == null)
-                {
-                    loadout = new RoleLoadout(loadoutProto.ID);
-                    loadout.SetDefault(Profile, _playerManager.LocalSession, _prototypeManager);
-                }
-
-                OpenLoadout(job, loadout, loadoutProto);
-            };
-        }
-
-        var rankEntry = BuildRankPreferenceJobEntry(job);
         var rankButton = new Button
         {
             Text = Loc.GetString("cmu14-rank-preference-button"),
@@ -354,9 +333,8 @@ public sealed partial class HumanoidProfileEditor
             Margin = new Thickness(3f, 3f, 0f, 0f),
             MinWidth = 90,
             StyleClasses = { StyleNano.StyleClassCrtButton },
-            Disabled = rankEntry == null,
         };
-        rankButton.OnPressed += _ => OpenRankPreferenceWindowForJob(job, rankEntry);
+        ConfigureJobRank(job, rankButton); // CMU14
 
         _jobPriorities.Add((gamemode, job.ID, selector));
         jobContainer.AddChild(selector);

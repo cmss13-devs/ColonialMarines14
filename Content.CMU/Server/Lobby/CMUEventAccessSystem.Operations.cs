@@ -3,7 +3,9 @@ using Content.Server.Administration.Managers;
 using Content.Server.GameTicking;
 using Content.Server.Players.PlayTimeTracking;
 using Content.Shared._RMC14.Marines.Roles.Ranks;
+using Content.Shared.CCVar;
 using Content.Shared.CMU14.Lobby;
+using Robust.Shared.Configuration;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Robust.Shared.Network;
@@ -14,6 +16,7 @@ namespace Content.Server.CMU14.Lobby;
 
 public sealed partial class CMUEventAccessSystem
 {
+    [Dependency] private IConfigurationManager _configuration = default!;
     [Dependency] private IComponentFactory _kitFactory = default!;
     [Dependency] private IAdminManager _admins = default!;
     [Dependency] private PlayTimeTrackingManager _playtime = default!;
@@ -34,6 +37,20 @@ public sealed partial class CMUEventAccessSystem
     public CMUOperationRole? GetOperationRole(string? job) =>
         job == null ? null : _roles.GetValueOrDefault(job)?.Role;
 
+    public bool PveLobby { get; private set; }
+
+    private void SetLobbyDefaults()
+    {
+        PveLobby = _configuration.GetCVar(CCVars.CMUPveLobby);
+        if (!PveLobby)
+            return;
+
+        Exclusive = true;
+        foreach (var role in CMUOperationDefaults.MarineSquad())
+            _roles.Add(role.Job, new Rule(role, new HashSet<NetUserId>(), null));
+        UpdateUnlisted();
+    }
+
     private void ClearOperation()
     {
         _roles.Clear();
@@ -43,6 +60,7 @@ public sealed partial class CMUEventAccessSystem
         _nextRelease = null;
         Exclusive = false;
         Briefing = "";
+        SetLobbyDefaults();
         Revision++;
         if (_admins is AdminManager admins)
             admins.ClearGameMasters();
@@ -52,7 +70,7 @@ public sealed partial class CMUEventAccessSystem
     {
         feedback = Loc.GetString("cmu-operation-invalid");
         if (_ticker.RunLevel != GameRunLevel.PreRoundLobby || request.Roles is not { Count: <= 96 } ||
-            request.Briefing is not { Length: <= 500 } || request.Exclusive && request.Roles.Count == 0)
+            request.Briefing is not { Length: <= 500 } || (request.Exclusive || PveLobby) && request.Roles.Count == 0)
             return false;
         if (request.Revision != Revision)
         {
@@ -108,15 +126,7 @@ public sealed partial class CMUEventAccessSystem
             _roles.Add(id, rule);
         Exclusive = request.Exclusive;
         Briefing = request.Briefing.Trim();
-        _unlisted.Clear();
-        if (Exclusive)
-        {
-            foreach (var job in _prototypes.EnumeratePrototypes<JobPrototype>())
-            {
-                if (!_roles.ContainsKey(job.ID))
-                    _unlisted.Add(job.ID);
-            }
-        }
+        UpdateUnlisted();
         foreach (var (player, job) in _choices.ToArray())
         {
             if (!_roles.ContainsKey(job) || !CanAccessJob(player, job))
@@ -128,6 +138,19 @@ public sealed partial class CMUEventAccessSystem
         Changed?.Invoke();
         feedback = Loc.GetString("cmu-operation-saved");
         return true;
+    }
+
+    private void UpdateUnlisted()
+    {
+        _unlisted.Clear();
+        if (Exclusive)
+        {
+            foreach (var job in _prototypes.EnumeratePrototypes<JobPrototype>())
+            {
+                if (!_roles.ContainsKey(job.ID))
+                    _unlisted.Add(job.ID);
+            }
+        }
     }
 
     private void UpdateRelease() => _nextRelease = _roles.Values.Select(rule => rule.ReleaseAt)
@@ -160,8 +183,9 @@ public sealed partial class CMUEventAccessSystem
     private void SendBoard(ICommonSession player, HashSet<ProtoId<JobPrototype>> locked)
     {
         var roles = _roles.Values.Select(rule => new CMUOperationListing(rule.Role.Job, rule.Role.Slots,
-            locked.Contains(rule.Role.Job), Reserved(rule), rule.Role.PlayMinutes)).ToList();
-        RaiseNetworkEvent(new CMUOperationBoard(Briefing, roles, Exclusive, _choices.GetValueOrDefault(player.UserId)),
+            locked.Contains(rule.Role.Job), Reserved(rule), rule.Role.PlayMinutes,
+            rule.Role.Gear.Length == 0 && rule.Role.Items.Length == 0, rule.Role.Rank, rule.Role.Destination)).ToList();
+        RaiseNetworkEvent(new CMUOperationBoard(Briefing, roles, Exclusive, GetOperationChoice(player.UserId), PveLobby),
             player.Channel);
     }
 

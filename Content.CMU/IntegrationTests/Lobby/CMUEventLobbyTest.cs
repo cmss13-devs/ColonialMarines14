@@ -82,6 +82,60 @@ public sealed class CMUEventLobbyTest : GameTest
     }
 
     [Test]
+    public async Task PveLobbyStartsWithMarinesAndReplacesOnlyPublishedRoles()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, true);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            var access = SEntMan.System<CMUEventAccessSystem>();
+            Assert.That(access.OperationRoles, Is.EqualTo(CMUOperationDefaults.MarineSquad()));
+            Assert.That(access.Exclusive, Is.True);
+            Assert.That(access.TryPublish(new CMUOperationMessage(CMUOperationAction.Publish)
+            {
+                Revision = access.Revision, Exclusive = true, Roles = access.OperationRoles.ToList(),
+            }, out var message), Is.True, message);
+        });
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() =>
+        {
+            var access = CEntMan.System<ClientAccess>();
+            Assert.That(access.Board?.Pve, Is.True);
+            Assert.That(access.Board!.Roles.Sum(role => role.Slots), Is.EqualTo(8));
+            Assert.That(access.Board.Roles.All(role => role.PersonalGear && !role.Locked), Is.True);
+            access.ChooseOperationRole("AU14JobGOVFORSquadRifleman");
+        });
+        await Pair.RunTicksSync(10);
+        await Server.WaitAssertion(() =>
+        {
+            var access = SEntMan.System<CMUEventAccessSystem>();
+            var id = ServerSession!.UserId;
+            Assert.That(access.GetOperationChoice(id), Is.EqualTo("AU14JobGOVFORSquadRifleman"));
+            var plan = new CMUOperationMessage(CMUOperationAction.Publish) { Revision = access.Revision };
+            Assert.That(access.TryPublish(plan, out _), Is.False);
+            plan.Roles = [new CMUOperationRole(OfficerJob, 1, "", 0, 0, "", "", CMUDeployment.Planet, 1, 2, "hand=Paper")];
+            plan.Exclusive = true;
+            Assert.That(access.TryPublish(plan, out _), Is.True);
+            Assert.That(access.GetOperationChoice(id), Is.Null);
+        });
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() =>
+        {
+            var board = CEntMan.System<ClientAccess>().Board!;
+            Assert.That(board.Selected, Is.Null);
+            Assert.That(board.Roles.Single().Job, Is.EqualTo(OfficerJob));
+            Assert.That(board.Roles.Single().PersonalGear, Is.False);
+            Assert.That(board.Roles.Single().Destination, Is.EqualTo(CMUDeployment.Planet));
+        });
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            Assert.That(SEntMan.System<CMUEventAccessSystem>().OperationRoles, Is.EqualTo(CMUOperationDefaults.MarineSquad()));
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, false);
+        });
+    }
+
+    [Test]
     public async Task GameMasterAppointmentsExpireWithoutHostOrPermissionManagement()
     {
         await Server.WaitPost(() => Server.CfgMan.SetCVar(CCVars.ConsoleLoginLocal, false));

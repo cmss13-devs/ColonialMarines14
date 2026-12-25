@@ -89,6 +89,7 @@ public sealed partial class CMUEventAccessSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SetLobbyDefaults();
         SubscribeNetworkEvent<CMUEventCodeRequestEvent>(OnCodeRequest);
         SubscribeNetworkEvent<CMUChooseOperationRole>(OnChooseRole);
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnPlayerJoinedLobby);

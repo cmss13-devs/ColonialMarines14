@@ -10,6 +10,20 @@ public enum CMUDeployment : byte
     Default, Planet, GovforShip, OpforShip,
 }
 
+public static class CMUOperationDefaults
+{
+    public static CMUOperationRole[] MarineSquad() =>
+    [
+        Marine("AU14JobGOVFORSquadSergeant", 1, "RMCRankSergeant"),
+        Marine("AU14JobGOVFORPlatoonCorpsman", 1),
+        Marine("AU14JobGOVFORSquadAutomaticRifleman", 1),
+        Marine("AU14JobGOVFORSquadRifleman", 5),
+    ];
+
+    private static CMUOperationRole Marine(string job, int slots, string rank = "") =>
+        new(job, slots, "", 0, 0, rank, "", CMUDeployment.Default, 0, 0);
+}
+
 /// <summary>One canonical station job. An empty roster is open to all otherwise eligible players.</summary>
 [Serializable, NetSerializable]
 public sealed record CMUOperationRole(string Job, int Slots, string Roster, int LockMinutes, int PlayMinutes,
@@ -25,6 +39,7 @@ public sealed class CMUOperationState : EuiStateBase
     public List<CMUOperationRole> Roles = new();
     public bool CanAppoint;
     public bool Lobby;
+    public bool Pve;
     public bool Paused;
     public bool Exclusive;
     public int Revision;
@@ -52,12 +67,14 @@ public sealed class CMUOperationMessage(CMUOperationAction action) : EuiMessageB
 
 // The public lobby never receives account lists or privileged editor state.
 [Serializable, NetSerializable]
-public sealed record CMUOperationListing(string Job, int Slots, bool Locked, bool Reserved, int PlayMinutes);
+public sealed record CMUOperationListing(string Job, int Slots, bool Locked, bool Reserved, int PlayMinutes,
+    bool PersonalGear, string Rank, CMUDeployment Destination);
 
 [Serializable, NetSerializable]
 public sealed class CMUOperationBoard(string briefing, List<CMUOperationListing> roles, bool exclusive,
-    string? selected) : EntityEventArgs
+    string? selected, bool pve) : EntityEventArgs
 {
+    public bool Pve { get; } = pve;
     public string Briefing { get; } = briefing;
     public List<CMUOperationListing> Roles { get; } = roles;
     public bool Exclusive { get; } = exclusive;

@@ -45,11 +45,26 @@ public sealed class CMUCombatContinuityTest : GameTest
             var body = SEntMan.SpawnEntity("CMMobHuman", start.Offset(new Vector2(4, 0)));
             Server.PlayerMan.SetAttachedEntity(subject, body);
             var agents = Server.System<CMUExpeditionAgentSystem>();
-            Assert.That(agents.SpawnSquad(start, 2, "mixed", out _), Is.GreaterThan(0));
+            var roles = agents.SquadPanelState(null, "").Roles;
+            Assert.That(agents.SpawnSquad(start, 2, "mixed", out _, roles: ["invalid", roles[0]]), Is.Zero);
+            Assert.That(agents.SpawnSquad(start, 2, "mixed", out _, roles: [roles[0], roles[1]]), Is.EqualTo(2));
             var state = agents.SquadPanelState(null, "");
             var selected = state.Selected;
             var target = SEntMan.GetNetEntity(body);
             Assert.That(state.FocusOptions.Any(option => option.Body == target), Is.True);
+            var member = state.Members[1].Entity;
+            var single = new CMUSquadPanelMessage
+            {
+                Root = selected, Member = member, Action = CMUSquadPanelAction.AimSkill, AimSkillPercent = 23,
+            };
+            agents.ControlSquad(ServerSession!, single, ref selected);
+            Assert.That(agents.SquadPanelState(selected, "", member).AimSkillPercent, Is.EqualTo(23));
+            Assert.That(agents.SquadPanelState(selected, "").AimSkillPercent, Is.EqualTo(state.AimSkillPercent));
+            single.Member = target;
+            single.AimSkillPercent = 99;
+            agents.ControlSquad(ServerSession!, single, ref selected);
+            Assert.That(agents.SquadPanelState(selected, "", member).AimSkillPercent, Is.EqualTo(23));
+            Assert.That(agents.SquadPanelState(selected, "").AimSkillPercent, Is.EqualTo(state.AimSkillPercent));
             var command = new CMUSquadPanelMessage { Action = CMUSquadPanelAction.Focus, Root = selected, Focus = target };
             agents.ControlSquad(ServerSession!, command, ref selected);
             Assert.That(agents.SquadPanelState(selected, "").Focus, Is.EqualTo(target));

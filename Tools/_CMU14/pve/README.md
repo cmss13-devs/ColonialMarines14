@@ -1,45 +1,56 @@
 # CM14 PvE operations
 
 Open **PvE operation** in the lobby or the admin menu’s **Round** tab. The command is `cmu-operation`.
-An active admin with Admin, Round and Spawn can select a connected account and choose **Appoint GM**.
+An active admin with Admin, Round and Spawn can select a connected account in **GM tools** and choose **Appoint GM**.
 The star marks an appointed GM. **Revoke GM** removes the appointment. A round reset, permission reload,
 disconnect or deadmin also ends the grant. A GM cannot appoint other GMs. Existing staff keep their own
 permissions. The temporary grant covers Admin, Round, Spawn and the appointing admin’s available Fun,
 Mapping, AdminGhost, GhostSenses, FreeZoom and PlayerList flags. Only appoint trusted operators.
 
+## Join an operation
+
+Open **Customize → PvE**. Select **Choose role** for this round. Use the loadout and rank buttons
+where available. **GM kit** and **GM rank** mean the GM supplies that part of the role.
+The clothing preview uses regular equipment. Save your character edits, return to the lobby and ready up.
+**Operation briefing and roles** in the lobby also lets you choose a job.
+
+The PvE server sets `cmu.game.pve_lobby = true`. Each new lobby starts with a squad leader, corpsman,
+automatic rifleman and five riflemen. No GM action is needed to pick a role. A published roster
+replaces the default. An eligible choice carries over when the same job remains available.
+The choice only affects round-start assignment. Slot limits still apply and saved job priorities
+stay intact. Clearing the choice restores the usual preference and fallback rules.
+Reservations are checked again on late join. Ghost roles and admin-created characters are separate.
+
 ## Prepare the operation
 
-1. Pause the lobby. Use the selector beside **Apply now** to choose the planet, platoons and ships
+1. In **Setup**, pause the lobby if needed. Use the selector beside **Apply now** to choose the planet, platoons and ships
    before maps load. These controls use the existing round commands, which stop the current vote.
-2. Enter a briefing. Enable **Only listed jobs** to close other station jobs.
+2. Enter a briefing. Keep the current roster, add any missing marine roles or start an empty draft.
+   In **Roles**, enable **Limit to listed jobs** to close other station jobs.
 3. Search by job name, ID or side and choose the slot count. Leave the roster blank for an open role.
    For a reserved role, use **Add to role** on connected accounts or paste names or account UUIDs.
    Separate names with spaces, newlines or commas. Offline accounts require UUIDs.
 4. Set the lock duration in minutes from publication. Zero keeps a reservation until round cleanup.
    Re-publishing the same roster and duration keeps its original deadline. Minimum playtime is an
    additional threshold in overall minutes. Existing role bans, requirements and event codes still apply.
-5. Search for a rank or starting gear ID. Open **Items** to customize a humanoid role. Search by item ID,
+5. Search for a rank or starting gear ID. Open **Edit individual items** to customize a humanoid role. Search by item ID,
    choose a slot and add the item. Wearable slots replace the selected preset's item or the job's regular
    platoon gear. Use `hand` and `pack` to add supplies. Pick **Apply changes** to return to the role.
    Custom kits skip personal loadouts. Job specials and identity setup still run. Use items that fit the
    selected slots. Items that cannot be equipped or carried may be discarded.
    Choose normal deployment, planet world coordinates or carrier grid coordinates. Nonexistent grids,
    space and blocked tiles fall back to the normal spawn and report an admin alert.
-6. Choose **Add or update draft role** for each entry. **Publish roster** applies the complete draft
-   together. **Reload published** discards local draft changes. Publishing an empty draft with no
-   briefing and exclusivity off clears the operation. Use **Start timer** to begin a countdown in seconds.
-7. Players open **Operation briefing and roles**, choose one job and ready up normally. Choosing a role
-   changes only their round-start application. It does not guarantee a slot or change saved preferences.
-   Reservations are checked again on late join. Normal ghost roles and admin-created characters remain
-   separate from the station job roster.
+6. Use **Save role to draft** for each job. In **Review & launch**, check the roster, then choose
+   **Publish to players**. A PvE roster needs at least one role. **Reload published** discards local
+   changes. Start the timer when players are ready.
 
 ## Spreadsheet import
 
-For an eight-player starter squad, copy all four lines of [squad.tsv](squad.tsv) into **Paste rows**.
+For an eight-player starter squad, copy all four lines of [squad.tsv](squad.tsv) into **Paste roster**.
 All slots start open. Select the squad leader row, select a connected account, choose **Add to role**,
 then save the draft role and publish. A lock duration of zero holds that slot for the account all round.
 
-**Copy rows** exports the current draft. **Paste rows** replaces it with tab-separated rows without a
+**Copy roster** exports the current draft. **Paste roster** replaces it with tab-separated rows without a
 header. Include job ID and slots. Other columns are optional in this order.
 
 | Job | Slots | Accounts | Lock minutes | Minimum minutes | Rank | Gear | Destination | X | Y | Item edits |
@@ -55,13 +66,19 @@ Save the exported rows outside the game to reuse them after a restart.
 
 ## Direct the scene
 
-**Expedition squad management** opens `cmu-squads`. Deploy a squad, choose its outfit and doctrine,
-then issue orders. In **Relations**, choose a living player on the same map and select **Focus fire**.
+**Human AI squads** opens `cmu-squads`. In **Deploy**, choose a preset or pick up to twelve soldiers
+individually. Choose the outfit, behavior and location. **Give orders to** switches between a whole
+squad and one soldier. **Inspect** only changes whose activity you see. **Behavior** includes aim
+presets, tactics and patrol controls. Select the whole squad for automatic patrol or cooperation.
+
+In **Targets**, search for a living player by account or character name. **Use player position for
+an order** sends the next movement order to that location without tracking the player.
+**Focus fire** marks that body as a priority target on the same map.
 The designation can make a neutral contact hostile. Squadmates, ignored entities and explicitly friendly
 factions remain protected. Agents still have to perceive their target. **Clear** restores normal priorities.
 A body change does not transfer the designation.
 
-Refresh the operation editor after round start. Use **Threat** for a threat without a win rule or
+Refresh the operation editor after round start. In **GM tools**, use **Threat** for a threat without a win rule or
 **Third party** for immediate open ghost roles. **Hold round end** suppresses automatic endings during
 the scene. Release the hold when ready. The normal admin round controls remain available.
 

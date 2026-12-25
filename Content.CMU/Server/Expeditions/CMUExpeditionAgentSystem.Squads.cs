@@ -14,10 +14,13 @@ public sealed partial class CMUExpeditionAgentSystem
 
     public bool CanOrderSquadMember(EntityUid uid) => !HasComp<ActorComponent>(uid) && _mobs.IsAlive(uid);
 
-    public int SpawnSquad(EntityCoordinates center, int count, string variant, out int squad, string outfit = "scavenger")
+    public int SpawnSquad(EntityCoordinates center, int count, string variant, out int squad, string outfit = "scavenger",
+        IReadOnlyList<string>? roles = null)
     {
         squad = 0;
-        if (count is < 1 or > 12 || !IsSquadVariant(variant) || !IsOutfit(outfit) || !TrySquadCoordinates(center, out center))
+        if (count is < 1 or > 12 || !IsSquadVariant(variant) || !IsOutfit(outfit) ||
+            roles is { Count: > 0 } && (roles.Count != count || roles.Any(role => !PanelRoles.Contains(role))) ||
+            !TrySquadCoordinates(center, out center))
             return 0;
 
         _bodyClearCache.Clear();
@@ -54,7 +57,9 @@ public sealed partial class CMUExpeditionAgentSystem
         var composition = SquadPresets[variant];
         for (var i = 0; i < positions.Count; i++)
         {
-            var prototype = composition[i % composition.Length];
+            var prototype = roles is { Count: > 0 }
+                ? SquadPresets[roles[i]][0]
+                : composition[i % composition.Length];
             var uid = Spawn(prototype, positions[i]);
             var agent = Comp<CMUExpeditionAgentComponent>(uid);
             if (!ApplySpawnOutfit(uid, outfit, i))
@@ -65,6 +70,8 @@ public sealed partial class CMUExpeditionAgentSystem
         }
         if (map != null)
             map.GuardsSpawned = true;
+        // A panel opened earlier this tick may have cached an empty squad list.
+        _nextSquadPlan = TimeSpan.Zero;
         return positions.Count;
     }
 

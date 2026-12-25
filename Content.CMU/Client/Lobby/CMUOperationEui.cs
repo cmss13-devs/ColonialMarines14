@@ -26,7 +26,7 @@ public sealed partial class CMUOperationEui : BaseEui
 
     private static readonly string[] Tools =
         ["setplanet", "setgovfor", "setgovforship", "setopfor", "setopforship", "spawnthreat", "spawnthirdparty"];
-    private string[] _options = [];
+    private string[] _options = [], _liveOptions = [], _baseline = [];
     private readonly CMUOperationWindow _ui = new();
     private readonly List<CMUOperationRole> _draft = new();
     private CMUOperationState _state = new();
@@ -41,10 +41,10 @@ public sealed partial class CMUOperationEui : BaseEui
     public override void Opened()
     {
         _catalog = CMUEventJobCatalog.GetJobs(_prototypes)
-            .ToDictionary(job => job.ID, job => $"{job.LocalizedName} · {job.RoundSide} · {job.ID}");
+            .ToDictionary(job => job.ID, job => $"{job.LocalizedName} · {job.RoundSide}");
         _kits = _prototypes.EnumeratePrototypes<StartingGearPrototype>().Select(p => p.ID).Order().ToArray();
         _grades = _prototypes.EnumeratePrototypes<RankPrototype>().Select(p => p.ID).Order().ToArray();
-        foreach (var picker in new[] { _ui.Job, _ui.Rank, _ui.Gear, _ui.Player, _ui.Destination })
+        foreach (var picker in new[] { _ui.Job, _ui.Rank, _ui.Gear, _ui.Player, _ui.Invite, _ui.Destination })
             picker.OnItemSelected += args => picker.SelectId(args.Id);
         foreach (var destination in Enum.GetValues<CMUDeployment>())
             _ui.Destination.AddItem(Loc.GetString($"cmu-operation-place-{(int) destination}"), (int) destination);
@@ -57,13 +57,7 @@ public sealed partial class CMUOperationEui : BaseEui
         _ui.Customize.OnPressed += _ => OpenKit();
         _ranks = Fill(_ui.Rank, _grades, "");
         _gear = Fill(_ui.Gear, _kits, "");
-        _ui.Draft.OnItemSelected += e => Edit(_draft[e.ItemIndex]);
-        _ui.SaveRole.OnPressed += _ => Save();
-        _ui.RemoveRole.OnPressed += _ =>
-        {
-            _draft.RemoveAll(role => role.Job == Selected(_ui.Job, _jobs));
-            Render();
-        };
+        SetupDraft();
         _ui.PasteNames.OnPressed += async _ =>
         {
             var text = await _clipboard.GetText();
@@ -79,7 +73,7 @@ public sealed partial class CMUOperationEui : BaseEui
         };
         _ui.AddPlayer.OnPressed += _ =>
         {
-            if (CurrentPlayer() is { } player)
+            if (CurrentPlayer(_ui.Invite) is { } player)
                 _ui.Roster.Text = string.Join(",", _ui.Roster.Text.Split(',', StringSplitOptions.RemoveEmptyEntries)
                     .Append(player.Name).Distinct(StringComparer.OrdinalIgnoreCase));
         };
@@ -98,29 +92,20 @@ public sealed partial class CMUOperationEui : BaseEui
         _ui.Publish.OnPressed += _ =>
         {
             _publishing = true;
+            _ui.Publish.Disabled = true;
             SendMessage(new CMUOperationMessage(CMUOperationAction.Publish)
             {
                 Revision = _revision, Roles = _draft.ToList(), Briefing = _ui.Briefing.Text, Exclusive = _ui.Exclusive.Pressed,
             });
         };
         for (var i = 0; i < Tools.Length; i++)
-            _ui.Tool.AddItem(Loc.GetString($"cmu-operation-{Tools[i]}"), i);
+            (i < 5 ? _ui.Tool : _ui.LiveTool).AddItem(Loc.GetString($"cmu-operation-{Tools[i]}"), i);
         _ui.Tool.OnItemSelected += args => PickTool(args.Id);
         _ui.Prototype.OnItemSelected += args => _ui.Prototype.SelectId(args.Id);
-        _ui.ApplyTool.OnPressed += _ =>
-        {
-            var id = Selected(_ui.Prototype, _options);
-            if (id.Length == 0)
-                return;
-            var tool = Tools[_ui.Tool.SelectedId];
-            var options = tool switch
-            {
-                "spawnthreat" => " true",
-                "spawnthirdparty" => " false none true",
-                _ => "",
-            };
-            _console.ExecuteCommand($"{tool} \"{CommandParsing.Escape(id)}\"{options}");
-        };
+        _ui.LiveTool.OnItemSelected += args => PickTool(args.Id);
+        _ui.LivePrototype.OnItemSelected += args => _ui.LivePrototype.SelectId(args.Id);
+        _ui.ApplyTool.OnPressed += _ => ApplyTool(_ui.Tool.SelectedId, Selected(_ui.Prototype, _options));
+        _ui.SpawnTool.OnPressed += _ => ApplyTool(_ui.LiveTool.SelectedId, Selected(_ui.LivePrototype, _liveOptions));
         _ui.HoldEnd.OnPressed += _ => _console.ExecuteCommand("endroundhold true");
         _ui.ReleaseEnd.OnPressed += _ => _console.ExecuteCommand("endroundhold false");
         _ui.Squads.OnPressed += _ => _console.ExecuteCommand("cmu-squads");
@@ -129,10 +114,26 @@ public sealed partial class CMUOperationEui : BaseEui
         _ui.OpenCentered();
     }
 
+    private void ApplyTool(int index, string id)
+    {
+        if (id.Length == 0)
+            return;
+        var tool = Tools[index];
+        var options = tool switch
+        {
+            "spawnthreat" => " true",
+            "spawnthirdparty" => " false none true",
+            _ => "",
+        };
+        _console.ExecuteCommand($"{tool} \"{CommandParsing.Escape(id)}\"{options}");
+    }
+
     private void PickTool(int index)
     {
-        _ui.Tool.SelectId(index);
-        _ui.Prototype.Clear();
+        var live = index >= 5;
+        (live ? _ui.LiveTool : _ui.Tool).SelectId(index);
+        var picker = live ? _ui.LivePrototype : _ui.Prototype;
+        picker.Clear();
         IEnumerable<string> values = Tools[index] switch
         {
             "setplanet" => _prototypes.EnumeratePrototypes<EntityPrototype>()
@@ -143,12 +144,16 @@ public sealed partial class CMUOperationEui : BaseEui
             "spawnthirdparty" => _prototypes.EnumeratePrototypes<ThirdPartyPrototype>().Select(p => p.ID),
             _ => _prototypes.EnumeratePrototypes<PlatoonPrototype>().Select(p => p.ID),
         };
-        _options = values.Order().ToArray();
-        for (var i = 0; i < _options.Length; i++)
-            _ui.Prototype.AddItem(_options[i], i);
-        if (_options.Length > 0)
-            _ui.Prototype.SelectId(0);
-        _ui.ApplyTool.Disabled = _options.Length == 0 || _state.Lobby == Tools[index].StartsWith("spawn", StringComparison.Ordinal);
+        var options = values.Order().ToArray();
+        if (live)
+            _liveOptions = options;
+        else
+            _options = options;
+        for (var i = 0; i < options.Length; i++)
+            picker.AddItem(options[i], i);
+        if (options.Length > 0)
+            picker.SelectId(0);
+        (live ? _ui.SpawnTool : _ui.ApplyTool).Disabled = options.Length == 0 || _state.Lobby == live;
     }
 
     private void OnClose() => SendMessage(new CloseEuiMessage());
@@ -162,12 +167,12 @@ public sealed partial class CMUOperationEui : BaseEui
         base.Closed();
     }
 
-    private CMUOperator? CurrentPlayer() => _ui.Player.SelectedId >= 0 && _ui.Player.SelectedId < _state.Players.Count
-        ? _state.Players[_ui.Player.SelectedId] : null;
+    private CMUOperator? CurrentPlayer(OptionButton picker) => picker.SelectedId >= 0 && picker.SelectedId < _state.Players.Count
+        ? _state.Players[picker.SelectedId] : null;
 
     private void Staff(CMUOperationAction action)
     {
-        if (CurrentPlayer() is { } player)
+        if (CurrentPlayer(_ui.Player) is { } player)
             SendMessage(new CMUOperationMessage(action) { Player = player.Id });
     }
 
@@ -176,26 +181,40 @@ public sealed partial class CMUOperationEui : BaseEui
         if (state is not CMUOperationState snapshot)
             return;
 
-        var previous = CurrentPlayer();
+        var previous = CurrentPlayer(_ui.Player);
+        var invite = CurrentPlayer(_ui.Invite);
         var refreshTools = _revision < 0 || _state.Lobby != snapshot.Lobby;
         _state = snapshot;
         if (refreshTools)
-            PickTool(snapshot.Lobby ? 0 : Array.IndexOf(Tools, "spawnthreat"));
+        {
+            PickTool(0);
+            PickTool(5);
+        }
         _ui.Player.Clear();
+        _ui.Invite.Clear();
         for (var i = 0; i < snapshot.Players.Count; i++)
         {
             var player = snapshot.Players[i];
             _ui.Player.AddItem(player.GameMaster ? $"★ {player.Name}" : player.Name, i);
+            _ui.Invite.AddItem(player.Name, i);
         }
         if (snapshot.Players.Count > 0)
+        {
             _ui.Player.SelectId(Math.Max(0, snapshot.Players.FindIndex(p => p.Id == previous?.Id)));
-        _ui.Appoint.Visible = _ui.Revoke.Visible = snapshot.CanAppoint;
+            _ui.Invite.SelectId(Math.Max(0, snapshot.Players.FindIndex(p => p.Id == invite?.Id)));
+        }
+        _ui.AddPlayer.Disabled = _ui.Appoint.Disabled = _ui.Revoke.Disabled = snapshot.Players.Count == 0;
+        _ui.Staff.Visible = snapshot.CanAppoint;
+        _ui.Phase.Text = Loc.GetString(!snapshot.Lobby ? "cmu-op-running" :
+            snapshot.Paused ? "cmu-op-paused" : "cmu-op-counting");
         _ui.Pause.Disabled = !snapshot.Lobby || snapshot.Paused;
         _ui.Countdown.Disabled = _ui.Publish.Disabled = !snapshot.Lobby;
         if (_revision < 0 || _publishing && snapshot.Revision == _revision + 1 &&
             snapshot.Feedback == Loc.GetString("cmu-operation-saved"))
             LoadDraft();
         _publishing = false;
+        UpdateAccess();
+        UpdateReview();
         _ui.Feedback.SetMessage(FormattedMessage.FromUnformatted(_revision != snapshot.Revision
             ? Loc.GetString("cmu-operation-stale") : snapshot.Feedback));
     }
@@ -207,18 +226,20 @@ public sealed partial class CMUOperationEui : BaseEui
         _ui.Exclusive.Pressed = _state.Exclusive;
         _draft.Clear();
         _draft.AddRange(_state.Roles);
-        Render();
+        ResetEditor();
     }
 
     private void ShowJobs(string selected = "")
     {
         _ui.Job.Clear();
-        _jobs = _catalog.Where(p => p.Value.Contains(_ui.Search.Text, StringComparison.OrdinalIgnoreCase))
+        _jobs = _catalog.Where(p => p.Value.Contains(_ui.Search.Text, StringComparison.OrdinalIgnoreCase) ||
+            p.Key.Contains(_ui.Search.Text, StringComparison.OrdinalIgnoreCase))
             .OrderBy(p => p.Value).Select(p => p.Key).ToArray();
         for (var i = 0; i < _jobs.Length; i++)
             _ui.Job.AddItem(_catalog[_jobs[i]], i);
         if (_jobs.Length > 0)
             _ui.Job.SelectId(Math.Max(0, Array.IndexOf(_jobs, selected)));
+        UpdateJob();
     }
 
     private static string[] Fill(OptionButton picker, string[] values, string query, string selected = "")
@@ -251,19 +272,30 @@ public sealed partial class CMUOperationEui : BaseEui
         _ui.Destination.SelectId((int) role.Destination);
         _ui.PosX.Text = role.X.ToString(Invariant);
         _ui.PosY.Text = role.Y.ToString(Invariant);
+        UpdateAccess();
+        UpdateDestination();
+        _baseline = Fields();
     }
+
+    private string[] Fields() =>
+        [Selected(_ui.Job, _jobs), _ui.Slots.Text, _ui.Roster.Text, _ui.Minutes.Text, _ui.Playtime.Text,
+            Selected(_ui.Rank, _ranks), Selected(_ui.Gear, _gear), _ui.Destination.SelectedId.ToString(),
+            _ui.PosX.Text, _ui.PosY.Text, _itemEdits];
 
     private void Save()
     {
-        if (!Parse([Selected(_ui.Job, _jobs), _ui.Slots.Text, _ui.Roster.Text, _ui.Minutes.Text, _ui.Playtime.Text,
-                Selected(_ui.Rank, _ranks), Selected(_ui.Gear, _gear), _ui.Destination.SelectedId.ToString(),
-                _ui.PosX.Text, _ui.PosY.Text, _itemEdits], out var role))
+        if (!Parse(Fields(), out var role))
         {
-            Error();
+            _ui.Feedback.SetMessage(Loc.GetString("cmu-op-invalid-role"));
             return;
         }
-        _draft.RemoveAll(entry => entry.Job == role.Job);
-        _draft.Add(role);
+        _baseline = Fields();
+        _ui.Feedback.SetMessage(Loc.GetString("cmu-op-in-draft"));
+        var index = _draft.FindIndex(entry => entry.Job == role.Job);
+        if (index < 0)
+            _draft.Add(role);
+        else
+            _draft[index] = role;
         Render();
     }
 
@@ -295,8 +327,8 @@ public sealed partial class CMUOperationEui : BaseEui
         }
         _draft.Clear();
         _draft.AddRange(rows);
-        Render();
-        Edit(rows[0]);
+        ResetEditor();
+        _ui.Pages.CurrentTab = 1;
     }
 
     private bool Parse(string[] cells, out CMUOperationRole role)
@@ -326,6 +358,9 @@ public sealed partial class CMUOperationEui : BaseEui
             var item = _ui.Draft.AddItem($"{role.Slots} × {_catalog[role.Job]}");
             item.TooltipText = Format(role);
         }
+        _ui.RosterTitle.Text = Loc.GetString("cmu-op-count", ("roles", _draft.Count), ("slots", _draft.Sum(r => r.Slots)));
+        UpdateJob();
+        UpdateReview();
     }
 
     private void Error() => _ui.Feedback.SetMessage(Loc.GetString("cmu-operation-invalid"));
