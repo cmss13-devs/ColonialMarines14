@@ -13,6 +13,8 @@ public sealed class CMUSquadPanelState : EuiStateBase
     public List<string> Outfits = new();
     public List<string> Doctrines = new();
     public List<string> Factions = new();
+    public List<CMUFocusOption> FocusOptions = new();
+    public NetEntity? Focus;
     public NetEntity? Selected;
     public string Status = "";
     public string Friendlies = "default";
@@ -23,6 +25,9 @@ public sealed class CMUSquadPanelState : EuiStateBase
     public bool Coordinating;
     public int AimSkillPercent = 65;
 }
+
+[Serializable, NetSerializable]
+public sealed record CMUFocusOption(NetEntity Body, string Label);
 
 [Serializable, NetSerializable]
 public sealed record CMUSquadSummary(NetEntity Root, string Label);
@@ -40,7 +45,7 @@ public enum CMUSquadPanelAction : byte
     Resupply, Doctrine, Friendly, Target,
     PatrolClear, AutoPatrol, Cooperation,
     AimSkill,
-    Assault,
+    Assault, Focus, ClearFocus,
 }
 
 [Serializable, NetSerializable]
@@ -48,6 +53,7 @@ public sealed class CMUSquadPanelMessage : EuiMessageBase
 {
     public CMUSquadPanelAction Action;
     public NetEntity? Root;
+    public NetEntity? Focus;
     public string Value = "";
     public int Count = 3;
     public string Variant = "mixed";

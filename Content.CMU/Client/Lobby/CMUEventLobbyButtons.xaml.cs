@@ -20,6 +20,8 @@ public sealed partial class CMUEventLobbyButtons : BoxContainer
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        OperationButton.OnPressed += _ => _eventAccess?.OpenBriefing();
+        DirectorButton.OnPressed += _ => _console.ExecuteCommand("cmu-operation");
         CodeButton.OnPressed += _ => _eventAccess?.OpenCodeWindow();
         SetupButton.OnPressed += _ => _console.ExecuteCommand("eventsetup");
     }
@@ -47,6 +49,8 @@ public sealed partial class CMUEventLobbyButtons : BoxContainer
     {
         CodeButton.Visible = _eventAccess?.Enabled == true;
         SetupButton.Visible = _admins.HasFlag(AdminFlags.Admin);
-        Visible = CodeButton.Visible || SetupButton.Visible;
+        OperationButton.Visible = _eventAccess?.HasOperation == true;
+        DirectorButton.Visible = _admins.HasFlag(AdminFlags.Admin | AdminFlags.Round);
+        Visible = CodeButton.Visible || SetupButton.Visible || OperationButton.Visible || DirectorButton.Visible;
     }
 }

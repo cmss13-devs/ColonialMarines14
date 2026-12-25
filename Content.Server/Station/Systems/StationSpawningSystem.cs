@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Linq;
+using Content.Server.CMU14.Lobby; // CMU14: scenario deployment.
 using Content.Server.Access.Systems;
 using Content.Server.CMU14.Roles;
 using Content.Server.CMU14.Diagnostics.Performance; // CMU14
@@ -240,6 +241,12 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         using var operation = _performance.MeasureOperation("player-spawn", job?.Id); // CMU14: retain slow spawn attribution.
         string? jobId = job?.ToString();
         var originalJob = job;
+        // CMU14 Begin: resolve before creating the body, including jobs with a custom entity.
+        var operationRole = _cmuSpawningPlayer == null ? null :
+            EntityManager.System<CMUEventAccessSystem>().GetOperationRole(jobId);
+        if (operationRole != null)
+            coordinates = EntityManager.System<CMUOperationDeploymentSystem>().Resolve(operationRole, coordinates);
+        // CMU14 End
         _prototypeManager.Resolve(originalJob, out JobPrototype? originalPrototype);
         var originalSide = _roundJobProfiles.GetRoundSide(originalPrototype, jobId);
         var team = GetTeamForSide(originalSide);
@@ -390,10 +397,17 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                 BakeCharacterDescription(entity.Value, profile, prototype?.ID); // cmu edit
         }
 
+        // CMU14 Begin: an explicit equipment preset replaces both platoon and personal gear.
+        var customGear = operationRole?.Gear is { Length: > 0 };
+        if (customGear)
+            loadout = null;
+        // CMU14 End
         if (loadout != null && loadoutProto != null)
             EquipRoleLoadout(entity.Value, loadout, loadoutProto, applyEffects: false);
 
-        if (prototype?.StartingGear != null)
+        if (customGear) // CMU14: GM starting equipment.
+            EquipStartingGear(entity.Value, ProtoMan.Index<StartingGearPrototype>(operationRole!.Gear), raiseEvent: false);
+        else if (prototype?.StartingGear != null)
         {
             // cmu edit start: the platoon's own starting gear for this job, if it has one
             var startingGear = ProtoMan.Index<StartingGearPrototype>(CMUPlatoonStartingGear(originalSide, prototype.ID, prototype.StartingGear.Value));
@@ -477,7 +491,8 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         DoJobSpecials(job, entity.Value);
         ApplySyntheticGeneration(entity.Value, prototype, profile); // CMU14: job setup must not overwrite generation mechanics.
 
-        EquipGlobalLoadout(entity.Value, profile); // CMU14: apply once, after job gear and specials.
+        if (!customGear) // CMU14: apply once, after job gear and specials.
+            EquipGlobalLoadout(entity.Value, profile);
 
         // Job profiles establish the base skill preset, so loadout upgrades must run afterwards.
         if (loadout != null && loadoutProto != null)

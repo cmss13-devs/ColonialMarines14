@@ -69,6 +69,13 @@
                 <ScrollContainer HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
                     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="8" HorizontalExpand="True">
                         <RichTextLabel Text="{Loc cmu-squads-relations-note}" HorizontalExpand="True" />
+                        <Label Text="{Loc cmu-operation-focus}" StyleClasses="LabelHeading" />
+                        <OptionButton Access="Public" Name="Focus" MinHeight="28" />
+                        <BoxContainer SeparationOverride="6">
+                            <Button Access="Public" Name="SetFocus" Text="{Loc cmu-operation-designate}" HorizontalExpand="True" />
+                            <Button Access="Public" Name="ClearFocus" Text="{Loc cmu-operation-clear}" />
+                        </BoxContainer>
+                        <RichTextLabel Access="Public" Name="ActiveFocus" />
                         <OptionButton Access="Public" Name="Faction" MinHeight="28" />
                         <Label Text="{Loc cmu-squads-friendly-heading}" Margin="0 8 0 0" />
                         <LineEdit Access="Public" Name="Friendlies" PlaceHolder="{Loc cmu-squads-factions}" />

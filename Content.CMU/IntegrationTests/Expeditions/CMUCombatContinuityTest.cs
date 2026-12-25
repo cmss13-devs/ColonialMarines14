@@ -34,6 +34,36 @@ public sealed class CMUCombatContinuityTest : GameTest
     private static readonly ProtoId<NpcFactionPrototype> FriendlyFaction = "CMUExpeditionHostile";
 
     [Test]
+    public async Task FocusOrderUsesOneLivingBodyAndCanBeCleared()
+    {
+        var map = await Pair.CreateTestMap();
+        var subject = await Server.AddDummySession();
+        await Server.WaitAssertion(() =>
+        {
+            Floor(map.Grid, map.Tile.Tile);
+            var start = new EntityCoordinates(map.Grid, 7.5f, 6.5f);
+            var body = SEntMan.SpawnEntity("CMMobHuman", start.Offset(new Vector2(4, 0)));
+            Server.PlayerMan.SetAttachedEntity(subject, body);
+            var agents = Server.System<CMUExpeditionAgentSystem>();
+            Assert.That(agents.SpawnSquad(start, 2, "mixed", out _), Is.GreaterThan(0));
+            var state = agents.SquadPanelState(null, "");
+            var selected = state.Selected;
+            var target = SEntMan.GetNetEntity(body);
+            Assert.That(state.FocusOptions.Any(option => option.Body == target), Is.True);
+            var command = new CMUSquadPanelMessage { Action = CMUSquadPanelAction.Focus, Root = selected, Focus = target };
+            agents.ControlSquad(ServerSession!, command, ref selected);
+            Assert.That(agents.SquadPanelState(selected, "").Focus, Is.EqualTo(target));
+            command.Action = CMUSquadPanelAction.ClearFocus;
+            agents.ControlSquad(ServerSession!, command, ref selected);
+            Assert.That(agents.SquadPanelState(selected, "").Focus, Is.Null);
+            Server.PlayerMan.SetAttachedEntity(subject, null);
+            command.Action = CMUSquadPanelAction.Focus;
+            agents.ControlSquad(ServerSession!, command, ref selected);
+            Assert.That(agents.SquadPanelState(selected, "").Focus, Is.Null, "A stale player list cannot target a vacated body.");
+        });
+    }
+
+    [Test]
     public async Task SmokeThrowCommitsToWithdrawalWithoutCoveringFire()
     {
         var map = await Pair.CreateTestMap();

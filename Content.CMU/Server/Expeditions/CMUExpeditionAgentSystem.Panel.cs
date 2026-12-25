@@ -55,6 +55,16 @@ public sealed partial class CMUExpeditionAgentSystem
                 ("squad", agent.Squad), ("count", plan.Members.Count), ("map", Transform(member).MapID), ("phase", SquadPhaseDiagnostic(plan.Phase)))));
             if (selected != GetNetEntity(root))
                 continue;
+            state.Focus = agent.Focus is { } focused && Exists(focused) ? GetNetEntity(focused) : null;
+            var actors = EntityQueryEnumerator<ActorComponent>();
+            while (actors.MoveNext(out var body, out var actor))
+            {
+                if (!CanDesignate(member, agent, body))
+                    continue;
+                state.FocusOptions.Add(new CMUFocusOption(GetNetEntity(body),
+                    $"{MetaData(body).EntityName} ({actor.PlayerSession.Name})"));
+            }
+            state.FocusOptions.Sort((a, b) => string.CompareOrdinal(a.Label, b.Label));
             state.Friendlies = agent.FriendlyFactions.Count == 0 ? "default" : string.Join(",", agent.FriendlyFactions);
             state.Targets = agent.TargetFactions.Count == 0 ? "default" : string.Join(",", agent.TargetFactions);
             state.CurrentDoctrine = agent.Doctrine;
@@ -303,6 +313,19 @@ public sealed partial class CMUExpeditionAgentSystem
             var agent = Comp<CMUExpeditionAgentComponent>(member);
             switch (message.Action)
             {
+                case CMUSquadPanelAction.Focus:
+                case CMUSquadPanelAction.ClearFocus:
+                    EntityUid? focus = null;
+                    if (message.Action == CMUSquadPanelAction.Focus)
+                    {
+                        if (message.Focus is not { } requested || !CanDesignate(member, agent, GetEntity(requested)))
+                            continue;
+                        focus = GetEntity(requested);
+                    }
+                    agent.Focus = focus;
+                    agent.NextTargetSwitch = TimeSpan.Zero;
+                    RequestThink(agent, _timing.CurTime);
+                    break;
                 case CMUSquadPanelAction.Move:
                 case CMUSquadPanelAction.Assault:
                 case CMUSquadPanelAction.Guard:
@@ -366,7 +389,7 @@ public sealed partial class CMUExpeditionAgentSystem
             count++;
         }
         _squadLog.Add(LogType.AdminCommands, LogImpact.Medium,
-            $"{player.Name} used expedition squad action {message.Action} on {count} agents ({networkRoot})");
+            $"{player.Name} used expedition squad action {message.Action} on {count} agents ({networkRoot}), focus {message.Focus}");
         return Loc.GetString("cmu-squads-applied", ("count", count));
     }
 }

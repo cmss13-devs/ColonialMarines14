@@ -8,6 +8,7 @@ using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets;
 using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
+using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.Lobby;
 using Content.Shared.GameTicking;
@@ -78,6 +79,105 @@ public sealed class CMUEventLobbyTest : GameTest
     {
         var map = SProtoMan.Index(StationMap);
         return SEntMan.System<StationSystem>().InitializeNewStation(map.Stations["Empty"], null, "Event test", map);
+    }
+
+    [Test]
+    public async Task GameMasterAppointmentsExpireWithoutHostOrPermissionManagement()
+    {
+        await Server.WaitPost(() => Server.CfgMan.SetCVar(CCVars.ConsoleLoginLocal, false));
+        var players = await Server.AddDummySessions(2);
+        await Pair.RunTicksSync(30);
+        await Server.WaitAssertion(() =>
+        {
+            var manager = (AdminManager) Server.ResolveDependency<IAdminManager>();
+            var gm = players[0];
+            Assert.That(manager.GetAdminData(gm), Is.Null);
+            Assert.That(manager.SetGameMaster(gm, players[1], true), Is.False);
+            Assert.That(manager.SetGameMaster(ServerSession!, gm, true), Is.True);
+            var data = manager.GetAdminData(gm)!;
+            Assert.That(data.HasFlag(AdminFlags.Spawn | AdminFlags.Round | AdminFlags.Admin), Is.True);
+            Assert.That(data.Flags & (AdminFlags.Host | AdminFlags.Permissions | AdminFlags.Ban), Is.EqualTo(AdminFlags.None));
+            Assert.That(manager.SetGameMaster(gm, players[1], true), Is.False);
+            Assert.That(manager.SetGameMaster(ServerSession!, gm, false), Is.True);
+            Assert.That(manager.GetAdminData(gm, true), Is.Null);
+            Assert.That(manager.SetGameMaster(ServerSession!, gm, true), Is.True);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            Assert.That(manager.GetAdminData(gm, true), Is.Null);
+            Assert.That(manager.CanAppoint(ServerSession!), Is.True);
+        });
+    }
+
+    [Test]
+    public async Task OperationRosterIsAtomicAndEnforcedAcrossTheLobby()
+    {
+        var map = await Pair.CreateTestMap();
+        var outsider = new NetUserId(Guid.NewGuid());
+        await Server.WaitAssertion(() =>
+        {
+            var access = SEntMan.System<CMUEventAccessSystem>();
+            var session = ServerSession!;
+            var panel = new CMUOperationEui();
+            Server.ResolveDependency<EuiManager>().OpenEui(panel, session);
+            var role = new CMUOperationRole(OfficerJob, 3, session.Name, 0, 0, "RMCRankPrivate",
+                "", CMUDeployment.Default, 0, 0);
+            var plan = new CMUOperationMessage(CMUOperationAction.Publish)
+            {
+                Revision = access.Revision,
+                Roles = [role],
+                Exclusive = true,
+                Briefing = "Recover the recorder",
+            };
+            panel.HandleMessage(plan);
+            Assert.That(access.Briefing, Is.EqualTo(plan.Briefing));
+            Assert.That(access.CanAccessJob(session.UserId, OfficerJob), Is.True);
+            Assert.That(access.CanAccessJob(outsider, OfficerJob), Is.False);
+            Assert.That(access.CanAccessJob(session.UserId, GovforJob), Is.False);
+            Assert.That(access.GetLockedJobs(outsider), Does.Contain(new ProtoId<JobPrototype>(OfficerJob)));
+            Assert.That(access.TryPublish(plan, out _), Is.False, "Stale revisions must be rejected.");
+            plan.Revision = access.Revision;
+            plan.Roles = [role with { Job = GovforJob }, role with { Gear = "CMUInvalidPreset" }];
+            Assert.That(access.TryPublish(plan, out _), Is.False);
+            Assert.That(access.OperationRoles.Single().Job, Is.EqualTo(OfficerJob));
+            plan.Roles = [role with { Roster = "no-such-account" }];
+            Assert.That(access.TryPublish(plan, out _), Is.False);
+            Assert.That(access.Revision, Is.EqualTo(plan.Revision));
+
+            var station = CreateStation();
+            SEntMan.System<StationSystem>().AddGridToStation(station, map.Grid);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new CMURoundJobsReadyEvent());
+            var jobs = SEntMan.System<StationJobsSystem>();
+            Assert.That(jobs.GetJobs(station)[OfficerJob], Is.EqualTo(3));
+            Assert.That(jobs.GetRoundStartJobs(station)[OfficerJob], Is.EqualTo(3));
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies();
+            Assert.That(SEntMan.System<GameTicker>().DoSpawn(session, profile, station, GovforJob, true,
+                out _, out _, out _), Is.False);
+        });
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() =>
+        {
+            var access = CEntMan.System<ClientAccess>();
+            Assert.That(access.HasOperation, Is.True);
+            Assert.That(access.IsLocked(GovforJob), Is.True);
+            Assert.That(access.IsLocked(OfficerJob), Is.False);
+            access.OpenBriefing();
+            access.ChooseOperationRole(OfficerJob);
+        });
+        await Pair.RunTicksSync(10);
+        await Server.WaitAssertion(() =>
+        {
+            var access = SEntMan.System<CMUEventAccessSystem>();
+            var profiles = new Dictionary<NetUserId, HumanoidCharacterProfile>
+            {
+                [ServerSession!.UserId] = HumanoidCharacterProfile.DefaultWithSpecies(),
+            };
+            access.ApplyOperationChoices(profiles);
+            Assert.That(profiles.Single().Value.JobPriorities[OfficerJob], Is.EqualTo(JobPriority.High));
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            Assert.That(access.CanAccessJob(outsider, OfficerJob), Is.True);
+            Assert.That(access.HasOperation, Is.False);
+        });
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() => Assert.That(CEntMan.System<ClientAccess>().HasOperation, Is.False));
     }
 
     [Test]

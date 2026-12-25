@@ -108,6 +108,15 @@ public sealed partial class RankSystem : SharedRankSystem
         if (!_prototypes.TryIndex<JobPrototype>(ev.JobId, out var jobPrototype))
             return;
 
+        // CMU14 Begin: keep the operation rank on deferred playtime retries and rank refreshes.
+        if (EntityManager.System<Content.Server.CMU14.Lobby.CMUEventAccessSystem>()
+            .GetOperationRole(ev.JobId)?.Rank is { Length: > 0 } rankId)
+        {
+            SetRank(mob, rankId);
+            return;
+        }
+        // CMU14 End
+
         if (jobPrototype.Ranks == null)
             return;
 

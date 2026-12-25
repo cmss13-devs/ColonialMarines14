@@ -58,6 +58,9 @@ public sealed partial class CMUSquadPanelEui : BaseEui
         Bind(_window.AutoPatrol, CMUSquadPanelAction.AutoPatrol);
         Bind(_window.Cooperate, CMUSquadPanelAction.Cooperation);
         Bind(_window.ApplyDoctrine, CMUSquadPanelAction.Doctrine);
+        _window.Focus.OnItemSelected += args => _window.Focus.SelectId(args.Id);
+        Bind(_window.SetFocus, CMUSquadPanelAction.Focus);
+        Bind(_window.ClearFocus, CMUSquadPanelAction.ClearFocus);
         Bind(_window.SetFriendly, CMUSquadPanelAction.Friendly);
         Bind(_window.SetTarget, CMUSquadPanelAction.Target);
         _window.AddFriendly.OnPressed += _ => Append(_window.Friendlies);
@@ -121,6 +124,8 @@ public sealed partial class CMUSquadPanelEui : BaseEui
         }
         SendMessage(new CMUSquadPanelMessage
         {
+            Focus = action == CMUSquadPanelAction.Focus && w.Focus.SelectedId >= 0 &&
+                w.Focus.SelectedId < _state.FocusOptions.Count ? _state.FocusOptions[w.Focus.SelectedId].Body : null,
             Action = action, Root = _state.Selected, Count = count, Variant = _variants[w.Variant.SelectedId],
             Outfit = _outfits[w.Outfit.SelectedId], Doctrine = _doctrines[w.Doctrine.SelectedId],
             Here = w.Here.Pressed, Map = map, X = x, Y = y, Facing = _facings[w.Facing.SelectedId],
@@ -137,6 +142,22 @@ public sealed partial class CMUSquadPanelEui : BaseEui
             return;
         var previous = _state;
         _state = panel;
+        if (!previous.FocusOptions.SequenceEqual(panel.FocusOptions) || previous.Selected != panel.Selected)
+        {
+            var index = _window.Focus.SelectedId;
+            var selected = index >= 0 && index < previous.FocusOptions.Count && previous.Selected == panel.Selected
+                ? previous.FocusOptions[index].Body : panel.Focus;
+            _window.Focus.Clear();
+            for (var i = 0; i < panel.FocusOptions.Count; i++)
+                _window.Focus.AddItem(panel.FocusOptions[i].Label, i);
+            if (panel.FocusOptions.Count > 0)
+                _window.Focus.SelectId(Math.Max(0, panel.FocusOptions.FindIndex(option => option.Body == selected)));
+        }
+        _window.SetFocus.Disabled = panel.FocusOptions.Count == 0;
+        _window.ClearFocus.Disabled = panel.Focus == null;
+        _window.ActiveFocus.SetMessage(FormattedMessage.FromUnformatted(
+            panel.FocusOptions.FirstOrDefault(option => option.Body == panel.Focus)?.Label ??
+            Loc.GetString("cmu-operation-no-focus")));
         _window.CopyDiagnostics.Disabled = panel.Members.Count == 0;
         if (!_optionsLoaded)
         {

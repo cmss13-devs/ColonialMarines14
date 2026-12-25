@@ -302,6 +302,7 @@ namespace Content.Server.GameTicking
             Dictionary<NetUserId, HumanoidCharacterProfile> assignmentProfiles
                 = GameTicker.GetGamemodeAssignmentProfiles(profiles, presetId);
 
+            EntityManager.System<CMUEventAccessSystem>().ApplyOperationChoices(assignmentProfiles); // CMU14
             _threatVoteSystem.ClearRoundJoinBlocks();
             bool usesPostRoundstartThreatVote = _auRoundSystem.UsesPostRoundstartThreatVote();
             var threatVotePrepared = false;

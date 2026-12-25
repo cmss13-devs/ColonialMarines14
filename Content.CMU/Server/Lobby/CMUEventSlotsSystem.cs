@@ -214,12 +214,12 @@ public sealed partial class CMUEventSlotsSystem : EntitySystem
 
     private void OnJobsReady(CMURoundJobsReadyEvent ev)
     {
-        if (!_access.Enabled)
+        if (!_access.Enabled && !_access.HasOperation)
         {
             ClearPending();
             return;
         }
-        foreach (var pending in _pending)
+        foreach (var pending in _pending.Where(_ => _access.Enabled))
         {
             if (TryResolveJob(pending.Side, pending.Role, out var job, out var error) &&
                 TryApply(pending.Side, job, pending.Amount, pending.Set, out error))
@@ -229,6 +229,12 @@ public sealed partial class CMUEventSlotsSystem : EntitySystem
                 Log.Error(error);
                 _chat.SendAdminAlert(error);
             }
+        }
+        foreach (var role in _access.OperationRoles)
+        {
+            var job = _prototypes.Index<JobPrototype>(role.Job);
+            if (!TryApply(job.RoundSide.ToString(), job, role.Slots, true, out var error))
+                _chat.SendAdminAlert(error);
         }
         ClearPending();
     }

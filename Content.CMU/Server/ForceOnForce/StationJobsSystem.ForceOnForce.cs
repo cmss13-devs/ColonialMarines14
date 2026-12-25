@@ -54,14 +54,18 @@ public sealed partial class StationJobsSystem
         var expanded = new Dictionary<NetUserId, HumanoidCharacterProfile>();
         foreach (var (player, profile) in profiles)
         {
-            var effectiveProfile = EntityManager.System<CMUEventAccessSystem>().GetEffectiveProfile(player, profile);
+            var access = EntityManager.System<CMUEventAccessSystem>();
+            var choice = access.GetOperationChoice(player);
+            var effectiveProfile = access.GetEffectiveProfile(player, profile);
             var priorities = new Dictionary<ProtoId<JobPrototype>, JobPriority>();
             foreach (var (id, _, side) in jobs)
             {
                 var job = ProtoMan.Index(id);
                 if (!EntityManager.System<ForceOnForceRespawnSystem>().CanJoinSide(player, side))
                     continue;
-                var cost = GetForceOnForceJobCost(effectiveProfile, job);
+                if (choice != null && id.Id != choice)
+                    continue;
+                var cost = choice != null ? 0 : GetForceOnForceJobCost(effectiveProfile, job);
                 if (cost == null || _gameTicker.ResolveProfileForAllegiance(player, profile, id.Id) == null) continue;
                 // Resolve character eligibility before balancing; candidate events then enforce
                 // playtime, whitelists, bans, and antag exclusions.
