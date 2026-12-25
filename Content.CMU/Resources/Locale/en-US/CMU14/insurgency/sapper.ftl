@@ -97,6 +97,7 @@ insfor-sapper-asrs-drained = The ASRS account empties into your hands - {$amount
 insfor-sapper-asrs-empty = This terminal has no funds to siphon.
 insfor-sapper-already-siphoning = This machine is already being siphoned.
 insfor-sapper-slot-empty = This slot machine has no funds to take.
+insfor-sapper-slot-panel-closed = You need to unscrew and open the maintenance panel before you can crack this machine open.
 insfor-sapper-slot-siphoned = The slot machine spits out {$amount} in cash.
 
 # Spy-camera network.

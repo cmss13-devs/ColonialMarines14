@@ -538,8 +538,9 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
         if (comp.Hands.TryGetValue(CMUSlotHand.ThreeOfAKind, out var three))
             maxLinePayout = Math.Max(maxLinePayout, (three.Chips + maxSymbolChips * 3) * three.Mult / comp.ScoreDivisor);
 
-        // Every payline can theoretically hit the max simultaneously (all cells identical), so scale by line count.
-        return maxLinePayout * 5;
+        // Every payline can theoretically hit the max simultaneously (all cells identical),
+        // but gating on all-lines-max is too strict; use the realistic max single-line win.
+        return maxLinePayout;
     }
 
     private void CashOut(Entity<CMUSlotMachineComponent> ent, EntityUid user)

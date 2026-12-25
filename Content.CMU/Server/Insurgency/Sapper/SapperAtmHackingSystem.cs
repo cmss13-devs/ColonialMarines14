@@ -105,6 +105,13 @@ public sealed partial class SapperAtmHackingSystem : EntitySystem
             return;
         }
 
+        // The maintenance panel must be unscrewed open before the siphon rig can be clamped on.
+        if (TryComp(target, out CMUSlotMachineComponent? slotMachine) && !slotMachine.PanelOpen)
+        {
+            _popup.PopupEntity(Loc.GetString("insfor-sapper-slot-panel-closed"), target, args.User, PopupType.SmallCaution);
+            return;
+        }
+
         // Loud from the first second: the rig grinding into the machine is the counterplay window.
         if (ent.Comp.StartSound is { } start)
             _audio.PlayPvs(start, target);
