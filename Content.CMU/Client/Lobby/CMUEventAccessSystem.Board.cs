@@ -19,7 +19,10 @@ public sealed partial class CMUEventAccessSystem
         if (_board is not { Pve: true })
             return null;
         if (_board.Selected is { } selected && _prototypes.TryIndex<JobPrototype>(selected, out var job))
-            return [new LobbyHighJobPreviewEntry(job, new[] { Loc.GetString("cmu-pve-tab") })];
+        {
+            // A collection expression here emits CollectionsMarshal.SetCount, unavailable in the client sandbox.
+            return new List<LobbyHighJobPreviewEntry> { new(job, new[] { Loc.GetString("cmu-pve-tab") }) };
+        }
         return [];
     }
 

@@ -1,5 +1,10 @@
 using System.Linq;
+using Content.Client.Lobby.UI;
 using Content.Client.Players.PlayTimeTracking;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
+using OperationWindow = Content.Client.CMU14.Lobby.CMUOperationWindow;
+using SquadWindow = Content.Client.CMU14.Expeditions.CMUSquadPanelWindow;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Administration.Managers;
 using Content.Server.CMU14.Lobby;
@@ -95,14 +100,43 @@ public sealed class CMUEventLobbyTest : GameTest
             {
                 Revision = access.Revision, Exclusive = true, Roles = access.OperationRoles.ToList(),
             }, out var message), Is.True, message);
+            var euis = Server.ResolveDependency<EuiManager>();
+            euis.OpenEui(new CMUOperationEui(), ServerSession!);
+            euis.OpenEui(new Content.Server.CMU14.Expeditions.CMUSquadPanelEui(), ServerSession!);
         });
         await Pair.RunTicksSync(10);
+        BoxContainer jobs = null!;
         await Client.WaitAssertion(() =>
         {
             var access = CEntMan.System<ClientAccess>();
             Assert.That(access.Board?.Pve, Is.True);
             Assert.That(access.Board!.Roles.Sum(role => role.Slots), Is.EqualTo(8));
             Assert.That(access.Board.Roles.All(role => role.PersonalGear && !role.Locked), Is.True);
+            var ui = Client.ResolveDependency<IUserInterfaceManager>();
+            var lobby = (LobbyGui) ui.ActiveScreen!;
+            lobby.SwitchState(LobbyGui.LobbyGuiState.CharacterSetup);
+            var setup = lobby.CharacterSetupState.Children.OfType<CharacterSetupGui>().Single();
+            var editor = setup.FindControl<BoxContainer>("CharEditor").Children.OfType<HumanoidProfileEditor>().Single();
+            var tabs = editor.FindControl<TabContainer>("TabContainer");
+            var pve = editor.FindControl<BoxContainer>("PveTab").GetPositionInParent();
+            Assert.That(tabs.GetTabVisible(pve), Is.True);
+            foreach (var name in new[] { "ColonyFallTabs", "ForceOnForceTabs", "InsurgencyTabs", "DistressSignalTabs" })
+                Assert.That(TabContainer.GetTabVisible(editor.FindControl<TabContainer>(name).Parent!), Is.False, name);
+            tabs.CurrentTab = pve;
+            jobs = editor.FindControl<BoxContainer>("PveJobs");
+            Assert.That(jobs.ChildCount, Is.EqualTo(4));
+            var windows = ui.WindowRoot.Children;
+            var op = windows.OfType<OperationWindow>().Single();
+            Assert.That(op.Pages.ChildCount, Is.EqualTo(4));
+            op.Pages.CurrentTab = 2;
+            Assert.That(op.Countdown.Disabled, Is.False);
+            Assert.That(op.Publish.Disabled, Is.True);
+            var squad = windows.OfType<SquadWindow>().Single();
+            Assert.That(squad.Role.ItemCount, Is.GreaterThan(10));
+            Assert.That(squad.Location.ItemCount, Is.EqualTo(3));
+            Assert.That(squad.CommandTabs.CurrentTab, Is.EqualTo(1));
+            op.Close();
+            squad.Close();
             access.ChooseOperationRole("AU14JobGOVFORSquadRifleman");
         });
         await Pair.RunTicksSync(10);
@@ -126,6 +160,11 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(board.Roles.Single().Job, Is.EqualTo(OfficerJob));
             Assert.That(board.Roles.Single().PersonalGear, Is.False);
             Assert.That(board.Roles.Single().Destination, Is.EqualTo(CMUDeployment.Planet));
+            Assert.That(jobs.ChildCount, Is.EqualTo(1));
+            var buttons = jobs.Children.Single().Children.OfType<BoxContainer>().Single().Children.OfType<Button>().ToArray();
+            Assert.That(buttons[1].Disabled, Is.True, "The replacement role has a GM kit.");
+            var lobby = (LobbyGui) Client.ResolveDependency<IUserInterfaceManager>().ActiveScreen!;
+            lobby.SwitchState(LobbyGui.LobbyGuiState.Default);
         });
         await Server.WaitAssertion(() =>
         {
