@@ -53,8 +53,11 @@ public sealed class CMUCombatContinuityTest : GameTest
                 ["head=ArmorHelmetM10,hand=RMCWeaponRifleM54C,pack=Pen", ""]), Is.EqualTo(2));
             var members = agents.SquadPanelState(null, "").Members.Select(m => SEntMan.GetEntity(m.Entity)).ToArray();
             Assert.That(members, Has.Length.EqualTo(2));
+            Assert.That(members.Select(m => SEntMan.GetComponent<MetaDataComponent>(m).EntityName).Distinct().Count(), Is.EqualTo(2));
             foreach (var member in members)
             {
+                Assert.That(SEntMan.HasComponent<Content.Shared._RMC14.IdentityManagement.FixedIdentityComponent>(member), Is.False);
+                Assert.That(SEntMan.GetComponent<MetaDataComponent>(member).EntityName.ToLowerInvariant(), Does.Not.Contain("scavenger"));
                 Assert.That(inventory.TryGetSlotEntity(member, "head", out var head), Is.True);
                 var edited = Prototype(head!.Value) == "ArmorHelmetM10";
                 var gun = SEntMan.GetComponent<CMUExpeditionAgentComponent>(member).Rifle;
@@ -65,6 +68,35 @@ public sealed class CMUCombatContinuityTest : GameTest
             }
             Assert.That(members.Count(member => Prototype(SEntMan.GetComponent<CMUExpeditionAgentComponent>(member).Rifle!.Value)
                 == "RMCWeaponRifleM54C"), Is.EqualTo(1));
+        });
+    }
+
+    [TestCase("upp", "auto", "UPP")]
+    [TestCase("scavenger", "lacn", "LACN")]
+    [TestCase("uscm", "none", "")]
+    public async Task SquadNamesFollowPlatoon(string outfit, string nameUnit, string prefix)
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            Floor(map.Grid, map.Tile.Tile);
+            var start = new EntityCoordinates(map.Grid, 7.5f, 6.5f);
+            var agents = Server.System<CMUExpeditionAgentSystem>();
+            Assert.That(agents.SpawnSquad(start, 1, "regular", out _, nameUnit: "invalid"), Is.Zero);
+            Assert.That(agents.SpawnSquad(start, 2, "regular", out _, outfit, nameUnit: nameUnit), Is.EqualTo(2));
+            var soldiers = agents.SquadPanelState(null, "").Members;
+            Assert.That(soldiers.Select(m => m.Name).Distinct().Count(), Is.EqualTo(2));
+            foreach (var member in soldiers)
+            {
+                var uid = SEntMan.GetEntity(member.Entity);
+                Assert.That(SEntMan.HasComponent<Content.Shared._RMC14.IdentityManagement.FixedIdentityComponent>(uid), Is.False);
+                Assert.That(member.Name, Is.EqualTo(SEntMan.GetComponent<MetaDataComponent>(uid).EntityName));
+                Assert.That(member.Name.ToLowerInvariant(), Does.Not.Contain("scavenger"));
+                if (prefix.Length == 0)
+                    Assert.That(member.Name, Does.Not.Contain("USCM"));
+                else
+                    Assert.That(member.Name, Does.StartWith(prefix));
+            }
         });
     }
 

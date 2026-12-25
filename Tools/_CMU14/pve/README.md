@@ -102,8 +102,12 @@ squads. Reducing a limit keeps existing members in place. No new members join a 
 
 Under **Late join rules**, turn late joining on or off, optionally set a closing time in minutes
 from round start, and choose which jobs to allow. Search before using **Allow shown** or **Block shown**
-to change only the matching jobs. Closing late joining preserves those choices. Press **Apply changes**
-to update both tabs.
+to change only the matching jobs. Use **Extra slots** to add places for late arrivals. For example,
+five riflemen at start plus two extra slots gives a total of seven. Only five can roll at launch.
+During play, **Free slots** previews the change. Increase the extra count from two to three to add
+one more place. You can only remove unused slots. Players still need room in an eligible squad.
+Closing late joining preserves those choices. Press **Apply changes** to update both tabs.
+
 In **GM tools → Reserve ghost roles**, select an available role and a player. They can claim it through
 **Ghost Roles** if eligible. Use **Open to all** to release the reservation.
 
@@ -139,9 +143,13 @@ Save the exported rows outside the game to reuse them after a restart.
 ## Direct the scene
 
 **Human AI squads** opens `cmu-squads`. In **Deploy**, choose a preset or pick up to twelve soldiers
-individually. Choose the outfit, behavior and location. Edit the **Whole squad** kit or an individual
+individually. Choose the equipment, behavior and location. **Names** assigns a fresh random name to
+each soldier. **Match equipment** adds the unit from the kit, or just a personal name for **Field kit**.
+Choose a specific platoon or **Personal names only** to override it. The unit changes names only.
+UPP and BEAR use the UPP name list, LACN uses the Latin American list, and others use the human list.
+Edit the **Whole squad** kit or an individual
 soldier's equipment. Use **Revert** to restore the inherited kit. **Saved squads** keeps up to 32 named
-templates on this computer, including roles, outfit, doctrine, shared kit and per-member overrides.
+templates on this computer, including roles, outfit, naming choice, doctrine, shared kit and per-member overrides.
 Loading a template fills the editor. Choose a location and deploy separately. **Give orders to** switches between a whole
 squad and one soldier. **Inspect** only changes whose activity you see. **Behavior** includes aim
 presets, tactics and patrol controls. Select the whole squad for automatic patrol or cooperation.

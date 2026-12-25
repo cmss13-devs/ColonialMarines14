@@ -6,7 +6,7 @@ namespace Content.Client.CMU14.Expeditions;
 
 /// <summary>Local deployment template. Positions, targets and live squad IDs are deliberately transient.</summary>
 public sealed record CMUSquadPreset(string Name, int Count, string Variant, string Outfit, string Doctrine,
-    string SquadKit, List<string> Roles, List<string?> Kits)
+    string SquadKit, List<string> Roles, List<string?> Kits, string NameUnit = "auto")
 {
     public const int Capacity = 32;
     private static ResPath File(int index) => new($"/cmu-ai-squad-{index}.txt");
@@ -26,7 +26,10 @@ public sealed record CMUSquadPreset(string Name, int Count, string Variant, stri
             if (lines.Length < 6 || !ValidName(lines[0]) || !int.TryParse(lines[1], out var count) ||
                 count is < 1 or > 12 || (lines.Length != 6 && lines.Length != 6 + count * 2))
                 return null;
-            var preset = new CMUSquadPreset(lines[0], count, lines[2], lines[3], lines[4], lines[5], new(), new());
+            // Old templates only stored the outfit. They follow the kit when no name unit is specified.
+            var outfit = lines[3].Split('|', 2);
+            var preset = new CMUSquadPreset(lines[0], count, lines[2], outfit[0], lines[4], lines[5], new(), new(),
+                outfit.Length == 2 ? outfit[1] : "auto");
             for (var i = 6; i < lines.Length; i += 2)
             {
                 preset.Roles.Add(lines[i]);
@@ -55,7 +58,8 @@ public sealed record CMUSquadPreset(string Name, int Count, string Variant, stri
                 preset.Roles.Count != preset.Kits.Count || preset.Roles.Count != 0 && preset.Roles.Count != preset.Count)
                 return false;
             var lines = new List<string> { preset.Name, preset.Count.ToString(), preset.Variant,
-                preset.Outfit, preset.Doctrine, preset.SquadKit };
+                preset.NameUnit == "auto" ? preset.Outfit : $"{preset.Outfit}|{preset.NameUnit}",
+                preset.Doctrine, preset.SquadKit };
             for (var i = 0; i < preset.Roles.Count; i++)
             {
                 lines.Add(preset.Roles[i]);

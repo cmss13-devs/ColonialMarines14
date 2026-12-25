@@ -33,8 +33,11 @@ public sealed class CMUSquadPlanner : DefaultWindow
             (CMUSquadIntake) Intake.SelectedId);
     }
 
+    private sealed record JobRow(BoxContainer Line, CheckBox Allow, int Base, SpinBox Extra, Label Result);
+
     private readonly List<Row> _rows = new();
-    private readonly Dictionary<string, CheckBox> _roles = new();
+    private readonly Dictionary<string, JobRow> _roles = new();
+    private readonly Label _capacity = Caption("", 112);
     private readonly CheckBox _late = new() { Text = Loc.GetString("cmu-pve-allow") };
     private readonly CheckBox _timed = new() { Text = Loc.GetString("cmu-squads-timed") };
     private readonly SpinBox _minutes = Number(30, 1440);
@@ -44,9 +47,9 @@ public sealed class CMUSquadPlanner : DefaultWindow
     private readonly int _version;
     private CMUOperationState _state;
 
-    private static SpinBox Number(int initial, int max)
+    private static SpinBox Number(int initial, int max, int min = 1)
     {
-        var box = new SpinBox { MinWidth = 108, MaxWidth = 108, Value = initial, IsValid = n => n >= 1 && n <= max };
+        var box = new SpinBox { MinWidth = 108, MaxWidth = 108, Value = initial, IsValid = n => n >= min && n <= max };
         box.InitDefaultButtons();
         return box;
     }
@@ -103,7 +106,9 @@ public sealed class CMUSquadPlanner : DefaultWindow
                 GovSquads = _rows.Take(3).Select(r => r.Read()).ToArray(),
                 OpSquads = _rows.Skip(3).Select(r => r.Read()).ToArray(),
                 LateJoin = _late.Pressed, CloseAfterMinutes = _timed.Pressed ? _minutes.Value : 0,
-                Closed = _roles.Where(p => !p.Value.Pressed).Select(p => p.Key).ToList(),
+                Closed = _roles.Where(p => !p.Value.Allow.Pressed).Select(p => p.Key).ToList(),
+                ExtraSlots = _roles.Where(p => p.Value.Extra.Value > 0)
+                    .ToDictionary(p => p.Key, p => p.Value.Extra.Value),
             };
             send(new CMUOperationMessage(CMUOperationAction.SetAvailability) { Revision = _revision, Options = options });
             Close();
@@ -196,28 +201,47 @@ public sealed class CMUSquadPlanner : DefaultWindow
             all.OnPressed += _ =>
             {
                 foreach (var role in _roles.Values)
-                    if (role.Visible)
-                        role.Pressed = allow;
+                    if (role.Line.Visible)
+                        role.Allow.Pressed = allow;
                 ValidatePlan();
             };
             tools.AddChild(all);
         }
         parent.AddChild(tools);
         var list = Stack();
+        var head = Line();
+        head.AddChild(new Label { Text = Loc.GetString("cmu-squads-job"), HorizontalExpand = true, ClipText = true });
+        head.AddChild(Caption(Loc.GetString("cmu-squads-base"), 84));
+        head.AddChild(Caption(Loc.GetString("cmu-squads-extra"), 108));
+        head.AddChild(_capacity);
+        list.AddChild(head);
         foreach (var role in _state.Roles)
         {
             var label = title(role);
-            var check = new CheckBox { Text = label.Length > 65 ? label[..62] + "..." : label,
+            var line = Line();
+            var check = new CheckBox { Text = label, HorizontalExpand = true,
                 ToolTip = label, Pressed = !_state.Options.Closed.Contains(role.Job) };
-            _roles.Add(role.Job, check);
+            check.Label.HorizontalExpand = check.Label.ClipText = true;
+            line.AddChild(check);
+            line.AddChild(Caption(role.Slots < 0 ? "∞" : role.Slots.ToString(), 84));
+            var extra = Number(_state.Options.ExtraSlots.GetValueOrDefault(role.Job), CMUPveOptions.MaxExtraSlots, 0);
+            extra.Name = "ExtraSlots" + role.Job;
+            if (role.Slots < 0)
+                line.AddChild(Caption(Loc.GetString("cmu-op-unlimited"), 108));
+            else
+                line.AddChild(extra);
+            var result = Caption("", 112);
+            line.AddChild(result);
+            _roles.Add(role.Job, new JobRow(line, check, role.Slots, extra, result));
             check.OnToggled += _ => ValidatePlan();
-            list.AddChild(check);
+            extra.ValueChanged += _ => ValidatePlan();
+            list.AddChild(line);
         }
         parent.AddChild(new CMUSection { Children = { list } });
         search.OnTextChanged += _ =>
         {
             foreach (var (job, row) in _roles)
-                row.Visible = (job + " " + row.ToolTip).Contains(search.Text.Trim(), StringComparison.OrdinalIgnoreCase);
+                row.Line.Visible = (job + " " + row.Allow.Text).Contains(search.Text.Trim(), StringComparison.OrdinalIgnoreCase);
         };
         _minutes.ValueChanged += _ => ValidatePlan();
         _timed.OnToggled += _ => ValidatePlan();
@@ -251,12 +275,31 @@ public sealed class CMUSquadPlanner : DefaultWindow
             row.Members.FontColorOverride = Color.FromHex(rule.Intake == CMUSquadIntake.Off ? "#8997A0" :
                 rule.Limit > 0 && members >= rule.Limit ? "#FFB189" : "#8FD9CD");
         }
+        _capacity.Text = Loc.GetString(_state.Lobby ? "cmu-squads-total" : "cmu-squads-free");
+        var slotsValid = true;
+        foreach (var (job, row) in _roles)
+        {
+            var delta = row.Extra.Value - _state.Options.ExtraSlots.GetValueOrDefault(job);
+            var free = _state.OpenSlots.GetValueOrDefault(job, -1);
+            var missing = !_state.Lobby && !_state.OpenSlots.ContainsKey(job);
+            var unlimited = row.Base < 0 || !_state.Lobby && free < 0;
+            var next = _state.Lobby ? row.Base + row.Extra.Value : (long) free + delta;
+            var invalid = delta != 0 && (unlimited || next is < 0 or > int.MaxValue);
+            slotsValid &= !invalid;
+            row.Extra.LineEditControl.Editable = !unlimited;
+            row.Extra.SetButtonDisabled(unlimited);
+            row.Result.Text = missing ? "—" : unlimited ? "∞" : invalid ? Loc.GetString("cmu-squads-taken") :
+                _state.Lobby || delta == 0 ? next.ToString() : $"{free} → {next}";
+            row.Result.FontColorOverride = Color.FromHex(invalid ? "#FFB189" :
+                row.Allow.Pressed && _late.Pressed ? "#8FD9CD" : "#8997A0");
+        }
+
         var stale = _state.Revision != _revision || _state.Options.Revision != _version;
-        _apply.Disabled = !valid || stale;
+        _apply.Disabled = !valid || !slotsValid || stale;
         var expired = _state.LateJoinExpired && _timed.Pressed && _minutes.Value == _state.Options.CloseAfterMinutes;
         _hint.Text = Loc.GetString(stale ? "cmu-squads-stale" : !valid ? "cmu-pve-invalid-squad-name" :
-            !_late.Pressed ? "cmu-pve-closed" : expired ? "cmu-squads-expired" : "cmu-squads-allowed",
-            ("count", _roles.Values.Count(r => r.Pressed)), ("total", _roles.Count));
+            !slotsValid ? "cmu-squads-extra-invalid" : !_late.Pressed ? "cmu-pve-closed" : expired ? "cmu-squads-expired" : "cmu-squads-allowed",
+            ("count", _roles.Values.Count(r => r.Allow.Pressed)), ("total", _roles.Count));
         _hint.ToolTip = _hint.Text;
         _hint.FontColorOverride = Color.FromHex(_apply.Disabled ? "#FFB189" : "#BDD6DE");
     }

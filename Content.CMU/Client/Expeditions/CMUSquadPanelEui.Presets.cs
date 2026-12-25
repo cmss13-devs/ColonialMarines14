@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.CMU14.Expeditions;
 using Content.Client.CMU14.Lobby;
 using Content.Shared.CMU14.Lobby;
 using Robust.Client.UserInterface.Controls;
@@ -67,7 +68,7 @@ public sealed partial class CMUSquadPanelEui
             delete.Disabled = false;
             delete.Text = Loc.GetString("cmu-ai-delete");
             load.Disabled = !_variants.Contains(item.Variant) || !_outfits.Contains(item.Outfit) ||
-                !_doctrines.Contains(item.Doctrine) || !item.Roles.All(_state.Roles.Contains) ||
+                !CMUSquadNames.Units.Contains(item.NameUnit) || !_doctrines.Contains(item.Doctrine) || !item.Roles.All(_state.Roles.Contains) ||
                 !KitOk(item.SquadKit) || !item.Kits.All(KitOk);
             hint.SetMessage(load.Disabled ? Loc.GetString("cmu-ai-missing") :
                 $"{BehaviorLabel(item.Doctrine)}  ·  " + (item.Roles.Count == 0 ? RoleLabel(item.Variant) :
@@ -89,7 +90,7 @@ public sealed partial class CMUSquadPanelEui
                 index = Array.IndexOf(slots, null);
             var item = new CMUSquadPreset(title, count, _variants[w.Variant.SelectedId], _outfits[w.Outfit.SelectedId],
                 _doctrines[w.Doctrine.SelectedId], _squadKit, w.Custom.Pressed ? _composition : new(),
-                w.Custom.Pressed ? _memberKits : new());
+                w.Custom.Pressed ? _memberKits : new(), CMUSquadNames.Units[w.NameUnit.SelectedId]);
             if (!CMUSquadPreset.Write(data, index, item))
                 hint.SetMessage(Loc.GetString("cmu-ai-save-error"));
             else
@@ -114,6 +115,7 @@ public sealed partial class CMUSquadPanelEui
             _kit?.Close();
             w.Variant.SelectId(Array.IndexOf(_variants, item.Variant));
             w.Outfit.SelectId(Array.IndexOf(_outfits, item.Outfit));
+            w.NameUnit.SelectId(Array.IndexOf(CMUSquadNames.Units, item.NameUnit));
             w.Doctrine.SelectId(Array.IndexOf(_doctrines, item.Doctrine));
             w.Count.Text = item.Count.ToString();
             _squadKit = item.SquadKit;

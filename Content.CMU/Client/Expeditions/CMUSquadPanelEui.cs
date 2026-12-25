@@ -143,6 +143,7 @@ public sealed partial class CMUSquadPanelEui : BaseEui
             Composition = custom ? _composition.ToList() : new(),
             Kits = action == CMUSquadPanelAction.Spawn ? SpawnKits(count, custom) : new(),
             Action = action, Root = _state.Selected, Count = count, Variant = _variants[w.Variant.SelectedId],
+            NameUnit = CMUSquadNames.Units[w.NameUnit.SelectedId],
             Outfit = _outfits[w.Outfit.SelectedId], Doctrine = _doctrines[w.Doctrine.SelectedId],
             Here = w.Location.SelectedId == 0, Map = map, X = x, Y = y, Facing = _facings[w.Facing.SelectedId],
             Enabled = action == CMUSquadPanelAction.AutoPatrol ? w.AutoPatrol.Pressed : w.Cooperate.Pressed,
@@ -171,6 +172,7 @@ public sealed partial class CMUSquadPanelEui : BaseEui
                 return;
             Fill(_window.Variant, _variants, "mixed", value => Loc.GetString($"cmu-squads-variant-{value}"));
             Fill(_window.Outfit, _outfits, "scavenger", OutfitLabel);
+            Fill(_window.NameUnit, CMUSquadNames.Units, "auto", CMUSquadNames.Label);
             Fill(_window.Doctrine, _doctrines, "balanced", BehaviorLabel);
             Fill(_window.Faction, _factions, "GOVFOR", value => value == "AllHostile"
                 ? Loc.GetString("cmu-squads-all-hostile-option") : value);

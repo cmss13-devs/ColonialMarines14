@@ -15,10 +15,10 @@ public sealed partial class CMUExpeditionAgentSystem
     public bool CanOrderSquadMember(EntityUid uid) => !HasComp<ActorComponent>(uid) && _mobs.IsAlive(uid);
 
     public int SpawnSquad(EntityCoordinates center, int count, string variant, out int squad, string outfit = "scavenger",
-        IReadOnlyList<string>? roles = null, IReadOnlyList<string>? kits = null)
+        IReadOnlyList<string>? roles = null, IReadOnlyList<string>? kits = null, string nameUnit = "auto")
     {
         squad = 0;
-        if (count is < 1 or > 12 || !IsSquadVariant(variant) || !IsOutfit(outfit) ||
+        if (count is < 1 or > 12 || !IsSquadVariant(variant) || !IsOutfit(outfit) || !CMUSquadNames.Units.Contains(nameUnit) ||
             roles is { Count: > 0 } && (roles.Count != count || roles.Any(role => !PanelRoles.Contains(role))) ||
             kits is { Count: > 0 } && (kits.Count != count || kits.Any(kit => !ValidSquadKit(kit))) ||
             !TrySquadCoordinates(center, out center))
@@ -57,6 +57,8 @@ public sealed partial class CMUExpeditionAgentSystem
             map.NextSquad = squad + 1;
         var composition = SquadPresets[variant];
         var staged = new List<EntityUid>();
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var unit = nameUnit == "auto" ? outfit == "scavenger" ? "none" : outfit : nameUnit;
         for (var i = 0; i < positions.Count; i++)
         {
             var prototype = roles is { Count: > 0 }
@@ -76,6 +78,7 @@ public sealed partial class CMUExpeditionAgentSystem
                     return 0;
                 }
             }
+            NameSoldier(uid, unit, names);
             agent.Squad = squad;
             agent.Home = positions[i];
             agent.NextThink = _timing.CurTime + TimeSpan.FromSeconds(i * 0.02);

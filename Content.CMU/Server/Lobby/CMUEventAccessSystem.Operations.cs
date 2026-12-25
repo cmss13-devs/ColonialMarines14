@@ -84,12 +84,17 @@ public sealed partial class CMUEventAccessSystem
             !ValidSquads(options.GovSquads, true) || !ValidSquads(options.OpSquads, false) ||
             options.CloseAfterMinutes is < 0 or > 1440 ||
             options.Closed is not { Count: <= 96 } ||
-            options.Closed.Any(id => id == null || !_roles.ContainsKey(id)))
+            options.Closed.Any(id => id == null || !_roles.ContainsKey(id)) ||
+            options.ExtraSlots is not { Count: <= 96 } ||
+            options.ExtraSlots.Any(pair => pair.Value is < 1 or > CMUPveOptions.MaxExtraSlots ||
+                GetOperationRole(pair.Key) is not { Slots: > 0 }) ||
+            !EntityManager.System<CMUEventSlotsSystem>().TryUpdateLateSlots(options.ExtraSlots))
             return false;
         Options = new CMUPveOptions
         {
             LateJoin = options.LateJoin, Closed = options.Closed.Distinct().ToList(),
             CloseAfterMinutes = options.CloseAfterMinutes,
+            ExtraSlots = new(options.ExtraSlots),
             GovSquads = options.GovSquads.ToArray(), OpSquads = options.OpSquads.ToArray(), Revision = Options.Revision + 1,
         };
         ApplySquadNames();
@@ -215,6 +220,11 @@ public sealed partial class CMUEventAccessSystem
             _roles.Add(id, rule);
         Exclusive = PveLobby || request.Exclusive;
         Options.Closed.RemoveAll(id => !_roles.ContainsKey(id));
+        foreach (var id in Options.ExtraSlots.Keys.ToArray())
+        {
+            if (GetOperationRole(id) is not { Slots: > 0 })
+                Options.ExtraSlots.Remove(id);
+        }
         OperationName = request.OperationName.Trim();
         Briefing = request.Briefing.Trim();
         UpdateUnlisted();

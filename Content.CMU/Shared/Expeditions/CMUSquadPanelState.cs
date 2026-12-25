@@ -4,6 +4,18 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared.CMU14.Expeditions;
 
+public static class CMUSquadNames
+{
+    public static readonly string[] Units =
+    [
+        "auto", "none", "uscm", "rmc", "upp", "lacn", "bear", "pmc", "weyu", "clf", "cmb", "cmbciu",
+        "ccaf", "uacg", "hazops", "vaipo", "prodigy",
+    ];
+
+    public static string Label(string unit) => unit is "auto" or "none" or "prodigy"
+        ? Loc.GetString($"cmu-ai-{unit}") : unit.ToUpperInvariant();
+}
+
 [Serializable, NetSerializable]
 public sealed class CMUSquadPanelState : EuiStateBase
 {
@@ -65,6 +77,7 @@ public sealed class CMUSquadPanelMessage : EuiMessageBase
     public int Count = 3;
     public string Variant = "mixed";
     public string Outfit = "scavenger";
+    public string NameUnit = "auto";
     public string Doctrine = "balanced";
     public bool Here = true;
     public int Map;

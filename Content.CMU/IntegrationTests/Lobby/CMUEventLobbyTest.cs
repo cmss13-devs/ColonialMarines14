@@ -196,8 +196,20 @@ public sealed class CMUEventLobbyTest : GameTest
             var planner = new Content.Client.CMU14.Lobby.CMUSquadPlanner(new CMUOperationState
             {
                 Roles = CMUOperationDefaults.MarineSquad().ToList(),
+                Lobby = true,
+                Options = new() { ExtraSlots = { ["AU14JobGOVFORSquadRifleman"] = 2 } },
             }, role => role.Job, _ => { });
             planner.OpenCentered();
+            static IEnumerable<Control> Controls(Control root) =>
+                root.Children.SelectMany(child => Controls(child).Prepend(child));
+            var extras = Controls(planner).OfType<SpinBox>().Where(box => box.Name?.StartsWith("ExtraSlots") == true).ToList();
+            Assert.That(extras, Has.Count.EqualTo(4));
+            var riflemen = extras.Single(box => box.Name == "ExtraSlotsAU14JobGOVFORSquadRifleman");
+            Assert.That(riflemen.Value, Is.EqualTo(2));
+            riflemen.Value = 0;
+            Assert.That(riflemen.Value, Is.Zero);
+            riflemen.Value = 3;
+            Assert.That(riflemen.Value, Is.EqualTo(3));
             planner.Close();
             var drafts = new Content.Client.CMU14.Lobby.CMUMapDraftWindow();
             drafts.Setup(_ => { });
@@ -229,6 +241,8 @@ public sealed class CMUEventLobbyTest : GameTest
                 Assert.That(squad.Deployment.Visible, Is.EqualTo(tab == 1));
                 Assert.That(squad.Inspector.Visible, Is.EqualTo(tab != 1));
             }
+            Assert.That(squad.NameUnit.ItemCount, Is.GreaterThan(10));
+            Assert.That(squad.NameUnit.SelectedId, Is.Zero);
             Assert.That(squad.Role.ItemCount, Is.GreaterThan(10));
             Assert.That(squad.KitTarget.ItemCount, Is.EqualTo(1));
             Assert.That(squad.ResetKit.Disabled, Is.True);
@@ -240,6 +254,9 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(saved.Kits, Is.EqualTo(loadout.Kits));
             Assert.That(saved.Roles, Is.EqualTo(loadout.Roles));
             Assert.That(saved.SquadKit, Is.EqualTo(loadout.SquadKit));
+            Assert.That(saved.NameUnit, Is.EqualTo("auto"));
+            Assert.That(CMUSquadPreset.Write(files, 0, loadout with { NameUnit = "upp" }), Is.True);
+            Assert.That(CMUSquadPreset.Read(files, 0)!.NameUnit, Is.EqualTo("upp"));
             Assert.That(CMUSquadPreset.Write(files, 0, null), Is.True);
             Assert.That(CMUSquadPreset.Read(files, 0), Is.Null);
             Assert.That(squad.Location.ItemCount, Is.EqualTo(3));
@@ -719,6 +736,69 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(SEntMan.GetComponent<MetaDataComponent>(alpha.Owner).EntityName, Is.EqualTo("Alpha"));
             jobs.TrySetJobSlot(station, GovforJob, 0);
             Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task ExtraPlacesOnlyOpenAfterRollAndCannotRecreateClaimedSlots()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, true);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            var access = SEntMan.System<CMUEventAccessSystem>();
+            var jobs = SEntMan.System<StationJobsSystem>();
+            var slots = SEntMan.System<CMUEventSlotsSystem>();
+            var station = CreateStation();
+            var id = ServerSession!.UserId;
+            SEntMan.System<StationSystem>().AddGridToStation(station, map.Grid);
+            var plan = new CMUOperationMessage(CMUOperationAction.Publish)
+            {
+                Revision = access.Revision,
+                Roles = [
+                    new CMUOperationRole(GovforJob, 1, "", 0, 0, "", "", CMUDeployment.Planet, 1, 2),
+                    new CMUOperationRole(OfficerJob, 1, "", 0, 0, "", "", CMUDeployment.Planet, 1, 2),
+                ],
+            };
+            Assert.That(access.TryPublish(plan, out var error), Is.True, error);
+            bool Set(string job, int extra, bool open = true) => access.SetAvailability(new()
+            {
+                Revision = access.Options.Revision, LateJoin = open, ExtraSlots = { [job] = extra },
+            }, access.Revision);
+            Assert.That(Set(OpforJob, 2), Is.False);
+            Assert.That(Set(GovforJob, -1), Is.False);
+            Assert.That(Set(GovforJob, CMUPveOptions.MaxExtraSlots + 1), Is.False);
+            Assert.That(Set(OfficerJob, 2), Is.True);
+            plan.Revision = access.Revision;
+            plan.Roles[1] = plan.Roles[1] with { Slots = -1 };
+            Assert.That(access.TryPublish(plan, out error), Is.True, error);
+            Assert.That(access.Options.ExtraSlots, Is.Empty);
+            Assert.That(Set(OfficerJob, 2), Is.False);
+            Assert.That(Set(GovforJob, 2), Is.True);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new CMURoundJobsReadyEvent());
+            Assert.That(jobs.GetJobs(station)[GovforJob], Is.EqualTo(1));
+            Assert.That(jobs.TryAssignJob(station, GovforJob, id), Is.True);
+            Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.False);
+            slots.ActivateLateSlots();
+            slots.ActivateLateSlots();
+            Assert.That(slots.OpenPveSlots()[GovforJob], Is.EqualTo(2));
+            Assert.That(jobs.GetRoundStartJobs(station)[GovforJob], Is.EqualTo(1));
+            Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.True);
+            Assert.That(Set(GovforJob, 3, false), Is.True);
+            Assert.That(slots.CanLateJoin(id, station, GovforJob), Is.False);
+            Assert.That(slots.OpenPveSlots()[GovforJob], Is.EqualTo(3));
+            Assert.That(Set(GovforJob, 3), Is.True);
+            Assert.That(jobs.TryAssignJob(station, GovforJob, id), Is.True);
+            Assert.That(Set(GovforJob, 1), Is.True);
+            Assert.That(slots.OpenPveSlots()[GovforJob], Is.Zero);
+            Assert.That(access.SetAvailability(new() { Revision = access.Options.Revision }, access.Revision), Is.False);
+            Assert.That(Set(GovforJob, 2), Is.True);
+            Assert.That(slots.OpenPveSlots()[GovforJob], Is.EqualTo(1));
+            Assert.That(slots.CanLateJoin(id, station, OpforJob), Is.False);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            Assert.That(access.Options.ExtraSlots, Is.Empty);
+            Assert.That(slots.OpenPveSlots(), Is.Empty);
         });
     }
 

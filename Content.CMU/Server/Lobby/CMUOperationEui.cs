@@ -108,6 +108,7 @@ public sealed partial class CMUOperationEui : BaseEui
         Pve = _access.PveLobby,
         Options = _access.Options,
         SquadMembers = _access.SquadMemberCounts(),
+        OpenSlots = _slots.OpenPveSlots(),
         LateJoinExpired = _access.LateJoinExpired,
         GovFleet = _access.GovFleet, OpFleet = _access.OpFleet,
         VehicleParts = _access.PveLobby && _ticker.RunLevel == GameRunLevel.PreRoundLobby ?
@@ -201,7 +202,7 @@ public sealed partial class CMUOperationEui : BaseEui
             case CMUOperationAction.SetAvailability:
                 changed = _access.SetAvailability(request.Options, request.Revision);
                 if (!changed)
-                    _feedback = Loc.GetString("cmu-operation-stale");
+                    _feedback = Loc.GetString("cmu-squads-reopen");
                 break;
             case CMUOperationAction.SetFleet:
                 changed = _admins.HasAdminFlag(Player, AdminFlags.Spawn) &&

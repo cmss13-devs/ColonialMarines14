@@ -55,6 +55,7 @@ public sealed class CMUOperationState : EuiStateBase
     public List<CMUGhostOffer> GhostOffers = new();
     public string OperationName = "";
     public CMUPveOptions Options = new();
+    public Dictionary<string, int> OpenSlots = new();
     public int[] SquadMembers = new int[6];
     public bool LateJoinExpired;
     public List<CMUMapDraftInfo> Drafts = new();
@@ -133,6 +134,9 @@ public sealed class CMUMapDraftCommand(bool leave) : EntityEventArgs
 [Serializable, NetSerializable]
 public sealed class CMUPveOptions
 {
+    public const int MaxExtraSlots = 500;
+    // Absolute additions to each published job, activated only after the starting roll.
+    public Dictionary<string, int> ExtraSlots = new();
     public bool LateJoin = true;
     public List<string> Closed = new();
     public int CloseAfterMinutes;

@@ -271,12 +271,14 @@ public sealed partial class CMUExpeditionAgentSystem
                 message.Composition.Count > 0 && (message.Composition.Count != message.Count ||
                     message.Composition.Any(role => !PanelRoles.Contains(role))))
                 return Loc.GetString("cmu-squads-invalid");
-            if (!IsOutfit(message.Outfit) || !IsSquadVariant(message.Variant) || message.Count is < 1 or > 12)
+            if (!IsOutfit(message.Outfit) || !IsSquadVariant(message.Variant) || message.Count is < 1 or > 12 ||
+                !CMUSquadNames.Units.Contains(message.NameUnit))
                 return Loc.GetString("cmu-squads-invalid");
             if (message.Kits.Count != 0 && (!_squadAdmin.HasAdminFlag(player, AdminFlags.Spawn) ||
                 message.Kits.Count != message.Count || message.Kits.Any(kit => !ValidSquadKit(kit))))
                 return Loc.GetString("cmu-squads-invalid");
-            var spawned = SpawnSquad(point, message.Count, message.Variant, out var id, message.Outfit, message.Composition, message.Kits);
+            var spawned = SpawnSquad(point, message.Count, message.Variant, out var id, message.Outfit,
+                message.Composition, message.Kits, message.NameUnit);
             if (spawned == 0 && message.Kits.Count > 0 && id != 0)
                 return Loc.GetString("cmu-ai-kit-failed");
             if (spawned == 0)
@@ -290,7 +292,7 @@ public sealed partial class CMUExpeditionAgentSystem
                 foreach (var member in group.Value.Members)
                     SetDoctrine(member, message.Doctrine);
             }
-            _squadLog.Add(LogType.AdminCommands, LogImpact.Medium, $"{player.Name} spawned {spawned} expedition agents with squad panel, outfit {message.Outfit}, kit overrides {string.Join(" | ", message.Kits)}");
+            _squadLog.Add(LogType.AdminCommands, LogImpact.Medium, $"{player.Name} spawned {spawned} expedition agents with squad panel, outfit {message.Outfit}, name unit {message.NameUnit}, kit overrides {string.Join(" | ", message.Kits)}");
             return Loc.GetString("cmu-squads-deployed", ("count", spawned), ("total", message.Count));
         }
         if (message.Root is not { } networkRoot || !_squadPlans.TryGetValue(GetEntity(networkRoot), out var plan))

@@ -29,6 +29,67 @@ public sealed partial class CMUEventSlotsSystem : EntitySystem
     private readonly List<PendingChange> _pending = new();
     private readonly Dictionary<string, EntityUid> _pveStations = new();
 
+    private bool _lateSlotsActive;
+
+    public Dictionary<string, int> OpenPveSlots()
+    {
+        var result = new Dictionary<string, int>();
+        foreach (var (job, station) in _pveStations)
+        {
+            if (HasComp<StationJobsComponent>(station) && _jobs.TryGetJobSlot(station, job, out var free))
+                result[job] = free ?? -1;
+        }
+        return result;
+    }
+
+    // SpawnPlayers consumes the published slots before the ticker enters InRound.
+    internal void ActivateLateSlots()
+    {
+        if (!_access.PveLobby || _lateSlotsActive)
+            return;
+        _lateSlotsActive = true;
+        foreach (var (job, extra) in _access.Options.ExtraSlots)
+        {
+            if (_pveStations.TryGetValue(job, out var station) && HasComp<StationJobsComponent>(station))
+                _jobs.TryAdjustJobSlot(station, job, extra);
+        }
+        Changed?.Invoke();
+    }
+
+    internal bool TryUpdateLateSlots(Dictionary<string, int> requested)
+    {
+        if (!_lateSlotsActive)
+            return true;
+
+        // Validate the entire edit before changing any station. Players may have joined while
+        // the editor was open. Never remove a claimed place or recreate one on a later save.
+        var previous = _access.Options.ExtraSlots;
+        var changes = new List<(EntityUid Station, string Job, int Delta)>();
+        var totals = new Dictionary<EntityUid, long>();
+        foreach (var job in previous.Keys.Union(requested.Keys))
+        {
+            var delta = requested.GetValueOrDefault(job) - previous.GetValueOrDefault(job);
+            if (delta == 0)
+                continue;
+            if (!_pveStations.TryGetValue(job, out var station) || !HasComp<StationJobsComponent>(station) ||
+                !_jobs.TryGetJobSlot(station, job, out var available) || available is not { } free ||
+                (long) free + delta is < 0 or > int.MaxValue)
+                return false;
+
+            // Event tools can separately set very large limits on this station.
+            if (!totals.TryGetValue(station, out var total))
+                total = _jobs.GetJobs(station).Values.Sum(n => (long) (n ?? 0));
+            if (total + delta > int.MaxValue)
+                return false;
+            totals[station] = total + delta;
+            changes.Add((station, job, delta));
+        }
+
+        foreach (var (station, job, delta) in changes)
+            _jobs.TryAdjustJobSlot(station, job, delta);
+        return true;
+    }
+
     public bool CanLateJoin(NetUserId player, EntityUid station, string? job) => !_access.PveLobby ||
         job != null && _access.LateJoinAllowed(job) && _access.CanAccessJob(player, job) &&
         _pveStations.TryGetValue(job, out var destination) && destination == station && HasComp<StationJobsComponent>(station) &&
@@ -39,8 +100,19 @@ public sealed partial class CMUEventSlotsSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<CMURoundJobsReadyEvent>(OnJobsReady);
+        SubscribeLocalEvent<GameRunLevelChangedEvent>(ev =>
+        {
+            if (ev.New == GameRunLevel.InRound)
+                ActivateLateSlots();
+        });
+        SubscribeLocalEvent<PlayerSpawnCompleteEvent>(_ =>
+        {
+            if (_lateSlotsActive)
+                Changed?.Invoke();
+        });
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
         {
+            _lateSlotsActive = false;
             _pveStations.Clear();
             ClearPending();
         });
@@ -238,6 +310,7 @@ public sealed partial class CMUEventSlotsSystem : EntitySystem
 
     private void ApplyPveRoster()
     {
+        _lateSlotsActive = false;
         var roster = new Dictionary<EntityUid, List<CMUOperationRole>>();
         var stations = EntityQueryEnumerator<StationJobsComponent>();
         while (stations.MoveNext(out var station, out _))
