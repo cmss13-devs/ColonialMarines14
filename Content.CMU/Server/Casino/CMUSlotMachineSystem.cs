@@ -77,6 +77,7 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
             subs.Event<CMUSlotMachineWithdrawMessage>(OnWithdraw);
             subs.Event<CMUSlotMachineRelinquishMessage>(OnRelinquish);
             subs.Event<CMUSlotMachineEditSymbolMessage>(OnEditSymbol);
+            subs.Event<CMUSlotMachineSetSuccessRateMessage>(OnSetSuccessRate);
         });
     }
 
@@ -115,6 +116,7 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
                 return;
             }
 
+            _popup.PopupEntity(Loc.GetString("cmu-slot-machine-tampering", ("machine", ent)), ent, args.User);
             _tool.UseTool(args.Used, args.User, ent, (float) ent.Comp.HackDelay.TotalSeconds, [PulsingQuality], new CMUSlotMachineHackDoAfterEvent());
             return;
         }
@@ -406,6 +408,15 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
         Dirty(ent);
     }
 
+    private void OnSetSuccessRate(Entity<CMUSlotMachineComponent> ent, ref CMUSlotMachineSetSuccessRateMessage args)
+    {
+        if (ent.Comp.Spinning || !CanConfigure(ent, args.Actor))
+            return;
+
+        ent.Comp.HackMatchChance = Math.Clamp(args.Rate, 0.4f, 0.6f);
+        Dirty(ent);
+    }
+
     private void OnActivate(Entity<CMUSlotMachineComponent> ent, ref ActivateInWorldEvent args)
     {
         if (args.Handled || !args.Complex || HasComp<XenoComponent>(args.User))
@@ -515,8 +526,10 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
         }
         else
         {
-            // Like CM13, a win bigger than the pool is still paid; the pool just runs dry.
-            comp.PrizePool = Math.Max(0, comp.PrizePool - result.Payout);
+            // Base winnings draw only from stocked prize-pool funds, not thin air.
+            var affordable = Math.Min(result.Payout, comp.PrizePool);
+            comp.PrizePool -= affordable;
+            result.Payout = affordable;
         }
 
         if (comp.CurrentPlayer is { } player)
