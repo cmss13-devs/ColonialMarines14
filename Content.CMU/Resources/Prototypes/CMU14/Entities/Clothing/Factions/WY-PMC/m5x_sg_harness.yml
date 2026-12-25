@@ -54,3 +54,29 @@
       tags:
       - RMCMagazineSmartGunirradiated
       - RMCMagazineSmartGun
+
+- type: entity
+  parent: AU14BaseArmor
+  id: CMU14WYPMCM5XIncinerator
+  name: M5-Z Powered Exoskeleton Harness
+  description: A Weyland-Yutani prototype exoskeleton harness, designed to work with the Flammenwerfer-3 heavy Incinerator. Made for Whiteguard Pyrotechnician specialists.
+  components:
+  - type: CMArmor
+    melee: 30
+    bullet: 30
+    bio: 15
+    explosionArmor: 10
+  - type: ClothingSpeedModifier
+    walkModifier: 0.67
+    sprintModifier: 0.67
+  - type: FirewalkArmor
+    actionId: CMU14ActionM5XFlamewalk
+    whitelist:
+      components:
+      - MobState
+    addComponentsOnFirewalk:
+    - type: RMCImmuneToFireTileDamage
+      bypassWhitelist:
+        components:
+        - RMCFireImmunityBypass
+    - type: RMCFireSlowImmunity

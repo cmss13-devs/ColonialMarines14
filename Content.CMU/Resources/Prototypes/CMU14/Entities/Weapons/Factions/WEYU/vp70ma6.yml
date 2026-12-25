@@ -52,3 +52,16 @@
       rmc-aslot-barrel: 0.625, 0.125
       rmc-aslot-rail: -0.03, 0.185
       rmc-aslot-underbarrel: 0.25, -0.125
+
+- type: entity
+  parent: RMCGunCasePistolM77
+  id: CMUGunCasePistolVP70MA6
+  name: VP70MA6 pistol case
+  description: A gun case containing a VP70MA6 pistol, rail flashlight, and six magazines.
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCAttachmentRailFlashlight
+    - id: CMUWeaponPistolVP70MA6
+    - id: CMMagazinePistolM77AP
+      amount: 6
