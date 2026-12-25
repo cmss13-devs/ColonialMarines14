@@ -3,6 +3,9 @@
 port = 1213
 tickrate = 30
 
+[log]
+path = "/data/logs"
+
 [status]
 enabled = true
 
@@ -26,6 +29,7 @@ defaultpreset = "Insurgency"
 lobbyenabled = true
 lobbyduration = 300
 maxplayers = 64
+soft_max_players = 64
 
 [rmc]
 lobby_start_paused = true
