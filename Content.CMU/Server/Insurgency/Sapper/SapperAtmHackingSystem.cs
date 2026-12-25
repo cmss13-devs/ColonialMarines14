@@ -388,7 +388,7 @@ public sealed partial class SapperAtmHackingSystem : EntitySystem
         comp.Balance = 0;
         comp.PrizePool = 0;
         comp.Jackpot = 0;
-        Dirty(machine);
+        Dirty(machine, comp);
 
         var cash = Spawn(comp.Cash, Transform(machine).Coordinates);
         _stack.SetCount(cash, funds);
