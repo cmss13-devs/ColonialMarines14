@@ -91,6 +91,7 @@
     - CMXenoPraetorian
     strains:
     - CMXenoWarriorBulwark
+    - CMXenoWarriorBoxer
   - type: CMArmor
     xenoArmor: 25
     explosionArmor: 40
