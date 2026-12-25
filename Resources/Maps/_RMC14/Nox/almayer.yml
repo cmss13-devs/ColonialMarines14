@@ -31253,7 +31253,7 @@ entities:
     - type: Transform
       pos: 158.5,73.5
       parent: 1
-- proto: ClothingHandsGlovesBoxingRigged
+- proto: ClothingHandsGlovesBoxingRiggedRed
   entities:
   - uid: 25096
     components:
@@ -32419,7 +32419,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 111.5,61.5
       parent: 1
-- proto: CMAirlockGlassMedicalCMOLocked
+- proto: CMAirlockCMOLocked
   entities:
   - uid: 4207
     components:
@@ -33549,7 +33549,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 123.5,56.5
       parent: 1
-- proto: CMAirlockMedicalCMOLocked
+- proto: CMAirlockCMOLocked
   entities:
   - uid: 4208
     components:
@@ -59724,7 +59724,7 @@ entities:
     - type: Transform
       pos: 100.439445,-41.409843
       parent: 1
-- proto: CMDropshipDestinationNormandy
+- proto: CMDropshipDestinationHome
   entities:
   - uid: 18088
     components:
@@ -59733,7 +59733,7 @@ entities:
     - type: Transform
       pos: 57.5,-58.5
       parent: 1
-- proto: CMDropshipDestinationAlamo
+- proto: CMDropshipDestinationHome
   entities:
   - uid: 18209
     components:
@@ -167798,7 +167798,7 @@ entities:
     missingComponents:
     - Corrodible
     - Pullable
-- proto: RMCGuidebookLawMarine
+- proto: AU14GuidebookLawMarine
   entities:
   - uid: 8088
     components:
@@ -167845,7 +167845,7 @@ entities:
     - type: Transform
       pos: 39.33892,65.59097
       parent: 1
-- proto: RMCGuidebookLawMarineProvost
+- proto: AU14GuidebookLawMarineProvost
   entities:
   - uid: 20179
     components:
@@ -167853,7 +167853,7 @@ entities:
       parent: 3689
     - type: Physics
       canCollide: False
-- proto: RMCGuidebookSOP
+- proto: AU14GuidebookSOP
   entities:
   - uid: 23076
     components:
@@ -168337,7 +168337,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 68.5,78.5
       parent: 1
-- proto: RMCInflatableWall
+- proto: CMUInflatableWall
   entities:
   - uid: 27160
     components:
@@ -199708,7 +199708,7 @@ entities:
     - type: Transform
       pos: 39.894966,71.63046
       parent: 1
-- proto: RMCWebbingSurgicalGreen
+- proto: CMWebbingSurgicalGreen
   entities:
   - uid: 27530
     components:
