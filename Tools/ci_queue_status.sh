@@ -4,7 +4,7 @@
 set -euo pipefail
 
 # CMU14: scope live status to the branch and skip logs in summary mode.
-REPO=cmss13-devs/ColonialMarines14
+REPO=cmss13-devs/ColonialMarines14-PvE
 if [[ $# -gt 0 && $1 != --* ]]; then
   REPO=$1
   shift

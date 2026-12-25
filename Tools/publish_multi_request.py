@@ -47,7 +47,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 # Forks should change these to publish to their own infrastructure.
 #
 ROBUST_CDN_URL = "https://cmu-cdn.cm-ss13.com/"
-FORK_ID = "cmu"
+FORK_ID = "cm14-pve"  # CMU14: keep PvE artifacts out of the live game channel.
 
 
 def main():
