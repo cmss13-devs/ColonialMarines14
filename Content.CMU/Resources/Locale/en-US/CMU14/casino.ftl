@@ -2,6 +2,7 @@ cmu-slot-machine-title = Slot Machine
 cmu-slot-machine-unpowered = {CAPITALIZE(THE($machine))} isn't powered!
 cmu-slot-machine-already-spinning = {CAPITALIZE(THE($machine))} is already spinning!
 cmu-slot-machine-insufficient = {CAPITALIZE(THE($machine))} flashes insufficient balance!
+cmu-slot-machine-insufficient-prize = {CAPITALIZE(THE($machine))} lacks adequate prize money to be used.
 cmu-slot-machine-cash-inserted = Inserted ${$amount}.
 cmu-slot-machine-pull = {CAPITALIZE(THE($user))} pulls the lever and {THE($machine)} starts spinning!
 cmu-slot-machine-win = {CAPITALIZE(THE($machine))} chimes: {$hand}! {$chips} chips × {$mult} mult, ${$amount} won!

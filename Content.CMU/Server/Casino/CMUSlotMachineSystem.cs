@@ -458,6 +458,25 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
         comp.SpinId++;
         comp.Grid = RollGrid(comp);
         comp.PendingResult = CMUSlotMachineScoring.Evaluate(comp.Grid, comp);
+
+        // A win must be payable from stocked prize-pool funds: refuse to spin when the machine
+        // can't afford the would-be payout, and refund the spin price.
+        if (comp.PendingResult is { } pending && pending.Payout > 0 && pending.Payout > comp.PrizePool)
+        {
+            comp.Balance += comp.SpinPrice;
+            comp.PrizePool -= comp.SpinPrice;
+            player.Spins--;
+            player.Wagered -= comp.SpinPrice;
+            if (player.Spins == 0 && player.Wagered == 0)
+                comp.Players.Remove(playerId);
+            comp.CurrentPlayer = null;
+            comp.PendingResult = null;
+            comp.Grid = RollGrid(comp);
+            Dirty(ent);
+            _popup.PopupEntity(Loc.GetString("cmu-slot-machine-insufficient-prize", ("machine", ent)), ent, user);
+            return;
+        }
+
         comp.SpinEnd = _timing.CurTime + comp.SpinTime;
         Dirty(ent);
 
