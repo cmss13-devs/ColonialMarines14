@@ -13,8 +13,8 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests.CMU14.CorporateRelations;
 
 /// <summary>
-///     The Lasalle strike team isn't bought or rolled at random any more. WY research making a monster
-///     gives it a chance to come, once a round.
+///     The Lasalle strike team isn't bought or rolled at random any more. The first monster of each
+///     kind WY research makes gives it one chance to come, and it comes at most once a round.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(CMULasalleStrikeSystem))]
@@ -61,12 +61,26 @@ public sealed class CMULasalleStrikeTest
             var scientist = entities.SpawnEntity("CMMobHuman", map.GridCoords);
             var subject = entities.SpawnEntity("CMMobHuman", map.GridCoords);
             var applicator = entities.SpawnEntity("AU14WeYuBloodburstingHypospray", map.GridCoords);
+            var experiments = server.System<CMUExperimentSystem>();
             var made = strike.MonstersMade;
-            Assert.That(server.System<CMUExperimentSystem>().TryApply(
+            Assert.That(experiments.TryApply(
                 (applicator, entities.GetComponent<CMUExperimentComponent>(applicator)), scientist, subject), Is.True);
             Assert.That(strike.MonstersMade, Is.EqualTo(made + 1), "Making a monster in the lab wasn't reported.");
+            Assert.That(strike.RolledKinds, Has.Count.EqualTo(1), "The first monster of its kind didn't get a roll.");
 
-            // A missed roll sends nobody; a hit sends the team, and only once a round.
+            // Another of the same kind is reported, but doesn't roll again.
+            var secondSubject = entities.SpawnEntity("CMMobHuman", map.GridCoords);
+            var secondApplicator = entities.SpawnEntity("AU14WeYuBloodburstingHypospray", map.GridCoords);
+            Assert.That(experiments.TryApply(
+                (secondApplicator, entities.GetComponent<CMUExperimentComponent>(secondApplicator)), scientist, secondSubject), Is.True);
+            Assert.That(strike.MonstersMade, Is.EqualTo(made + 2));
+            Assert.That(strike.RolledKinds, Has.Count.EqualTo(1), "A second monster of the same kind got another roll.");
+            entities.DeleteEntity(secondSubject);
+
+            // A missed roll sends nobody; a hit sends the team, and only once a round. A fresh round,
+            // in case the real roll above already sent it.
+            entities.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            Assert.That(strike.Called, Is.False);
             var before = Queued();
             strike.TryCallStrikeTeam(false);
             Assert.That(strike.Called, Is.False);

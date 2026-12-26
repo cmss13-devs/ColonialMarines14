@@ -97,7 +97,7 @@ public sealed partial class CMUExperimentSystem : EntitySystem
             return false;
 
         // WY research just made a monster; Lasalle may hear of it.
-        var made = new Content.Server.CMU14.CorporateRelations.CMUResearchMonsterMadeEvent(target);
+        var made = new Content.Server.CMU14.CorporateRelations.CMUResearchMonsterMadeEvent(target, ent.Comp.Effect.ToString());
         RaiseLocalEvent(ref made);
 
         _log.Add(LogType.ForceFeed, LogImpact.Extreme,

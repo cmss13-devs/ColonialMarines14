@@ -9,13 +9,16 @@ namespace Content.Server.CMU14.CorporateRelations;
 /// <summary>
 ///     Raised (broadcast) when WY research makes a monster: an experiment applicator seeds a biomorph
 ///     or a bloodburster in a test subject, or a subject becomes a lab-made Wendigo.
+///     <paramref name="Kind"/> names the kind of monster, e.g. "Bloodburster", "Biomorph", "Wendigo".
 /// </summary>
 [ByRefEvent]
-public readonly record struct CMUResearchMonsterMadeEvent(EntityUid Subject);
+public readonly record struct CMUResearchMonsterMadeEvent(EntityUid Subject, string Kind);
 
 /// <summary>
-///     Lasalle Bionational watches what WY does in its labs. Each time WY research makes a monster
-///     there's a chance Lasalle sends its strike team after the company, once a round.
+///     Lasalle Bionational watches what WY does in its labs. The first time WY research makes each
+///     kind of monster there's a chance Lasalle sends its strike team after the company. Making more of
+///     a kind it already has doesn't roll again, so breeding monsters is never a sure way to bring them
+///     in, and the team comes at most once a round.
 /// </summary>
 public sealed class CMULasalleStrikeSystem : EntitySystem
 {
@@ -26,12 +29,13 @@ public sealed class CMULasalleStrikeSystem : EntitySystem
     public const string StrikeTeam = "CMULasalleStrikeTeam";
 
     /// <summary>
-    ///     The chance each monster WY research makes brings in the strike team.
+    ///     The chance the first monster of each kind WY research makes brings in the strike team.
     /// </summary>
-    public const float Chance = 0.25f;
+    public const float Chance = 0.15f;
 
     private bool _called;
     private int _monstersMade;
+    private readonly HashSet<string> _rolledKinds = new();
 
     /// <summary>
     ///     Whether the strike team has been sent this round.
@@ -43,6 +47,11 @@ public sealed class CMULasalleStrikeSystem : EntitySystem
     /// </summary>
     public int MonstersMade => _monstersMade;
 
+    /// <summary>
+    ///     The kinds of monster WY research has already made this round, each of which got its roll.
+    /// </summary>
+    public IReadOnlySet<string> RolledKinds => _rolledKinds;
+
     public override void Initialize()
     {
         SubscribeLocalEvent<CMUResearchMonsterMadeEvent>(OnMonsterMade);
@@ -50,13 +59,17 @@ public sealed class CMULasalleStrikeSystem : EntitySystem
         {
             _called = false;
             _monstersMade = 0;
+            _rolledKinds.Clear();
         });
     }
 
     private void OnMonsterMade(ref CMUResearchMonsterMadeEvent args)
     {
         _monstersMade++;
-        TryCallStrikeTeam(_random.Prob(Chance));
+
+        // Only the first of each kind rolls.
+        if (_rolledKinds.Add(args.Kind))
+            TryCallStrikeTeam(_random.Prob(Chance));
     }
 
     /// <summary>
