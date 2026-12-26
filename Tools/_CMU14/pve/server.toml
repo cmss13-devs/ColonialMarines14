@@ -48,10 +48,10 @@ enabled = true
 server_name = "cm14-pve"
 
 [infolinks]
-github = "https://github.com/cmss13-devs/ColonialMarines14-PvE/tree/pve"
+github = "https://github.com/cmss13-devs/ColonialMarines14/tree/pve"
 
 [build]
 fork_id = "cm14-pve"
 engine_version = "297.0.6"
-source_url = "https://github.com/cmss13-devs/ColonialMarines14-PvE"
+source_url = "https://github.com/cmss13-devs/ColonialMarines14"
 source_branch_name = "pve"

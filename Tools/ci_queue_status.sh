@@ -4,7 +4,7 @@
 set -euo pipefail
 
 # CMU14: scope live status to the branch and skip logs in summary mode.
-REPO=cmss13-devs/ColonialMarines14-PvE
+REPO=cmss13-devs/ColonialMarines14
 if [[ $# -gt 0 && $1 != --* ]]; then
   REPO=$1
   shift
@@ -25,6 +25,9 @@ while [[ $# -gt 0 ]]; do
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
+if [[ $REPO == cmss13-devs/ColonialMarines14 && ${#filters[@]} -eq 0 ]]; then
+  filters+=(--branch pve)
+fi
 runs=$(gh run list --repo "$REPO" --workflow ci.yml --limit 20 "${filters[@]}" \
   --json databaseId,status,conclusion,headBranch,displayTitle,createdAt,url)
 

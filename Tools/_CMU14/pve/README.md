@@ -169,7 +169,7 @@ the scene. Release the hold when ready. The normal admin round controls remain a
 
 ## Linux instance
 
-The deployment source is `cmss13-devs/ColonialMarines14-PvE`, branch `pve`. The package workflow builds
+The deployment source is `cmss13-devs/ColonialMarines14`, branch `pve`. The package workflow builds
 a Linux x64 server with its client embedded for Hybrid ACZ. It does not publish to the live CDN.
 For a local package use a clean checkout with the pinned recursive submodules and .NET 10.
 
@@ -192,7 +192,8 @@ only for a direct connection on a single address and port. The proxy must preser
 response headers for `/pve/manifest.txt` and `/pve/download` and disable caching for these paths.
 
 The repository templates use a standalone SQLite database. An existing live installation can use
-PostgreSQL shared with main. Preserve its private server.toml, compose network and credentials on update.
+PostgreSQL shared with main. Follow the [shared save rollout](../shared-saves/README.md)
+before running the first build with shared playtime. Preserve its private server.toml, compose network and credentials on update.
 For a shared installation, connect to the private database network, set the database engine to postgres,
 and set `cmu.game.shared_postgres = true` on the PvE instance. Main owns migrations. Give the PvE
 login access to game data and sequences and read access to migration history. Use a distinct admin log
