@@ -111,11 +111,11 @@
   id: CMUGearLasalleStrikeTeamOperator
   equipment:
     jumpsuit: CMUJumpsuitLasalleSecurityPatch
-    outerClothing: CMUArmorLasalleSecurity
+    outerClothing: RMCArmorParaVest
     back: RMCSatchelLightpackBlack5Slot
     shoes: CMUBootsHIGFilled
     gloves: CMUGlovesHIG
-    head: CMUHelmetHIG
+    head: AU14ArmorHelmetCovert
     mask: CMUMaskGasLasalle
     ears: CMUHeadsetDistressLasalleHIG
     pocket1: AU14PouchPoliceEquipmentMP
@@ -133,17 +133,53 @@
     outerClothing:
     - CMUMREFSR
     pocket2:
-    - CMUMagazineSMGMP5Drum
-    - CMUMagazineSMGMP5Drum
-    - CMUMagazineSMGMP5Drum
-    - CMUMagazineSMGMP5Drum
+    - CMUMagazineSMGMP5APDrum
+    - CMUMagazineSMGMP5APDrum
+    - CMUMagazineSMGMP5APDrum
+    - CMUMagazineSMGMP5APDrum
+
+- type: startingGear
+  id: CMUGearLasalleStrikeTeamBreacher
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleSecurityPatch
+    outerClothing: RMCArmorParaVest
+    back: RMCSatchelLightpackBlack5Slot
+    shoes: CMUBootsHIGFilled
+    gloves: CMUGlovesHIG
+    head: AU14ArmorHelmetCovert
+    mask: CMUMaskGasLasalle
+    ears: CMUHeadsetDistressLasalleHIG
+    pocket1: AU14PouchPoliceEquipmentMP
+    pocket2: RMCPouchMagazineLargePMC
+    belt: CMUBeltHolsterPistolLasalleB92FS
+    suitstorage: CMU14WeaponSMGMP5SD
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - AU14GrenadeNeuroRMC
+    - AU14PouchToolsFilledComtech
+    head:
+    - RMCAttachmentRailFlashlight
+    - CMUFieldOxygenTankHAZOPSFilled
+    outerClothing:
+    - RMCExplosiveBreachingCharge
+    - RMCTacticalPrybar
+    pocket2:
+    - CMUMagazineSMGMP5APDrum
+    - CMUMagazineSMGMP5APDrum
+    - CMUMagazineSMGMP5APDrum
+    - CMUMagazineSMGMP5APDrum
 
 - type: entity
-  parent: RMCBriefcase
+  parent: [ RMCBriefcase, RMCPortableVendor ]
   id: CMULasalleStrikeTeamLiaisonBriefcase
-  name: Lasalle Bionational liaison's briefcase
-  description: A briefcase containing $25,000 in unmarked bills.
+  name: Lasalle Bionational liaison's automated storage briefcase
+  description: A biometric-locked automated storage briefcase containing $25,000 in unmarked bills.
   components:
+  - type: CMAutomatedVendor
+    jobs:
+    - CMUJobLasalleStrikeTeamLiaison
+    sections: []
   - type: StorageFill
     contents:
     - id: RMCSpaceCash1000

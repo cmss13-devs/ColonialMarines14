@@ -6,6 +6,7 @@
   gruntsToSpawn:
     CMUJobLasalleStrikeTeamXenobiologist: 1
     CMUJobLasalleStrikeTeamOperator: 2
+    CMUJobLasalleStrikeTeamBreacher: 1
     CMUJobLasalleStrikeTeamLiaison: 1
   scalewithpop: false
   spawnTogether: true

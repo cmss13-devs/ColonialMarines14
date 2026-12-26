@@ -155,6 +155,58 @@
 
 - type: job
   parent: CMUJobLasalleSurvivorBase
+  id: CMUJobLasalleStrikeTeamBreacher
+  roundRole: LasalleStrikeTeamBreacher
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLasalleStrikeTeam
+  - type: ShowMarineIcons
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: RMCSkillPresetSurvivorWeYaPMCStandard
+    skills:
+      RMCSkillFirearms: 2
+      RMCSkillCqc: 4
+      RMCSkillPolice: 2
+      RMCSkillConstruction: 2
+      RMCSkillEngineer: 2
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_merc
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+  - type: Language
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+  name: cmu-job-name-lasalle-strike-team-breacher
+  description: cmu-lasalle-strike-team-description
+  greeting: cmu-lasalle-strike-team-greeting
+  supervisors: cmu-job-supervisors-lasalle
+  playTimeTracker: CMUJobLasalleStrikeTeam
+  ranks:
+    RMCRankWeYaOperator: []
+  spawnMenuRoleName: Lasalle Strike Team Breacher
+  startingGear: CMUGearLasalleStrikeTeamBreacher
+  icon: "CMUJobIconLasalleMerc"
+
+- type: job
+  parent: CMUJobLasalleSurvivorBase
   id: CMUJobLasalleStrikeTeamLiaison
   roundRole: LasalleStrikeTeamLiaison
   roundComponents:
@@ -184,6 +236,9 @@
       state: background_lasalle_management
   - type: MotionDetectorTracked
   - type: RMCAllowSuitStorage
+  - type: CMVendorUser
+    id: CMUJobLasalleStrikeTeamLiaison
+    points: 0
   - type: Language
     spokenLanguages:
     - English
@@ -262,6 +317,25 @@
     description: cmu-lasalle-strike-team-primer
     rules: cmu-lasalle-strike-team-rules
     job: CMUJobLasalleStrikeTeamOperator
+    raffle:
+      settings: short
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleStrikeTeamBreacher
+  name: Lasalle Strike Team Breacher
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleStrikeTeam
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-strike-team-breacher
+    description: cmu-lasalle-strike-team-primer
+    rules: cmu-lasalle-strike-team-rules
+    job: CMUJobLasalleStrikeTeamBreacher
     raffle:
       settings: short
 
