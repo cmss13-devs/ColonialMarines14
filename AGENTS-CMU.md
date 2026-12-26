@@ -67,6 +67,29 @@ dependencies. Modify them only when explicitly included in the request.
 
 Localize new player-facing strings and preserve asset license metadata.
 
+## Keep CM14 and Wizden clients compatible
+
+Support the stock Wizden client and the CM14 client in the same round on
+one server. Treat client, download source and login provider as separate
+choices. Keep the stock launcher’s discovery, build metadata, content
+verification and authentication path working without the CM launcher.
+Keep credentials scoped to their issuer and intended process.
+
+For changes to shared content, networking or the engine, check the stock
+client against the server's pinned engine and content. Preserve serialization,
+prototype IDs, prediction and authoritative gameplay. Keep CM14 enhancements
+optional. Use existing capability negotiation for extensions or leave them
+client-local. Never require a stock client to decode a CM14-only message.
+
+Use the verified account UUID for persistence and access checks. A linked
+player must retain the same CM14 history across launchers and renames.
+Keep display names separate from identity. Require proof of ownership for
+links and explicit review before combining existing player records.
+
+For affected changes, follow the [compatibility checks](Docs/client-compatibility.md).
+Test both routes together where possible. Report the builds and routes
+actually tested, and call out any missing mixed-client or live checks.
+
 ## Verify and report
 
 Choose checks for the changed behavior. For gameplay changes, build the
