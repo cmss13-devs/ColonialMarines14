@@ -103,6 +103,7 @@
         Slash: -6
         Piercing: -6
         Heat: -6
+        Asphyxiation: -6
   - type: Flamability
     chance: 1.0
     rate: 0.08
