@@ -44,7 +44,7 @@
             amount: 2
             points: 1
           - id: WeaponShotgunM357
-            amount: 3
+            amount: 2
             points: 5
           - id: WeaponShotgunM357Sawn
             amount: 2
@@ -52,8 +52,11 @@
           - id: WeaponSMGMAC15
             amount: 3
             points: 5
-          - id: CMUWeaponRifleAR10Colony
-            amount: 3
+          - id: RMCWeaponSMGMP27
+            amount: 10
+            points: 5
+          - id: AU14WeaponRifleM16A1 
+            amount: 5
             points: 10
         - name: Ammo
           entries:
@@ -61,16 +64,19 @@
             amount: 10
             points: 1
           - id: RMCMagazineSMGUZIExt
-            amount: 2
+            amount: 4
             points: 4
           - id: RMCMagazineSMGUZI
             amount: 10
             points: 5
           - id: CMUMagazinePistolGlock75Colony
-            amount: 5
+            amount: 10
             points: 1
           - id: CMShellShotgunBuckshot
-            amount: 10
+            amount: 15
+            points: 2
+          - id: RMCMagazineSMGMP27
+            amount: 15
             points: 5
           - id: RMCMagazinePistolD18
             amount: 10
@@ -81,7 +87,13 @@
           - id: RMCMagazineSMGMAC15Ext
             amount: 5
             points: 10
-          - id: RMCMagazineRifleAR10
+          - id: CMUMagazineRifleM16APExt
+            amount: 10
+            points: 15
+          - id: CMUMagazineRifleM16Extended
+            amount: 10
+            points: 5
+          - id: RMCMagazineRifleM16
             amount: 10
             points: 5
         - name: Explosives
@@ -107,6 +119,12 @@
           - id: CMMultitool
             amount: 4
             points: 1
+          - id: AU14PacketGrenadeIncendiaryUPPFilled
+            amount: 5
+            points: 10
+          - id: AU14PacketGrenadeHighExplosiveUPPFilled
+            amount: 5
+            points: 10
           - id: RMCWeaponLauncherDisposableFolded
             amount: 5
             points: 20
@@ -130,16 +148,16 @@
         - name: Special weaponry
           entries:
           - id: CMUWeaponArsonistFlamer
-            amount: 1
+            amount: 2
             points: 30
           - id: CMUTankFlamerPhoron
             amount: 3
             points: 10
           - id: AU14KitUPPHATHJRA12
-            amount: 1
+            amount: 2
             points: 50
           - id: AU14BallisticShieldRMC
-            amount: 2
+            amount: 3
             points: 10
           - id: RMCPamphletAdminCQC4
             amount: 5
@@ -156,6 +174,15 @@
             amount: 10
             points: 3
           - id: RMCArmorVest
+            amount: 2
+            points: 5
+          - id: RMCCoatMilitiaHauberk
+            amount: 10
+            points: 3
+          - id: RMCArmorMercenaryMiner
+            amount: 2
+            points: 50
+          - id: RMCArmorHelmetMercenaryMiner
             amount: 2
             points: 5
           - id: RMCArmorHelmetSPPFirefighter

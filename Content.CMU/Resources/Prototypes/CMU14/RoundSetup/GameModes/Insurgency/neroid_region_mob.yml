@@ -181,17 +181,17 @@
             points: 4
             max: 3
           - id: CMArmorM3VLBallistics
-            amount: 1
-            points: 4
-            max: 1
-          - id: ArmorHelmetPMCRiotShield
-            amount: 3
-            points: 3
-            max: 3
-          - id: CMUArmorProdigyFlakVestMedical
-            amount: 1
+            amount: 2
             points: 5
-            max: 1
+            max: 2
+          - id: ArmorHelmetPMCRiotShield
+            amount: 4
+            points: 3
+            max: 4
+          - id: CMUArmorProdigyFlakVestMedical
+            amount: 2
+            points: 5
+            max: 2
           - id: RMCArmorHelmetMercenary
             amount: 2
             points: 25
@@ -203,18 +203,18 @@
             points: 1
             max: 3
           - id: CMArmorFreelancer
-            amount: 1
+            amount: 2
             points: 10
-            max: 1
+            max: 2
       - name: Black Market Goods.
         baseModel: AU14CLFEquipmentVendor
         sections:
         - name: Weaponry
           entries:
           - id: AU14WeaponRifleABR40TacticalVAI
-            amount: 3
+            amount: 4
             points: 3
-            max: 3
+            max: 5
           - id: RMCWeaponBoltActionRifle
             amount: 3
             points: 2
@@ -240,9 +240,9 @@
             points: 3
             max: 3
           - id: WeaponRifleMAR40
-            amount: 3
+            amount: 4
             points: 7
-            max: 3
+            max: 4
           - id: RMCWeaponShotgunHG3712
             amount: 3
             points: 7
@@ -256,9 +256,9 @@
             points: 10
             max: 2
           - id: RMCWeaponRifleAK4047
-            amount: 1
+            amount: 2
             points: 12
-            max: 1
+            max: 2
         - name: Special Weaponry
           entries:
           - id: RMCWeaponLauncherDisposableFolded

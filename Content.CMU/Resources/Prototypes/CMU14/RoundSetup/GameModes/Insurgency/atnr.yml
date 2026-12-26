@@ -33,21 +33,21 @@
         - name: Weaponry.
           entries:
           - id: WeaponSMGM63
-            amount: 3
+            amount: 4
             points: 4
-            max: 3
+            max: 4
           - id: RMCWeaponShotgunM37A1Filled
-            amount: 3
+            amount: 4
             points: 4
-            max: 3
+            max: 4
           - id: RMCWeaponBoltActionRifle
             amount: 5
             points: 2
             max: 5
           - id: WeaponShotgunM357
-            amount: 3
-            points: 3
-            max: 3
+            amount: 4
+            points: 4
+            max: 4
           - id: RMCWeaponRifleM54CMK1
             amount: 5
             points: 10
@@ -86,9 +86,9 @@
             points: 1
             max: 50
           - id: CMMagazineRifleM54CMK1AP
-            amount: 3
+            amount: 5
             points: 5
-            max: 3
+            max: 5
           - id: CMMagazineRifleM54CMK1
             amount: 50
             points: 1
@@ -162,13 +162,13 @@
         - name: Exclusive Equipment.
           entries:
           - id: RMCM85A1Case
-            amount: 2
+            amount: 3
             points: 10
-            max: 2
+            max: 3
           - id: AU14CaseM4RA
-            amount: 2
+            amount: 3
             points: 10
-            max: 2
+            max: 3
           - id: AU14MortarEquipmentCaseRMC
             amount: 1
             points: 35
@@ -302,9 +302,9 @@
             amount: 4
             points: 5
           - id: RMCBeltHolsterRevolverSpearheadFill
-            amount: 1
-          - id: RMCGunCasePistolM1984
             amount: 2
+          - id: RMCGunCasePistolM1984
+            amount: 3
         - name: Medical
           entries:
           - id: CMFirstAidKitFilled
@@ -343,10 +343,16 @@
             points: 2
           - id: AU14UACGHelmet
             amount: 50
-            points: 2
+            points: 3
           - id: AU14DesertM10Helmet
             amount: 50
-            points: 2
+            points: 3
+          - id: AU14ArmorHelmetCovert
+            amount: 2
+            points: 10
+          - id: CMArmorM3VLBallistics
+            amount: 2 
+            points: 10
         - name: Misc.
           entries:
           - id: AU14WebbingMagazine
