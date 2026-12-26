@@ -45,7 +45,7 @@
     - RMCRankWeYaDirector
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYULiaison"], ["AU14AccessCorporateWEYU"]]
+    access: [["AU14AccessCorporateWEYU"]]
   - type: CMURankLock # Executive Specialist (WYC5) and above
     allowedRanks:
     - RMCRankWeYaExecutiveSpecialist # WYC5
@@ -64,16 +64,17 @@
   description: Weyland-Yutani's corporate affairs terminal. Set transit tariff rates, manage corporate funds, and coordinate corporate third-party support. All tariff changes are announced colony-wide.
   suffix: Corporate, WY
   components:
+  - type: CMUWithdrawalLock
   - type: Sprite
     sprite: _RMC14/Structures/Machines/computer.rsi
     state: terminal1_old
   - type: CorporateConsole
     # The site's own support options. The executive detail isn't here: its leader sits on the
-    # Directorate, and the Directorate isn't summoned by a site.
+    # Directorate, and the Directorate isn't summoned by a site. Nor is Internal Affairs: head
+    # office sends it when the site lets WY's share price collapse.
     callableParties:
       CMUWYSecurityTeam: 6600
       CMUWYRiotControlTeam: 7700
-      CMUWYInternalAffairsTeam: 4400
       CMUWYAssetRecoveryTeam: 9900
       CMUWYBiohazardUnit: 11000
       WYHT: 6600

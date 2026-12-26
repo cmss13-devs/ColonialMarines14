@@ -40,6 +40,9 @@
   supervisors: cmu-wy-withdrawal-supervisors-pilot
   accessGroups:
   - CMUWYSecurity
+  # Executive access, to collect the company's people from their offices.
+  access:
+  - AU14AccessCorporateWEYULiaison
   hidden: false
 
 - type: entity

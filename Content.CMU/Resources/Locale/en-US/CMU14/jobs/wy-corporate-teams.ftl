@@ -27,8 +27,25 @@ cmu-wyia-name-auditor = WY Internal Affairs Auditor
 cmu-wyia-description-auditor = An auditor from the Office of Internal Affairs. Check the books, interview the staff and find what doesn't add up.
 cmu-wyia-prefix-auditor = IA. Aud.
 cmu-wyia-supervisors-senior = The Internal Affairs Senior Auditor
-cmu-wyia-greeting = You are with the Weyland-Yutani Office of Internal Affairs, sent to audit a Company site. Examine its records, accounts and staff conduct. Staff found in breach of Company policy may be relieved of duty and held for review. Report your findings to head office.
+cmu-wyia-greeting = You are with the Weyland-Yutani Office of Internal Affairs, sent because this site let the Company's share price collapse. Examine its records, accounts and staff conduct. Your tablet lists the site's WY staff: you may suspend anyone, the Corporate Liaison included, and run the site yourself while you investigate. Staff found in breach of Company policy may be relieved of duty and held for review. Report your findings to head office.
 cmu-wyia-rules = You are a WY Internal Affairs auditor or protection officer. You investigate. You are not an execution squad. Any staff member you relieve of duty is detained, not harmed, unless they resist with force.
+
+cmu-ia-tablet-refuse = The tablet only opens for Internal Affairs auditors.
+cmu-ia-tablet-title = Internal Affairs - Site Staff
+cmu-ia-tablet-search = Search by name...
+cmu-ia-tablet-department-all = All departments
+cmu-ia-tablet-department-other = Other
+cmu-ia-tablet-empty = No WY staff match.
+cmu-ia-tablet-suspended = SUSPENDED
+cmu-ia-tablet-suspend = Suspend
+cmu-ia-tablet-reinstate = Reinstate
+cmu-ia-suspend-done = You suspend {THE($target)} pending your investigation. Their access is revoked.
+cmu-ia-reinstate-done = You reinstate {THE($target)}. Their access is restored.
+cmu-corporate-suspended-notice = You have been suspended by Internal Affairs!
+cmu-corporate-suspended-message = [color=#ff4e5e]You have been suspended by {$auditor} of WY Internal Affairs pending an investigation. All your access is revoked until you are reinstated.[/color]
+cmu-corporate-reinstated-notice = You have been reinstated.
+cmu-corporate-reinstated-message = [color=#46ff8e]{$auditor} of WY Internal Affairs has reinstated you. Your access is restored.[/color]
+cmu-corporate-suspended-examine = [color=#ff4e5e]Suspended by {$by} of WY Internal Affairs.[/color]
 
 ## WY Asset Recovery Team
 

@@ -71,7 +71,8 @@ public sealed partial class CMUMarketsSystem : EntitySystem
     private const float MeanReversion = 0.05f;
     private const float StepNoise = 0.15f;
     private const float MinPriceFactor = 0.4f;
-    private const float MaxPriceFactor = 2.5f;
+    // High enough that a strong corporate round keeps climbing instead of pinning at the ceiling.
+    private const float MaxPriceFactor = 25f;
 
     private readonly Dictionary<string, Market> _markets = new();
     private readonly List<NewsItem> _news = new();
@@ -94,6 +95,11 @@ public sealed partial class CMUMarketsSystem : EntitySystem
         public float Fundamental;
         public readonly List<CMUMarketCandle> Candles = new();
         public CMUMarketCandle Current;
+
+        /// <summary>
+        ///     The highest close this round, or the opening price before the first close.
+        /// </summary>
+        public float Peak;
 
         /// <summary>
         ///     Change spread over the steps of the current candle.
@@ -133,6 +139,7 @@ public sealed partial class CMUMarketsSystem : EntitySystem
         SubscribeLocalEvent<CMUMarketsTerminalComponent, BoundUIOpenedEvent>(OnUiOpened);
         SubscribeLocalEvent<CMUMarketsTerminalComponent, CMUMarketsTradeBuiMsg>(OnTrade);
         InitializeEvents();
+        InitializePagers();
     }
 
     private void Reset()
@@ -147,6 +154,7 @@ public sealed partial class CMUMarketsSystem : EntitySystem
         _corporateMarketFlow = 0;
         _started = false;
         _civilianNewsShown = 0;
+        ResetPagers();
     }
 
     private void EnsureMarkets()
@@ -158,7 +166,7 @@ public sealed partial class CMUMarketsSystem : EntitySystem
         var now = _timing.CurTime;
         foreach (var commodity in _prototypes.EnumeratePrototypes<CMUMarketCommodityPrototype>().OrderBy(c => c.ID))
         {
-            var market = new Market { Commodity = commodity, Price = commodity.BasePrice, Fundamental = commodity.BasePrice };
+            var market = new Market { Commodity = commodity, Price = commodity.BasePrice, Fundamental = commodity.BasePrice, Peak = commodity.BasePrice };
             market.Current = new CMUMarketCandle(market.Price, market.Price, market.Price, market.Price, 0);
             _markets[commodity.ID] = market;
             PlanCandle(market, now);
@@ -212,6 +220,9 @@ public sealed partial class CMUMarketsSystem : EntitySystem
 
             PayDividends();
             UpdateRoundEvents();
+            PageCandleMoves();
+            var closed = new CMUMarketsCandleClosedEvent();
+            RaiseLocalEvent(ref closed);
             changed = true;
         }
 
@@ -223,14 +234,23 @@ public sealed partial class CMUMarketsSystem : EntitySystem
             changed = true;
         }
 
+        PageDueNews(now);
+
         if (changed)
             UpdateAllUi();
     }
 
+    /// <summary>
+    ///     A trading terminal or a stock pager anywhere in the round.
+    /// </summary>
     private bool AnyTerminal()
     {
         var terminals = EntityQueryEnumerator<CMUMarketsTerminalComponent>();
-        return terminals.MoveNext(out _, out _);
+        if (terminals.MoveNext(out _, out _))
+            return true;
+
+        var pagers = EntityQueryEnumerator<CMUStockPagerComponent>();
+        return pagers.MoveNext(out _, out _);
     }
 
     private TimeSpan NextNewsDelay()
@@ -271,16 +291,22 @@ public sealed partial class CMUMarketsSystem : EntitySystem
             ("commodity", Loc.GetString(market.Commodity.Name)),
             ("symbol", market.Commodity.Symbol),
             ("story", Loc.GetString($"cmu-markets-{(market.Commodity.Kind == CMUMarketKind.Stock ? "stock-" : "")}story-{(up ? "up" : "down")}-{_random.Next(1, 5)}")));
-        AddNews(now, movesAt, headline, market.Commodity.Kind);
+        AddNews(now, movesAt, headline, market.Commodity.Kind, market.Commodity.ID, up);
         UpdateAllUi();
         return movesAt;
     }
 
-    private void AddNews(TimeSpan publishedAt, TimeSpan movesAt, string headline, CMUMarketKind kind)
+    /// <summary>
+    ///     Adds a headline about <paramref name="about"/>, and queues it for stock pagers.
+    ///     <paramref name="up"/> is whether a newswire tip says the price is going up.
+    /// </summary>
+    private void AddNews(TimeSpan publishedAt, TimeSpan movesAt, string headline, CMUMarketKind kind, string about, bool up = false)
     {
         _news.Insert(0, new NewsItem(publishedAt, movesAt, headline, kind));
         if (_news.Count > NewsKept)
             _news.RemoveAt(_news.Count - 1);
+
+        QueuePagerNews(publishedAt, movesAt, headline, kind, about, up);
     }
 
     /// <summary>
@@ -335,6 +361,7 @@ public sealed partial class CMUMarketsSystem : EntitySystem
     private void CloseCandle(Market market)
     {
         market.Candles.Add(market.Current);
+        market.Peak = MathF.Max(market.Peak, market.Current.Close);
         market.Closed++;
         if (market.Candles.Count > CandlesKept)
             market.Candles.RemoveAt(0);
@@ -452,8 +479,12 @@ public sealed partial class CMUMarketsSystem : EntitySystem
             if (paid <= 0)
                 continue;
 
-            if (CreditAccount(account, paid))
-                total += paid;
+            if (!CreditAccount(account, paid))
+                continue;
+
+            total += paid;
+            if (account == CorporateAccount)
+                _corporateDividends += paid;
         }
 
         return total;
@@ -476,6 +507,27 @@ public sealed partial class CMUMarketsSystem : EntitySystem
             market.Fundamental = Math.Clamp(market.Fundamental * (1 + change), basePrice * MinPriceFactor, basePrice * MaxPriceFactor);
         }
 
+        UpdateAllUi();
+    }
+
+    /// <summary>
+    ///     The highest a listing has closed this round, or null before the market opens.
+    /// </summary>
+    public float? GetPeak(string commodity)
+    {
+        return _started && _markets.TryGetValue(commodity, out var market) ? market.Peak : null;
+    }
+
+    /// <summary>
+    ///     Puts a story from the round about <paramref name="commodity"/> on the newswire at once.
+    /// </summary>
+    public void PublishNews(string commodity, string headline)
+    {
+        if (!_started || !_markets.TryGetValue(commodity, out var market))
+            return;
+
+        var now = _timing.CurTime;
+        AddNews(now, now, headline, market.Commodity.Kind, commodity);
         UpdateAllUi();
     }
 
@@ -547,3 +599,10 @@ public sealed partial class CMUMarketsSystem : EntitySystem
         _ui.ServerSendUiMessage(ent.Owner, CMUMarketsTerminalUi.Key, state, actor);
     }
 }
+
+/// <summary>
+///     Raised after every candle close, once prices, dividends and the round's effects on the
+///     market are settled.
+/// </summary>
+[ByRefEvent]
+public readonly record struct CMUMarketsCandleClosedEvent;

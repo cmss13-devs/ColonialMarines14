@@ -99,6 +99,7 @@ public sealed partial class CMUCorporateRelationsSystem : EntitySystem
         InitializeWorkOrders();
         InitializeWithdrawal();
         InitializeResearch();
+        InitializeInternalAffairs();
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
@@ -114,6 +115,7 @@ public sealed partial class CMUCorporateRelationsSystem : EntitySystem
         _withdrawalAt = null;
         _withdrawn = false;
         _withdrawalTeamCalled = false;
+        _internalAffairsCalled = false;
     }
 
     public override void Update(float frameTime)

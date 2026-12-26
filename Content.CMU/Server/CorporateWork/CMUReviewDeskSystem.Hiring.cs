@@ -14,6 +14,20 @@ public sealed partial class CMUReviewDeskSystem
     private const int HiringQualifications = 6;
     private const int HiringEmployers = 8;
 
+    /// <summary>
+    ///     The qualifications that make sense for each position (by its cmu-desk-hiring-position-N
+    ///     and cmu-desk-hiring-qualification-N numbers). A posting asks for one of these.
+    /// </summary>
+    private static readonly Dictionary<int, int[]> HiringPositionQualifications = new()
+    {
+        [1] = new[] { 1, 6 }, // Site engineer: engineering certificate, heavy machinery licence
+        [2] = new[] { 2 },    // Laboratory technician: biology degree
+        [3] = new[] { 6, 3 }, // Logistics clerk: heavy machinery licence, accounting diploma
+        [4] = new[] { 4 },    // Security officer: security licence
+        [5] = new[] { 5 },    // Medical orderly: nursing certificate
+        [6] = new[] { 3 },    // Accounts assistant: accounting diploma
+    };
+
     private sealed class Applicant
     {
         public string Name = string.Empty;
@@ -31,8 +45,9 @@ public sealed partial class CMUReviewDeskSystem
 
     private CMUReviewDeskCase GenerateHiring(int tierIndex, CMUReviewDeskTier tier)
     {
-        var position = PickLoc("cmu-desk-hiring-position-", HiringPositions);
-        var required = _random.Next(1, HiringQualifications + 1);
+        var positionIndex = _random.Next(1, HiringPositions + 1);
+        var position = Loc.GetString($"cmu-desk-hiring-position-{positionIndex}");
+        var required = _random.Pick(HiringPositionQualifications[positionIndex]);
         var minimumYears = _random.Next(2, 7);
         const int thisYear = 2182;
 

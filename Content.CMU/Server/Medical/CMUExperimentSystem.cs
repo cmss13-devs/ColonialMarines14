@@ -96,6 +96,10 @@ public sealed partial class CMUExperimentSystem : EntitySystem
         if (!applied)
             return false;
 
+        // WY research just made a monster; Lasalle may hear of it.
+        var made = new Content.Server.CMU14.CorporateRelations.CMUResearchMonsterMadeEvent(target, ent.Comp.Effect.ToString());
+        RaiseLocalEvent(ref made);
+
         _log.Add(LogType.ForceFeed, LogImpact.Extreme,
             $"{ToPrettyString(user):user} used {ToPrettyString(ent):item} on {ToPrettyString(target):target} ({ent.Comp.Effect})");
         Announce("cmu-experiment-used", user, target);

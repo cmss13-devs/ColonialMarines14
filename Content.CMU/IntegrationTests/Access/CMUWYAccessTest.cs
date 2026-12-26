@@ -1,9 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
+using Content.Server.Shuttles.Components;
+using Content.Shared._RMC14.Doors;
+using Content.Shared._RMC14.Evacuation;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared.Doors.Components;
 using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
 
@@ -32,14 +36,14 @@ public sealed class CMUWYAccessTest
         new object[] { "CMUJobCorporateLegalSpecialist", new[] { General, Executive, Security, Research } },
         new object[] { "CMUJobCorporateLeadResearcher", new[] { General, Research } },
         new object[] { "AU14JobCivilianScientist", new[] { General, Research } },
-        new object[] { "AU14JobWYGuard", new[] { General, Security } },
-        new object[] { "CMUJobWYSecuritySergeant", new[] { General, Security, Armory } },
-        new object[] { "CMUJobWYPersonalProtection", new[] { General, Security } },
-        new object[] { "CMUJobWYPersonalProtectionCoordinator", new[] { General, Security, Armory } },
+        new object[] { "AU14JobWYGuard", new[] { General, Security, Research } },
+        new object[] { "CMUJobWYSecuritySergeant", new[] { General, Security, Research, Armory } },
+        new object[] { "CMUJobWYPersonalProtection", new[] { General, Security, Research } },
+        new object[] { "CMUJobWYPersonalProtectionCoordinator", new[] { General, Security, Research, Armory } },
         new object[] { "CMUJobWYDirectorateProtectionOfficer", new[] { General, Executive, Security, Research, Armory } },
-        new object[] { "AU14JobWYPMCPartyContractor", new[] { General, Security } },
-        new object[] { "AU14JobWYPMCPartyLeader", new[] { General, Security, Armory } },
-        new object[] { "CMUJobWYCommercialPilot", new[] { General, Security } },
+        new object[] { "AU14JobWYPMCPartyContractor", new[] { General, Security, Research } },
+        new object[] { "AU14JobWYPMCPartyLeader", new[] { General, Security, Research, Armory } },
+        new object[] { "CMUJobWYCommercialPilot", new[] { General, Executive, Security, Research } },
         new object[] { "AU14JobPARTPilot", new string[0] },
         new object[] { "AU14JobProdigyPartyLeader", new string[0] },
     };
@@ -71,6 +75,75 @@ public sealed class CMUWYAccessTest
         Assert.That(doors, Has.Count.GreaterThan(100));
         foreach (var tier in new[] { "Executive", "Security", "Research", "Armory" })
             Assert.That(doors.Any(d => d.ID.StartsWith("CMUWY" + tier)), $"No {tier} doors.");
+        await pair.CleanReturnAsync();
+    }
+
+    // WY access versions are only for ordinary doors: never escape pod or lifeboat airlocks, shuttle
+    // docking airlocks, or blast doors, shutters and pod doors, which have jobs of their own.
+    [Test]
+    public async Task WYDoorsAreOrdinaryDoors()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var factory = server.EntMan.ComponentFactory;
+        var wyAccess = new HashSet<string>(Tiers);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
+                {
+                    if (proto.Abstract ||
+                        !proto.TryGetComponent<DoorComponent>(out _, factory) ||
+                        !proto.TryGetComponent<AccessReaderComponent>(out var reader, factory) ||
+                        !reader.AccessLists.Any(list => list.Any(tag => wyAccess.Contains(tag.Id))))
+                    {
+                        continue;
+                    }
+
+                    Assert.That(proto.TryGetComponent<RMCPodDoorComponent>(out _, factory), Is.False, $"{proto.ID} is a WY blast door, shutter or pod door.");
+                    Assert.That(proto.TryGetComponent<EvacuationDoorComponent>(out _, factory), Is.False, $"{proto.ID} is a WY escape pod or lifeboat airlock.");
+                    Assert.That(proto.TryGetComponent<DockingComponent>(out _, factory), Is.False, $"{proto.ID} is a WY shuttle docking airlock.");
+                }
+            });
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    // Every WY access level offers the same door styles, so a good-looking door isn't stuck at one
+    // tier. A WY door's ID is CMUWY, then its tier (none for the plain WY level), then the door it's
+    // a version of, so map-specific WY doors defined elsewhere are held to this too.
+    [Test]
+    public async Task EveryAccessLevelHasEveryDoorStyle()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var factory = server.EntMan.ComponentFactory;
+        var levels = new[] { "Executive", "Security", "Research", "Armory" };
+        var styles = new Dictionary<string, HashSet<string>> { ["General"] = new() };
+        foreach (var level in levels)
+            styles[level] = new HashSet<string>();
+
+        foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
+        {
+            if (proto.Abstract || !proto.ID.StartsWith("CMUWY") || !proto.TryGetComponent<DoorComponent>(out _, factory))
+                continue;
+
+            var rest = proto.ID["CMUWY".Length..];
+            var level = levels.FirstOrDefault(l => rest.StartsWith(l)) ?? "General";
+            styles[level].Add(level == "General" ? rest : rest[level.Length..]);
+        }
+
+        Assert.That(styles["General"], Is.Not.Empty);
+        Assert.Multiple(() =>
+        {
+            foreach (var level in levels)
+            {
+                Assert.That(styles[level].Except(styles["General"]), Is.Empty, $"Styles only at {level} access.");
+                Assert.That(styles["General"].Except(styles[level]), Is.Empty, $"Styles missing at {level} access.");
+            }
+        });
         await pair.CleanReturnAsync();
     }
 

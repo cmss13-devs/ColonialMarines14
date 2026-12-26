@@ -25,6 +25,10 @@
   - type: CMUWideAirtight
     offsets:
     - 0,1
+  # CMU14: walls beside the second tile join up with the door too
+  - type: CMUWideIconSmooth
+    offsets:
+    - 0,1
 
 - type: entity
   abstract: true

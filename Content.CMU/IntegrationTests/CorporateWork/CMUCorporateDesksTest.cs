@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server.CMU14.CorporateWork;
 using Content.Shared.CMU14.CorporateWork;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 
 namespace Content.IntegrationTests.CMU14.CorporateWork;
 
@@ -162,6 +163,55 @@ public sealed class CMUCorporateDesksTest
                 foreach (var worker in workers)
                     entities.DeleteEntity(worker);
             }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    // A posting asks for a qualification that fits the job: no biology degree for a site engineer.
+    [Test]
+    public async Task HiringPostingsAskForQualificationsThatFitTheJob()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var entities = server.EntMan;
+            var desks = server.System<CMUReviewDeskSystem>();
+            var terminalUid = entities.SpawnEntity("CMUCorporateHiringTerminal", map.GridCoords);
+            var worker = entities.SpawnEntity("CMMobHuman", map.GridCoords);
+            var terminal = new Entity<CMUReviewDeskComponent>(terminalUid, entities.GetComponent<CMUReviewDeskComponent>(terminalUid));
+
+            string Pos(int n) => Loc.GetString($"cmu-desk-hiring-position-{n}");
+            string Qual(int n) => Loc.GetString($"cmu-desk-hiring-qualification-{n}");
+            var wrong = new (string Position, string Qualification)[]
+            {
+                (Pos(1), Qual(2)), // site engineer, biology degree
+                (Pos(1), Qual(5)), // site engineer, nursing certificate
+                (Pos(2), Qual(4)), // laboratory technician, security licence
+                (Pos(4), Qual(3)), // security officer, accounting diploma
+                (Pos(5), Qual(1)), // medical orderly, engineering certificate
+            };
+
+            for (var i = 0; i < 60; i++)
+            {
+                terminal.Comp.NextCaseAt = TimeSpan.Zero;
+                Assert.That(desks.TryStartCase(terminal, terminal.Comp.Tiers.Count - 1, worker), Is.True);
+                // The posting is one of the rules, and a case doesn't always use it.
+                var posting = terminal.Comp.Case!.Rules.FirstOrDefault(r => r.StartsWith(Loc.GetString("cmu-desk-hiring-rule-qualification", ("position", ""), ("qualification", "")).Split(':')[0]));
+                terminal.Comp.Case = null;
+                if (posting == null)
+                    continue;
+
+                foreach (var (position, qualification) in wrong)
+                {
+                    Assert.That(posting.Contains(position) && posting.Contains(qualification), Is.False,
+                        $"The posting doesn't fit the job: {posting}");
+                }
+            }
+
+            entities.DeleteEntity(worker);
+            entities.DeleteEntity(terminalUid);
         });
         await pair.CleanReturnAsync();
     }

@@ -148243,7 +148243,7 @@ entities:
       parent: 1
       pos: 116.5,-124.5
     - type: AccessReader
-      access: [[AU14AccessCorporateWEYULiaison], [AU14AccessCorporateWEYU]]
+      access: [[AU14AccessCorporateWEYU]]
 - proto: ColMarTechSCTTools
   entities:
   - uid: 10604

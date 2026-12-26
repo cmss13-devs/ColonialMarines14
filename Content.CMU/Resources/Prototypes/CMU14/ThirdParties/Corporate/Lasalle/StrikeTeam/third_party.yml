@@ -1,4 +1,5 @@
-# CLF-contracted Lasalle Bionational Strike Team.
+# Lasalle Bionational Strike Team, sent against WY when its research makes a monster: a 15% chance
+# the first time WY makes each kind, once a round (CMULasalleStrikeSystem). Never rolled at random or bought.
 - type: partySpawn
   id: CMULasalleStrikeTeamSpawn
   leadersToSpawn:
@@ -21,7 +22,7 @@
   - forceonforce
   - colonyfall
   entrymethod: shuttle
-  weight: 20
+  weight: 0
   minplayers: 100
   maxplayers: 400
   ghostsNeeded: 0

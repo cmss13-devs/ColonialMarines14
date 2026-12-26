@@ -114,7 +114,7 @@ public sealed partial class CMUMarketsSystem
         var now = _timing.CurTime;
         AddNews(now, now, Loc.GetString("cmu-markets-news-casualty",
             ("symbol", stock.Commodity.Symbol),
-            ("company", Loc.GetString(stock.Commodity.Name))), CMUMarketKind.Stock);
+            ("company", Loc.GetString(stock.Commodity.Name))), CMUMarketKind.Stock, stock.Commodity.ID);
         Shock(stock.Commodity.ID, FirstCasualtyShock);
     }
 
@@ -166,7 +166,7 @@ public sealed partial class CMUMarketsSystem
         var now = _timing.CurTime;
         AddNews(now, now, Loc.GetString("cmu-markets-news-earnings",
             ("symbol", stock.Commodity.Symbol),
-            ("company", Loc.GetString(stock.Commodity.Name))), CMUMarketKind.Stock);
+            ("company", Loc.GetString(stock.Commodity.Name))), CMUMarketKind.Stock, stock.Commodity.ID);
     }
 
     private void CheckMassCasualties()
@@ -277,7 +277,7 @@ public sealed partial class CMUMarketsSystem
         AddNews(now, now, Loc.GetString("cmu-markets-news-setback",
             ("symbol", stock.Commodity.Symbol),
             ("company", Loc.GetString(stock.Commodity.Name)),
-            ("reason", Loc.GetString(reason))), CMUMarketKind.Stock);
+            ("reason", Loc.GetString(reason))), CMUMarketKind.Stock, stock.Commodity.ID);
 
         var rivals = Rivals(stock, sector).Where(r => !IsInRound(r)).ToList();
         if (rivals.Count == 0)
@@ -288,7 +288,7 @@ public sealed partial class CMUMarketsSystem
         AddNews(now, now, Loc.GetString("cmu-markets-news-gap",
             ("symbol", rival.Commodity.Symbol),
             ("company", Loc.GetString(rival.Commodity.Name)),
-            ("rival", Loc.GetString(stock.Commodity.Name))), CMUMarketKind.Stock);
+            ("rival", Loc.GetString(stock.Commodity.Name))), CMUMarketKind.Stock, rival.Commodity.ID);
         UpdateAllUi();
     }
 

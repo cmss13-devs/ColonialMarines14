@@ -1,8 +1,8 @@
 # WY Internal Affairs Team: an audit from head office, sent when a site's books, its share price or its
 # people don't add up. A senior auditor and an auditor with the authority of the Directorate's Office of
 # Internal Affairs, with a Personal Protection detail: the same Protection Specialist and Personal
-# Protection Officer roles as the executive detail (Executives/Roles). Called in through the corporate
-# affairs console, and as easily sent against the people who called it.
+# Protection Officer roles as the executive detail (Executives/Roles). Head office sends it when the site
+# lets WY's share price collapse. The auditors' tablet suspends any WY staff while they investigate.
 
 - type: job
   parent: CMJobBase
@@ -16,6 +16,7 @@
     factions:
     - AUWeYu
   - type: MarineOrders
+  - type: CMUInternalAffairs
   - type: Skills
     skills:
       RMCSkillOverwatch: 1
@@ -81,6 +82,7 @@
     factions:
     - AUWeYu
   - type: MarineOrders
+  - type: CMUInternalAffairs
   - type: Skills
     skills:
       RMCSkillOverwatch: 1
@@ -145,6 +147,7 @@
     ears: RMCHeadsetDistressWeYa
     back: RMCSatchelLightpackBlack
     pocket1: CMUMobilePhone
+    pocket2: CMUInternalAffairsTablet
   inhand:
   - RMCBriefcasePaperPen
   storage:
@@ -176,3 +179,26 @@
   components:
   - type: WebbingClothing
     startingWebbing: CMUWebbingHolsterBlackM77
+
+# Lists the site's WY staff by name, job and department, and suspends or reinstates them. Only the
+# auditors can open it.
+- type: entity
+  parent: BaseItem
+  id: CMUInternalAffairsTablet
+  name: internal affairs tablet
+  description: A Weyland-Yutani Office of Internal Affairs tablet linked to the site's personnel records. Auditors use it to suspend staff pending investigation.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Devices/command_tablet.rsi
+    state: cotablet
+  - type: Item
+    sprite: _RMC14/Objects/Devices/command_tablet.rsi
+    size: Small
+  - type: CMUInternalAffairsTablet
+  - type: ActivatableUI
+    key: enum.CMUInternalAffairsTabletUi.Key
+    inHandsOnly: true
+  - type: UserInterface
+    interfaces:
+      enum.CMUInternalAffairsTabletUi.Key:
+        type: CMUInternalAffairsTabletBui
