@@ -1362,8 +1362,7 @@
       entries:
       - id: RuMCUPPPouchGeneralLarge
       - id: RuMCUPPPouchIFAKFill
-      - id: RuMCUPPPouchMagazinePistol
-      - id: RuMCUPPPouchPistolAlt
+      - id: RuMCUPPPouchMagazinePistolLarge
       - id: RuMCUPPPouchShotgunLarge
       - id: AU14PouchPoliceEquipmentMP
     - name: Record Keeping
@@ -1378,10 +1377,10 @@
       entries:
       - id: AU14ClothingOuterStraitjacket
         amount: 5 # TODO: bandaid - remove after mappers have placed this
-    - name: Armbands
-      entries: 
-      - id: RMCMPArmband
-        amount: 5
+    - name: Riot Equipment
+      entries:
+      - id: CMUGrenadeFlashBangRed
+        amount: 12 # TODO: bandaid - remove after mappers have placed this
 
 - type: entity
   parent: ColMarTechCargo

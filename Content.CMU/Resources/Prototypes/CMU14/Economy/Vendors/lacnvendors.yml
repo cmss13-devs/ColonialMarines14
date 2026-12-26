@@ -1132,8 +1132,7 @@
       entries:
       - id: RMCPouchGeneralLarge
       - id: AU14PouchIFAKFill
-      - id: RMCPouchMagazinePistol
-      - id: RMCPouchPistol
+      - id: RMCPouchMagazinePistolLarge
       - id: RMCPouchShotgunLarge
       - id: AU14PouchPoliceEquipmentMP
     - name: Record Keeping
@@ -1154,6 +1153,10 @@
         amount: 5
       - id: RMCMPArmband
         amount: 5
+    - name: Riot Equipment
+      entries:
+      - id: CMUGrenadeFlashBangRed
+        amount: 12 # TODO: bandaid - remove after mappers have placed this
 
 - type: entity
   parent: ColMarTechCargo
