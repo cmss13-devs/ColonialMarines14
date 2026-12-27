@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._RMC14.Language.Systems;
 using Content.Shared.CMU14.Threats.Mobs.Wendigo.Lab;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Archon;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared._RMC14.Language;
 using Content.Shared._RMC14.Language.Components;
@@ -102,8 +103,8 @@ public sealed partial class CMUXenoLanguageSystem : EntitySystem
 
     private bool IsQueen(EntityUid uid)
     {
-        // the evolution granter marks whoever rules the hive, so the pathogen overmind counts too, not just CMXenoQueen
-        return HasComp<XenoEvolutionGranterComponent>(uid);
+        // the evolution granter marks whoever rules the hive, so the pathogen overmind and archon count too, not just CMXenoQueen
+        return HasComp<XenoEvolutionGranterComponent>(uid) || HasComp<CMUXenoArchonComponent>(uid);
     }
 
     private bool IsHivebrokenXeno(EntityUid uid)

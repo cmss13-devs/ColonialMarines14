@@ -42,7 +42,4 @@ public sealed partial class CMUPathogenSporecasterComponent : Component
     /// </summary>
     [DataField]
     public float MaskStripChance = 0.05f;
-
-    [DataField, AutoNetworkedField]
-    public List<EntityUid> LivePoppers = new();
 }

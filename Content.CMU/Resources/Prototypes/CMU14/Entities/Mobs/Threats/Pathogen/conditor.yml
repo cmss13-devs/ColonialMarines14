@@ -45,6 +45,7 @@
   - type: Xeno
     role: CMU14JobPathogenConditor
     tier: 3
+    unlockAt: 540 # 9 minutes
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:
@@ -74,14 +75,15 @@
     - CMU14PathogenPlasmaTreeConstructionNode
     - CMU14PathogenRecoveryNodeConstructionNode
     - CMU14PathogenSporecasterConstructionNode
+    - CMU14PathogenFogPillarConstructionNode
     canUpgrade: true
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.0
   - type: XenoPlasma
     plasma: 1000
     maxPlasma: 1000
-    plasmaRegenOnWeeds: 10
+    plasmaRegenOnWeeds: 9
   - type: XenoDevolve
     devolvesTo:
     - CMU14XenoNeomorph
@@ -110,8 +112,8 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 3.5
-    baseSprintSpeed: 6.5
+    baseWalkSpeed: 3.0
+    baseSprintSpeed: 5.0
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.7
@@ -127,7 +129,7 @@
         components:
         - XenoHeavy
   - type: MeleeWeapon
-    attackRate: 1.2
+    attackRate: 1.1
     damage:
       types:
         Blunt: 11.66

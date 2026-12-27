@@ -157,7 +157,8 @@
   name: Popper
   components:
   - type: RMCGibOnDeath
-    gibChance: 0.1
+    gibChance: 1.0
+    damageGibMultiplier: 0
   - type: RMCSpawnEntitiesOnGib
     entities:
     - CMU14GibEffectPathogenPopper

@@ -1,39 +1,49 @@
-using Content.Server._RMC14.Xenonids.Evolution;
+using Content.Server._RMC14.Announce;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Evolution;
+using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.Maturing;
+using Content.Shared._RMC14.Xenonids.Name;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Archon;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Overmind;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Popper;
-using Content.Shared._RMC14.Xenonids;
-using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Systems;
+using Content.Shared.DoAfter;
+using Content.Shared.Interaction;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
-using Content.Shared.StepTrigger.Components;
 using Content.Shared.StepTrigger.Systems;
+using Robust.Server.GameObjects;
 using Robust.Server.Player;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
-using Robust.Server.GameObjects;
-using Content.Shared.Damage;
-using Content.Shared.Damage.Systems;
-using Content.Server._RMC14.Announce;
 
 namespace Content.Server.CMU14.Xenomorphs.Pathogen.Overmind;
 
 public sealed partial class CMUBlightCoreSystem : EntitySystem
 {
-    [Dependency] private  IGameTiming _timing = default!;
-    [Dependency] private  INetManager _net = default!;
-    [Dependency] private  MobStateSystem _mobState = default!;
-    [Dependency] private  SharedPopupSystem _popup = default!;
-    [Dependency] private  SharedXenoHiveSystem _hive = default!;
-    [Dependency] private  XenoEvolutionSystem _evolution = default!;
-    [Dependency] private  UserInterfaceSystem _ui = default!;
-    [Dependency] private  IPlayerManager _player = default!;
-    [Dependency] private  XenoAnnounceSystem _xenoAnnounce = default!;
+    [Dependency] private CMUXenoArchonSystem _archon = default!;
+    [Dependency] private CMUXenoOvermindSystem _overmind = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private SharedXenoNameSystem _xenoName = default!;
+    [Dependency] private XenoEvolutionSystem _evolution = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private XenoAnnounceSystem _xenoAnnounce = default!;
 
     private const float JoinTimeBonusSeconds = 10f;
     private const float InitialVoteSeconds = 35f;
+    private const float DamageAnnounceCooldownSeconds = 10f;
 
     private sealed class ActiveVote
     {
@@ -49,14 +59,15 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
     {
         SubscribeLocalEvent<CMUBlightCoreComponent, StepTriggeredOffEvent>(OnStep);
         SubscribeLocalEvent<CMUBlightCoreComponent, StepTriggerAttemptEvent>(OnStepTriggerAttempt);
+        SubscribeLocalEvent<CMUBlightCoreComponent, InteractHandEvent>(OnInteractHand);
         SubscribeLocalEvent<CMUBlightCoreComponent, BlightCoreAcceptMessage>(OnAccept);
         SubscribeLocalEvent<CMUBlightCoreComponent, BlightCoreDeclineMessage>(OnDecline);
+        SubscribeLocalEvent<CMUBlightCoreComponent, CMUXenoBlightCoreDirectMergeDoAfterEvent>(OnDirectMergeDoAfter);
         SubscribeLocalEvent<XenoComponent, BlightCoreVoteMessage>(OnVoteCast);
         SubscribeLocalEvent<CMUXenoOvermindComponent, MobStateChangedEvent>(OnOvermindDeath);
         SubscribeLocalEvent<CMUBlightCoreComponent, EntityTerminatingEvent>(OnCoreDestroyed);
         SubscribeLocalEvent<CMUBlightCoreComponent, DamageChangedEvent>(OnCoreDamaged);
         SubscribeLocalEvent<CMUBlightCoreComponent, ComponentStartup>(OnCoreInit);
-        
     }
 
     private void OnCoreInit(Entity<CMUBlightCoreComponent> core, ref ComponentStartup args)
@@ -100,6 +111,7 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
                     continue;
 
                 overmindComp.LinkedCore = core.Owner;
+                overmindComp.StrengthenAt ??= _timing.CurTime + overmindComp.StrengthensAfter;
                 Dirty(overmindUid, overmindComp);
                 core.Comp.CurrentOvermind = GetNetEntity(overmindUid);
                 Dirty(core);
@@ -108,18 +120,33 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
         });
     }
 
+    private void OnInteractHand(Entity<CMUBlightCoreComponent> core, ref InteractHandEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        if (!CanBeginAscension(core, args.User))
+            return;
+
+        args.Handled = true;
+        OpenAcceptPrompt(core, args.User);
+    }
+
     private void OnStep(Entity<CMUBlightCoreComponent> core, ref StepTriggeredOffEvent args)
     {
-        var tripper = args.Tripper;
+        OpenAcceptPrompt(core, args.Tripper);
+    }
 
-        if (!CanStandForOvermind(tripper) || _hive.GetHive(tripper) is null)
+    private void OpenAcceptPrompt(Entity<CMUBlightCoreComponent> core, EntityUid candidate)
+    {
+        if (!CanBeginAscension(core, candidate))
             return;
 
         if (_activeVotes.TryGetValue(core.Owner, out var vote) &&
-            vote.CandidateVotes.ContainsKey(tripper))
+            vote.CandidateVotes.ContainsKey(candidate))
             return;
 
-        if (!_player.TryGetSessionByEntity(tripper, out var session))
+        if (!_player.TryGetSessionByEntity(candidate, out var session))
             return;
 
         _ui.OpenUi(core.Owner, BlightCoreUiKey.Accept, session);
@@ -132,32 +159,49 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
 
     private void OnStepTriggerAttempt(Entity<CMUBlightCoreComponent> core, ref StepTriggerAttemptEvent args)
     {
-        var stepper = args.Tripper;
-
-        if (!CanStandForOvermind(stepper))
-        {
+        if (!CanBeginAscension(core, args.Tripper))
             return;
-        }
 
-        if (_hive.GetHive(stepper) is not { } xenoHive ||
+        args.Continue = true;
+    }
+
+    private bool CanBeginAscension(Entity<CMUBlightCoreComponent> core, EntityUid candidate)
+    {
+        if (!CanStandForOvermind(candidate))
+            return false;
+
+        if (_hive.GetHive(candidate) is not { } xenoHive ||
             _hive.GetHive(core.Owner) is not { } coreHive ||
             xenoHive.Owner != coreHive.Owner)
         {
-            return;
+            return false;
         }
 
         if (_hive.HasHiveQueen(xenoHive))
-        {
-            return;
-        }
+            return false;
 
         if (core.Comp.CurrentOvermind is not null &&
             !TerminatingOrDeleted(GetEntity(core.Comp.CurrentOvermind.Value)))
         {
-            return;
+            return false;
         }
 
-        args.Continue = true;
+        return true;
+    }
+
+    public bool CanDirectMergeOvermind(EntityUid candidate, Entity<HiveComponent> hive)
+    {
+        if (HasComp<CMUXenoArchonComponent>(candidate))
+            return true;
+
+        if (TryComp(candidate, out ActorComponent? actor) &&
+            TryComp(hive.Owner, out CMUPathogenHiveStateComponent? state) &&
+            state.LastOvermindUserId == actor.PlayerSession.UserId)
+        {
+            return true;
+        }
+
+        return false;
     }
 
     private void OnAccept(EntityUid coreUid, CMUBlightCoreComponent comp, BlightCoreAcceptMessage msg)
@@ -171,6 +215,39 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
 
         if (_hive.HasHiveQueen(hive))
             return;
+
+        if (comp.CurrentOvermind is { } existing && !TerminatingOrDeleted(GetEntity(existing)))
+            return;
+
+        // CMSS13 PR #13560: Archon or the previous Overmind directly merges with the Blight Core
+        // via a 5-second do-after rather than waiting on a hive vote.
+        if (CanDirectMergeOvermind(candidate, hive))
+        {
+            var doAfterArgs = new DoAfterArgs(
+                EntityManager,
+                candidate,
+                comp.DirectMergeDuration,
+                new CMUXenoBlightCoreDirectMergeDoAfterEvent(),
+                coreUid,
+                target: coreUid)
+            {
+                BreakOnMove = true,
+                BreakOnDamage = true,
+                BlockDuplicate = true,
+                NeedHand = false,
+            };
+
+            if (_doAfter.TryStartDoAfter(doAfterArgs))
+            {
+                _popup.PopupEntity(
+                    Loc.GetString("cmu14-blight-core-direct-merge-start"),
+                    candidate,
+                    candidate,
+                    PopupType.MediumCaution);
+            }
+
+            return;
+        }
 
         // One ascension vote per hive, even when several blight cores stand in it.
         // Per-core votes share the per-xeno vote UI key and can crown two overminds.
@@ -212,10 +289,67 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
             _activeVotes[coreUid] = newVote;
 
             BroadcastVoteState(coreUid, newVote);
-            OpenVoteUiForHive(coreUid, hive);  // ← brakowało tego
+            OpenVoteUiForHive(coreUid, hive);
 
             PopupToHive(hive, Loc.GetString("cmu14-blight-core-vote-started",
                 ("name", Name(candidate))));
+        }
+    }
+
+    private void OnDirectMergeDoAfter(Entity<CMUBlightCoreComponent> core, ref CMUXenoBlightCoreDirectMergeDoAfterEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        var candidate = args.User;
+
+        if (args.Cancelled)
+        {
+            if (!TerminatingOrDeleted(candidate))
+            {
+                _popup.PopupEntity(
+                    Loc.GetString("cmu14-blight-core-direct-merge-cancelled"),
+                    candidate,
+                    candidate,
+                    PopupType.SmallCaution);
+            }
+
+            return;
+        }
+
+        if (!CanBeginAscension(core, candidate) || _hive.GetHive(candidate) is not { } hive)
+            return;
+
+        if (hive.Comp.Corrupted && !_evolution.CanCorruptedHiveEvolveToQueen(candidate, true))
+            return;
+
+        if (!CanDirectMergeOvermind(candidate, hive))
+            return;
+
+        CancelActiveHiveVotes(hive);
+        BecomeOvermind(core, candidate, hive);
+    }
+
+    private void CancelActiveHiveVotes(Entity<HiveComponent> hive)
+    {
+        List<EntityUid>? toRemove = null;
+        foreach (var (coreUid, vote) in _activeVotes)
+        {
+            if (vote.Hive.Owner != hive.Owner)
+                continue;
+
+            toRemove ??= new List<EntityUid>();
+            toRemove.Add(coreUid);
+        }
+
+        if (toRemove == null)
+            return;
+
+        foreach (var coreUid in toRemove)
+        {
+            _activeVotes.Remove(coreUid);
+            CloseVoteUiForHive(coreUid, hive);
         }
     }
 
@@ -272,6 +406,25 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
         EntityUid candidate,
         Entity<HiveComponent> hive)
     {
+        var candidateName = Name(candidate);
+        var previousCasteProto = Prototype(candidate);
+        EntProtoId? previousCaste = previousCasteProto?.ID is { } protoId ? new EntProtoId(protoId) : (EntProtoId?) null;
+        var previousCasteName = candidateName;
+        var wasArchonMature = HasComp<CMUXenoArchonComponent>(candidate) && !HasComp<XenoMaturingComponent>(candidate);
+
+        if (TryComp(candidate, out ActorComponent? actor))
+        {
+            var hiveState = EnsureComp<CMUPathogenHiveStateComponent>(hive.Owner);
+            hiveState.LastOvermindUserId = actor.PlayerSession.UserId;
+            Dirty(hive.Owner, hiveState);
+
+            if (TryComp(candidate, out CMUXenoArchonComponent? archonComp))
+                _archon.SaveKillsForUser((candidate, archonComp), hive.Owner, actor.PlayerSession.UserId);
+        }
+
+        // Anchor the Overmind's body at the Blight Core, matching PR #13560.
+        _transform.SetCoordinates(candidate, Transform(core.Owner).Coordinates);
+
         var overmindEnt = _evolution.EvolveTo(candidate, core.Comp.OvermindPrototype);
 
         core.Comp.CurrentOvermind = GetNetEntity(overmindEnt);
@@ -279,16 +432,26 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
 
         var overmindComp = EnsureComp<CMUXenoOvermindComponent>(overmindEnt);
         overmindComp.LinkedCore = core.Owner;
+        overmindComp.PreviousCaste = previousCaste;
+        overmindComp.PreviousCasteName = previousCasteName;
+        overmindComp.WasArchonMature = wasArchonMature;
+        overmindComp.StrengthenAt = _timing.CurTime + overmindComp.StrengthensAfter;
         Dirty(overmindEnt, overmindComp);
 
+        // Preserve the player's original xeno tag/rank on the Overmind without double-nesting the caste name
+        _xenoName.TransferXenoName(candidate, overmindEnt);
+
         _hive.SetHiveQueen(overmindEnt, hive);
+
+        PopupToHive(hive, Loc.GetString("cmu14-blight-core-overmind-ascended", ("name", candidateName)));
 
         _popup.PopupEntity(
             Loc.GetString("cmu14-blight-core-became-overmind"),
             overmindEnt,
+            overmindEnt,
             PopupType.LargeCaution);
     }
-    
+
     private void OnCoreDestroyed(Entity<CMUBlightCoreComponent> core, ref EntityTerminatingEvent args)
     {
         if (_net.IsClient)
@@ -301,7 +464,7 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
         if (TerminatingOrDeleted(overmind))
             return;
 
-        if (_mobState.IsDead(overmind))  
+        if (_mobState.IsDead(overmind))
             return;
 
         if (_hive.GetHive(overmind) is not { } hive)
@@ -340,24 +503,33 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
             return;
         }
 
+        // CMSS13 PR #13560 parity: destroying the last Blight Core ejects the Overmind back into its
+        // previous caste instead of killing it outright.
+        if (TryComp(overmind, out CMUXenoOvermindComponent? ejectComp))
+        {
+            PopupToHive(hive, Loc.GetString("cmu14-blight-core-destroyed-overmind-ejected"));
+            _overmind.EjectOvermind((overmind, ejectComp), announceExit: false);
+            return;
+        }
+
         PopupToHive(hive, Loc.GetString("cmu14-blight-core-destroyed-overmind-died"));
 
         _mobState.ChangeMobState(overmind, MobState.Dead);
     }
 
-    private void OnOvermindDeath(Entity<CMUXenoOvermindComponent> overmind, ref MobStateChangedEvent args)  
-    {  
-        if (args.NewMobState != MobState.Dead)  
-            return;  
-      
-        if (overmind.Comp.LinkedCore is { } coreUid && TryComp(coreUid, out CMUBlightCoreComponent? core))  
-        {  
-            core.CurrentOvermind = null;  
+    private void OnOvermindDeath(Entity<CMUXenoOvermindComponent> overmind, ref MobStateChangedEvent args)
+    {
+        if (args.NewMobState != MobState.Dead)
+            return;
+
+        if (overmind.Comp.LinkedCore is { } coreUid && TryComp(coreUid, out CMUBlightCoreComponent? core))
+        {
+            core.CurrentOvermind = null;
             Dirty(coreUid, core);
         }
-        
+
         if (_hive.GetHive(overmind.Owner) is { } hive)
-            PopupToHive(hive, Loc.GetString("cmu14-blight-core-overmind-died")); 
+            PopupToHive(hive, Loc.GetString("cmu14-blight-core-overmind-died"));
     }
 
     public override void Update(float frameTime)
@@ -466,7 +638,6 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
             Candidates = list
         };
 
-        // Ustaw state na każdym xeno w hive
         var query = EntityQueryEnumerator<XenoComponent, HiveMemberComponent>();
         while (query.MoveNext(out var uid, out _, out var member))
         {
@@ -489,9 +660,6 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
         }
     }
 
-    private TimeSpan _lastDamageAnnounce = TimeSpan.Zero;
-    private const float DamageAnnounceCoolddownSeconds = 10f;
-
     private void OnCoreDamaged(Entity<CMUBlightCoreComponent> core, ref DamageChangedEvent args)
     {
         if (_net.IsClient)
@@ -501,7 +669,7 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
             return;
 
         var now = _timing.CurTime;
-        if (now - core.Comp.LastDamageAnnounceAt < TimeSpan.FromSeconds(DamageAnnounceCoolddownSeconds))
+        if (now - core.Comp.LastDamageAnnounceAt < TimeSpan.FromSeconds(DamageAnnounceCooldownSeconds))
             return;
 
         core.Comp.LastDamageAnnounceAt = now;

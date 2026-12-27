@@ -56,8 +56,13 @@
     canInjectLiving: true
   - type: Xeno
     role: CMU14JobPathogenMatriarch
-    tier: 4
+    tier: 0
+    cmuDisplayTier: 4 # CMU14: admin display only
+    bypassTierCount: true
+    countedInSlots: false
+    showInWatchWindowFilter: false # CMU14: keep the matriarch out of the watch window tier filter
     watchWindowKing: true # CMU14: Neomorph "king" bar and top-of-list sorting
+    unlockAt: 0
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:
@@ -73,7 +78,7 @@
     - CMU14ActionXenoPathogenMycotoxinInjectMatriarch
     - CMU14ActionXenoPathogenRegurgitate
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.4
   - type: CMUXenoBlightWave
   - type: XenoPlasma
@@ -118,9 +123,9 @@
         - BulletImpassable
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.0
-    baseSprintSpeed: 4.0
+    baseSprintSpeed: 3.5
   - type: MeleeWeapon
-    attackRate: 2.0
+    attackRate: 1.1
     damage:
       types:
         Blunt: 18.33
@@ -191,6 +196,32 @@
       collection: XenoFootstepLarge
       params:
         volume: 0
+  - type: HiveBoonKing
+  - type: InnateCommandSpeech
+  - type: XenoOmitNumber
+  - type: RMCXenoDamageVisuals
+    prefix: matriarch
+  - type: PreventPulledWhileAlive
+    whitelist:
+      components:
+      - Xeno
+    exceptEffects:
+    - Stun
+    - KnockedDown
+  - type: StunOnExplosionReceived
+    weak: false
+  - type: StunFriendlyXenoOnStep
+    whitelist:
+      components:
+      - StunFriendlyXenoOnStep
+      - CMUXenoOvermind
+      - XenoEvolutionGranter
+  - type: StunHostilesOnStep
+    damage:
+      types:
+        Blunt: 6.66
+        Slash: 6.67
+        Piercing: 6.67
 
 - type: entity
   parent: CMU14XenoMatriarchBase

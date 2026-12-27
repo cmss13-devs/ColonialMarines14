@@ -198,6 +198,12 @@ public sealed partial class HiveBoonSystem : EntitySystem
         }
 
         var cocoon = SpawnAtPosition(KingCocoonId, core.ToCoordinates());
+        // CMU14: hatch the hive's configured King equivalent (e.g. Matriarch for Pathogen)
+        if (TryComp(cocoon, out HiveKingCocoonComponent? cocoonComp))
+        {
+            cocoonComp.Spawn = ev.Hive.Comp.KingPrototype;
+            Dirty(cocoon, cocoonComp);
+        }
         _hive.SetHive(cocoon, ev.Hive);
 
         var areaName = _area.GetAreaName(core);

@@ -63,16 +63,20 @@
         Quantity: 1
   - type: Xeno
     role: CMU14JobPathogenOvermind
-    tier: 4
+    tier: 0
+    cmuDisplayTier: 4
+    bypassTierCount: true
+    countedInSlots: false
+    showInWatchWindowFilter: false
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:
     - CMU14ActionXenoPathogenOvermindChangeForm
+    - CMU14ActionXenoPathogenExitOvermind
     - CMU14ActionXenoPathogenOrderConstruction
     - CMU14ActionXenoPathogenChooseStructure
     - CMU14ActionXenoPathogenSecreteStructure
     - CMU14ActionXenoPathogenPlantWeeds
-    - CMU14ActionXenoPathogenMycotoxinInjectMatriarch
     - CMU14ActionXenoPathogenLeader
     - CMU14ActionXenoPathogenWatch
     - CMU14ActionXenoPathogenPsychicWhisper
@@ -83,18 +87,16 @@
     - CMU14ActionXenoPathogenDirectSporeInfect
     - ActionXenoManageHive
   - type: XenoRegen
-    healOffWeeds: true
-    restHealMultiplier: 2.0
+    healOffWeeds: false
+    restHealMultiplier: 1.5
   - type: XenoPlasma
     plasma: 2000
     maxPlasma: 2000
-    plasmaRegenOnWeeds: 12
+    plasmaRegenOnWeeds: 0
+    plasmaRegenOffWeeds: 0
   - type: XenoPheromones
     pheromonesMultiplier: 4
   - type: CMUXenoBlightWave
-  - type: CMUXenoMycotoxinInject
-    plasmaCost: 150
-    range: 3.0
   - type: CMUXenoOvermind
     eyeFormActions:
     - CMU14ActionXenoPathogenHeal
@@ -148,10 +150,10 @@
         layer:
         - BulletImpassable
   - type: MovementSpeedModifier
-    baseWalkSpeed: 3.5
-    baseSprintSpeed: 6.5
+    baseWalkSpeed: 2.75
+    baseSprintSpeed: 4.5
   - type: MeleeWeapon
-    attackRate: 1.5
+    attackRate: 1.2
     damage:
       types:
         Blunt: 10
@@ -170,12 +172,14 @@
     - CMU14XenoThickMyceliumWall
     - CMU14XenoThickMyceliumMembrane
     - CMU14XenoThickMyceliumDoor
+    - CMU14PathogenPopperCocoon
     canOrderConstruction:
     - CMU14PathogenBlightCoreConstructionNode
     - CMU14PathogenClusterConstructionNode
     - CMU14PathogenPlasmaTreeConstructionNode
     - CMU14PathogenRecoveryNodeConstructionNode
     - CMU14PathogenSporecasterConstructionNode
+    - CMU14PathogenFogPillarConstructionNode
     canUpgrade: true
   - type: CMUNeoCapture
     struggleSpeed: 0.3
@@ -183,10 +187,10 @@
   - type: Tackle
     marineStunDuration: 5
     min: 2
-    max: 3
-    chance: 0.50
-    stunMin: 3
-    stunMax: 4
+    max: 6
+    chance: 0.30
+    stunMin: 2
+    stunMax: 3
   - type: CMUXenoDirectSporeInfect
     plasmaCost: 50
     embryoSpawn: CMU14XenoBloodburster
@@ -209,6 +213,7 @@
   - type: Physics
     canCollide: false
   - type: XenoEvolutionGranter
+    announceMessage: cmu-new-overmind
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
     channels:
@@ -232,6 +237,8 @@
   - type: HiveTracker
     mode: Queen
   - type: DropshipHijacker
+  - type: ExcludedFromKingVote
+    canVote: true
   - type: RMCGibOnDeath
     gibChance: 0
     damageGibMultiplier: 0

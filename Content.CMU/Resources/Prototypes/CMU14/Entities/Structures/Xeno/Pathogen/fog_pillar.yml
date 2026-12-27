@@ -1,0 +1,94 @@
+- type: entity
+  id: CMU14PathogenFogPillar
+  parent: BaseHiveStructure
+  name: mycelial fog pillar
+  description: A tall pillar of mycelium emitting large clouds of harmless spores that obscure vision and smother flames.
+  components:
+  - type: NpcFactionMember
+    factions:
+    - CMU14PathogenWalker
+  - type: Sprite
+    sprite: CMU14/Structures/Xeno/Pathogen/pathogen_structures64x64.rsi
+    layers:
+    - state: fog_pillar
+    - state: fog_pillar_spores
+      shader: unshaded
+  - type: Appearance
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.3,0.3,0.3"
+        density: 200
+        mask:
+        - ItemMask
+        layer:
+        - BulletImpassable
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 800
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: MeleeReceivedMultiplier
+    xenoDamage:
+      types:
+        Slash: 100
+  - type: CMUPathogenFogPillar
+    cloudPrototype: CMUPathogenFogPillarCloud
+    cloudRadius: 5
+    fireSuppressionLevel: 3
+    tileFireSuppression: 3
+    blurDuration: 1.5
+  - type: HiveConstructionRequiresHiveCore
+  - type: HiveConstructionRequiresHiveWeeds
+  - type: HiveConstructionRequiresSpace
+  - type: HiveConstructionLimited
+    id: CMU14PathogenFogPillar
+  - type: XenoStructureMapTracked
+  - type: TacticalMapTracked
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/neo_blips.rsi
+      state: fogger
+    background:
+      sprite: /Textures/CMU14/Interface/neo_blips.rsi
+      state: background_pathogen
+
+- type: entity
+  id: CMU14PathogenFogPillarConstructionNode
+  parent: BaseHiveStructureNode
+  name: mycelial fog pillar
+  description: Produces large clouds of harmless spores to obscure vision and smother flames. Looks like a marker for something.
+  suffix: Construction
+  components:
+  - type: Sprite
+    color: '#FFFFFFAA'
+    sprite: CMU14/Structures/Xeno/Pathogen/pathogen_structures64x64.rsi
+    layers:
+    - state: fog_pillar
+    - sprite: _RMC14/Interface/xeno_hud.rsi
+      state: xeno_structure_node_indicator
+      scale: 0.8, 0.8
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: HiveConstructionNode
+    initialPlasmaCost: 400
+    plasmaCost: 400
+    spawn: CMU14PathogenFogPillar
+  - type: HiveConstructionRequiresHiveCore
+  - type: HiveConstructionRequiresHiveWeeds
+  - type: HiveConstructionRequiresSpace
+  - type: HiveConstructionLimited
+    id: CMU14PathogenFogPillar
+  - type: WarpPoint
+    location: cmu-warp-location-fog-pillar

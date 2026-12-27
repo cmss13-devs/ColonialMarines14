@@ -4,6 +4,7 @@ using Content.Shared._RMC14.NightVision;
 using Content.Shared._RMC14.Xenonids.Announce;
 using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared._RMC14.Xenonids.Evolution;
+using Content.Shared.CMU14.Xenomorphs.Pathogen; // CMU14: isolate Pathogen vs Xeno hive caste unlock announcements
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.FixedPoint;
@@ -155,12 +156,19 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
         ent.Comp.Unlocks.Clear();
         ent.Comp.AnnouncementsLeft.Clear();
 
+        // CMU14: separate Pathogen and standard Xeno caste unlock announcements by hive family
+        var isPathogenHive = _prototypes.TryIndex(ent.Comp.BurrowedLarvaId, out var larvaProto) &&
+                             larvaProto.HasComp<CMUPathogenHiveMemberComponent>(_compFactory);
+
         foreach (var prototype in _prototypes.EnumeratePrototypes<EntityPrototype>())
         {
             if (!prototype.TryComp(out XenoComponent? xeno, _compFactory))
                 continue;
 
             if (xeno.UnlockAt == TimeSpan.Zero || prototype.HasComp<XenoHiddenComponent>(_compFactory))
+                continue;
+
+            if (prototype.HasComp<CMUPathogenHiveMemberComponent>(_compFactory) != isPathogenHive) // CMU14
                 continue;
 
             ent.Comp.Unlocks.GetOrNew(xeno.UnlockAt).Add(prototype.ID);

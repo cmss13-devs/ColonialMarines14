@@ -90,6 +90,12 @@ public sealed partial class XenoWordQueenSystem : EntitySystem
         text = NewLineRegex.Replace(text, "\n\n");
         text = _cmChat.SanitizeMessageReplaceWords(queen, text);
         var headerText = Loc.GetString(queen.Comp.Header);
+        // CMU14: Include Pathogen Overmind's original caste name in Word of the Overmind announcements (CMSS13 PR #13560 parity)
+        if (TryComp(queen.Owner, out Content.Shared.CMU14.Xenomorphs.Pathogen.Overmind.CMUXenoOvermindComponent? overmind) &&
+            !string.IsNullOrWhiteSpace(overmind.PreviousCasteName))
+        {
+            headerText = Loc.GetString("cmu-pathogen-words-of-the-overmind-caste-header", ("caste", overmind.PreviousCasteName));
+        }
         var wrapped = FormattedMessage.EscapeText(text);
         var header = $"{_xenoAnnounce.WrapHive(headerText)}";
         var colorHex = queen.Comp.MessageColor.ToHex();

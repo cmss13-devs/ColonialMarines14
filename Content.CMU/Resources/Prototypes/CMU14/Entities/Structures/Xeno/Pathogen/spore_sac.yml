@@ -34,9 +34,9 @@
   - type: RequireProjectileTarget
   - type: CMUPathogenSporeSac
   - type: MycotoxinInjector
-    mycotoxinPerSecond: 8
+    mycotoxinPerSecond: 7
     timeBetweenInjects: 1
     affectsDead: false
     embryoSpawn: CMU14XenoBloodburster
   - type: TimedDespawn
-    lifetime: 60
+    lifetime: 45

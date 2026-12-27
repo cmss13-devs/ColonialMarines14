@@ -1,0 +1,10 @@
+- type: job
+  parent: CMJobXenoBase
+  id: CMU14JobPathogenNeophyte
+  name: cmu-job-name-pathogen-neophyte
+  playTimeTracker: CMU14JobPathogenNeophyte
+  supervisors: cmu-job-name-pathogen-overmind
+
+- type: playTimeTracker
+  id: CMU14JobPathogenNeophyte
+  isXeno: true

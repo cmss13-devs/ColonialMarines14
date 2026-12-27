@@ -1,0 +1,82 @@
+- type: entity
+  id: CMU14PathogenPopperCocoon
+  name: mycelial cocoon
+  description: Something strange must be growing in this cocoon...
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wall
+  components:
+  - type: CMUThreatStructure # Purge the Nest (EW Joe)
+  - type: FixedIdentity
+    name: cmu-job-name-xeno-unknown
+    whitelist:
+      components:
+      - Marine
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.3,0.3,0.3"
+        density: 200
+        mask:
+        - ItemMask
+        layer:
+        - BulletImpassable
+  - type: Clickable
+  - type: InteractionOutline
+  - type: CollisionWake
+    enabled: false
+  - type: NpcFactionMember
+    factions:
+    - CMU14PathogenWalker
+  - type: Sprite
+    sprite: CMU14/Structures/Xeno/Pathogen/pathogen_weeds.rsi
+    drawdepth: Mobs
+    layers:
+    - state: cocoon_half
+      map: [ "enum.CMUPathogenPopperCocoonVisualLayers.Base" ]
+  - type: Icon
+    sprite: CMU14/Structures/Xeno/Pathogen/pathogen_weeds.rsi
+    state: cocoon_full
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CMUPathogenPopperCocoonVisuals.State:
+        enum.CMUPathogenPopperCocoonVisualLayers.Base:
+          Growing: { state: cocoon_half }
+          Grown: { state: cocoon_full }
+          Hatched: { state: cocoon_empty }
+          Dead: { state: cocoon_dead }
+  - type: Damageable
+  - type: Injurable
+    damageContainer: StructuralXeno
+  - type: ExplosionResistance
+    worn: false
+    damageCoefficientOverrides:
+      RMCMortarFrag: 0.85
+  - type: ImmuneToUnarmed
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        collection: XenoMove
+  - type: MeleeReceivedMultiplier
+    xenoDamage:
+      types:
+        Slash: 100
+  - type: XenoConstruct
+  - type: XenoSecretionLimited
+    id: CMU14PathogenPopperCocoon
+    amount: 6
+  - type: XenoConstructionPlasmaCost
+    plasma: 500
+    scalingCost: false
+  - type: XenoConstructionBuildSpeed
+    buildTimeMult: 5
+  - type: HiveMember
+  - type: CMUPathogenPopperCocoon

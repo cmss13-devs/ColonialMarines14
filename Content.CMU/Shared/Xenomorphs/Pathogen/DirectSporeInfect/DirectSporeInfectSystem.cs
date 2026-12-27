@@ -60,7 +60,9 @@ public sealed partial class CMUXenoDirectSporeInfectSystem : EntitySystem
             return;
         }
 
-        if (HasComp<CMUPathogenWalkerComponent>(target.Value))
+        if (HasComp<CMUPathogenWalkerComponent>(target.Value) ||
+            HasComp<CMUBloodburstedHostComponent>(target.Value) ||
+            HasComp<VictimBurstComponent>(target.Value))
         {
             _popup.PopupEntity(
                 Loc.GetString("cmu-xeno-direct-spore-infect-invalid"),
@@ -131,7 +133,10 @@ public sealed partial class CMUXenoDirectSporeInfectSystem : EntitySystem
         if (_mobState.IsDead(target))
             return;
 
-        if (HasComp<VictimInfectedComponent>(target) || HasComp<CMUPathogenWalkerComponent>(target))
+        if (HasComp<VictimInfectedComponent>(target) ||
+            HasComp<CMUPathogenWalkerComponent>(target) ||
+            HasComp<CMUBloodburstedHostComponent>(target) ||
+            HasComp<VictimBurstComponent>(target))
             return;
 
         if (!_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, xeno.Comp.PlasmaCost))

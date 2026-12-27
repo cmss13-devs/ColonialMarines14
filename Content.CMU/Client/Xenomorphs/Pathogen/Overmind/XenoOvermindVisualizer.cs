@@ -52,14 +52,8 @@ public sealed class CMUXenoOvermindVisualizerSystem : VisualizerSystem<CMUXenoOv
                 break;
 
             case OvermindVisualState.Manifested:
-                SpriteSystem.LayerSetRsiState((uid, args.Sprite), LayerBase, "overmind_manifested");
-                break;
-
             case OvermindVisualState.ManifestedStrengthened:
                 SpriteSystem.LayerSetRsiState((uid, args.Sprite), LayerBase, "overmind_manifested");
-                SpriteSystem.LayerSetVisible((uid, args.Sprite), LayerStrengthen, true);
-                SpriteSystem.LayerSetRsiState((uid, args.Sprite), LayerStrengthen, "overmind_manifested");
-                SpriteSystem.LayerSetColor((uid, args.Sprite), LayerStrengthen, Color.FromHex("#ffcc44aa"));
                 break;
 
             case OvermindVisualState.Dying:
