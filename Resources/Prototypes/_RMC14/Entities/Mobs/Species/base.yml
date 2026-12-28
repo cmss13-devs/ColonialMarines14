@@ -50,6 +50,7 @@
   - type: RMCStamina
   - type: Crawler
     damageInterruptsStanding: false
+  - type: CMULedgeClimber # CMU14: deliberate one-level descents
   - type: Bloodstream
     bloodReferenceSolution:
       reagents:
