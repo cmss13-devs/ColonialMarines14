@@ -1,10 +1,12 @@
-using Content.Server.Chat.Managers;
-using Robust.Shared.Player;
-using Content.Server._RMC14.Dropship;
 using System.Numerics;
+using Content.Server._RMC14.Dropship;
+using Content.Server.Administration.Logs;
+using Content.Server.Chat.Managers;
 using Content.Server.CMU14.Fob;
+using Content.Server.GameTicking;
 using Content.Server.Shuttles.Events;
 using Content.Shared._RMC14.Dropship;
+using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.Rules;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
@@ -12,27 +14,32 @@ using Content.Shared.CMU14.Dropship.TacticalLand;
 using Content.Shared.CMU14.Ops;
 using Content.Shared.CMU14.Round;
 using Content.Shared.CMU14.Threats;
+using Content.Shared.Database;
 using Content.Shared.Doors;
 using Content.Shared.Doors.Components;
 using Content.Shared.GameTicking;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Interaction;
+using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Roles.Jobs;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.UserInterface;
 using Content.Shared.Verbs;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Player;
 using Robust.Shared.Random;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 using Robust.Shared.Timing;
-using Robust.Shared.Utility;
 
 namespace Content.Server.CMU14.Ops.ThirdParty;
 
 public enum RecoveryPhase : byte { Inbound, Boarding, Returning, Complete }
 
-[RegisterComponent]
+[RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class CMURecoveryShuttleComponent : Component
 {
     public EntityUid Caller;
@@ -41,29 +48,47 @@ public sealed partial class CMURecoveryShuttleComponent : Component
     public EntityUid Console;
     public EntityUid Seat;
     public RecoveryPhase Phase;
-    public TimeSpan Departure;
-    public TimeSpan RetryAt;
     public bool Boarded;
+    public EntityUid? Squad;
+    public TimeSpan? StrikeTeamBoardingTime;
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan Departure;
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan RetryAt;
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan NextWarning;
 }
 
 [RegisterComponent]
 public sealed partial class CMURecoveryHatchComponent : Component;
 
+/// <summary>On the mind of a passenger who left alive, even after their body has been removed.</summary>
+[RegisterComponent]
+public sealed partial class CMUExtractedAliveComponent : Component;
+
 public sealed partial class CMURecoveryShuttleSystem : EntitySystem
 {
+    [Dependency] private IAdminLogManager _adminLogs = default!;
+    [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
-    [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private DropshipSystem _dropship = default!;
-    [Dependency] private CMUFobEquipmentSystem _roofs = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedJobSystem _jobs = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedMindSystem _minds = default!;
     [Dependency] private MobStateSystem _mob = default!;
+    [Dependency] private ThirdPartySystem _parties = default!;
     [Dependency] private RMCPlanetSystem _planet = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private CMUFobEquipmentSystem _roofs = default!;
+    [Dependency] private GameTicker _ticker = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private ThirdPartySystem _parties = default!;
     private readonly HashSet<string> _dispatched = new();
 
     public override void Initialize()
@@ -85,11 +110,14 @@ public sealed partial class CMURecoveryShuttleSystem : EntitySystem
             return;
         args.Verbs.Add(new Verb
         {
-            Text = Loc.GetString("cmu-recovery-request"),
+            Text = ent.Comp.StrikeTeamBoardingTime == null
+                ? Loc.GetString("cmu-recovery-request")
+                : Loc.GetString("cmu-recovery-strike-request"),
             ConfirmationPopup = true,
             Act = () =>
             {
-                if (!Free(ent) || _dispatched.Contains(ent.Comp.Faction) || _parties.ReinforcementsBlocked(ent))
+                if (ent.Comp.Deleted || !Free(ent) || _dispatched.Contains(ent.Comp.Faction)
+                    || _parties.ReinforcementsBlocked(ent))
                     return;
                 var xform = Transform(ent);
                 if (!_planet.IsOnPlanetLevel(xform) || xform.GridUid == null || _roofs.IsUnderRoof(ent))
@@ -118,8 +146,7 @@ public sealed partial class CMURecoveryShuttleSystem : EntitySystem
                 pads.Add(uid);
         }
 
-        if (pads.Count == 0 || !_parties.TryLoadThreatDropship(
-                new ResPath("/Maps/CMU14/Dropships/rmc_ert_pmc_shuttle.yml"),
+        if (pads.Count == 0 || !_parties.TryLoadThreatDropship(caller.Comp.Shuttle,
                 ThirdPartySystem.DefaultThirdPartyNavConsole, 1, out var load))
             return false;
 
@@ -132,9 +159,12 @@ public sealed partial class CMURecoveryShuttleSystem : EntitySystem
             ship.ReturnPad = load.ReturnPad;
             ship.Console = load.Nav.Owner;
             ship.Seat = load.LeaderSeats[0];
+            ship.StrikeTeamBoardingTime = caller.Comp.StrikeTeamBoardingTime;
+            if (ship.StrikeTeamBoardingTime != null)
+                ship.Squad = CompOrNull<SquadMemberComponent>(caller)?.Squad;
             Comp<ThirdPartyDropshipReturnDestinationComponent>(load.ReturnPad).RetireOnReturn = true;
 
-            // This is an unmanned charter. Keep its controls and doors closed to walk-ins.
+            // Both flights are unmanned. Only the private charter locks its hatches to walk-ins.
             var children = Transform(load.Grid).ChildEnumerator;
             var hatches = 0;
             while (children.MoveNext(out var child))
@@ -150,14 +180,23 @@ public sealed partial class CMURecoveryShuttleSystem : EntitySystem
                 }
                 if (HasComp<DoorComponent>(child))
                 {
-                    EnsureComp<CMURecoveryHatchComponent>(child);
+                    if (ship.StrikeTeamBoardingTime == null)
+                        EnsureComp<CMURecoveryHatchComponent>(child);
                     hatches++;
                 }
             }
 
             if (hatches == 0)
                 return false;
-            _random.Shuffle(pads);
+            if (ship.StrikeTeamBoardingTime != null)
+            {
+                var origin = _transform.GetWorldPosition(caller);
+                pads.Sort((a, b) => Vector2.DistanceSquared(origin, _transform.GetWorldPosition(a))
+                    .CompareTo(Vector2.DistanceSquared(origin, _transform.GetWorldPosition(b))));
+            }
+            else
+                _random.Shuffle(pads);
+
             var permissions = Comp<WhitelistedShuttleComponent>(ship.Console);
             foreach (var zone in pads)
             {
@@ -173,7 +212,11 @@ public sealed partial class CMURecoveryShuttleSystem : EntitySystem
                 ship.LandingZone = zone;
                 _parties.AcceptThreatDropship(load);
                 _dispatched.Add(caller.Comp.Faction);
-                Notify(ship, "cmu-recovery-dispatched");
+                _adminLogs.Add(LogType.ShuttleCalled, LogImpact.Medium,
+                    $"{ToPrettyString(caller):player} called {ToPrettyString(load.Grid)} to {ToPrettyString(zone)}");
+                Notify(ship, ship.StrikeTeamBoardingTime != null
+                    ? "cmu-recovery-strike-dispatched"
+                    : "cmu-recovery-dispatched");
                 return true;
             }
             return false;
@@ -182,12 +225,29 @@ public sealed partial class CMURecoveryShuttleSystem : EntitySystem
 
     private void Notify(CMURecoveryShuttleComponent ship, string key)
     {
-        if (!Exists(ship.Caller) || !Exists(ship.LandingZone))
+        if (!Exists(ship.LandingZone))
             return;
-        var text = Loc.GetString(key, ("zone", Name(ship.LandingZone)));
-        _popup.PopupEntity(text, ship.Caller, ship.Caller, PopupType.Large);
-        if (TryComp<ActorComponent>(ship.Caller, out var actor))
+
+        var text = Loc.GetString(key, ("zone", Name(ship.LandingZone)),
+            ("seconds", (int) (ship.StrikeTeamBoardingTime?.TotalSeconds ?? 0)));
+        NotifyMember(ship.Caller, text);
+        if (!TryComp<SquadTeamComponent>(ship.Squad, out var squad))
+            return;
+
+        foreach (var member in squad.Members)
+        {
+            if (member != ship.Caller)
+                NotifyMember(member, text);
+        }
+    }
+
+    private void NotifyMember(EntityUid member, string text)
+    {
+        if (TryComp<ActorComponent>(member, out var actor))
+        {
+            _popup.PopupEntity(text, member, member, PopupType.Large);
             _chat.DispatchServerMessage(actor.PlayerSession, text);
+        }
     }
 
     private void OnArrival(Entity<CMURecoveryShuttleComponent> ent, ref FTLCompletedEvent args)
@@ -196,15 +256,65 @@ public sealed partial class CMURecoveryShuttleSystem : EntitySystem
         if (ship.Phase == RecoveryPhase.Inbound && CompOrNull<TransformComponent>(ship.LandingZone)?.MapUid == args.MapUid)
         {
             ship.Phase = RecoveryPhase.Boarding;
-            ship.Departure = _timing.CurTime + TimeSpan.FromMinutes(7);
-            Notify(ship, "cmu-recovery-arrived");
+            ship.Departure = _timing.CurTime + (ship.StrikeTeamBoardingTime ?? TimeSpan.FromMinutes(7));
+            Notify(ship, ship.StrikeTeamBoardingTime != null ? "cmu-recovery-strike-arrived" : "cmu-recovery-arrived");
         }
         else if (ship.Phase == RecoveryPhase.Returning && CompOrNull<TransformComponent>(ship.ReturnPad)?.MapUid == args.MapUid)
         {
             ship.Phase = RecoveryPhase.Complete;
-            if (ship.Boarded)
+            if (ship.StrikeTeamBoardingTime != null)
+                ExtractPassengers(ent);
+            else if (ship.Boarded)
                 Notify(ship, "cmu-recovery-safe");
         }
+    }
+
+    private void ExtractPassengers(EntityUid grid)
+    {
+        // Take the manifest only on arrival in deep space, including buckled and carried passengers.
+        var passengers = new HashSet<Entity<MobStateComponent>>();
+        _lookup.GetGridEntities(grid, passengers);
+        foreach (var (body, state) in passengers)
+        {
+            if (HasComp<GhostComponent>(body) || TerminatingOrDeleted(body))
+                continue;
+
+            _adminLogs.Add(LogType.RMCDropshipLaunch, LogImpact.Medium,
+                $"{ToPrettyString(body):player} left aboard Lasalle extraction shuttle {ToPrettyString(grid)}");
+            if (!_mob.IsDead(body, state))
+                EvacuateSurvivor(body);
+
+            QueueDel(body);
+        }
+    }
+
+    private void EvacuateSurvivor(EntityUid body)
+    {
+        if (!_minds.TryGetMind(body, out var mindId, out var mind) || mind.OwnedEntity != body)
+            return;
+
+        EnsureComp<CMUExtractedAliveComponent>(mindId);
+        var session = CompOrNull<ActorComponent>(body)?.PlayerSession;
+        if (!_ticker.LobbyEnabled || mind.CurrentEntity != body
+            || !_jobs.MindTryGetJob(mindId, out var job) || job.RoundForce != "WY")
+        {
+            if (session != null)
+                _chat.DispatchServerMessage(session, Loc.GetString("cmu-recovery-strike-complete"));
+            return;
+        }
+
+        if (session == null)
+        {
+            // A disconnected passenger should reach the same lobby on reconnect.
+            _minds.WipeMind(mindId, mind);
+            return;
+        }
+
+        if (session.UserId != mind.UserId)
+            return;
+
+        _ticker.Respawn(session);
+        _chat.DispatchServerMessage(session, Loc.GetString("cmu-recovery-strike-lobby"));
     }
 
     private void OnBoardVerbs(Entity<CMURecoveryHatchComponent> ent, ref GetVerbsEvent<Verb> args)
@@ -253,7 +363,9 @@ public sealed partial class CMURecoveryShuttleSystem : EntitySystem
     private void OnTakeoff(Entity<CMURecoveryShuttleComponent> ent, ref FTLStartedEvent args)
     {
         // Wait until the ship has moved, or grid traversal can put people right back on it.
-        if (ent.Comp.Phase != RecoveryPhase.Returning || args.FromMapUid is not { } colony)
+        if (ent.Comp.StrikeTeamBoardingTime != null
+            || ent.Comp.Phase != RecoveryPhase.Returning
+            || args.FromMapUid is not { } colony)
             return;
 
         var occupants = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
@@ -273,13 +385,33 @@ public sealed partial class CMURecoveryShuttleSystem : EntitySystem
         var query = EntityQueryEnumerator<CMURecoveryShuttleComponent>();
         while (query.MoveNext(out var uid, out var ship))
         {
-            if (ship.Phase != RecoveryPhase.Boarding || (!ship.Boarded && _timing.CurTime < ship.Departure) ||
-                _timing.CurTime < ship.RetryAt || HasComp<FTLComponent>(uid))
+            if (ship.Phase != RecoveryPhase.Boarding)
                 continue;
-            ship.RetryAt = _timing.CurTime + TimeSpan.FromSeconds(5);
-            if (TryComp<DropshipNavigationComputerComponent>(ship.Console, out var nav) && Exists(ship.ReturnPad) &&
-                _dropship.FlyTo((ship.Console, nav), ship.ReturnPad, null, startupTime: 4, hyperspaceTime: 15))
+
+            var now = _timing.CurTime;
+            if (!ship.Boarded && now < ship.Departure)
+            {
+                if (ship.StrikeTeamBoardingTime != null && now >= ship.NextWarning)
+                {
+                    var seconds = (int) Math.Ceiling((ship.Departure - now).TotalSeconds);
+                    _popup.PopupEntity(Loc.GetString("cmu-recovery-strike-warning", ("seconds", seconds)),
+                        uid, PopupType.LargeCaution);
+                    ship.NextWarning = now + TimeSpan.FromSeconds(seconds <= 30 ? 10 : 30);
+                }
+                continue;
+            }
+
+            if (now < ship.RetryAt || HasComp<FTLComponent>(uid))
+                continue;
+
+            ship.RetryAt = now + TimeSpan.FromSeconds(5);
+            if (TryComp<DropshipNavigationComputerComponent>(ship.Console, out var nav) && Exists(ship.ReturnPad)
+                && _dropship.FlyTo((ship.Console, nav), ship.ReturnPad, null, startupTime: 4, hyperspaceTime: 15))
+            {
                 ship.Phase = RecoveryPhase.Returning;
+                if (ship.StrikeTeamBoardingTime != null)
+                    _popup.PopupEntity(Loc.GetString("cmu-recovery-strike-departing"), uid, PopupType.LargeCaution);
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server.CMU14.Ops.ThirdParty;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
 using Content.Shared._RMC14.Medical.Unrevivable;
@@ -205,6 +206,9 @@ public sealed partial class CMUMarketsSystem
                 continue;
 
             staff++;
+            if (HasComp<CMUExtractedAliveComponent>(mindId))
+                continue;
+
             // A mind that's moved to its ghost has left its body for good.
             if (mind.OwnedEntity is not { } body || TerminatingOrDeleted(body) || HasComp<GhostComponent>(body))
             {

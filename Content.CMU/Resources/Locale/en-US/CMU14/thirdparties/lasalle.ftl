@@ -57,4 +57,6 @@ cmu-job-name-lasalle-strike-team-operator = Lasalle Strike Team Operator
 cmu-lasalle-strike-team-description = A Lasalle Bionational strike team sent into the AO to capture a WY facility or extract intel.
 cmu-lasalle-strike-team-rules = You are a Lasalle Bionational contractor called in by your superiors. An unknown agent in the area has revealed intel about a local Weyland-Yutani facility containing high value targets. Either get the facility to join Lasalle or incapacitate their staff and take research data.
 cmu-lasalle-strike-team-greeting = You are part of Lasalle Bionational's Delta-9 Strike team. A local asset in the area has pointed out a WY facility that has a treasure trove of information. Either get their Liaison to turn coats, or incapacitate and steal their research. Remember, collateral is a bad look on the company. Try not to kill their staff.
+    After the raid, your leader can right-click themselves under open sky to call a single extraction shuttle.
+    Escort any surrendering Weyland-Yutani staff to the announced landing zone.
 cmu-lasalle-strike-team-primer = Lassale Bionational often time calls in black ops teams to sabotage rival corporation's operations.
