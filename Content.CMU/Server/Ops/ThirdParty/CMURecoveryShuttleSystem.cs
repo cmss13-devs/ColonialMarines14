@@ -229,7 +229,7 @@ public sealed partial class CMURecoveryShuttleSystem : EntitySystem
             return;
 
         var text = Loc.GetString(key, ("zone", Name(ship.LandingZone)),
-            ("seconds", (int) (ship.StrikeTeamBoardingTime?.TotalSeconds ?? 0)));
+            ("seconds", (int)(ship.StrikeTeamBoardingTime?.TotalSeconds ?? 0)));
         NotifyMember(ship.Caller, text);
         if (!TryComp<SquadTeamComponent>(ship.Squad, out var squad))
             return;
@@ -393,7 +393,7 @@ public sealed partial class CMURecoveryShuttleSystem : EntitySystem
             {
                 if (ship.StrikeTeamBoardingTime != null && now >= ship.NextWarning)
                 {
-                    var seconds = (int) Math.Ceiling((ship.Departure - now).TotalSeconds);
+                    var seconds = (int)Math.Ceiling((ship.Departure - now).TotalSeconds);
                     _popup.PopupEntity(Loc.GetString("cmu-recovery-strike-warning", ("seconds", seconds)),
                         uid, PopupType.LargeCaution);
                     ship.NextWarning = now + TimeSpan.FromSeconds(seconds <= 30 ? 10 : 30);
