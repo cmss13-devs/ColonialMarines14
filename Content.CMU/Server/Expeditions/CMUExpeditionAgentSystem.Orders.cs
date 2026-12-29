@@ -99,7 +99,7 @@ public sealed partial class CMUExpeditionAgentSystem
     private bool AcquisitionHostile(EntityUid uid, CMUExpeditionAgentComponent agent, EntityUid other)
     {
         if (VehicleBody(other))
-            return ArmedVehicle(other) && VehicleDisposition(uid, agent, other) > 0;
+            return HostileVehicle(uid, agent, other);
         if (agent.Focus == other && CanDesignate(uid, agent, other))
             return true;
         if (agent.TargetFactions.Count == 0 && !HasComp<NpcFactionMemberComponent>(other) &&
@@ -124,7 +124,7 @@ public sealed partial class CMUExpeditionAgentSystem
         if (!Exists(target) || IsFriendly(uid, target))
             return false;
         if (VehicleBody(target))
-            return ArmedVehicle(target) && VehicleDisposition(uid, agent, target) > 0;
+            return HostileVehicle(uid, agent, target);
         if (agent.Focus == target && CanDesignate(uid, agent, target))
             return true;
         var orderedFaction = agent.TargetFactions.Count > 0 &&
@@ -176,6 +176,8 @@ public sealed partial class CMUExpeditionAgentSystem
     public void ResetOrders(EntityUid uid, CMUExpeditionAgentComponent agent)
     {
         ClearAssaultOrder(agent);
+        agent.JournalStillSince = _timing.CurTime;
+        agent.NextJournalSample = _timing.CurTime + TimeSpan.FromSeconds(1);
         ResetSquadOperations(uid, agent);
         agent.AutoPatrol = false;
         agent.AutoPatrolAnchor = null;
@@ -219,11 +221,17 @@ public sealed partial class CMUExpeditionAgentSystem
         ResetTravelCohesion(agent);
         ClearThreatAssessment(agent);
         agent.State = CMUExpeditionAgentState.Guard;
+        agent.NextDutyMove = TimeSpan.Zero;
+        RequestThink(agent, _timing.CurTime);
+        RequestSquadRefresh(agent);
     }
 
-    private bool GrenadeDecisionAvailable(EntityUid uid, CMUExpeditionAgentComponent agent, TimeSpan now)
+    private static readonly TimeSpan BlastCooldown = TimeSpan.FromSeconds(35);
+    private static readonly TimeSpan SmokeCooldown = TimeSpan.FromSeconds(25);
+
+    private bool GrenadeDecisionAvailable(EntityUid uid, CMUExpeditionAgentComponent agent, TimeSpan now, bool smoke)
     {
-        if (now < agent.SquadGrenadeReady && now >= agent.GrenadeWindowEnd)
+        if (now < agent.NextGrenade || !smoke && now < agent.SquadGrenadeReady && now >= agent.GrenadeWindowEnd)
             return false;
         var used = 0;
         var query = EntityQueryEnumerator<CMUExpeditionAgentComponent>();
@@ -231,17 +239,25 @@ public sealed partial class CMUExpeditionAgentSystem
         {
             if (other != uid && !SameSquad(uid, agent, other, buddy))
                 continue;
-            if (buddy.GrenadeReservationUntil > now || buddy.LastGrenade > TimeSpan.Zero && now - buddy.LastGrenade < TimeSpan.FromSeconds(35))
+            // A cancelled screen frees the reservation immediately. Only a real throw
+            // spends the squad's smoke supply for the next withdrawal.
+            var last = smoke ? buddy.LastSmoke : buddy.LastBlast;
+            if (buddy.SmokeGrenade == smoke && buddy.GrenadeReservationUntil > now ||
+                last > TimeSpan.Zero && now - last < (smoke ? SmokeCooldown : BlastCooldown))
+            {
+                if (smoke || other == uid)
+                    return false;
                 used++;
+            }
         }
         return used < 2;
     }
 
     private bool ReserveGrenadeDecision(EntityUid uid, CMUExpeditionAgentComponent agent, TimeSpan now)
     {
-        if (!GrenadeDecisionAvailable(uid, agent, now))
+        if (!GrenadeDecisionAvailable(uid, agent, now, agent.SmokeGrenade))
             return false;
-        if (now >= agent.SquadGrenadeReady)
+        if (!agent.SmokeGrenade && now >= agent.SquadGrenadeReady)
         {
             var query = EntityQueryEnumerator<CMUExpeditionAgentComponent>();
             while (query.MoveNext(out var other, out var buddy))
@@ -249,7 +265,7 @@ public sealed partial class CMUExpeditionAgentSystem
                 if (other != uid && !SameSquad(uid, agent, other, buddy))
                     continue;
                 buddy.GrenadeWindowEnd = now + TimeSpan.FromSeconds(2);
-                buddy.SquadGrenadeReady = now + TimeSpan.FromSeconds(35);
+                buddy.SquadGrenadeReady = now + BlastCooldown;
             }
         }
         agent.GrenadeReservationUntil = now + TimeSpan.FromSeconds(3);
