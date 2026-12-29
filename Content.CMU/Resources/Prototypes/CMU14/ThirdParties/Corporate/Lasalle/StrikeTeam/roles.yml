@@ -5,6 +5,10 @@
   id: CMUJobLasalleStrikeTeamLeader
   roundRole: LasalleStrikeTeamLeader
   roundComponents:
+  - type: CMURecoveryCaller
+    faction: Lasalle
+    shuttle: /Maps/CMU14/Dropships/black_ert.yml
+    strikeTeamBoardingTime: 180
   - type: AssignSquad
     whitelist:
       tags:
