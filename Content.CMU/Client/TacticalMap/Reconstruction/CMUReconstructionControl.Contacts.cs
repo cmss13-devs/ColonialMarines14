@@ -26,7 +26,7 @@ public sealed partial class CMUReconstructionControl
     private static readonly SpriteSpecifier.Rsi[] MedicalBlips =
     [new(BlipRsi, "defibbable"), new(BlipRsi, "defibbable2"), new(BlipRsi, "defibbable3"), new(BlipRsi, "defibbable4"), new(BlipRsi, "undefibbable")];
 
-    private void DrawContacts(DrawingHandleScreen handle)
+    internal void DrawContacts(DrawingHandleScreen handle)
     {
         if (!ShowContacts || Scene is not { } scene) return;
         var sprites = _entities.System<SpriteSystem>();
@@ -42,9 +42,10 @@ public sealed partial class CMUReconstructionControl
             if (contact.CameraTarget != null || contact.XenoWatchTarget != null)
                 handle.DrawRect(UIBox2.FromDimensions(point - new Vector2(12 * UIScale), new Vector2(24 * UIScale)),
                     Color.FromHex("#75C8BA"), false);
-            if (blip.Background is { } background) handle.DrawTextureRect(sprites.GetFrame(background, _timing.CurTime), rect, blip.Color);
-            else handle.DrawTextureRect(sprites.GetFrame(DefaultBlip, _timing.CurTime), rect, blip.Color);
-            if (blip.Image is { } icon) handle.DrawTextureRect(sprites.GetFrame(icon, _timing.CurTime), rect);
+            var background = sprites.GetBlipFrame(blip.Background ?? DefaultBlip, _timing.CurTime);
+            handle.DrawTextureRect(background, rect, blip.Color);
+            if (blip.Image is { } icon)
+                handle.DrawTextureRect(sprites.GetBlipFrame(icon, _timing.CurTime), rect);
             var status = blip.Status switch
             {
                 TacticalMapBlipStatus.Defibabble => MedicalBlips[0],
