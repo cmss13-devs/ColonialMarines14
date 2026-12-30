@@ -137,6 +137,50 @@
   - type: Sprite
     state: leader_spawn
 
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadSergeant
+  id: AU14SpawnPointGOVFORSquadSergeantAlpha
+  suffix: Alpha
+  components:
+  - type: SquadSpawner
+    squad: SquadAlpha
+    role: AU14JobGOVFORSquadSergeant
+  - type: Sprite
+    state: leader_spawn_alpha
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadSergeant
+  id: AU14SpawnPointGOVFORSquadSergeantBravo
+  suffix: Bravo
+  components:
+  - type: SquadSpawner
+    squad: SquadBravo
+    role: AU14JobGOVFORSquadSergeant
+  - type: Sprite
+    state: leader_spawn_bravo
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadSergeant
+  id: AU14SpawnPointGOVFORSquadSergeantCharlie
+  suffix: Charlie
+  components:
+  - type: SquadSpawner
+    squad: SquadCharlie
+    role: AU14JobGOVFORSquadSergeant
+  - type: Sprite
+    state: leader_spawn_charlie
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadSergeant
+  id: AU14SpawnPointGOVFORSquadSergeantDelta
+  suffix: Delta
+  components:
+  - type: SquadSpawner
+    squad: SquadDelta
+    role: AU14JobGOVFORSquadSergeant
+  - type: Sprite
+    state: leader_spawn_delta
+
 - type: job
   parent: AU14JobSquadSergeantBase # parent does the heavy lifting
   id: AU14JobGOVFORSquadSergeant # Default Squad Leader
