@@ -23,7 +23,7 @@
   parent: ActionXenoBase
   id: CMUActionXenoBullHeadbutt
   name: Headbutt
-  description: Set your charge to slam a target aside and end the rush.
+  description: Set your charge to slam a target aside and stop. Longer runs give more rear armor for four seconds after impact.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -44,7 +44,7 @@
   parent: ActionXenoBase
   id: CMUActionXenoBullGore
   name: Gore
-  description: Set your charge to gore a target for heavier damage and end the rush.
+  description: Set your charge to gore a target for heavier damage and stop. Longer runs give more rear armor for four seconds after impact.
   components:
   - type: Action
     itemIconStyle: NoItem

@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids;
@@ -9,17 +10,23 @@ using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
+using Robust.Shared.Network;
+using Robust.Shared.Timing;
 
 namespace Content.Shared.CMU14.Threats.Mobs.Xeno.Caste.Bull;
 
 public sealed partial class CMUXenoBullChargeSystem : EntitySystem
 {
+    [Dependency] private CMArmorSystem _armor = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DamageableSystem _damageable = default!;
@@ -37,7 +44,11 @@ public sealed partial class CMUXenoBullChargeSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<CMUXenoBullChargeComponent, CMUXenoBullChargeActionEvent>(OnBullChargeAction);
-        SubscribeLocalEvent<CMUXenoBullChargeTargetComponent, XenoToggleChargingCollideEvent>(OnBullChargeCollide);
+        // Read the stage before generic collision handlers spend momentum.
+        SubscribeLocalEvent<CMUXenoBullChargeTargetComponent, XenoToggleChargingCollideEvent>(OnBullChargeCollide,
+            before: [typeof(XenoChargeSystem)]);
+        SubscribeLocalEvent<CMUXenoBullChargeComponent, CMGetArmorEvent>(OnGetArmor);
+        SubscribeLocalEvent<CMUXenoBullChargeComponent, ExaminedEvent>(OnExamined);
     }
 
     private void OnBullChargeAction(Entity<CMUXenoBullChargeComponent> bull, ref CMUXenoBullChargeActionEvent args)
@@ -71,6 +82,15 @@ public sealed partial class CMUXenoBullChargeSystem : EntitySystem
         if (CMUXenoBullChargeSystem.ShouldPlayImpactSound(bull.Mode))
             _audio.PlayPredicted(CMUXenoBullChargeSystem.GetImpactSound(bull, bull.Mode), target, args.Charger);
 
+        if (_net.IsServer && ShouldStopAfterImpact(bull.Mode) && maxStage > 0)
+        {
+            // Capture the stage before ending the rush. A new hit replaces the bonus, never stacks it.
+            bull.ImpactArmor = bull.MaxImpactArmor * Math.Min(args.Charger.Comp.Stage, maxStage) / maxStage;
+            bull.ImpactArmorUntil = _timing.CurTime + bull.ImpactArmorDuration;
+            Dirty(args.Charger.Owner, bull);
+            _armor.UpdateArmorValue((args.Charger.Owner, null));
+        }
+
         MapCoordinates origin = _transform.GetMapCoordinates(args.Charger);
         switch (bull.Mode)
         {
@@ -98,6 +118,36 @@ public sealed partial class CMUXenoBullChargeSystem : EntitySystem
                     _audio.PlayPredicted(bull.GoreSpraySound, target, args.Charger);
                 _xenoCharge.CMUEndToggleCharging(args.Charger, false);
                 break;
+        }
+    }
+
+    private void OnGetArmor(Entity<CMUXenoBullChargeComponent> bull, ref CMGetArmorEvent args)
+    {
+        if (_timing.CurTime < bull.Comp.ImpactArmorUntil)
+            args.RearArmor += bull.Comp.ImpactArmor;
+    }
+
+    private void OnExamined(Entity<CMUXenoBullChargeComponent> bull, ref ExaminedEvent args)
+    {
+        if (_timing.CurTime < bull.Comp.ImpactArmorUntil)
+            args.PushMarkup(Loc.GetString("cmu-examine-armor-xeno-rear", ("armor", bull.Comp.ImpactArmor)));
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        if (!_net.IsServer)
+            return;
+
+        var query = EntityQueryEnumerator<CMUXenoBullChargeComponent>();
+        while (query.MoveNext(out var uid, out var bull))
+        {
+            if (bull.ImpactArmor == 0 || _timing.CurTime < bull.ImpactArmorUntil)
+                continue;
+
+            bull.ImpactArmor = 0;
+            Dirty(uid, bull);
+            _armor.UpdateArmorValue((uid, null));
         }
     }
 
