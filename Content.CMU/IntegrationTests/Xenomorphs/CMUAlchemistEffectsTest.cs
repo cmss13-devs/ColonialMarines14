@@ -13,6 +13,8 @@ using Content.Shared.CMU14.Weapons.Safety;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Client.GameObjects;
@@ -27,6 +29,31 @@ namespace Content.IntegrationTests.CMU14.Xenomorphs;
 public sealed class CMUAlchemistEffectsTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
+
+    [Test]
+    public async Task AlchemistWalksAndSprintsTwentyPercentFasterThanSpitter()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var movement = Server.System<MovementSpeedModifierSystem>();
+            MovementSpeedModifierComponent Spawn(string prototype)
+            {
+                var uid = SSpawnAtPosition(prototype, map.GridCoords);
+                movement.RefreshMovementSpeedModifiers((uid, null));
+                return SComp<MovementSpeedModifierComponent>(uid);
+            }
+
+            var spitter = Spawn("CMXenoSpitter");
+            var alchemist = Spawn("CMXenoSpitterAlchemist");
+            Assert.That(spitter.BaseWalkSpeed, Is.EqualTo(2f));
+            Assert.That(spitter.BaseSprintSpeed, Is.EqualTo(3.5f));
+            Assert.That(alchemist.BaseWalkSpeed, Is.EqualTo(2.4f));
+            Assert.That(alchemist.BaseSprintSpeed, Is.EqualTo(4.2f));
+            Assert.That(alchemist.CurrentWalkSpeed, Is.EqualTo(1.2f * spitter.CurrentWalkSpeed).Within(0.0001f));
+            Assert.That(alchemist.CurrentSprintSpeed, Is.EqualTo(1.2f * spitter.CurrentSprintSpeed).Within(0.0001f));
+        });
+    }
 
     private void Inject(EntityUid patient, EntityCoordinates at, int red, int green, int blue)
     {

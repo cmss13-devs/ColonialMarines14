@@ -136,6 +136,9 @@
     noctineDazeTime: 4
     pyrinineDazeTime: 3
     crynineSlowTime: 5
+  - type: MovementSpeedModifier # CMU14: 20% faster than the base Spitter.
+    baseWalkSpeed: 2.4
+    baseSprintSpeed: 4.2
   - type: CMArmor
     xenoArmor: 10
     explosionArmor: 15
