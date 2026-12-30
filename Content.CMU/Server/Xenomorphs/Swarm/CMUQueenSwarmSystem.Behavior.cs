@@ -139,6 +139,14 @@ public sealed partial class CMUQueenSwarmSystem
         if (kind == CMUSwarmOrderKind.Patrol ||
             !_interaction.InRangeUnobstructed(_transform.GetMapCoordinates(anchor), _transform.ToMapCoordinates(destination), radius + 0.1f))
             destination = new EntityCoordinates(anchor, Vector2.Zero);
+        else if (kind == CMUSwarmOrderKind.Guard && members > 1 && Reached(member, destination, 2.5f) && HasFloor(destination))
+        {
+            // Guard slots are closer together than the travel separation. Finish the
+            // last clear step through passable siblings, as we do for melee slots.
+            MoveTo(member, destination, 0.08f, group: true, contact: true);
+            return;
+        }
+
         MoveTo(member, destination, 0.35f, group: members > 1);
     }
 
