@@ -147,7 +147,7 @@
   - type: Sprite
     state: marine_spawn
 
-type: entity
+- type: entity
   parent: AU14SpawnPointGOVFORSquadRifleman
   id: AU14SpawnPointGOVFORSquadRiflemanAlpha
   suffix: Alpha

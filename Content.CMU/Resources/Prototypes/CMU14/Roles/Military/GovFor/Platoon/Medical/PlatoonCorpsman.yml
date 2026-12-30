@@ -153,7 +153,7 @@
   - type: Sprite
     state: medic_spawn
 
-type: entity
+- type: entity
   parent: AU14SpawnPointGOVFORPlatoonCorpsman
   id: AU14SpawnPointGOVFORPlatoonCorpsmanAlpha
   suffix: Alpha

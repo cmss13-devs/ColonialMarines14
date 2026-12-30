@@ -124,7 +124,7 @@
   - type: Sprite
     state: engi_spawn
 
-type: entity
+- type: entity
   parent: AU14SpawnPointGOVFORSquadCombatTech
   id: AU14SpawnPointGOVFORSquadCombatTechAlpha
   suffix: Alpha

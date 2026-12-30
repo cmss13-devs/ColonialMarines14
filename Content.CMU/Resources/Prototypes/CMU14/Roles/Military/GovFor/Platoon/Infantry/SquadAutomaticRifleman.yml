@@ -131,7 +131,7 @@
   - type: Sprite
     state: smartgunner_spawn
 
-type: entity
+- type: entity
   parent: AU14SpawnPointGOVFORSquadAutomaticRifleman
   id: AU14SpawnPointGOVFORSquadAutomaticRiflemanAlpha
   suffix: Alpha

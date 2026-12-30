@@ -102,7 +102,51 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORRadioTelephoneOperator
   - type: Sprite
-    state: syn_spawn
+    state: tl_spawn
+
+- type: entity
+  parent: AU14SpawnPointGOVFORRadioTrafficOperator
+  id: AU14SpawnPointGOVFORRadioTrafficOperatorAlpha
+  suffix: Alpha
+  components:
+  - type: SquadSpawner
+    squad: SquadAlpha
+    role: AU14JobGOVFORRadioTelephoneOperator
+  - type: Sprite
+    state: tl_spawn_alpha
+
+- type: entity
+  parent: AU14SpawnPointGOVFORRadioTrafficOperator
+  id: AU14SpawnPointGOVFORRadioTrafficOperatorBravo
+  suffix: Bravo
+  components:
+  - type: SquadSpawner
+    squad: SquadBravo
+    role: AU14JobGOVFORRadioTelephoneOperator
+  - type: Sprite
+    state: tl_spawn_bravo
+
+- type: entity
+  parent: AU14SpawnPointGOVFORRadioTrafficOperator
+  id: AU14SpawnPointGOVFORRadioTrafficOperatorCharlie
+  suffix: Charlie
+  components:
+  - type: SquadSpawner
+    squad: SquadCharlie
+    role: AU14JobGOVFORRadioTelephoneOperator
+  - type: Sprite
+    state: tl_spawn_charlie
+
+- type: entity
+  parent: AU14SpawnPointGOVFORRadioTrafficOperator
+  id: AU14SpawnPointGOVFORRadioTrafficOperatorDelta
+  suffix: Delta
+  components:
+  - type: SquadSpawner
+    squad: SquadDelta
+    role: AU14JobGOVFORRadioTelephoneOperator
+  - type: Sprite
+    state: tl_spawn_delta
 
 - type: job
   parent: AU14JobRadioTelephoneOperatorBase
@@ -174,7 +218,7 @@
     state: tl_spawn
 
 - type: entity
-  parent: CMSpawnPointJobBase
+  parent: AU14SpawnPointopforRadioTrafficOperator
   id: AU14SpawnPointGOVFORRadioTelephoneOperator
   name: Spawn Point GOVFOR Radio Telephone Operator
   components:
@@ -182,6 +226,50 @@
     job_id: AU14JobGOVFORRadioTelephoneOperator
   - type: Sprite
     state: tl_spawn
+
+- type: entity
+  parent: AU14SpawnPointGOVFORRadioTelephoneOperator
+  id: AU14SpawnPointGOVFORRadioTelephoneOperatorAlpha
+  suffix: Alpha
+  components:
+  - type: SquadSpawner
+    squad: SquadAlpha
+    role: AU14JobGOVFORRadioTelephoneOperator
+  - type: Sprite
+    state: tl_spawn_alpha
+
+- type: entity
+  parent: AU14SpawnPointGOVFORRadioTelephoneOperator
+  id: AU14SpawnPointGOVFORRadioTelephoneOperatorBravo
+  suffix: Bravo
+  components:
+  - type: SquadSpawner
+    squad: SquadBravo
+    role: AU14JobGOVFORRadioTelephoneOperator
+  - type: Sprite
+    state: tl_spawn_bravo
+
+- type: entity
+  parent: AU14SpawnPointGOVFORRadioTelephoneOperator
+  id: AU14SpawnPointGOVFORRadioTelephoneOperatorCharlie
+  suffix: Charlie
+  components:
+  - type: SquadSpawner
+    squad: SquadCharlie
+    role: AU14JobGOVFORRadioTelephoneOperator
+  - type: Sprite
+    state: tl_spawn_charlie
+
+- type: entity
+  parent: AU14SpawnPointGOVFORRadioTelephoneOperator
+  id: AU14SpawnPointGOVFORRadioTelephoneOperatorDelta
+  suffix: Delta
+  components:
+  - type: SquadSpawner
+    squad: SquadDelta
+    role: AU14JobGOVFORRadioTelephoneOperator
+  - type: Sprite
+    state: tl_spawn_delta
 
 - type: entity
   parent: CMSpawnPointJobBase
