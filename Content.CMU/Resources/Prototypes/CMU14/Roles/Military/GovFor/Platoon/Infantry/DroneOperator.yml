@@ -104,7 +104,7 @@
   - type: SpawnPoint
     job_id: CMUJobGOVFORDroneOperator
   - type: Sprite
-    state: syn_spawn
+    state: smartgunner_spawn
 
 - type: job
   parent: CMUJobDroneOperatorBase
@@ -182,4 +182,4 @@
   - type: SpawnPoint
     job_id: CMUJobOPFORDroneOperator
   - type: Sprite
-    state: syn_spawn
+    state: smartgunner_spawn

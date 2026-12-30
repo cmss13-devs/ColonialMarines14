@@ -84,7 +84,7 @@
   - type: SpawnPoint
     job_id: CMUJobCorporateLegalSpecialist
   - type: Sprite
-    state: syn_spawn
+    state: cl_spawn
 
 - type: playTimeTracker
   id: CMUJobCorporateLegalSpecialist
@@ -192,7 +192,7 @@
   - type: SpawnPoint
     job_id: CMUJobCorporateLegalSupervisor
   - type: Sprite
-    state: syn_spawn
+    state: cl_spawn
 
 - type: playTimeTracker
   id: CMUJobCorporateLegalSupervisor

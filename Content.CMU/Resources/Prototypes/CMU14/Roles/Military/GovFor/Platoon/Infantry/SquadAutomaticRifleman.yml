@@ -129,7 +129,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORSquadAutomaticRifleman
   - type: Sprite
-    state: syn_spawn
+    state: smartgunner_spawn
 
 - type: job
   parent: AU14JobSquadAutomaticRiflemanBase
@@ -181,7 +181,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORSquadAutomaticRifleman
   - type: Sprite
-    state: syn_spawn
+    state: smartgunner_spawn
 
 - type: startingGear
   id: AU14GearopforAutoRiflemanDummy

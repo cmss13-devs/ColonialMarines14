@@ -171,7 +171,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORSectionSergeant
   - type: Sprite
-    state: syn_spawn
+    state: tl_spawn
 
 - type: job
   parent: AU14JobSectionSergeantBase
@@ -228,7 +228,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORSectionSergeant
   - type: Sprite
-    state: syn_spawn
+    state: tl_spawn
 
 - type: startingGear
   id: AU14GearopforPlatoonSergantDummy

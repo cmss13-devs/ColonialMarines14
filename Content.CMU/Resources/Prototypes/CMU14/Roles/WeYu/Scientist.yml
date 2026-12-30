@@ -94,7 +94,7 @@
     jobs:
     - CMUJobCorporateLeadResearcher
   - type: Sprite
-    state: syn_spawn
+    state: cl_spawn
 
 - type: playTimeTracker
   id: AU14JobCivilianScientist

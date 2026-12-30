@@ -135,7 +135,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORSquadSergeant
   - type: Sprite
-    state: syn_spawn
+    state: leader_spawn
 
 - type: job
   parent: AU14JobSquadSergeantBase # parent does the heavy lifting
@@ -202,7 +202,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORSquadSergeant
   - type: Sprite
-    state: syn_spawn
+    state: leader_spawn
 
 - type: job
   parent: AU14JobSquadSergeantBase

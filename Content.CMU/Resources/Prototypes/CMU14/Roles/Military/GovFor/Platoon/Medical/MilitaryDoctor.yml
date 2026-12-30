@@ -79,7 +79,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORMilitaryDoctor
   - type: Sprite
-    state: syn_spawn
+    state: doc_spawn
 
 - type: job
   parent: AU14JobMilitaryDoctorBase
@@ -148,7 +148,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORMilitaryDoctor
   - type: Sprite
-    state: syn_spawn
+    state: doc_spawn
 
 - type: startingGear
   id: AU14GearOPFORMilitaryDoctorDummy

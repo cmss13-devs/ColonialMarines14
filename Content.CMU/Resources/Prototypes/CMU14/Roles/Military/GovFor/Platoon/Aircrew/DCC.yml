@@ -160,7 +160,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORDCC
   - type: Sprite
-    state: syn_spawn
+    state: dcc_spawn
 
 - type: job
   parent: AU14JobDCCBase
@@ -214,7 +214,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORDCC
   - type: Sprite
-    state: syn_spawn
+    state: dcc_spawn
 
 - type: startingGear
   id: AU14GearopforDCCDummy

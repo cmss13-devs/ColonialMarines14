@@ -185,7 +185,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORAdjutant
   - type: Sprite
-    state: syn_spawn
+    state: xo_spawn
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -195,7 +195,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORAdjutant
   - type: Sprite
-    state: syn_spawn
+    state: xo_spawn
 
 # ├──[ Factions ]────────────────────────────────────────────────────┤
 - type: job

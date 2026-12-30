@@ -145,7 +145,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORSquadRifleman
   - type: Sprite
-    state: syn_spawn
+    state: marine_spawn
 
 - type: job
   parent: AU14JobSquadRiflemanBase
@@ -197,7 +197,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORSquadRifleman
   - type: Sprite
-    state: syn_spawn
+    state: marine_spawn
 
 - type: startingGear
   id: AU14GearopforRiflemanDummy

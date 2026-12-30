@@ -104,7 +104,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFOREngineeringTech
   - type: Sprite
-    state: syn_spawn
+    state: mt_spawn
 
 - type: job
   parent: AU14JobEngineeringTechBase
@@ -170,4 +170,4 @@
   - type: SpawnPoint
     job_id: AU14JobOPFOREngineeringTech
   - type: Sprite
-    state: syn_spawn
+    state: mt_spawn

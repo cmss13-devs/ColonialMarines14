@@ -151,7 +151,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORPlatoonCorpsman
   - type: Sprite
-    state: syn_spawn
+    state: medic_spawn
 
 - type: job
   parent: AU14JobPlatoonCorpsmanBase
@@ -204,7 +204,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORPlatoonCorpsman
   - type: Sprite
-    state: syn_spawn
+    state: medic_spawn
 
 - type: startingGear
   id: AU14GearopforCorpsmanDummy

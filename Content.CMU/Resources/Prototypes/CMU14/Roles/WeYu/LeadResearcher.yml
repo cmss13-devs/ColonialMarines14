@@ -76,7 +76,7 @@
   - type: SpawnPoint
     job_id: CMUJobCorporateLeadResearcher
   - type: Sprite
-    state: syn_spawn
+    state: cl_spawn
 
 - type: playTimeTracker
   id: CMUJobCorporateLeadResearcher

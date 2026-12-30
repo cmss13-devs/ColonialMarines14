@@ -126,7 +126,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORVehicleCrewman
   - type: Sprite
-    state: syn_spawn
+    state: marine_spawn
 
 - type: roleLoadout
   id: JobAU14JobGOVFORVehicleCrewman
@@ -173,4 +173,4 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORVehicleCrewman
   - type: Sprite
-    state: syn_spawn
+    state: marine_spawn

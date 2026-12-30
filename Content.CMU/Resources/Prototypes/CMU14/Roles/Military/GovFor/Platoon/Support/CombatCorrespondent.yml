@@ -92,7 +92,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORCombatCorrespondent
   - type: Sprite
-    state: syn_spawn
+    state: marine_spawn
 
 - type: job
   parent: AU14JobGOVFORCombatCorrespondentBase

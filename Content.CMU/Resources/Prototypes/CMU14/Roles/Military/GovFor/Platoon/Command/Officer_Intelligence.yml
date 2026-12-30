@@ -169,7 +169,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFOROfficerIntel
   - type: Sprite
-    state: syn_spawn
+    state: io_spawn
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -179,7 +179,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFOROfficerIntel
   - type: Sprite
-    state: syn_spawn
+    state: io_spawn
 
 # ├──[ Factions ]────────────────────────────────────────────────────┤
 - type: job

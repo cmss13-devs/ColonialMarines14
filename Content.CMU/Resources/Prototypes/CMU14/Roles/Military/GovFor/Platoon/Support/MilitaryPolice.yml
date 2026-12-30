@@ -118,7 +118,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORMilitaryPoliceMan
   - type: Sprite
-    state: syn_spawn
+    state: mp_spawn
 
 - type: job
   parent: AU14JobMilitaryPoliceBase
@@ -183,4 +183,4 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORMilitaryPoliceMan
   - type: Sprite
-    state: syn_spawn
+    state: mp_spawn

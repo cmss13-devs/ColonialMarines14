@@ -171,7 +171,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORRadioTelephoneOperator
   - type: Sprite
-    state: syn_spawn
+    state: tl_spawn
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -181,7 +181,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORRadioTelephoneOperator
   - type: Sprite
-    state: syn_spawn
+    state: tl_spawn
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -191,7 +191,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORRadioTelephoneOperator
   - type: Sprite
-    state: syn_spawn
+    state: tl_spawn
 
 - type: job
   parent: AU14JobRadioTelephoneOperatorBase

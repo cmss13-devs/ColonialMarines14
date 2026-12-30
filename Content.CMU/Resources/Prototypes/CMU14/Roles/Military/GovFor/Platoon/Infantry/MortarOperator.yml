@@ -107,7 +107,7 @@
   - type: SpawnPoint
     job_id: CMUJobGOVFORMortarOperator
   - type: Sprite
-    state: syn_spawn
+    state: marine_spawn
 
 - type: job
   parent: CMUJobMortarOperatorBase
@@ -186,7 +186,7 @@
   - type: SpawnPoint
     job_id: CMUJobOPFORMortarOperator
   - type: Sprite
-    state: syn_spawn
+    state: marine_spawn
 
 # Dog tags
 
