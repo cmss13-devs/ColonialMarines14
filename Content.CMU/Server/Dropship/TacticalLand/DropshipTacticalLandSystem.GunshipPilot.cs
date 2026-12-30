@@ -34,7 +34,6 @@ using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.UserInterface;
 using Content.Shared.Weapons.Ranged.Components;
-using Content.Shared.Weapons.Ranged.Systems;
 using Content.Server.Movement.Components;
 using Content.Server.Destructible;
 using Robust.Shared.Audio;
@@ -56,7 +55,6 @@ public sealed partial class DropshipTacticalLandSystem
     [Dependency] private IRobustRandom _gunshipRandom = default!;
     [Dependency] private InventorySystem _pilotInventory = default!;
     [Dependency] private SharedNightVisionSystem _nightVision = default!;
-    [Dependency] private SharedGunSystem _pilotGuns = default!;
     [Dependency] private SharedContainerSystem _gunshipContainers = default!;
     [Dependency] private SharedAppearanceSystem _directFireAppearance = default!;
     [Dependency] private SharedActionsSystem _gunshipActions = default!;
@@ -216,7 +214,7 @@ public sealed partial class DropshipTacticalLandSystem
     private void OnGunshipDirectFireAim(GunshipDirectFireAimEvent ev, EntitySessionEventArgs args)
     {
         if (args.SenderSession.AttachedEntity is not { } pilot ||
-            !TryGetPilotDirectFireMount(pilot, out var grid, out _, out var point, out _, out var weapon))
+            !TryGetPilotDirectFireMount(pilot, out var grid, out _, out var point, out _, out var weapon, out _, out _))
         {
             return;
         }
@@ -230,13 +228,17 @@ public sealed partial class DropshipTacticalLandSystem
         out DropshipTacticalHoverComponent hover,
         out Entity<GunshipDirectFirePointComponent> point,
         out EntityUid weaponUid,
-        out GunshipDirectFireWeaponComponent weapon)
+        out GunshipDirectFireWeaponComponent weapon,
+        out EntityUid? ammoUid,
+        out DropshipAmmoComponent? ammo)
     {
         grid = default;
         hover = default!;
         point = default;
         weaponUid = default;
         weapon = default!;
+        ammoUid = null;
+        ammo = null;
 
         if (!TryGetControlledGunshipSeat(pilot, out var seat) ||
             seat.Comp.ViewOffset != 0 ||
@@ -247,7 +249,7 @@ public sealed partial class DropshipTacticalLandSystem
             !TryComp(pilot, out GunshipPilotHudComponent? hud) ||
             hud.Dropship != seatGrid ||
             TryComp(seatGrid, out DropshipComponent? dropship) && dropship.Crashed ||
-            !TryGetDirectFireMount(seatGrid, out point, out weaponUid, out weapon))
+            !TryGetDirectFireMount(seatGrid, out point, out weaponUid, out weapon, out ammoUid, out ammo))
         {
             return false;
         }
@@ -261,11 +263,15 @@ public sealed partial class DropshipTacticalLandSystem
         EntityUid grid,
         out Entity<GunshipDirectFirePointComponent> point,
         out EntityUid weaponUid,
-        out GunshipDirectFireWeaponComponent weapon)
+        out GunshipDirectFireWeaponComponent weapon,
+        out EntityUid? ammoUid,
+        out DropshipAmmoComponent? ammo)
     {
         point = default;
         weaponUid = default;
         weapon = default!;
+        ammoUid = null;
+        ammo = null;
 
         if (!TryComp(grid, out DropshipComponent? dropship))
             return false;
@@ -287,6 +293,22 @@ public sealed partial class DropshipTacticalLandSystem
             point = (pointUid, directPoint);
             weaponUid = containedWeapon;
             weapon = directWeapon;
+
+            if (!_gunshipContainers.TryGetContainer(pointUid, weaponPoint.AmmoContainerSlotId, out var ammoContainer))
+                return true;
+
+            foreach (var containedAmmo in ammoContainer.ContainedEntities)
+            {
+                if (!TryComp(containedAmmo, out DropshipAmmoComponent? foundAmmo) ||
+                    MetaData(containedAmmo).EntityPrototype?.ID != directWeapon.AmmoPrototype.Id)
+                {
+                    continue;
+                }
+
+                ammoUid = containedAmmo;
+                ammo = foundAmmo;
+                break;
+            }
 
             return true;
         }
@@ -2338,12 +2360,12 @@ public sealed partial class DropshipTacticalLandSystem
                     lowIntegrityAlarm = dropshipIntegrity.LowIntegrityAlarmActive;
                 }
 
-                hasDirectFireWeapon = TryGetDirectFireMount(grid, out _, out var foundWeapon, out _)
+                hasDirectFireWeapon = TryGetDirectFireMount(grid, out _, out var foundWeapon, out _, out _, out var directAmmo)
                     && IsGunshipFirearmArmed(grid); // fire-control toggle gates auto-selection
                 if (hasDirectFireWeapon)
                 {
                     directFireWeapon = foundWeapon;
-                    directFireAmmo = _pilotGuns.GetAmmoCount(foundWeapon);
+                    directFireAmmo = directAmmo?.Rounds ?? 0;
                 }
             }
 

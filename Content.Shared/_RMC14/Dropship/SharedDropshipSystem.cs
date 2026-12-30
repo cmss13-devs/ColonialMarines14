@@ -4,7 +4,6 @@ using System.Numerics; // CMU14
 using Content.Shared.CMU14.Marines; // CMU14
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.CMU14.Dropship.MultiDeck; // CMU14
-using Content.Shared.CMU14.Dropship.DirectFire; // CMU14
 using Content.Shared.CMU14.Dropship.GunshipControls; // CMU14
 using Content.Shared.CMU14.Xenomorphs.Pathogen;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Overmind; // CMU14
@@ -79,7 +78,6 @@ public abstract partial class SharedDropshipSystem : EntitySystem
     [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
     [Dependency] private CMUSharedZLevelsSystem _zLevels = default!;
     [Dependency] private RMCPlanetSystem _planet = default!; // CMU14
-    [Dependency] private Weapon.DropshipHandLoadSystem _handLoad = default!; // AU-14: hand-loaded cannon ammo
     // CMU14: Force on Force roles, hijacking, announcements and identification.
     [Dependency] private IRobustRandom _hijackRandom = default!;
 
@@ -829,10 +827,8 @@ public abstract partial class SharedDropshipSystem : EntitySystem
             if (TryGetAttachmentContained(ent, ent.Comp.WeaponContainerSlotId, out var weapon))
                 args.PushText(Loc.GetString("rmc-dropship-attached", ("attachment", weapon)));
 
-            foreach (var slotId in ent.Comp.GetAmmoSlots())
+            if (TryGetAttachmentContained(ent, ent.Comp.AmmoContainerSlotId, out var ammo))
             {
-                if (!TryGetAttachmentContained(ent, slotId, out var ammo))
-                    continue;
                 args.PushText(Loc.GetString("rmc-dropship-weapons-point-ammo", ("ammo", ammo)));
 
                 if (TryComp(ammo, out DropshipAmmoComponent? ammoComp))
@@ -843,8 +839,6 @@ public abstract partial class SharedDropshipSystem : EntitySystem
                 }
             }
         }
-
-        EntityManager.System<DropshipFireControlBootSystem>().AddChecklist(ent, args); // CMU14
     }
 
     private void OnEngineExamined(Entity<DropshipEnginePointComponent> ent, ref ExaminedEvent args)
@@ -1144,13 +1138,6 @@ public abstract partial class SharedDropshipSystem : EntitySystem
     /// </summary>
     private void OnInteract(Entity<DropshipWeaponPointComponent> ent, ref InteractHandEvent args)
     {
-        // AU-14: hand-loaded cannon ammo (BOFORS/howitzer) unloads from the point first.
-        if (_handLoad.TryHandUnload(ent, args.User))
-        {
-            args.Handled = true;
-            return;
-        }
-
         var slot = _container.EnsureContainer<ContainerSlot>(ent, ent.Comp.WeaponContainerSlotId);
         RelayInteractToContained(slot, ref args);
     }

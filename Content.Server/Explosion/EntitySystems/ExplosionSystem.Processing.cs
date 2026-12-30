@@ -272,13 +272,6 @@ public sealed partial class ExplosionSystem
     ///     Find entities on a grid tile using the EntityLookupComponent and apply explosion effects.
     /// </summary>
     /// <returns>True if the underlying tile can be uprooted, false if the tile is blocked by a dense entity</returns>
-    internal bool CMUCanBlastTile(EntityUid grid, MapGridComponent component, Vector2i index)
-    {
-        var coords = _map.GridTileToLocal(grid, component, index);
-        var areas = EntityManager.System<Content.Shared._RMC14.Areas.AreaSystem>();
-        return !areas.CMUIsCasShelter(coords) && areas.CanCAS(coords);
-    }
-
     internal bool ExplodeTile(BroadphaseComponent lookup,
         Entity<MapGridComponent> grid,
         Vector2i tile,
@@ -886,8 +879,6 @@ sealed class Explosion
     /// <summary>
     ///     Initialize a new instance for processing
     /// </summary>
-    private readonly bool _isCAS; // CMU14
-
     public Explosion(ExplosionSystem system,
         ExplosionPrototype explosionType,
         ExplosionSpaceTileFlood? spaceData,
@@ -905,7 +896,6 @@ sealed class Explosion
         // CMU14 Begin
         bool nonGibbing,
         EntityUid? sourceVehicle,
-        bool isCAS,
         // CMU14 End
         Vector2? throwDirection, // RMC14
         EntityUid? user, // RMC14
@@ -916,7 +906,6 @@ sealed class Explosion
         VisualEnt = visualEnt;
         Cause = cause;
         // CMU14 Begin
-        _isCAS = isCAS;
         NonGibbing = nonGibbing;
         SourceVehicle = sourceVehicle;
         // CMU14 End
@@ -1080,9 +1069,7 @@ sealed class Explosion
 
                 // damage entities on the tile. Also figures out whether there are any solid entities blocking the floor
                 // from being destroyed.
-                // CMU14: preserve shelter along the footprint and keep ordinary CAS from opening a roof.
-                var exposed = !_isCAS || _system.CMUCanBlastTile(currentGrid.Owner, currentGrid.Comp1, _currentEnumerator.Current);
-                var canDamageFloor = exposed && _system.ExplodeTile(_currentLookup,
+                var canDamageFloor = _system.ExplodeTile(_currentLookup,
                     (currentGrid.Owner, currentGrid.Comp1),
                     _currentEnumerator.Current,
                     _currentThrowForce,
@@ -1100,7 +1087,7 @@ sealed class Explosion
                     ExplosionType.PowerPerIntensity > 0); // CMU14: particle explosions
 
                 // If the floor is not blocked by some dense object, damage the floor tiles.
-                if (canDamageFloor && !_isCAS) // CMU14
+                if (canDamageFloor)
                 {
                     var tileIndices = _currentEnumerator.Current;
                     var chunkIndices = SharedMapSystem.GetChunkIndices(tileIndices, TileSystem.ChunkSize);
@@ -1182,7 +1169,6 @@ public sealed partial class QueuedExplosion(ExplosionPrototype proto)
     public float TotalIntensity, Slope, MaxTileIntensity, TileBreakScale;
     public int MaxTileBreak;
     public bool CanCreateVacuum;
-    public bool IsCAS; // CMU14: retained after the in-flight entity expires.
     public EntityUid? Cause; // The entity that exploded, for logging purposes.
     public string? CMUParticlesOverride; // CMU14: particle explosions
     public EntityUid? SourceVehicle; // CMU14: immutable firing-vehicle attribution.

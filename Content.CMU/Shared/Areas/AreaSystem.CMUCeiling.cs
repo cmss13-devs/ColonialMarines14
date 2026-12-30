@@ -114,10 +114,7 @@ public sealed partial class AreaSystem
 
     /// Whether a hive core or pylon protects these coordinates from CAS.
     public bool CMUCASRoofVeto(EntityCoordinates coordinates)
-        => IsRoofed(coordinates, r => !r.Comp.CanCAS) || CMUIsCasShelter(coordinates);
-
-    public bool CMUIsCasShelter(EntityCoordinates coordinates)
-        => TryGetArea(coordinates, out var area, out _) && HasComp<CMUCasShelterComponent>(area.Value.Owner);
+        => IsRoofed(coordinates, r => !r.Comp.CanCAS);
 
     /// <summary>
     /// Whether CAS can be called on these coordinates: lased, flared or fired at. On a z-network map the spot
@@ -126,8 +123,6 @@ public sealed partial class AreaSystem
     /// </summary>
     public bool CMUCanCASTarget(EntityCoordinates coordinates)
     {
-        if (CMUIsCasShelter(coordinates))
-            return false;
         if (!CMUIsOnZNetwork(coordinates, out var map))
             return CanCAS(coordinates);
 

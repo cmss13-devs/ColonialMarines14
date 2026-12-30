@@ -24,13 +24,14 @@ namespace Content.Server.CMU14.Weapons.ATGM;
 /// </summary>
 /// <remarks>
 ///     <para>
-///     The firing click sets the launch heading. Gunship missiles use the gunner's cursor; ground tripods use a
-///     trained spotter holding the linked finder. An optional finder lock makes either missile home on an entity.
+///     The gunner's click only sets the launch heading. With a spotter lock the missile homes on the locked
+///     entity and the spotter's cursor bends the path (<see cref="CMUGuidedMissileMath.ComputeAimPoint"/>);
+///     without one it flies straight until the spotter's first cursor update, then to the cursor.
 ///     </para>
 ///     <para>
-///     If the guider is incapacitated or dies the wire is cut and the missile flies straight, lock or not.
-///     If the locked entity is deleted, leaves the missile's z-level network, or the guider loses sight of it for
-///     too long, the missile keeps flying to where the entity was last seen and detonates there.
+///     If the guider stops holding the finder the wire is cut and the missile flies straight, lock or not.
+///     If the locked entity is deleted, changes map, or the guider loses sight of it for too long, the missile
+///     keeps flying to where the entity was last seen and detonates there.
 ///     </para>
 /// </remarks>
 public sealed partial class CMUATGMGuidanceSystem : EntitySystem
@@ -127,27 +128,16 @@ public sealed partial class CMUATGMGuidanceSystem : EntitySystem
             missile.HasGuidance = false;
 
             if (TryComp(projectile, out ProjectileComponent? projectileComp) &&
-                projectileComp.Shooter is { } gunner)
+                projectileComp.Shooter is { } gunner &&
+                _atgm.TryGetSpotter(ent, gunner, out var spotter, out var finder, out _))
             {
-                if (_atgm.IsGunshipLauncher(ent))
-                {
-                    missile.Guider = gunner;
-                    AddViewer((projectile, missile), gunner);
-                }
-                else if (_atgm.TryGetSpotter(ent, gunner, out var spotter, out var guidanceFinder, out _))
-                {
-                    missile.Guider = spotter;
-                    missile.Finder = guidanceFinder;
-                    missile.GuidanceFinder = guidanceFinder;
-                    AddViewer((projectile, missile), spotter);
-                }
+                missile.Guider = spotter;
+                missile.Finder = finder;
+                AddViewer((projectile, missile), spotter);
 
-                if (_atgm.IsLinked(ent) &&
-                    ent.Comp.LinkedFinder is { } finder &&
-                    TryComp(finder, out CMUATGMFinderComponent? finderComp) &&
+                if (TryComp(finder, out CMUATGMFinderComponent? finderComp) &&
                     _atgm.TryGetLock((finder, finderComp), out var locked))
                 {
-                    missile.Finder = finder;
                     missile.TargetEntity = locked;
                     missile.TrackedPosition = _transform.GetMapCoordinates(locked.Value);
                     missile.TrackedVelocity = Vector2.Zero;
@@ -267,7 +257,8 @@ public sealed partial class CMUATGMGuidanceSystem : EntitySystem
                 continue;
             }
 
-            if (missile.Guider is { } guider && !_atgm.CanGuide(guider, missile.GuidanceFinder))
+            if (missile.Guider is { } guider &&
+                (missile.Finder is not { } finder || !_atgm.CanGuide(guider, finder)))
             {
                 LoseGuidance((uid, missile));
             }
@@ -493,7 +484,6 @@ public sealed partial class CMUATGMGuidanceSystem : EntitySystem
     {
         ent.Comp.Guider = null;
         ent.Comp.Finder = null;
-        ent.Comp.GuidanceFinder = null;
         RemoveViewer(ent);
         Dirty(ent);
     }
