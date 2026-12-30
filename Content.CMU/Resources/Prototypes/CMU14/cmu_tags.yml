@@ -1,4 +1,7 @@
 - type: Tag
+  id: CMUGlassesJingtiLongType23NightVision
+
+- type: Tag
   id: CMUGasMaskFilter
 
 - type: Tag
@@ -111,6 +114,3 @@
 
 - type: Tag
   id: CMUCanOpener
-
-- type: Tag
-  id: CMUGlassesJingtiLongType23NightVision

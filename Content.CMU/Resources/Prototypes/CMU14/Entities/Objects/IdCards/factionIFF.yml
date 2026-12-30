@@ -110,12 +110,6 @@
   - type: IFFFaction
 
 - type: entity
-  id: CMUFactionLGD
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: IFFFaction
-
-- type: entity
   id: CMUFreelancers
   categories: [ HideSpawnMenu ]
   components:
