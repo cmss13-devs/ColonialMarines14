@@ -77,12 +77,20 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private const string CrusherRoleId = "CMXenoCrusher";
     private const string DefenderRoleId = "CMXenoDefender";
     private const string DespoilerRoleId = "RMCXenoDespoiler";
+    private const string BullRoleId = "CMXenoBull";
+    private const string BurrowerRoleId = "CMXenoBurrower";
+    private const string RavagerRoleId = "CMXenoRavager";
     private const string QueenRoleId = "CMXenoQueen";
     private const string CarrierRoleId = "CMXenoCarrier";
     private const string HivelordRoleId = "CMXenoHivelord";
     private const string WarriorRoleId = "CMXenoWarrior";
     private const string HedgehogRavagerPrototypeId = "RMCXenoRavagerHedgehog";
+    private const string PraetorianPrototypeId = "CMXenoPraetorian";
+    private const string OppressorPraetorianPrototypeId = "RMCXenoPraetorianOppressor";
     private const string ValkyriePraetorianPrototypeId = "RMCXenoPraetorianValkyrie";
+    private const string VanguardPraetorianPrototypeId = "RMCXenoPraetorianVanguard";
+    private const string VenatorSpitterPrototypeId = "CMXenoSpitterVenator";
+    private const string VenatorSpitterHivelessPrototypeId = "CMUXenoSpitterVenatorHL";
 
     private static readonly SoundSpecifier WeedRippleCastSound = new SoundCollectionSpecifier("RMCResinBuild");
     private static readonly SoundSpecifier WeedRippleImpactSound = new SoundPathSpecifier("/Audio/CMU14/Xeno/alien_weed_ripple.ogg");
@@ -1107,11 +1115,11 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         if (!IsActivelyPullingMob(ent.Owner, out _))
             return;
 
-        if (IsCrusher(ent.Owner) || IsHedgehogRavager(ent.Owner) || IsValkyriePraetorian(ent.Owner) || IsQueen(ent.Owner))
+        if (IsWardingArmorExempt(ent.Owner))
             return;
 
         var bonus = ent.Comp.IsHiveWeeds ? ReclamationHivePullArmorBonus : ReclamationRegularPullArmorBonus;
-        if (IsDefender(ent.Owner) || IsDespoiler(ent.Owner))
+        if (IsWardingArmorCapped(ent.Owner))
             bonus = Math.Min(bonus, AegisWardingCappedArmorBonus);
 
         // Do not stack additively with Warding Brood Aegis armor; apply only the delta above any active Aegis bonus.
@@ -1119,7 +1127,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
             aegisAura.Pheromones == XenoPheromones.Warding)
         {
             var aegisBonus = aegisAura.IsHiveWeeds ? AegisWardingHiveArmorBonus : AegisWardingArmorBonus;
-            if (IsDefender(ent.Owner) || IsDespoiler(ent.Owner))
+            if (IsWardingArmorCapped(ent.Owner))
                 aegisBonus = Math.Min(aegisBonus, AegisWardingCappedArmorBonus);
 
             bonus = Math.Max(0, bonus - aegisBonus);
@@ -1822,16 +1830,14 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 
     private void OnAegisGetArmor(Entity<CMUQueenBroodAegisAuraComponent> ent, ref CMGetArmorEvent args)
     {
-        // CMU14 balance: Crushers (and strains), Queens, Hedgehog Ravagers, and Valkyrie Praetorians do not receive the Brood Aegis Warding armor bonus.
+        // CMU14 balance: Crushers (and strains), Queens, Hedgehog Ravagers, Valkyrie Praetorians, and Vanguard Praetorians do not receive the Brood Aegis Warding armor bonus.
         if (ent.Comp.Pheromones != XenoPheromones.Warding ||
-            IsCrusher(ent.Owner) ||
-            IsQueen(ent.Owner) ||
-            IsHedgehogRavager(ent.Owner) ||
-            IsValkyriePraetorian(ent.Owner))
+            IsWardingArmorExempt(ent.Owner))
             return;
 
-        // CMU14 balance: Defenders (and strains) and Despoilers receive a flat +5 Brood Aegis Warding armor bonus on normal or hive weeds.
-        if (IsDefender(ent.Owner) || IsDespoiler(ent.Owner))
+        // CMU14 balance: High-armor castes (Defenders, Despoilers, Bulls, Burrowers, non-exempt Ravagers,
+        // base/Oppressor Praetorians, and Venator Spitters) receive a flat +5 Brood Aegis Warding armor bonus on normal or hive weeds.
+        if (IsWardingArmorCapped(ent.Owner))
         {
             args.XenoArmor += AegisWardingCappedArmorBonus;
             return;
@@ -1875,6 +1881,53 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
         return TryComp<XenoComponent>(uid, out var xeno) && xeno.Role == DespoilerRoleId;
     }
 
+    private bool IsBull(EntityUid uid)
+    {
+        return TryComp<XenoComponent>(uid, out var xeno) && xeno.Role == BullRoleId;
+    }
+
+    private bool IsBurrower(EntityUid uid)
+    {
+        return TryComp<XenoComponent>(uid, out var xeno) && xeno.Role == BurrowerRoleId;
+    }
+
+    private bool IsRavager(EntityUid uid)
+    {
+        return TryComp<XenoComponent>(uid, out var xeno) && xeno.Role == RavagerRoleId;
+    }
+
+    private bool IsCappedPraetorian(EntityUid uid)
+    {
+        var protoId = Prototype(uid)?.ID;
+        return protoId == PraetorianPrototypeId || protoId == OppressorPraetorianPrototypeId;
+    }
+
+    private bool IsVenatorSpitter(EntityUid uid)
+    {
+        var protoId = Prototype(uid)?.ID;
+        return protoId == VenatorSpitterPrototypeId || protoId == VenatorSpitterHivelessPrototypeId;
+    }
+
+    private bool IsWardingArmorExempt(EntityUid uid)
+    {
+        return IsCrusher(uid) ||
+               IsQueen(uid) ||
+               IsHedgehogRavager(uid) ||
+               IsValkyriePraetorian(uid) ||
+               IsVanguardPraetorian(uid);
+    }
+
+    private bool IsWardingArmorCapped(EntityUid uid)
+    {
+        return IsDefender(uid) ||
+               IsDespoiler(uid) ||
+               IsBull(uid) ||
+               IsBurrower(uid) ||
+               IsRavager(uid) ||
+               IsCappedPraetorian(uid) ||
+               IsVenatorSpitter(uid);
+    }
+
     private bool IsQueen(EntityUid uid)
     {
         return TryComp<XenoComponent>(uid, out var xeno) && xeno.Role == QueenRoleId;
@@ -1888,6 +1941,11 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private bool IsValkyriePraetorian(EntityUid uid)
     {
         return Prototype(uid)?.ID == ValkyriePraetorianPrototypeId;
+    }
+
+    private bool IsVanguardPraetorian(EntityUid uid)
+    {
+        return Prototype(uid)?.ID == VanguardPraetorianPrototypeId;
     }
 
     private bool IsCarrier(EntityUid uid)

@@ -1074,9 +1074,17 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
         EntityUid drone = default;
         EntityUid defender = default;
         EntityUid despoiler = default;
+        EntityUid bull = default;
+        EntityUid burrower = default;
+        EntityUid venatorSpitter = default;
+        EntityUid praetorian = default;
+        EntityUid oppressor = default;
+        EntityUid ravager = default;
+        EntityUid berserker = default;
         EntityUid crusher = default;
         EntityUid hedgehog = default;
         EntityUid valkyrie = default;
+        EntityUid vanguard = default;
         EntityUid auraQueen = default;
         EntityUid carrier = default;
         EntityUid hivelord = default;
@@ -1087,9 +1095,24 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
         var defenderArmorWithHiveAegis = 0;
         var despoilerArmorWithAegis = 0;
         var despoilerArmorWithHiveAegis = 0;
+        var bullArmorWithAegis = 0;
+        var bullArmorWithHiveAegis = 0;
+        var burrowerArmorWithAegis = 0;
+        var burrowerArmorWithHiveAegis = 0;
+        var venatorSpitterArmorWithAegis = 0;
+        var venatorSpitterArmorWithHiveAegis = 0;
+        var praetorianArmorWithAegis = 0;
+        var praetorianArmorWithHiveAegis = 0;
+        var oppressorArmorWithAegis = 0;
+        var oppressorArmorWithHiveAegis = 0;
+        var ravagerArmorWithAegis = 0;
+        var ravagerArmorWithHiveAegis = 0;
+        var berserkerArmorWithAegis = 0;
+        var berserkerArmorWithHiveAegis = 0;
         var crusherArmorWithAegis = 0;
         var hedgehogArmorWithAegis = 0;
         var valkyrieArmorWithAegis = 0;
+        var vanguardArmorWithAegis = 0;
         var queenArmorWithAegis = 0;
 
         await Server.WaitAssertion(() =>
@@ -1112,9 +1135,17 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             drone = SSpawnAtPosition("CMXenoDrone", center.Offset(new Vector2(1, 0)));
             defender = SSpawnAtPosition("CMXenoDefender", center.Offset(new Vector2(0, -1)));
             despoiler = SSpawnAtPosition("RMCXenoDespoiler", center.Offset(new Vector2(-2, 0)));
+            bull = SSpawnAtPosition("CMXenoBull", center.Offset(new Vector2(2, 1)));
+            burrower = SSpawnAtPosition("CMXenoBurrower", center.Offset(new Vector2(2, -1)));
+            venatorSpitter = SSpawnAtPosition("CMXenoSpitterVenator", center.Offset(new Vector2(1, -2)));
+            praetorian = SSpawnAtPosition("CMXenoPraetorian", center.Offset(new Vector2(-1, -2)));
+            oppressor = SSpawnAtPosition("RMCXenoPraetorianOppressor", center.Offset(new Vector2(1, 2)));
+            ravager = SSpawnAtPosition("CMXenoRavager", center.Offset(new Vector2(-1, 2)));
+            berserker = SSpawnAtPosition("RMCXenoRavagerBerserker", center.Offset(new Vector2(-2, 1)));
             crusher = SSpawnAtPosition("RMCXenoCrusher", center.Offset(new Vector2(-1, 0)));
             hedgehog = SSpawnAtPosition("RMCXenoRavagerHedgehog", center.Offset(new Vector2(2, 0)));
             valkyrie = SSpawnAtPosition("RMCXenoPraetorianValkyrie", center.Offset(new Vector2(0, 2)));
+            vanguard = SSpawnAtPosition("RMCXenoPraetorianVanguard", center.Offset(new Vector2(-2, -1)));
             auraQueen = SSpawnAtPosition("CMXenoQueen", center.Offset(new Vector2(0, -2)));
             carrier = SSpawnAtPosition("CMXenoCarrier", center.Offset(new Vector2(0, 1)));
             hivelord = SSpawnAtPosition("CMXenoHivelord", center.Offset(new Vector2(1, 1)));
@@ -1122,9 +1153,17 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             hives.SetHive(drone, hive);
             hives.SetHive(defender, hive);
             hives.SetHive(despoiler, hive);
+            hives.SetHive(bull, hive);
+            hives.SetHive(burrower, hive);
+            hives.SetHive(venatorSpitter, hive);
+            hives.SetHive(praetorian, hive);
+            hives.SetHive(oppressor, hive);
+            hives.SetHive(ravager, hive);
+            hives.SetHive(berserker, hive);
             hives.SetHive(crusher, hive);
             hives.SetHive(hedgehog, hive);
             hives.SetHive(valkyrie, hive);
+            hives.SetHive(vanguard, hive);
             hives.SetHive(auraQueen, hive);
             hives.SetHive(carrier, hive);
             hives.SetHive(hivelord, hive);
@@ -1150,21 +1189,45 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             SEntMan.EventBus.RaiseLocalEvent(defender, ref defenderArmor);
             var despoilerArmor = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(despoiler, ref despoilerArmor);
+            var bullArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(bull, ref bullArmor);
+            var burrowerArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(burrower, ref burrowerArmor);
+            var venatorSpitterArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(venatorSpitter, ref venatorSpitterArmor);
+            var praetorianArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(praetorian, ref praetorianArmor);
+            var oppressorArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(oppressor, ref oppressorArmor);
+            var ravagerArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(ravager, ref ravagerArmor);
+            var berserkerArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(berserker, ref berserkerArmor);
             var crusherArmor = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(crusher, ref crusherArmor);
             var hedgehogArmor = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(hedgehog, ref hedgehogArmor);
             var valkyrieArmor = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(valkyrie, ref valkyrieArmor);
+            var vanguardArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(vanguard, ref vanguardArmor);
             var queenArmor = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(auraQueen, ref queenArmor);
 
             droneArmorWithAegis = droneArmor.XenoArmor;
             defenderArmorWithAegis = defenderArmor.XenoArmor;
             despoilerArmorWithAegis = despoilerArmor.XenoArmor;
+            bullArmorWithAegis = bullArmor.XenoArmor;
+            burrowerArmorWithAegis = burrowerArmor.XenoArmor;
+            venatorSpitterArmorWithAegis = venatorSpitterArmor.XenoArmor;
+            praetorianArmorWithAegis = praetorianArmor.XenoArmor;
+            oppressorArmorWithAegis = oppressorArmor.XenoArmor;
+            ravagerArmorWithAegis = ravagerArmor.XenoArmor;
+            berserkerArmorWithAegis = berserkerArmor.XenoArmor;
             crusherArmorWithAegis = crusherArmor.XenoArmor;
             hedgehogArmorWithAegis = hedgehogArmor.XenoArmor;
             valkyrieArmorWithAegis = valkyrieArmor.XenoArmor;
+            vanguardArmorWithAegis = vanguardArmor.XenoArmor;
             queenArmorWithAegis = queenArmor.XenoArmor;
 
             // Upgrade weeds under the Brood Aegis to hive weeds and re-check capped armor.
@@ -1182,10 +1245,31 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             SEntMan.EventBus.RaiseLocalEvent(defender, ref defenderHiveArmor);
             var despoilerHiveArmor = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(despoiler, ref despoilerHiveArmor);
+            var bullHiveArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(bull, ref bullHiveArmor);
+            var burrowerHiveArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(burrower, ref burrowerHiveArmor);
+            var venatorSpitterHiveArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(venatorSpitter, ref venatorSpitterHiveArmor);
+            var praetorianHiveArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(praetorian, ref praetorianHiveArmor);
+            var oppressorHiveArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(oppressor, ref oppressorHiveArmor);
+            var ravagerHiveArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(ravager, ref ravagerHiveArmor);
+            var berserkerHiveArmor = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(berserker, ref berserkerHiveArmor);
 
             droneArmorWithHiveAegis = droneHiveArmor.XenoArmor;
             defenderArmorWithHiveAegis = defenderHiveArmor.XenoArmor;
             despoilerArmorWithHiveAegis = despoilerHiveArmor.XenoArmor;
+            bullArmorWithHiveAegis = bullHiveArmor.XenoArmor;
+            burrowerArmorWithHiveAegis = burrowerHiveArmor.XenoArmor;
+            venatorSpitterArmorWithHiveAegis = venatorSpitterHiveArmor.XenoArmor;
+            praetorianArmorWithHiveAegis = praetorianHiveArmor.XenoArmor;
+            oppressorArmorWithHiveAegis = oppressorHiveArmor.XenoArmor;
+            ravagerArmorWithHiveAegis = ravagerHiveArmor.XenoArmor;
+            berserkerArmorWithHiveAegis = berserkerHiveArmor.XenoArmor;
 
             // 2. Frenzy: Drone gets max tackle reduced by 1, Carrier, Hivelord, and Warrior are exempt.
             SEntMan.GetComponent<XenoActivePheromonesComponent>(queen).Pheromones = XenoPheromones.Frenzy;
@@ -1233,12 +1317,28 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             SEntMan.EventBus.RaiseLocalEvent(defender, ref defenderArmorWithoutAegis);
             var despoilerArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(despoiler, ref despoilerArmorWithoutAegis);
+            var bullArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(bull, ref bullArmorWithoutAegis);
+            var burrowerArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(burrower, ref burrowerArmorWithoutAegis);
+            var venatorSpitterArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(venatorSpitter, ref venatorSpitterArmorWithoutAegis);
+            var praetorianArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(praetorian, ref praetorianArmorWithoutAegis);
+            var oppressorArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(oppressor, ref oppressorArmorWithoutAegis);
+            var ravagerArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(ravager, ref ravagerArmorWithoutAegis);
+            var berserkerArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(berserker, ref berserkerArmorWithoutAegis);
             var crusherArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(crusher, ref crusherArmorWithoutAegis);
             var hedgehogArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(hedgehog, ref hedgehogArmorWithoutAegis);
             var valkyrieArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(valkyrie, ref valkyrieArmorWithoutAegis);
+            var vanguardArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
+            SEntMan.EventBus.RaiseLocalEvent(vanguard, ref vanguardArmorWithoutAegis);
             var queenArmorWithoutAegis = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(auraQueen, ref queenArmorWithoutAegis);
 
@@ -1254,12 +1354,42 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
                 "Despoilers must receive a flat +5 Brood Aegis Warding armor bonus on normal weeds.");
             Assert.That(despoilerArmorWithHiveAegis, Is.EqualTo(despoilerArmorWithoutAegis.XenoArmor + 5),
                 "Despoilers must remain capped at +5 Brood Aegis Warding armor bonus on hive weeds.");
+            Assert.That(bullArmorWithAegis, Is.EqualTo(bullArmorWithoutAegis.XenoArmor + 5),
+                "Bulls must receive a flat +5 Brood Aegis Warding armor bonus on normal weeds.");
+            Assert.That(bullArmorWithHiveAegis, Is.EqualTo(bullArmorWithoutAegis.XenoArmor + 5),
+                "Bulls must remain capped at +5 Brood Aegis Warding armor bonus on hive weeds.");
+            Assert.That(burrowerArmorWithAegis, Is.EqualTo(burrowerArmorWithoutAegis.XenoArmor + 5),
+                "Burrowers must receive a flat +5 Brood Aegis Warding armor bonus on normal weeds.");
+            Assert.That(burrowerArmorWithHiveAegis, Is.EqualTo(burrowerArmorWithoutAegis.XenoArmor + 5),
+                "Burrowers must remain capped at +5 Brood Aegis Warding armor bonus on hive weeds.");
+            Assert.That(venatorSpitterArmorWithAegis, Is.EqualTo(venatorSpitterArmorWithoutAegis.XenoArmor + 5),
+                "Venator Spitters must receive a flat +5 Brood Aegis Warding armor bonus on normal weeds.");
+            Assert.That(venatorSpitterArmorWithHiveAegis, Is.EqualTo(venatorSpitterArmorWithoutAegis.XenoArmor + 5),
+                "Venator Spitters must remain capped at +5 Brood Aegis Warding armor bonus on hive weeds.");
+            Assert.That(praetorianArmorWithAegis, Is.EqualTo(praetorianArmorWithoutAegis.XenoArmor + 5),
+                "Base Praetorians must receive a flat +5 Brood Aegis Warding armor bonus on normal weeds.");
+            Assert.That(praetorianArmorWithHiveAegis, Is.EqualTo(praetorianArmorWithoutAegis.XenoArmor + 5),
+                "Base Praetorians must remain capped at +5 Brood Aegis Warding armor bonus on hive weeds.");
+            Assert.That(oppressorArmorWithAegis, Is.EqualTo(oppressorArmorWithoutAegis.XenoArmor + 5),
+                "Oppressor Praetorians must receive a flat +5 Brood Aegis Warding armor bonus on normal weeds.");
+            Assert.That(oppressorArmorWithHiveAegis, Is.EqualTo(oppressorArmorWithoutAegis.XenoArmor + 5),
+                "Oppressor Praetorians must remain capped at +5 Brood Aegis Warding armor bonus on hive weeds.");
+            Assert.That(ravagerArmorWithAegis, Is.EqualTo(ravagerArmorWithoutAegis.XenoArmor + 5),
+                "Base Ravagers must receive a flat +5 Brood Aegis Warding armor bonus on normal weeds.");
+            Assert.That(ravagerArmorWithHiveAegis, Is.EqualTo(ravagerArmorWithoutAegis.XenoArmor + 5),
+                "Base Ravagers must remain capped at +5 Brood Aegis Warding armor bonus on hive weeds.");
+            Assert.That(berserkerArmorWithAegis, Is.EqualTo(berserkerArmorWithoutAegis.XenoArmor + 5),
+                "Berserker Ravagers must receive a flat +5 Brood Aegis Warding armor bonus on normal weeds.");
+            Assert.That(berserkerArmorWithHiveAegis, Is.EqualTo(berserkerArmorWithoutAegis.XenoArmor + 5),
+                "Berserker Ravagers must remain capped at +5 Brood Aegis Warding armor bonus on hive weeds.");
             Assert.That(crusherArmorWithAegis, Is.EqualTo(crusherArmorWithoutAegis.XenoArmor),
                 "Crushers must be exempt from Brood Aegis Warding armor bonus.");
             Assert.That(hedgehogArmorWithAegis, Is.EqualTo(hedgehogArmorWithoutAegis.XenoArmor),
                 "Hedgehog Ravagers must be exempt from Brood Aegis Warding armor bonus.");
             Assert.That(valkyrieArmorWithAegis, Is.EqualTo(valkyrieArmorWithoutAegis.XenoArmor),
                 "Valkyrie Praetorians must be exempt from Brood Aegis Warding armor bonus.");
+            Assert.That(vanguardArmorWithAegis, Is.EqualTo(vanguardArmorWithoutAegis.XenoArmor),
+                "Vanguard Praetorians must be exempt from Brood Aegis Warding armor bonus.");
             Assert.That(queenArmorWithAegis, Is.EqualTo(queenArmorWithoutAegis.XenoArmor),
                 "Queens must be exempt from Brood Aegis Warding armor bonus.");
         });
