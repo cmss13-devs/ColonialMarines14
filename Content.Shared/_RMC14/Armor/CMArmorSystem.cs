@@ -128,6 +128,7 @@ public sealed partial class CMArmorSystem : EntitySystem
         RaiseLocalEvent(armored, ref ev);
         var armorMessage = ev.FrontalArmor == 0 &&
                            ev.SideArmor == 0 &&
+                           ev.RearArmor == 0 && armored.Comp.RearArmor == 0 && // CMU14
                            armored.Comp.FrontalArmor == 0 &&
                            armored.Comp.SideArmor == 0
             ? $"{FixedPoint2.New(ev.XenoArmor * ev.ArmorModifier)} / {armored.Comp.XenoArmor}"
@@ -138,6 +139,12 @@ public sealed partial class CMArmorSystem : EntitySystem
 
         if (armored.Comp.SideArmor != 0 || ev.SideArmor != 0)
             armorMessage = $"{armorMessage}\nSide: {FixedPoint2.New((ev.XenoArmor + ev.SideArmor) * ev.ArmorModifier)} / {armored.Comp.XenoArmor + armored.Comp.SideArmor}";
+
+        // CMU14: show the total for a rear hit alongside frontal and side protection.
+        if (armored.Comp.RearArmor != 0 || ev.RearArmor != 0)
+            armorMessage += "\n" + Loc.GetString("cmu-xeno-armor-rear-alert",
+                ("current", FixedPoint2.New((ev.XenoArmor + ev.RearArmor) * ev.ArmorModifier)),
+                ("max", armored.Comp.XenoArmor + armored.Comp.RearArmor));
 
         var max = _alerts.GetMaxSeverity(xeno.ArmorAlert);
 
@@ -164,6 +171,7 @@ public sealed partial class CMArmorSystem : EntitySystem
         args.ExplosionArmor += armored.Comp.ExplosionArmor;
         args.FrontalArmor += armored.Comp.FrontalArmor;
         args.SideArmor += armored.Comp.SideArmor;
+        args.RearArmor += armored.Comp.RearArmor; // CMU14
 
         if (HasComp<XenoComponent>(armored))
         {
@@ -185,6 +193,7 @@ public sealed partial class CMArmorSystem : EntitySystem
         args.Args.ExplosionArmor += armored.Comp.ExplosionArmor;
         args.Args.FrontalArmor += armored.Comp.FrontalArmor;
         args.Args.SideArmor += armored.Comp.SideArmor;
+        args.Args.RearArmor += armored.Comp.RearArmor; // CMU14
 
         if (HasComp<XenoComponent>(armored))
         {
@@ -250,6 +259,7 @@ public sealed partial class CMArmorSystem : EntitySystem
                 ("rmc-examine-armor-xeno", ent.Comp.XenoArmor),
                 ("rmc-examine-armor-xeno-frontal", ent.Comp.FrontalArmor),
                 ("rmc-examine-armor-xeno-side", ent.Comp.SideArmor),
+                ("cmu-examine-armor-xeno-rear", ent.Comp.RearArmor), // CMU14
                 ("rmc-examine-armor-xeno-explosion", ent.Comp.ExplosionArmor),
                 ("rmc-examine-armor-xeno-piercing", claws?.ArmorPiercing ?? 0), // CMU14 AP displayed on examine, test
             };
@@ -437,6 +447,9 @@ public sealed partial class CMArmorSystem : EntitySystem
                     var perpendiculars = diff.GetPerpendiculars();
                     if (dir == perpendiculars.First || dir == perpendiculars.Second)
                         ev.XenoArmor += ev.SideArmor;
+                    // CMU14: the fourth cardinal is the rear. A same-tile hit has no direction.
+                    else if (originCoords.Position != armorCoords.Position)
+                        ev.XenoArmor += ev.RearArmor;
                 }
             }
         }

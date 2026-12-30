@@ -13,6 +13,7 @@ public record struct CMGetArmorEvent(
     int Bio = 0,
     int FrontalArmor = 0,
     int SideArmor = 0,
+    int RearArmor = 0, // CMU14
     double ArmorModifier = 1,
     int ExplosionArmor = 0,
     BodyPartType? TargetPart = null,
