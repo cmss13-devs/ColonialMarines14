@@ -130,7 +130,7 @@
 - type: entity
   parent: CMSpawnPointJobBase
   id: AU14SpawnPointGOVFORSquadSergeant
-  name: Spawn Point GOVFOR Squad Leader
+  name: Spawn Point GOVFOR Squad Leader (SL).
   components:
   - type: SpawnPoint
     job_id: AU14JobGOVFORSquadSergeant

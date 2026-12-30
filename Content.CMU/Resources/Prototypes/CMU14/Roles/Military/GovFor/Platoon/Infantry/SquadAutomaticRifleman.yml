@@ -131,6 +131,50 @@
   - type: Sprite
     state: smartgunner_spawn
 
+type: entity
+  parent: AU14SpawnPointGOVFORSquadAutomaticRifleman
+  id: AU14SpawnPointGOVFORSquadAutomaticRiflemanAlpha
+  suffix: Alpha
+  components:
+  - type: SquadSpawner
+    squad: SquadAlpha
+    role: AU14JobGOVFORSquadAutomaticRifleman
+  - type: Sprite
+    state: smartgunner_spawn_alpha
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadAutomaticRifleman
+  id: AU14SpawnPointGOVFORSquadAutomaticRiflemanBravo
+  suffix: Bravo
+  components:
+  - type: SquadSpawner
+    squad: SquadBravo
+    role: AU14JobGOVFORSquadAutomaticRifleman
+  - type: Sprite
+    state: smartgunner_spawn_bravo
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadAutomaticRifleman
+  id: AU14SpawnPointGOVFORSquadAutomaticRiflemanCharlie
+  suffix: Charlie
+  components:
+  - type: SquadSpawner
+    squad: SquadCharlie
+    role: AU14JobGOVFORSquadAutomaticRifleman
+  - type: Sprite
+    state: smartgunner_spawn_charlie
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadAutomaticRifleman
+  id: AU14SpawnPointGOVFORSquadAutomaticRiflemanDelta
+  suffix: Delta
+  components:
+  - type: SquadSpawner
+    squad: SquadDelta
+    role: AU14JobGOVFORSquadAutomaticRifleman
+  - type: Sprite
+    state: smartgunner_spawn_delta
+
 - type: job
   parent: AU14JobSquadAutomaticRiflemanBase
   id: AU14JobGOVFORSquadAutomaticRifleman
