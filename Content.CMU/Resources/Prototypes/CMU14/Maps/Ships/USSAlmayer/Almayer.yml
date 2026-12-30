@@ -1,0 +1,74 @@
+# The Almayer map file is currently considered private content by RMC14.
+# The Almayer map file is to serve as a solution for a test fail that would result from the lack of its existence otherwise.
+- type: gameMap
+  id: Almayer
+  mapName: USS Almayer
+  allegiance: Neutral
+  mapPath: /Maps/_RMC14/Nox/almayer.yml
+  zLevelsComponentOverrides:
+  - type: ZBuildableMap
+    enabled: false
+  minPlayers: 0
+  maxPlayers: 300
+  maxRandomOffset: 0
+  randomRotation: false
+  fallback: true
+  stations:
+    Almayer:
+      stationProto: StandardUNMCWarship
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'USS Almayer'
+      - type: StationJobs
+        availableJobs:
+          #Command
+#          CMCommandingOfficer: [1, 1]
+#          CMExecutiveOfficer: [1, 1]
+#          CMStaffOfficer: [4, 4]
+#          CMSeniorEnlistedAdvisor: [2, 2]
+
+          #Military Police
+#          CMChiefMP: [1, 1]
+#          CMMilitaryWarden: [1, 1]
+#          CMMilitaryPolice: [7, 10]
+#          CMProvostInspector: [1, 1]
+
+          #Auxiliary
+#          CMAuxiliarySupportOfficer: [1, 1]
+#          CMIntelOfficer: [4, 4]
+#          CMPilotDropship: [1, 1]
+#          CMPilotGunship: [1, 1]
+#          CMDropshipCrewChief: [2, 2]
+
+          #Engineering
+#          CMChiefEngineer: [1, 1]
+#          CMOrdnanceTech: [1, 1]
+#          CMMaintTech: [3, 3]
+
+          #Medical
+#          CMCMO: [1, 1]
+#          CMDoctor: [4, 4]
+#          CMNurse: [4, 6]
+#          CMResearcher: [2, 2]
+
+          #Requisition
+#          CMQuartermaster: [1, 1]
+#          CMCargoTech: [4, 4]
+#          CMMessTech: [1, 1]
+
+          #Marines
+#          CMSquadLeader: [4, 4]
+#          CMFireteamLeader: [8, 8]
+#          CMSmartGunOperator: [4, 4]
+#          CMWeaponsSpecialist: [4, 4]
+#          CMCombatTech: [8, 16]
+#          CMHospitalCorpsman: [8, 20]
+#          CMRifleman: [ -1, -1 ]
+
+          #Civilians
+#          AU14JobCivilianJournalist: [1, 1]
+#          AU14JobCivilianCombatCorrespondent: [1, 1]
+
+          #Corporates
+          AU14JobCivilianCorporateLiaison: [1, 1]
+          AU14JobWYGuard: [1, 1]
