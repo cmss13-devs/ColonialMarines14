@@ -132,9 +132,9 @@ public sealed class CMUFlamerFuelHazardTest : GameTest
         });
     }
 
-    [TestCase("RMCNapalmX", 200, 12f)]
+    [TestCase("RMCNapalmX", 200, 20f)]
     [TestCase("RMCNapalmHighCombustion", 200, 7.5f)]
-    [TestCase("RMCNapalmX", 100, 6f)]
+    [TestCase("RMCNapalmX", 100, 10f)]
     [TestCase("RMCNapalmUT", 200, 0f)]
     [TestCase("RMCNapalmB", 200, 0f)]
     [TestCase("RMCR189", 200, 0f)]
@@ -156,6 +156,15 @@ public sealed class CMUFlamerFuelHazardTest : GameTest
             var shot = new GunShotEvent(drone, [], map.GridCoords, map.GridCoords.Offset(Vector2.UnitY));
             SEntMan.EventBus.RaiseLocalEvent(drone, ref shot);
             Assert.That((damage.GetTotalDamage(drone) - before).Float(), Is.EqualTo(heat));
+            var cooldown = reagent switch
+            {
+                "RMCNapalmX" => 5f * volume / 200,
+                "RMCNapalmHighCombustion" => 3f,
+                "RMCNapalmB" => 1.5f,
+                _ => 0f,
+            };
+            Assert.That(SEntMan.GetComponent<CMUFlamerDroneFuelComponent>(drone).CoolingUntil - SGameTiming.CurTime,
+                Is.EqualTo(TimeSpan.FromSeconds(cooldown)));
         });
     }
 

@@ -56,7 +56,7 @@ public sealed partial class CMUFlamerDroneHazardSystem : EntitySystem
     private void OnTakeAmmo(Entity<CMUFlamerDroneFuelComponent> ent, ref TakeAmmoEvent args)
     {
         // Shooting can empty the tank before GunShotEvent. Keep the fired mixture until that event.
-        ent.Comp.FiredFuel = (ent.Comp.Sticky, ent.Comp.Hot, ent.Comp.Volatile, ent.Comp.ShotHeat);
+        ent.Comp.FiredFuel = (ent.Comp.ShotCooling, ent.Comp.Volatile, ent.Comp.ShotHeat);
     }
 
     private bool TryGetFuel(EntityUid drone, out EntityUid tank, out Entity<SolutionComponent> solution)
@@ -78,7 +78,7 @@ public sealed partial class CMUFlamerDroneHazardSystem : EntitySystem
     {
         var fuel = ent.Comp;
         fuel.Sticky = fuel.Hot = fuel.Electrical = fuel.Volatile = fuel.Corrosive = 0;
-        fuel.ShotHeat = 0;
+        fuel.ShotHeat = fuel.ShotCooling = 0;
         fuel.Glow = Color.FromHex("#ff8e32");
         if (!fuel.Ruined && TryGetFuel(ent, out _, out var solution) && solution.Comp.Solution.Volume > 0)
         {
@@ -90,14 +90,17 @@ public sealed partial class CMUFlamerDroneHazardSystem : EntitySystem
                 {
                     case "RMCNapalmB": case "RMCNapalmSticky": case "RMCBGel":
                         fuel.Sticky += fraction;
+                        fuel.ShotCooling += 1.5f * fraction;
                         break;
                     case "RMCNapalmX":
                         fuel.Hot += fraction;
-                        fuel.ShotHeat += 12f * fraction;
+                        fuel.ShotHeat += 20f * fraction;
+                        fuel.ShotCooling += 5f * fraction;
                         break;
                     case "RMCNapalmHighCombustion":
                         fuel.Hot += fraction;
                         fuel.ShotHeat += 7.5f * fraction;
+                        fuel.ShotCooling += 3f * fraction;
                         break;
                     case "RMCNapalmE": case "RMCNapalmEX":
                         fuel.Electrical += fraction;
@@ -135,11 +138,10 @@ public sealed partial class CMUFlamerDroneHazardSystem : EntitySystem
     {
         if (ent.Comp.Ruined)
             return;
-        var fired = ent.Comp.FiredFuel ?? (ent.Comp.Sticky, ent.Comp.Hot, ent.Comp.Volatile, ent.Comp.ShotHeat);
+        var fired = ent.Comp.FiredFuel ?? (ent.Comp.ShotCooling, ent.Comp.Volatile, ent.Comp.ShotHeat);
         ent.Comp.FiredFuel = null;
-        var hot = fired.Hot;
         var extraFuel = fired.Volatile * 3f;
-        ent.Comp.CoolingUntil = _timing.CurTime + TimeSpan.FromSeconds(1.5f * fired.Sticky + 3f * hot);
+        ent.Comp.CoolingUntil = _timing.CurTime + TimeSpan.FromSeconds(fired.ShotCooling);
         Dirty(ent);
         if (extraFuel > 0 && TryGetFuel(ent, out _, out var solution))
             _solutions.SplitSolution(solution, FixedPoint2.New(extraFuel));
