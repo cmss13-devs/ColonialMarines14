@@ -73,11 +73,12 @@ public sealed class CMUXenoBalanceTest : GameTest
     }
 
     [Test]
-    public async Task ShotgunRecoveryStartsOnFirstStunAndDoesNotRefresh()
+    public async Task ShotgunRecoveryRampsOnlyOnSuccessfulStunsAndResetsAfterTenSeconds()
     {
         var map = await Pair.CreateTestMap();
         EntityUid target = default;
         TimeSpan until = default;
+        TimeSpan reset = default;
 
         bool Shoot(string ammo)
         {
@@ -92,16 +93,39 @@ public sealed class CMUXenoBalanceTest : GameTest
         {
             target = SSpawnAtPosition("CMXenoRunner", map.GridCoords);
             Assert.That(Shoot("CMPelletShotgunBuckshot"), Is.True);
-            until = SComp<CMUShotgunRecoveryComponent>(target).Until;
+            var recovery = SComp<CMUShotgunRecoveryComponent>(target);
+            Assert.That(recovery.Duration.TotalSeconds, Is.EqualTo(0.5));
+            until = recovery.Until;
+            reset = recovery.ResetAt;
+            Assert.That(reset - SGameTiming.CurTime, Is.EqualTo(TimeSpan.FromSeconds(10)));
         });
-        await Pair.RunTicksSync((int)(SGameTiming.TickRate * 2));
+        await Pair.RunSeconds(1.6f);
         await Server.WaitAssertion(() =>
         {
             Assert.That(SGameTiming.CurTime, Is.LessThan(until));
             Assert.That(Shoot("CMPelletShotgunSlug"), Is.False);
-            Assert.That(SComp<CMUShotgunRecoveryComponent>(target).Until, Is.EqualTo(until));
+            var recovery = SComp<CMUShotgunRecoveryComponent>(target);
+            Assert.That(recovery.Until, Is.EqualTo(until));
+            Assert.That(recovery.ResetAt, Is.EqualTo(reset));
         });
-        await Pair.RunTicksSync(SGameTiming.TickRate);
-        await Server.WaitAssertion(() => Assert.That(Shoot("CMPelletShotgunBuckshot"), Is.True));
+
+        foreach (var duration in new[] { 0.75, 1, 1.25, 1.25 })
+        {
+            await Pair.RunSeconds(3);
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(Shoot("CMPelletShotgunSlug"), Is.True);
+                var recovery = SComp<CMUShotgunRecoveryComponent>(target);
+                Assert.That(recovery.Duration.TotalSeconds, Is.EqualTo(duration));
+                Assert.That((recovery.Until - SGameTiming.CurTime).TotalSeconds, Is.EqualTo(1 + duration).Within(0.02));
+            });
+        }
+
+        await Pair.RunSeconds(10.1f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Shoot("CMPelletShotgunBuckshot"), Is.True);
+            Assert.That(SComp<CMUShotgunRecoveryComponent>(target).Duration.TotalSeconds, Is.EqualTo(0.5));
+        });
     }
 }
