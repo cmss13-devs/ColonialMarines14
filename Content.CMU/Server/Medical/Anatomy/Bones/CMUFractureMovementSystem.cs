@@ -9,6 +9,7 @@ using Content.Shared.CMU14.Medical.Anatomy.Organs.Kidneys;
 using Content.Shared.CMU14.Medical.Anatomy.Organs.Liver;
 using Content.Shared.CMU14.Medical.Anatomy.Organs.Lungs;
 using Content.Shared.CMU14.Medical.Core;
+using Content.Shared.CMU14.Medical.Injuries.Trauma;
 using Content.Shared.CMU14.Medical.Injuries.Wounds;
 using Content.Shared.Body;
 using Content.Shared.Body.Part;
@@ -40,6 +41,7 @@ public sealed partial class CMUFractureMovementSystem : EntitySystem
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedCMUTraumaSystem _trauma = default!;
     [Dependency] private SharedCMUWoundsSystem _wounds = default!;
 
     private const float MinimumMoveDistance = 0.05f;
@@ -87,7 +89,7 @@ public sealed partial class CMUFractureMovementSystem : EntitySystem
                 (part.Owner, fracture),
                 now + TimeSpan.FromSeconds(profile.MovementCheckCooldownSeconds));
 
-            var causeInternalBleeding = _random.Prob(profile.MovementInternalBleedChance);
+            var causeInternalBleeding = _random.Prob(profile.MovementInternalBleedChance * _trauma.InternalBleedChanceMultiplier(ent));
             var causeOrganDamage = _cfg.GetCVar(CMUMedicalCCVars.OrganEnabled) &&
                                    _random.Prob(profile.MovementOrganDamageChance);
             if (!causeInternalBleeding && !causeOrganDamage)
