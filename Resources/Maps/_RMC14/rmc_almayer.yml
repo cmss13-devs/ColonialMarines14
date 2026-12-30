@@ -1665,7 +1665,7 @@ entities:
         chunkSize: 4
     - type: GasTileOverlay
     - type: BecomesStation
-      id: Almayer
+      id: RMC_Almayer
     - type: RadiationGridResistance
     - type: FootstepModifier
       footstepSoundCollection: !type:SoundCollectionSpecifier
