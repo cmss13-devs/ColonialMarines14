@@ -281,7 +281,9 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         // var maps = Button("equip", DropshipTerminalWeaponsScreen.Maps);
         var cams = Button("cams", Cams);
         var tacMap = Button("maps", TacMap);
-        var fire = ButtonAction("fire", _ => SendPredictedMessage(new DropshipTerminalWeaponsFireMsg(first)));
+        // CMU14: var fire = ButtonAction("fire", _ => SendPredictedMessage(new DropshipTerminalWeaponsFireMsg(first)));
+        var mohawk = _weaponSystem.IsMohawkSight(terminal, compScreen);
+        DropshipWeaponsButtonData? fire = mohawk ? null : ButtonAction("fire", _ => SendPredictedMessage(new DropshipTerminalWeaponsFireMsg(first))); // CMU14
         var strike = Button("strike", Strike);
         // var vector = Loc.GetString("rmc-dropship-weapons-vector");
         var quick = ButtonAction("quick",
@@ -947,6 +949,22 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 break;
         }
 
+        // CMU14: reuse the selected target eye and the normal target/weapon selectors.
+        if (mohawk)
+        {
+            if (compScreen.State == SelectingWeapon)
+            {
+                AddTargets(out var previous, out var next);
+                screen.TopRow.SetData(equip, five: previous);
+                screen.BottomRow.SetData(exit, five: next);
+            }
+
+            screen.ScreenLabel.Visible = false;
+            screen.Viewport.Visible = true;
+            screen.Viewport.AddChild(new CMUMohawkSight(EntMan, Owner, screen.Viewport, first,
+                msg => SendPredictedMessage(msg)));
+        }
+
         RefreshButtons();
     }
 
@@ -1190,6 +1208,11 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 EntMan.TryGetComponent(contained, out RMCEquipmentDeployerComponent? deployer);
 
                 if (weapon?.DirectFireOnly == true)
+                    continue;
+
+                // CMU14: the fixed M90 is only available on the gunnery console.
+                if (weapon?.GunneryOnly == true &&
+                    (!EntMan.TryGetComponent(Owner, out DropshipTerminalWeaponsComponent? terminal) || !terminal.Gunnery))
                     continue;
 
                 if (weapon == null && deployer == null)

@@ -709,6 +709,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
         }
 
+        // CMU14: the M90 must use the gunner's camera timing check, including in quick mode.
+        if (weaponComp.GunneryOnly)
+            return;
+
         if (ent.Comp.Target is not { } target)
             return;
 
@@ -2468,8 +2472,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     /// <param name="actor">The entity trying to shoot the weapon</param>
     /// <param name="terminalComp">The terminal used to shoot the weapon</param>
     /// <param name="weaponComp">The <see cref="DropshipWeaponComponent"/> of the shooting weapon</param>
+    /// <param name="extraScatter">CMU14: Additional per-round spread after targeting computer bonuses.</param>
     /// <returns>True if the weapon was fired</returns>
-    public bool TryFireWeapon(EntityUid weapon, EntityCoordinates targetCoordinates, DropshipWeaponStrikeType strikeType, EntityUid? actor = null, DropshipTerminalWeaponsComponent? terminalComp = null, DropshipWeaponComponent? weaponComp = null)
+    // CMU14: public bool TryFireWeapon(EntityUid weapon, EntityCoordinates targetCoordinates, DropshipWeaponStrikeType strikeType, EntityUid? actor = null, DropshipTerminalWeaponsComponent? terminalComp = null, DropshipWeaponComponent? weaponComp = null)
+    public bool TryFireWeapon(EntityUid weapon, EntityCoordinates targetCoordinates, DropshipWeaponStrikeType strikeType, EntityUid? actor = null, DropshipTerminalWeaponsComponent? terminalComp = null, DropshipWeaponComponent? weaponComp = null, int extraScatter = 0) // CMU14
     {
         if (!_dropship.TryGetGridDropship(weapon, out var dropship))
             return false;
@@ -2502,7 +2508,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         if (!CanFire(weapon, strikeType, actor, weapon: weaponComp))
             return false;
 
-        FireWeapon(weapon, targetCoordinates, strikeType,dropship, actor, terminalComp, weaponComp);
+        // CMU14: FireWeapon(weapon, targetCoordinates, strikeType,dropship, actor, terminalComp, weaponComp);
+        FireWeapon(weapon, targetCoordinates, strikeType, dropship, actor, terminalComp, weaponComp, extraScatter); // CMU14
         return true;
     }
 
@@ -2596,7 +2603,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         return true;
     }
 
-    private void FireWeapon(EntityUid weapon, EntityCoordinates targetCoordinates, DropshipWeaponStrikeType strikeType, EntityUid dropship,  EntityUid? actor = null, DropshipTerminalWeaponsComponent? terminalComp = null, DropshipWeaponComponent? weaponComp = null)
+    // CMU14: private void FireWeapon(EntityUid weapon, EntityCoordinates targetCoordinates, DropshipWeaponStrikeType strikeType, EntityUid dropship,  EntityUid? actor = null, DropshipTerminalWeaponsComponent? terminalComp = null, DropshipWeaponComponent? weaponComp = null)
+    private void FireWeapon(EntityUid weapon, EntityCoordinates targetCoordinates, DropshipWeaponStrikeType strikeType, EntityUid dropship,  EntityUid? actor = null, DropshipTerminalWeaponsComponent? terminalComp = null, DropshipWeaponComponent? weaponComp = null, int extraScatter = 0) // CMU14
     {
         if (!Resolve(weapon, ref weaponComp, false))
             return;
@@ -2662,7 +2670,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             ShotsPerVolley = ev.ShotsPerVolley,
             Damage = ev.Damage,
             ArmorPiercing = ev.ArmorPiercing,
-            BulletSpread = ev.BulletSpread,
+            // CMU14: BulletSpread = ev.BulletSpread,
+            BulletSpread = ev.BulletSpread + extraScatter, // CMU14
             SoundTravelTime = ev.SoundTravelTime,
             SoundMarker = ev.SoundMarker,
             SoundGround = ev.SoundGround,
