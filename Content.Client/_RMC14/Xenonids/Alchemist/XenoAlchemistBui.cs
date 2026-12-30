@@ -113,6 +113,10 @@ public sealed partial class XenoAlchemistBui : BoundUserInterface
                     ("max", max)),
         };
 
+        // CMU14: only the Alchemist gets the mixing guide.
+        if (chemical != AlchemistChemical.None)
+            button.ToolTip += "\n" + Loc.GetString($"cmu-alchemist-guide-{name}");
+
         button.OnButtonDown += _ => SendPredictedMessage(new XenoAlchemistChooseBuiMsg(chemical));
 
         button.AddChild(contents);
