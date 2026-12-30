@@ -86,6 +86,7 @@ public sealed partial class XenoSpitSystem : EntitySystem
 
     public override void Initialize()
     {
+        InitializeSpitPenetration(); // CMU14
         _projectileQuery = GetEntityQuery<ProjectileComponent>();
 
         SubscribeLocalEvent<XenoSpitComponent, XenoSpitActionEvent>(OnXenoSpitAction);
@@ -392,7 +393,8 @@ public sealed partial class XenoSpitSystem : EntitySystem
         {
             var ev = new HitBySlowingSpitEvent(SlotFlags.OUTERCLOTHING | SlotFlags.INNERCLOTHING);
             RaiseLocalEvent(args.Target, ref ev);
-            resisted = ev.Cancelled;
+            // resisted = ev.Cancelled;
+            resisted = ev.Cancelled && !BypassesHardArmor(spit); // CMU14
         }
 
         if (!resisted) // CMU14: upstream line; neurotoxin immunity is resolved earlier in this method

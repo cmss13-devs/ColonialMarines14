@@ -139,7 +139,6 @@
     name: cmu-job-name-xeno-unknown
   - type: RMCSurgeryXenoHeart
     item: RMCOrganXenoHeartT1
-  - type: CMUXenoZJump
 
 - type: entity
   parent: CMXenoDroneBase

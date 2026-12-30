@@ -128,6 +128,14 @@
     description: rmc-xeno-alchemist-description
     popup: rmc-xeno-alchemist-popup
   - type: XenoAlchemist
+    # CMU14
+    produceAmount: 8
+    slashGenerateAmount: 4
+    produceDelay: 1
+    tailInjectionCooldown: 5
+    noctineDazeTime: 4
+    pyrinineDazeTime: 3
+    crynineSlowTime: 5
   - type: CMArmor
     xenoArmor: 10
     explosionArmor: 15

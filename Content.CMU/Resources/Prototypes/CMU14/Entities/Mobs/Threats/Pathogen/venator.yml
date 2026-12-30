@@ -37,6 +37,7 @@
         Quantity: 1  
       - ReagentId: CMUPathogenSporoplasmCatecholamine  
         Quantity: 1
+  - type: CMUXenoZJump
   - type: Xeno
     role: CMU14JobPathogenVenator
     tier: 3

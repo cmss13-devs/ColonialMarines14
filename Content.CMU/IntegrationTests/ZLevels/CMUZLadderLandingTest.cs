@@ -48,7 +48,7 @@ public sealed class CMUZLadderLandingTest : GameTest
     }
 
     [Test]
-    public async Task ResinLadderHonorsRoofAndMapRestrictionsWithoutCreatingFloor()
+    public async Task ResinLadderIgnoresBuildingToggleButRequiresOpenRoofAndCreatesNoFloor()
     {
         var template = await Pair.CreateTestMap();
         await Server.WaitAssertion(() =>
@@ -77,9 +77,8 @@ public sealed class CMUZLadderLandingTest : GameTest
             maps.SetTile(upper, grid, tile, Tile.Empty);
             var policy = SEntMan.EnsureComponent<ZBuildableMapComponent>(upper);
             policy.Enabled = false;
-            Assert.That(Refusal(), Is.Not.Null, "A disabled upper map must veto the pair.");
-            policy.Enabled = true;
-            Assert.That(Refusal(), Is.Null, "An open landing must use the human ladder placement rules.");
+            SEntMan.EnsureComponent<ZBuildableMapComponent>(lower).Enabled = false;
+            Assert.That(Refusal(), Is.Null, "Resin ladders work with Z-building disabled on both levels.");
 
             var ladder = SSpawnAtPosition("CMUXenoResinLadder", pos);
             Assert.That(SComp<CMUDeployedZLevelLadderComponent>(ladder).OtherLadder, Is.Not.Null);

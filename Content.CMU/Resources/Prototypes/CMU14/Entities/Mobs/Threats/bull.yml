@@ -63,6 +63,7 @@
       collection: XenoFootstepLarge
       params:
         volume: -2
+  - type: CMUXenoZJump
   - type: CMUXenoBullCharge
   - type: CMArmor
     xenoArmor: 15

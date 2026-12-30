@@ -707,12 +707,14 @@
 - type: entity
   id: ActionXenoProduceChemical
   parent: ActionXenoBase
-  name: Produce Chemical (50)
+  # name: Produce Chemical (50)
+  name: Produce Chemical (25) # CMU14
   description: Convert plasma into the selected alchemical stockpile.
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 3
+    # useDelay: 3
+    useDelay: 1.5 # CMU14
   - type: Sprite
     layers:
     - sprite: _RMC14/Actions/xeno_actions.rsi
@@ -721,7 +723,8 @@
   - type: InstantAction
     event: !type:Content.Shared._RMC14.Xenonids.Alchemist.XenoProduceChemicalActionEvent
   - type: XenoActionPlasma
-    cost: 50
+    # cost: 50
+    cost: 25 # CMU14
   - type: ActionBlockIfResting
 
 - type: entity

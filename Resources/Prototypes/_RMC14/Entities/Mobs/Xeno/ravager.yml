@@ -173,6 +173,7 @@
   id: CMXenoRavager
   components:
   - type: XenoShield
+  - type: CMUXenoZJump # CMU14
   - type: XenoLeap
     delay: 0
     knockdownTime: 0

@@ -72,6 +72,7 @@
     - CMXenoSpitterVenator
     - CMXenoSpitterAlchemist
   - type: XenoSpit
+  - type: CMUSpitPenetration # CMU14
   - type: XenoChargeSpit
   - type: XenoScatteredSpit
   - type: XenoSprayAcid
@@ -153,4 +154,3 @@
     ventCrawlIcon: spitter
   - type: RMCActionOrder
     id: CMXenoSpitter
-  - type: CMUXenoZJump

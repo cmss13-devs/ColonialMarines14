@@ -2060,20 +2060,23 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 8
+    # useDelay: 8
+    useDelay: 5 # CMU14
   - type: Sprite
     layers:
     - sprite: _RMC14/Actions/xeno_actions.rsi
       state: tail_attack_acid
       map: ["enum.ActionVisuals.Icon"]
   - type: TargetAction
-    range: 2
+    # range: 2
+    range: 3 # CMU14
   - type: EntityTargetAction
     event: !type:Content.Shared._RMC14.Xenonids.Alchemist.XenoTailInjectionActionEvent
   - type: XenoOffensiveAction
   - type: ActionBlockIfResting
   - type: ActionInRangeUnobstructed
-    range: 2
+    # range: 2
+    range: 3 # CMU14
 
 - type: entity
   id: ActionXenoRapture

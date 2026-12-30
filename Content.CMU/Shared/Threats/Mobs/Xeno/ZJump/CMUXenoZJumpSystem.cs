@@ -34,7 +34,6 @@ public sealed partial class CMUXenoZJumpSystem : EntitySystem
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<CMUZPhysicsComponent, ComponentInit>(OnZPhysicsInit);
         SubscribeLocalEvent<CMUXenoZJumpComponent, MapInitEvent>(OnZJumpMapInit);
         SubscribeLocalEvent<CMUXenoZJumpComponent, CMUXenoZJumpActionEvent>(OnZJumpAction);
         SubscribeLocalEvent<CMUXenoZJumpComponent, CMUXenoZJumpDoAfterEvent>(OnZJumpDoAfter);
@@ -46,11 +45,7 @@ public sealed partial class CMUXenoZJumpSystem : EntitySystem
         }
     }
 
-    private void OnZPhysicsInit(Entity<CMUZPhysicsComponent> ent, ref ComponentInit args)
-    {
-        if (_net.IsServer && TryComp(ent, out XenoComponent? xeno) && xeno.Tier is 2 or 3)
-            EnsureComp<CMUXenoZJumpComponent>(ent);
-    }
+    public static bool IsAirborne(CMUXenoZJumpComponent jump) => jump.TakeoffMap != null;
 
     private void OnZJumpMapInit(Entity<CMUXenoZJumpComponent> xeno, ref MapInitEvent args)
     {
@@ -155,6 +150,9 @@ public sealed partial class CMUXenoZJumpSystem : EntitySystem
         EntityCoordinates targetCoordinates,
         CMUXenoZJumpComponent component)
     {
+        if (IsAirborne(component))
+            return false;
+
         if (!TryComp<CMUZPhysicsComponent>(xeno, out _))
         {
             _popup.PopupEntity(Loc.GetString(component.NoZPhysicsPopup), xeno, xeno, PopupType.MediumCaution);

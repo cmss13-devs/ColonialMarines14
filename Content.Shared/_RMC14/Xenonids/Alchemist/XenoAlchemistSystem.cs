@@ -142,7 +142,8 @@ public sealed partial class XenoAlchemistSystem : EntitySystem
 
         var doAfter = new DoAfterArgs(EntityManager, xeno.Owner, xeno.Comp.ProduceDelay, new XenoProduceChemicalDoAfterEvent(), xeno.Owner)
         {
-            BreakOnMove = true,
+            // BreakOnMove = true,
+            BreakOnMove = false, // CMU14: prepare chemicals while moving.
             DuplicateCondition = DuplicateConditions.SameEvent,
             CancelDuplicate = true,
         };
@@ -261,6 +262,10 @@ public sealed partial class XenoAlchemistSystem : EntitySystem
             if (time < temp.ExpiresAt)
                 continue;
 
+            // CMU14: refresh while the deferred component is still attached.
+            temp.Armor = 0;
+            temp.SpeedMultiplier = 1f;
+            temp.MeleeDamage = new DamageSpecifier();
             RemCompDeferred<XenoTemporaryStatModifierComponent>(uid);
             _speed.RefreshMovementSpeedModifiers(uid);
             _armor.UpdateArmorValue((uid, null));

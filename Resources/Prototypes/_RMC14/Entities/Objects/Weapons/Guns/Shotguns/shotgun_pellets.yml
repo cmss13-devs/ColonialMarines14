@@ -4,6 +4,7 @@
   id: CMPelletShotgunBase
   categories: [ HideSpawnMenu ]
   components:
+  - type: CMUShotgunProjectile # CMU14
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/bullet_projectiles.rsi
     layers:

@@ -29,6 +29,8 @@
     tags:
     - DoorBumpOpener
     - RMCSynthGrabbable
+  - type: CMUSpitPenetration # CMU14
+    hardArmorBypass: 0.1
   - type: Xeno
     role: CMXenoSentinel
     tier: 1
@@ -107,7 +109,6 @@
     item: RMCOrganXenoHeartT1
   - type: VentCrawler
     ventCrawlIcon: sentinel
-  - type: CMUXenoZJump
 
 - type: entity
   parent:

@@ -156,7 +156,6 @@
     name: cmu-job-name-xeno-unknown
   - type: RMCSurgeryXenoHeart
     item: RMCOrganXenoHeartT1
-  - type: CMUXenoZJump
 
 - type: entity
   parent: CMXenoRunnerBase
@@ -187,6 +186,7 @@
     - ActionXenoZoom
     - ActionXenoDevolve
   - type: XenoBoneChips
+  - type: CMUXenoZJump # CMU14
   - type: XenoLeap
     delay: 0
     knockdownTime: 2

@@ -1,3 +1,4 @@
+using Content.Shared.CMU14.Threats.Mobs.Xeno.ZJump; // CMU14
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared.ActionBlocker;
@@ -243,9 +244,14 @@ public abstract partial class SharedMoverController : VirtualController
         var weightless = _gravity.IsWeightless(uid);
         var inAirHelpless = false;
 
-        if (physicsComponent.BodyStatus != BodyStatus.OnGround && !CanMoveInAirQuery.HasComponent(uid))
+        // CMU14: takeoff owns movement until the Z-level system confirms a landing.
+        // BodyStatus can briefly return to OnGround during the level transfer.
+        var zJumping = TryComp(uid, out CMUXenoZJumpComponent? jump) && CMUXenoZJumpSystem.IsAirborne(jump);
+        // if (physicsComponent.BodyStatus != BodyStatus.OnGround && !CanMoveInAirQuery.HasComponent(uid))
+        if (zJumping || physicsComponent.BodyStatus != BodyStatus.OnGround && !CanMoveInAirQuery.HasComponent(uid))
         {
-            if (!weightless)
+            // if (!weightless)
+            if (zJumping || !weightless)
             {
                 // CMU14: a pounce/throw owns the velocity while airborne. Discard the old
                 // walking slide so landing cannot resume a destination behind the mover.

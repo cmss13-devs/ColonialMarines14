@@ -42,6 +42,7 @@
       - ReagentId: CMUPathogenSporoplasmNeuro
         Quantity: 1
   - type: XenoDevour
+  - type: CMUXenoZJump
   - type: Xeno
     role: CMU14JobPathogenConditor
     tier: 3
