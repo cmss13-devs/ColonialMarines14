@@ -25,7 +25,7 @@
       - ActionBiomorphAssimilate
       - ActionBiomorphMimicTransform
   - type: BiomorphMimic
-    transformDuration: 960
+    transformDuration: 600
   - type: BiomorphAssimilate
     doAfter: 8
   - type: IntrinsicRadioTransmitter
@@ -47,3 +47,6 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.99
     baseSprintSpeed: 5.06
+  - type: Prying
+    speedModifier: 0.1667
+    pryPowered: true
