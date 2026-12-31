@@ -1,0 +1,29 @@
+- type: entity
+  name: riot flashbang
+  description: A flashbang that feels more heavy than usual. It is certainly more powerful.
+  parent: RMCGrenadeFlashBang
+  id: CMUGrenadeFlashBangRed
+  suffix: CMU
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Weapons/Grenades/flashbangred.rsi
+  - type: RMCStunOnTrigger
+    flash: 24
+    flashAdditionalStunTime: 0
+    paralyze: 8
+    filters:
+    - paralyze: 2.5
+      whitelist:
+        skills:
+          RMCSkillPolice: 2
+  - type: RequiresSkill
+    skills:
+      RMCSkillPolice: 3
+  - type: DeleteOnTrigger
+  - type: SpawnOnTrigger
+    proto: GrenadeFlashEffect
+  - type: Tag
+    tags:
+    - RMCGrenadeRiot
+    - SecBeltEquip
+    - RMCGrenadeFlashBang
