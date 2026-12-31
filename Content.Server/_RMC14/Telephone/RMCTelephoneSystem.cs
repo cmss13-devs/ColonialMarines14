@@ -64,7 +64,10 @@ public sealed partial class RMCTelephoneSystem : SharedRMCTelephoneSystem
             return;
         }
 
-        if (ev.Channel.Tower &&
+        // CMU14 The CIA bug has its own uplink. Channel filters and radio jammers still apply.
+        // CMU14: if (ev.Channel.Tower &&
+        //     !_communicationsTower.CanTransmit(ev.Channel))
+        if (ev.Channel.Tower && !IsIntelUplink(ev.RadioSource, ev.Channel.ID) && // CMU14
             !_communicationsTower.CanTransmit(ev.Channel))
         {
             ev.Cancelled = true;
@@ -88,12 +91,18 @@ public sealed partial class RMCTelephoneSystem : SharedRMCTelephoneSystem
             return;
         }
 
-        if (ev.Channel.Tower &&
+        // CMU14: if (ev.Channel.Tower &&
+        //     !_communicationsTower.CanTransmit(ev.Channel))
+        if (ev.Channel.Tower && !IsIntelUplink(ev.RadioSource, ev.Channel.ID) && // CMU14
             !_communicationsTower.CanTransmit(ev.Channel))
         {
             ev.Cancelled = true;
         }
     }
+
+    // CMU14 method
+    private bool IsIntelUplink(EntityUid source, string channel) =>
+        channel == "CMUIntelSection" && HasComp<Content.Shared.CMU14.CIA.CMUCIABugComponent>(source);
 
     private void OnListen(Entity<RMCTelephoneComponent> ent, ref ListenEvent args)
     {

@@ -62,6 +62,13 @@ public sealed partial class ChatSystem
             },
             Loc.GetString("cmu-emote-speech-muffled"));
 
+        if (channel.ID == Content.Shared.CMU14.Radio.CMUUSSSRadioComponent.Channel)
+        {
+            EntityManager.System<Content.Server.Radio.EntitySystems.RadioSystem>()
+                .SendRadioMessage(source, CMURadioEmote.Mark(onAir), channel, source, language);
+            return true;
+        }
+
         // the people standing next to you hear what you say into the mic, not the action
         if (canSpeak && spoken.Count > 0)
         {

@@ -1,0 +1,250 @@
+- type: entity
+  parent: RMCBaseJacket
+  id: CMUUSSSDetail
+  name: USSS tailored jacket
+  description: A black suit jacket with narrow lapels and a soft ballistic lining.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/detail.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/detail.rsi
+  - type: CMArmor
+    melee: 15
+    bullet: 15
+    explosionArmor: 5
+
+- type: entity
+  parent: RMCBaseJacket
+  id: CMUUSSSCommand
+  name: USSS advance jacket
+  description: A navy jacket with gold embroidery across the back.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/command.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/command.rsi
+  - type: CMArmor
+    melee: 20
+    bullet: 15
+    explosionArmor: 5
+
+- type: entity
+  parent: RMCBaseJacket
+  id: CMUUSSSField
+  name: USSS CAT field jacket
+  description: A reinforced windbreaker with muted identification patches.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/field.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/field.rsi
+  - type: CMArmor
+    melee: 25
+    bullet: 20
+    explosionArmor: 10
+
+- type: entity
+  parent: RMCArmorVest
+  id: CMUUSSSConcealed
+  name: USSS low-profile vest
+  description: Soft armor with a smooth outer panel.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/concealed.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/concealed.rsi
+  - type: CMArmor
+    melee: 20
+    bullet: 20
+    explosionArmor: 10
+
+- type: entity
+  parent: RMCArmorVest
+  id: CMUUSSSPatrol
+  name: USSS patrol vest
+  description: A navy carrier with equipment loops and a small badge.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/patrol.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/patrol.rsi
+  - type: CMArmor
+    melee: 25
+    bullet: 25
+    explosionArmor: 10
+
+- type: entity
+  parent: RMCArmorVest
+  id: CMUUSSSAssault
+  name: USSS CAT plate carrier
+  description: A black assault carrier with side protection and webbing.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/assault.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/assault.rsi
+  - type: CMArmor
+    melee: 30
+    bullet: 35
+    explosionArmor: 15
+  - type: RMCArmorSpeedTier
+    speedTier: medium
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUUSSSClassic
+  name: USSS dress shirt
+  description: A pale shirt with a burgundy tie and black trousers.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/classic.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/classic.rsi
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUUSSSOfficer
+  name: USSS duty polo
+  description: A navy polo shirt with khaki cargo pants.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/officer.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/officer.rsi
+
+- type: entity
+  parent: RMCMarineUniformBase
+  id: CMUUSSSCombat
+  name: USSS CAT fatigues
+  description: Charcoal fatigues with reinforced knees.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/combat.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/combat.rsi
+
+- type: entity
+  parent: CMUUSSSCombat
+  id: CMUUSSSCombatKhaki
+  name: USSS CAT fatigues with khaki trousers
+  description: A charcoal combat shirt and light khaki cargo trousers with reinforced knees.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/combat_khaki.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/combat_khaki.rsi
+
+- type: entity
+  parent: CMHeadCap
+  id: CMUUSSSCap
+  name: USSS baseball cap
+  description: A navy cap with a short bill.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/cap.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/cap.rsi
+
+- type: entity
+  parent: CMHeadCap
+  id: CMUUSSSPeaked
+  name: USSS service cap
+  description: A peaked cap with a small gold pin.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/peaked.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/peaked.rsi
+
+- type: entity
+  parent: RMCHelmetBase
+  id: CMUUSSSHelmet
+  name: USSS CAT FAST helmet
+  description: A high-cut ballistic helmet with a front mount.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/helmet.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/helmet.rsi
+  - type: CMArmor
+    melee: 25
+    bullet: 30
+    explosionArmor: 10
+
+- type: radioChannel
+  id: CMUUSSSRadio
+  name: cmu-radio-usss
+  keycode: "="
+  color: "#c0a259"
+  longRange: true
+  tower: false
+  anchorGated: false
+
+- type: entity
+  parent: CMHeadset
+  id: CMUUSSSCoil
+  name: USSS acoustic earpiece
+  description: A discreet acoustic tube worn behind the ear.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/coil.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/USSS/coil.rsi
+
+- type: entity
+  parent: CMHeadset
+  id: CMUUSSSBoom
+  name: USSS duty headset
+  description: A single earpiece with a boom microphone.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/boom.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/USSS/boom.rsi
+
+- type: entity
+  parent: CMHeadset
+  id: CMUUSSSActive
+  name: USSS CAT headset
+  description: A full CAT headset with padded ear cups.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/active.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/USSS/active.rsi
+
+- type: entity
+  parent: CMBeltSecurityMarshal
+  id: CMUUSSSBadge
+  name: USSS badge belt
+  description: A narrow belt with a concealed holster and badge clip.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/badge.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/badge.rsi
+
+- type: entity
+  parent: CMBeltSecurityMarshal
+  id: CMUUSSSDuty
+  name: USSS duty belt
+  description: A police belt for a sidearm, cuffs and tools.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/duty.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/duty.rsi
+
+- type: entity
+  parent: CMBeltSecurityMarshal
+  id: CMUUSSSRig
+  name: USSS CAT equipment belt
+  description: A tactical belt with a holster and utility pouches.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/rig.rsi
+  - type: Clothing
+    sprite: CMU14/USSS/rig.rsi

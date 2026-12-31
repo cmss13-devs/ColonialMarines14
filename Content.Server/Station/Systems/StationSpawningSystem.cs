@@ -368,6 +368,11 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             return jobEntity;
         }
 
+        // CMU14 start
+        if (CMUUSSSProfile.IsJob(prototype?.ID))
+            profile = CMUUSSSProfile.Create(profile);
+        // CMU14 end
+
         string speciesId = profile != null ? profile.Species : HumanoidCharacterProfile.DefaultSpecies;
 
         if (!_prototypeManager.TryIndex<SpeciesPrototype>(speciesId, out var species))

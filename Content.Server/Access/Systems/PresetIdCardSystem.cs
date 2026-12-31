@@ -76,7 +76,10 @@ public sealed partial class PresetIdCardSystem : EntitySystem
 
         _accessSystem.SetAccessToJob(uid, job, extended);
 
-        _cardSystem.TryChangeJobTitle(uid, job.LocalizedName);
+        // CMU14: a liaison's credentials omit the rank shown in the role menu.
+        // _cardSystem.TryChangeJobTitle(uid, job.LocalizedName);
+        var title = id.CMUJobTitle is { } displayTitle ? Loc.GetString(displayTitle) : job.LocalizedName;
+        _cardSystem.TryChangeJobTitle(uid, title);
         _cardSystem.TryChangeJobDepartment(uid, job);
 
         if (ProtoMan.Resolve(job.Icon, out var jobIcon))

@@ -1,0 +1,926 @@
+- type: playTimeTracker
+  id: CMUCIACivilian
+  isHumanoid: true
+
+- type: job
+  parent: CMUJobIntelBase
+  id: CMUCIACivilian
+  name: cmu-cia-civilian
+  description: cmu-cia-civilian-desc
+  spawnMenuRoleName: cmu-cia-civilian
+  playTimeTracker: CMUCIACivilian
+  startingGear: CMUCIAGearCivilianPool
+  icon: AU14JobIconColonyColonist
+  accessGroups:
+  - Colonist
+  - MarineMain
+  roundComponents:
+  - type: Skills
+    preset: CMUSkillPresetCIAAgent
+  - type: JobPrefix
+    prefix: cmu-cia-civilian-prefix
+  - type: RMCAllowSuitStorage
+  - type: Language
+    spokenLanguages:
+    - English
+    - SignLanguage
+    - Portuguese
+    - Spanish
+    - Arabic
+    - French
+    - German
+    - Russian
+    - Japanese
+    - Mandarin
+    - Afrikaans
+    - Ukrainian
+    - Korean
+    - Polish
+    - Czech
+    - Turkish
+    - Swahili
+    - Italian
+    - Irish
+    - Finnish
+    - Hungarian
+    - Albanian
+    - Serbian
+    - Lithuanian
+    - Dutch
+    - Persian
+    - Hindi
+    - Vietnamese
+    - Indonesian
+    - Filipino
+    - Urdu
+    - Yoruba
+    - Esperanto
+    - Swedish
+    - Slovak
+    - Romanian
+    - Latin
+    understoodLanguages:
+    - English
+    - SignLanguage
+    - Portuguese
+    - Spanish
+    - Arabic
+    - French
+    - German
+    - Russian
+    - Japanese
+    - Mandarin
+    - Afrikaans
+    - Ukrainian
+    - Korean
+    - Polish
+    - Czech
+    - Turkish
+    - Swahili
+    - Italian
+    - Irish
+    - Finnish
+    - Hungarian
+    - Albanian
+    - Serbian
+    - Lithuanian
+    - Dutch
+    - Persian
+    - Hindi
+    - Vietnamese
+    - Indonesian
+    - Filipino
+    - Urdu
+    - Yoruba
+    - Esperanto
+    - Swedish
+    - Slovak
+    - Romanian
+    - Latin
+    currentLanguage: English
+    defaultLanguage: English
+  - type: Access
+    tags:
+    - CMUAccessIntelligenceSection
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMUCIASpawnPointCivilian
+  name: "CIA spawn point — Plainclothes CIA agent"
+  components:
+  - type: SpawnPoint
+    job_id: CMUCIACivilian
+  - type: Sprite
+    state: syn_spawn
+
+- type: playTimeTracker
+  id: CMUCIALieutenant
+  isHumanoid: true
+
+- type: job
+  parent: CMUJobIntelBase
+  id: CMUCIALieutenant
+  name: cmu-cia-lieutenant
+  description: cmu-cia-lieutenant-desc
+  spawnMenuRoleName: cmu-cia-lieutenant
+  playTimeTracker: CMUCIALieutenant
+  startingGear: CMUCIAGearLieutenant
+  icon: CMUJobIconCIALieutenant
+  accessGroups:
+  - Colonist
+  - CMUIntelligenceSection
+  - MarineMain
+  roundComponents:
+  - type: Skills
+    preset: CMUSkillPresetCIAAgent
+  - type: JobPrefix
+    prefix: cmu-cia-lieutenant-prefix
+  - type: RMCAllowSuitStorage
+  - type: Language
+    spokenLanguages:
+    - English
+    - SignLanguage
+    - Portuguese
+    - Spanish
+    - Arabic
+    - French
+    - German
+    - Russian
+    - Japanese
+    - Mandarin
+    - Afrikaans
+    - Ukrainian
+    - Korean
+    - Polish
+    - Czech
+    - Turkish
+    - Swahili
+    - Italian
+    - Irish
+    - Finnish
+    - Hungarian
+    - Albanian
+    - Serbian
+    - Lithuanian
+    - Dutch
+    - Persian
+    - Hindi
+    - Vietnamese
+    - Indonesian
+    - Filipino
+    - Urdu
+    - Yoruba
+    - Esperanto
+    - Swedish
+    - Slovak
+    - Romanian
+    - Latin
+    understoodLanguages:
+    - English
+    - SignLanguage
+    - Portuguese
+    - Spanish
+    - Arabic
+    - French
+    - German
+    - Russian
+    - Japanese
+    - Mandarin
+    - Afrikaans
+    - Ukrainian
+    - Korean
+    - Polish
+    - Czech
+    - Turkish
+    - Swahili
+    - Italian
+    - Irish
+    - Finnish
+    - Hungarian
+    - Albanian
+    - Serbian
+    - Lithuanian
+    - Dutch
+    - Persian
+    - Hindi
+    - Vietnamese
+    - Indonesian
+    - Filipino
+    - Urdu
+    - Yoruba
+    - Esperanto
+    - Swedish
+    - Slovak
+    - Romanian
+    - Latin
+    currentLanguage: English
+    defaultLanguage: English
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Clothing/CIA/jobs.rsi
+      state: cialo
+  chevrons:
+    RMCRankFirstLT:
+      entity: AU14ChevronFirstLT
+      requirements: []
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMUCIASpawnPointLieutenant
+  name: "CIA spawn point — CIA Liaison Officer — First Lieutenant"
+  components:
+  - type: SpawnPoint
+    job_id: CMUCIALieutenant
+  - type: Sprite
+    state: syn_spawn
+
+- type: playTimeTracker
+  id: CMUCIACaptain
+  isHumanoid: true
+
+- type: job
+  parent: CMUJobIntelBase
+  id: CMUCIACaptain
+  name: cmu-cia-captain
+  description: cmu-cia-captain-desc
+  spawnMenuRoleName: cmu-cia-captain
+  playTimeTracker: CMUCIACaptain
+  startingGear: CMUCIAGearCaptain
+  icon: CMUJobIconCIACaptain
+  accessGroups:
+  - Colonist
+  - CMUIntelligenceSection
+  - MarineMain
+  roundComponents:
+  - type: Skills
+    preset: CMUSkillPresetCIASenior
+  - type: JobPrefix
+    prefix: cmu-cia-captain-prefix
+  - type: RMCAllowSuitStorage
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
+  - type: PyroWhitelist
+  - type: Language
+    spokenLanguages:
+    - English
+    - SignLanguage
+    - Portuguese
+    - Spanish
+    - Arabic
+    - French
+    - German
+    - Russian
+    - Japanese
+    - Mandarin
+    - Afrikaans
+    - Ukrainian
+    - Korean
+    - Polish
+    - Czech
+    - Turkish
+    - Swahili
+    - Italian
+    - Irish
+    - Finnish
+    - Hungarian
+    - Albanian
+    - Serbian
+    - Lithuanian
+    - Dutch
+    - Persian
+    - Hindi
+    - Vietnamese
+    - Indonesian
+    - Filipino
+    - Urdu
+    - Yoruba
+    - Esperanto
+    - Swedish
+    - Slovak
+    - Romanian
+    - Latin
+    understoodLanguages:
+    - English
+    - SignLanguage
+    - Portuguese
+    - Spanish
+    - Arabic
+    - French
+    - German
+    - Russian
+    - Japanese
+    - Mandarin
+    - Afrikaans
+    - Ukrainian
+    - Korean
+    - Polish
+    - Czech
+    - Turkish
+    - Swahili
+    - Italian
+    - Irish
+    - Finnish
+    - Hungarian
+    - Albanian
+    - Serbian
+    - Lithuanian
+    - Dutch
+    - Persian
+    - Hindi
+    - Vietnamese
+    - Indonesian
+    - Filipino
+    - Urdu
+    - Yoruba
+    - Esperanto
+    - Swedish
+    - Slovak
+    - Romanian
+    - Latin
+    currentLanguage: English
+    defaultLanguage: English
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Clothing/CIA/jobs.rsi
+      state: captain
+  chevrons:
+    RMCRankCaptain:
+      entity: AU14ChevronCaptain
+      requirements: []
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMUCIASpawnPointCaptain
+  name: "CIA spawn point — CIA Liaison Officer — Captain"
+  components:
+  - type: SpawnPoint
+    job_id: CMUCIACaptain
+  - type: Sprite
+    state: syn_spawn
+
+- type: playTimeTracker
+  id: CMUCIACLFEngineer
+  isHumanoid: true
+
+- type: job
+  parent: CMUJobIntelBase
+  id: CMUCIACLFEngineer
+  name: cmu-cia-clfengineer
+  description: cmu-cia-clfengineer-desc
+  spawnMenuRoleName: cmu-cia-clfengineer
+  playTimeTracker: CMUCIACLFEngineer
+  startingGear: CMUCIAGearCLFEngineerPool
+  icon: RMCJobIconCLFEngineer
+  accessGroups:
+  - Colonist
+  roundComponents:
+  - type: Skills
+    preset: CMUSkillPresetCIAAgent
+  - type: JobPrefix
+    prefix: cmu-cia-clfengineer-prefix
+  - type: RMCAllowSuitStorage
+  - type: Language
+    spokenLanguages:
+    - English
+    - Russian
+    - SignLanguage
+    understoodLanguages:
+    - English
+    - Russian
+    - SignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+  - type: Access
+    tags:
+    - CMUAccessIntelligenceSection
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMUCIASpawnPointCLFEngineer
+  name: "CIA spawn point — Undercover CLF engineer"
+  components:
+  - type: SpawnPoint
+    job_id: CMUCIACLFEngineer
+  - type: Sprite
+    state: syn_spawn
+
+- type: playTimeTracker
+  id: CMUCIAUPPSoldier
+  isHumanoid: true
+
+- type: job
+  parent: CMUJobIntelBase
+  id: CMUCIAUPPSoldier
+  name: cmu-cia-uppsoldier
+  description: cmu-cia-uppsoldier-desc
+  spawnMenuRoleName: cmu-cia-uppsoldier
+  playTimeTracker: CMUCIAUPPSoldier
+  startingGear: CMUCIAGearUPPSoldierPool
+  icon: RMCJobIconSPPRifleman
+  accessGroups:
+  - Colonist
+  roundComponents:
+  - type: Skills
+    preset: CMUSkillPresetCIAAgent
+  - type: JobPrefix
+    prefix: cmu-cia-uppsoldier-prefix
+  - type: RMCAllowSuitStorage
+  - type: Language
+    spokenLanguages:
+    - Russian
+    - English
+    - Mandarin
+    understoodLanguages:
+    - Russian
+    - English
+    - Mandarin
+    currentLanguage: Russian
+    defaultLanguage: Russian
+  - type: Access
+    tags:
+    - CMUAccessIntelligenceSection
+  chevrons:
+    UPP_Private:
+      entity: AU14ChevronUPPNIPrivate
+      requirements: []
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMUCIASpawnPointUPPSoldier
+  name: "CIA spawn point — Undercover UPP soldier"
+  components:
+  - type: SpawnPoint
+    job_id: CMUCIAUPPSoldier
+  - type: Sprite
+    state: syn_spawn
+
+- type: playTimeTracker
+  id: CMUCIAUPPOfficer
+  isHumanoid: true
+
+- type: job
+  parent: CMUJobIntelBase
+  id: CMUCIAUPPOfficer
+  name: cmu-cia-uppofficer
+  description: cmu-cia-uppofficer-desc
+  spawnMenuRoleName: cmu-cia-uppofficer
+  playTimeTracker: CMUCIAUPPOfficer
+  startingGear: CMUCIAGearUPPOfficer
+  icon: RMCJobIconSPPSO
+  accessGroups:
+  - Colonist
+  roundComponents:
+  - type: Skills
+    preset: CMUSkillPresetCIASenior
+  - type: JobPrefix
+    prefix: cmu-cia-uppofficer-prefix
+  - type: RMCAllowSuitStorage
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
+  - type: PyroWhitelist
+  - type: Language
+    spokenLanguages:
+    - Russian
+    - English
+    - Mandarin
+    understoodLanguages:
+    - Russian
+    - English
+    - Mandarin
+    currentLanguage: Russian
+    defaultLanguage: Russian
+  - type: Access
+    tags:
+    - CMUAccessIntelligenceSection
+  chevrons:
+    UPP_SeniorLieutenant:
+      entity: AU14ChevronUPPNISeniorLieutenant
+      requirements: []
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMUCIASpawnPointUPPOfficer
+  name: "CIA spawn point — Undercover UPP senior officer"
+  components:
+  - type: SpawnPoint
+    job_id: CMUCIAUPPOfficer
+  - type: Sprite
+    state: syn_spawn
+
+- type: playTimeTracker
+  id: CMUCIAAdministrator
+  isHumanoid: true
+
+- type: job
+  parent: CMUJobIntelBase
+  id: CMUCIAAdministrator
+  name: cmu-cia-administrator
+  description: cmu-cia-administrator-desc
+  spawnMenuRoleName: cmu-cia-administrator
+  playTimeTracker: CMUCIAAdministrator
+  startingGear: CMUCIAGearAdministratorPool
+  icon: CMUJobIconCIAAdministrator
+  accessGroups:
+  - Colonist
+  - CMUIntelligenceSection
+  - MarineMain
+  roundComponents:
+  - type: Skills
+    preset: CMUSkillPresetCIAAgent
+  - type: JobPrefix
+    prefix: cmu-cia-administrator-prefix
+  - type: RMCAllowSuitStorage
+  - type: Language
+    spokenLanguages:
+    - English
+    - SignLanguage
+    - Portuguese
+    - Spanish
+    - Arabic
+    - French
+    - German
+    - Russian
+    - Japanese
+    - Mandarin
+    - Afrikaans
+    - Ukrainian
+    - Korean
+    - Polish
+    - Czech
+    - Turkish
+    - Swahili
+    - Italian
+    - Irish
+    - Finnish
+    - Hungarian
+    - Albanian
+    - Serbian
+    - Lithuanian
+    - Dutch
+    - Persian
+    - Hindi
+    - Vietnamese
+    - Indonesian
+    - Filipino
+    - Urdu
+    - Yoruba
+    - Esperanto
+    - Swedish
+    - Slovak
+    - Romanian
+    - Latin
+    understoodLanguages:
+    - English
+    - SignLanguage
+    - Portuguese
+    - Spanish
+    - Arabic
+    - French
+    - German
+    - Russian
+    - Japanese
+    - Mandarin
+    - Afrikaans
+    - Ukrainian
+    - Korean
+    - Polish
+    - Czech
+    - Turkish
+    - Swahili
+    - Italian
+    - Irish
+    - Finnish
+    - Hungarian
+    - Albanian
+    - Serbian
+    - Lithuanian
+    - Dutch
+    - Persian
+    - Hindi
+    - Vietnamese
+    - Indonesian
+    - Filipino
+    - Urdu
+    - Yoruba
+    - Esperanto
+    - Swedish
+    - Slovak
+    - Romanian
+    - Latin
+    currentLanguage: English
+    defaultLanguage: English
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Clothing/CIA/jobs.rsi
+      state: uacqs
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMUCIASpawnPointAdministrator
+  name: "CIA spawn point — UACQS administrator"
+  components:
+  - type: SpawnPoint
+    job_id: CMUCIAAdministrator
+  - type: Sprite
+    state: syn_spawn
+
+- type: playTimeTracker
+  id: CMUCIACommissioner
+  isHumanoid: true
+
+- type: job
+  parent: CMUJobIntelBase
+  id: CMUCIACommissioner
+  name: cmu-cia-commissioner
+  description: cmu-cia-commissioner-desc
+  spawnMenuRoleName: cmu-cia-commissioner
+  playTimeTracker: CMUCIACommissioner
+  startingGear: CMUCIAGearCommissionerPool
+  icon: CMUJobIconCIACommissioner
+  accessGroups:
+  - Colonist
+  - CMUIntelligenceSection
+  - MarineMain
+  roundComponents:
+  - type: Skills
+    preset: CMUSkillPresetCIASenior
+  - type: JobPrefix
+    prefix: cmu-cia-commissioner-prefix
+  - type: RMCAllowSuitStorage
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
+  - type: PyroWhitelist
+  - type: Language
+    spokenLanguages:
+    - English
+    - SignLanguage
+    - Portuguese
+    - Spanish
+    - Arabic
+    - French
+    - German
+    - Russian
+    - Japanese
+    - Mandarin
+    - Afrikaans
+    - Ukrainian
+    - Korean
+    - Polish
+    - Czech
+    - Turkish
+    - Swahili
+    - Italian
+    - Irish
+    - Finnish
+    - Hungarian
+    - Albanian
+    - Serbian
+    - Lithuanian
+    - Dutch
+    - Persian
+    - Hindi
+    - Vietnamese
+    - Indonesian
+    - Filipino
+    - Urdu
+    - Yoruba
+    - Esperanto
+    - Swedish
+    - Slovak
+    - Romanian
+    - Latin
+    understoodLanguages:
+    - English
+    - SignLanguage
+    - Portuguese
+    - Spanish
+    - Arabic
+    - French
+    - German
+    - Russian
+    - Japanese
+    - Mandarin
+    - Afrikaans
+    - Ukrainian
+    - Korean
+    - Polish
+    - Czech
+    - Turkish
+    - Swahili
+    - Italian
+    - Irish
+    - Finnish
+    - Hungarian
+    - Albanian
+    - Serbian
+    - Lithuanian
+    - Dutch
+    - Persian
+    - Hindi
+    - Vietnamese
+    - Indonesian
+    - Filipino
+    - Urdu
+    - Yoruba
+    - Esperanto
+    - Swedish
+    - Slovak
+    - Romanian
+    - Latin
+    currentLanguage: English
+    defaultLanguage: English
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Clothing/CIA/jobs.rsi
+      state: uacqs_com
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMUCIASpawnPointCommissioner
+  name: "CIA spawn point — UACQS commissioner"
+  components:
+  - type: SpawnPoint
+    job_id: CMUCIACommissioner
+  - type: Sprite
+    state: syn_spawn
+
+- type: playTimeTracker
+  id: CMUCIASecurity
+  isHumanoid: true
+
+- type: job
+  parent: CMUJobIntelBase
+  id: CMUCIASecurity
+  name: cmu-cia-security
+  description: cmu-cia-security-desc
+  spawnMenuRoleName: cmu-cia-security
+  playTimeTracker: CMUCIASecurity
+  startingGear: CMUCIAGearSecurity
+  icon: CMUJobIconCIASecurity
+  accessGroups:
+  - Colonist
+  - CMUIntelligenceSection
+  - MarineMain
+  roundComponents:
+  - type: Skills
+    preset: CMUSkillPresetCIAAgent
+  - type: JobPrefix
+    prefix: cmu-cia-security-prefix
+  - type: RMCAllowSuitStorage
+  - type: Language
+    spokenLanguages:
+    - English
+    - SignLanguage
+    - Portuguese
+    - Spanish
+    - Arabic
+    - French
+    - German
+    - Russian
+    - Japanese
+    - Mandarin
+    - Afrikaans
+    - Ukrainian
+    - Korean
+    - Polish
+    - Czech
+    - Turkish
+    - Swahili
+    - Italian
+    - Irish
+    - Finnish
+    - Hungarian
+    - Albanian
+    - Serbian
+    - Lithuanian
+    - Dutch
+    - Persian
+    - Hindi
+    - Vietnamese
+    - Indonesian
+    - Filipino
+    - Urdu
+    - Yoruba
+    - Esperanto
+    - Swedish
+    - Slovak
+    - Romanian
+    - Latin
+    understoodLanguages:
+    - English
+    - SignLanguage
+    - Portuguese
+    - Spanish
+    - Arabic
+    - French
+    - German
+    - Russian
+    - Japanese
+    - Mandarin
+    - Afrikaans
+    - Ukrainian
+    - Korean
+    - Polish
+    - Czech
+    - Turkish
+    - Swahili
+    - Italian
+    - Irish
+    - Finnish
+    - Hungarian
+    - Albanian
+    - Serbian
+    - Lithuanian
+    - Dutch
+    - Persian
+    - Hindi
+    - Vietnamese
+    - Indonesian
+    - Filipino
+    - Urdu
+    - Yoruba
+    - Esperanto
+    - Swedish
+    - Slovak
+    - Romanian
+    - Latin
+    currentLanguage: English
+    defaultLanguage: English
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Clothing/CIA/jobs.rsi
+      state: uacqs_sec
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMUCIASpawnPointSecurity
+  name: "CIA spawn point — UACQS security officer"
+  components:
+  - type: SpawnPoint
+    job_id: CMUCIASecurity
+  - type: Sprite
+    state: syn_spawn
+
+- type: playTimeTracker
+  id: CMUCIASADMember
+  isHumanoid: true
+
+- type: job
+  parent: CMUJobIntelBase
+  id: CMUCIASADMember
+  playTimeTracker: CMUCIASADMember
+  icon: CMUJobIconCIASADMember
+  roundComponents:
+  - type: Skills
+    preset: CMUSkillPresetCIAAgent
+  - type: RMCAllowSuitStorage
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Clothing/CIA/jobs.rsi
+      state: sad
+  - type: JobPrefix
+    prefix: cmu-cia-sadmember-prefix
+  name: cmu-cia-sadmember
+  description: cmu-cia-sadmember-desc
+  supervisors: cmu-cia-sadofficer
+  startingGear: CMUCIAGearSADMember
+  spawnMenuRoleName: cmu-cia-sadmember
+  ranks:
+    CMURankIntelCIAOperationsOfficer: []
+
+- type: playTimeTracker
+  id: CMUCIASADOfficer
+  isHumanoid: true
+
+- type: job
+  parent: CMUJobIntelBase
+  id: CMUCIASADOfficer
+  playTimeTracker: CMUCIASADOfficer
+  icon: CMUJobIconCIASADOfficer
+  roundComponents:
+  - type: Skills
+    preset: CMUSkillPresetCIASenior
+  - type: RMCAllowSuitStorage
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
+  - type: PyroWhitelist
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Clothing/CIA/jobs.rsi
+      state: sadlead
+  - type: JobPrefix
+    prefix: cmu-cia-sadofficer-prefix
+  name: cmu-cia-sadofficer
+  description: cmu-cia-sadofficer-desc
+  startingGear: CMUCIAGearSADOfficer
+  spawnMenuRoleName: cmu-cia-sadofficer
+  ranks:
+    CMURankIntelCIATeamLeader: []

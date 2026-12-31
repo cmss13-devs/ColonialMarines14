@@ -1,3 +1,4 @@
+using Content.Server.CMU14.Roles; // CMU14
 using Content.Server.Humanoid.Components;
 using Content.Server.RandomMetadata;
 using Content.Shared.Body;
@@ -37,7 +38,11 @@ public sealed partial class RandomHumanoidSystem : EntitySystem
         if (!ProtoMan.TryIndex<RandomHumanoidSettingsPrototype>(prototypeId, out var prototype))
             throw new ArgumentException("Could not get random humanoid settings");
 
-        var profile = prototype.Species is { } species
+        // CMU14: choose the event body before the ghost role receives its ID.
+        // var profile = prototype.Species is { } species
+        //     ? HumanoidCharacterProfile.RandomWithSpecies(species.Id)
+        //     : HumanoidCharacterProfile.Random(prototype.SpeciesBlacklist);
+        var profile = CMUUSSSProfile.IsGhostRole(prototype) ? CMUUSSSProfile.Create() : prototype.Species is { } species
             ? HumanoidCharacterProfile.RandomWithSpecies(species.Id)
             : HumanoidCharacterProfile.Random(prototype.SpeciesBlacklist);
         var speciesProto = ProtoMan.Index<SpeciesPrototype>(profile.Species);

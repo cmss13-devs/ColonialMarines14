@@ -1,0 +1,3735 @@
+- type: startingGear
+  id: CMUCIAGearCivilianBlack1
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCJacketCorporateBlack
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBlack2
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCJacketCorporateBrown
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBlack3
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCJacketCorporateBlue
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBlack4
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCCoatBomberKhaki
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBlack5
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCCoatBomberRed
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBlack6
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCCoatBomberGrey
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBlack7
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCVestBrown
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBlack8
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCVestTan
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBlack9
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCVestGrey
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBrown1
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCJacketCorporateBlack
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBrown2
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCJacketCorporateBrown
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBrown3
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCJacketCorporateBlue
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBrown4
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCCoatBomberKhaki
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBrown5
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCCoatBomberRed
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBrown6
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCCoatBomberGrey
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBrown7
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCVestBrown
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBrown8
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCVestTan
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianBrown9
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCVestGrey
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianField1
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCJacketCorporateBlack
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianField2
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCJacketCorporateBrown
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianField3
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCJacketCorporateBlue
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianField4
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCCoatBomberKhaki
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianField5
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCCoatBomberRed
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianField6
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCCoatBomberGrey
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianField7
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCVestBrown
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianField8
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCVestTan
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianField9
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCVestGrey
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianOuting1
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCJacketCorporateBlack
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianOuting2
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCJacketCorporateBrown
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianOuting3
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCJacketCorporateBlue
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianOuting4
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCCoatBomberKhaki
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianOuting5
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCCoatBomberRed
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianOuting6
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCCoatBomberGrey
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianOuting7
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCVestBrown
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianOuting8
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCVestTan
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCivilianOuting9
+  equipment:
+    id: CMUIDCardIntelCover
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCVestGrey
+    eyes: RMCSunglasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearLieutenant
+  equipment:
+    id: CMUCIAIDLieutenant
+    jumpsuit: CMUCIADarkSuit
+    outerClothing: CMUCIABLCoat
+    head: CMUCIABLHat
+    eyes: RMCGlassesAviators
+    shoes: RMCShoesLaceup
+    belt: AU14BeltPostelPistolM48A4Tactical
+    back: CMUCIADarkSatchel
+    ears: CMUCIAHeadset
+    pocket1: RMCPouchMagazinePistol
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    pocket1:
+    - AU14MagazinePistolM48A4
+    - AU14MagazinePistolM48A4
+    - AU14MagazinePistolM48A4
+    - AU14MagazinePistolM48A4
+
+- type: startingGear
+  id: CMUCIAGearCaptain
+  equipment:
+    id: CMUCIAIDCaptain
+    jumpsuit: CMUCIADarkSuit
+    outerClothing: CMUCIABCCoat
+    head: CMUCIABCHat
+    eyes: RMCSunglasses
+    shoes: RMCShoesLaceup
+    belt: AU14BeltPostelPistolM48A4Tactical
+    back: CMUCIADarkSatchel
+    ears: CMUCIAHeadset
+    pocket1: RMCPouchMagazinePistol
+    pocket2: RMCPouchGeneralLarge
+    gloves: CMHandsBlackMarine
+  storage:
+    back:
+    - CMUCIACaseCovert
+    pocket1:
+    - AU14MagazinePistolM48A4
+    - AU14MagazinePistolM48A4
+    - AU14MagazinePistolM48A4
+    - AU14MagazinePistolM48A4
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerWeaponShotgunM357CMShellShotgunBuckshot
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: WeaponShotgunM357
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: CMShellShotgunBuckshot
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerWeaponShotgunM357CMShellShotgunFlechette
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: WeaponShotgunM357
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: CMShellShotgunFlechette
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerWeaponShotgunM357SawnCMShellShotgunBuckshot
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: WeaponShotgunM357Sawn
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: CMShellShotgunBuckshot
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerWeaponShotgunM357SawnCMShellShotgunIncendiary
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: WeaponShotgunM357Sawn
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: CMShellShotgunIncendiary
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerAUWeaponRifleM20A
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: AUWeaponRifleM20A
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: AU14MagazineRifleM20A
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerWeaponRifleMAR40
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: WeaponRifleMAR40
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: RMCMagazineRifleMAR40
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerRMCWeaponRifleMAR30
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: RMCWeaponRifleMAR30
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: RMCMagazineRifleMAR40
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerWeaponRifleAR10
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: WeaponRifleAR10
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: RMCMagazineRifleAR10
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerRMCWeaponRifleABR40
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: RMCWeaponRifleABR40
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: RMCMagazineRifleABR40
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerRMCWeaponPistolB92FS
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: RMCWeaponPistolB92FS
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: RMCMagazinePistolB92FS
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerRMCWeaponSMGMP27
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: RMCWeaponSMGMP27
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: RMCMagazineSMGMP27
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerWeaponSMGMP5
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: WeaponSMGMP5
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: CMMagazineSMGMP5
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerWeaponSMGMAC15
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: WeaponSMGMAC15
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: RMCMagazineSMGMAC15
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerRMCWeaponSMGUZI
+  equipment:
+    id: CMUIDCardCLFEngineer
+    jumpsuit: CMUCIARebelUniform
+    outerClothing: RMCCoatMilitia
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    eyes: RMCGlassesExperimentalMeson
+    ears: AU14HeadsetCLF
+    gloves: CMHandsInsulated
+    shoes: RMCShoesBrown
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+    suitstorage: RMCWeaponSMGUZI
+  storage:
+    back:
+    - CMUCIACase
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+  cmuSpareAmmo: RMCMagazineSMGUZI
+  cmuEquipmentChoices:
+    outerClothing:
+    - RMCCoatMilitia
+    - RMCCoatMilitiaVest
+    - RMCCoatMilitiaBrace
+    - RMCCoatMilitiaHauberk
+    - RMCArmorBulletproof
+    - RMCArmorVest
+    shoes:
+    - RMCShoesBlack
+    - RMCShoesBrown
+    - RMCShoesLaceup
+    - RMCShoesLeather
+    - CMBootsBlackFilled
+    - RMCBootsPMC
+  cmuHandChoices:
+  - CMULungeMine
+  - CMULungeMine
+  - RMCM5Bayonet
+  - RMCCombatUtilityKnifeA
+  - RMCGrenadeIED
+  - RMCGrenadeIED
+  - RMCGrenadeMolotov
+  - CMUPepperSpray
+  - CMUPepperSpray
+  - CMWebbing
+  - CMWebbing
+  - CMBeltMarine
+  - AU14PillCanisterTramadol
+  - RMCGrenadeWhitePhosphorus
+  - RMCWeldingGoggles
+  - CMFirstAidKitFilled
+  - RMCPillCyanide
+  - RMCMegaphone
+  - CMBeltUtilityFilled
+  - CMBeltUtilityFilled
+  - RMCBible
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBat
+  - RMCBaseballBatMetal
+  - CMUGrenadeEMPDutch
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - CMGrenadeSmoke
+  - AU14GrenadeIncendiaryUPP
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - RMCToolHatchet
+  - CMMRE
+  - RMCBoxHandcuffs
+  - RMCFireAxe
+  - Spear
+
+- type: startingGear
+  id: CMUCIAGearUPPSoldier
+  equipment:
+    id: CMUIDCardUPPLineRifleman
+    jumpsuit: CMUCIANavalUniform
+    outerClothing: RMCArmorSPPRifleman
+    head: ArmorHelmetSPP
+    gloves: RMCHandsVeteranSPP
+    shoes: RMCBootsSPPFilled
+    ears: RUMCHeadsetUnitUPP
+    pocket1: RMCPouchFirstAidERTFill
+    pocket2: RMCPouchExplosive
+    back: RMCSatchelSPPRifleman
+    belt: RMCType71BeltFilled
+    suitstorage: RMCWeaponRifleType71
+  storage:
+    back:
+    - CMUCIACaseCovert
+    pocket2:
+    - AU14GrenadeHighExplosiveUPP
+    - AU14GrenadeHighExplosiveUPP
+    - AU14GrenadeHighExplosiveUPP
+
+- type: startingGear
+  id: CMUCIAGearUPPSoldierBuckshot
+  equipment:
+    id: CMUIDCardUPPLineRifleman
+    jumpsuit: CMUCIANavalUniform
+    outerClothing: RMCArmorSPPRifleman
+    head: ArmorHelmetSPP
+    gloves: RMCHandsVeteranSPP
+    shoes: RMCBootsSPPFilled
+    ears: RUMCHeadsetUnitUPP
+    pocket1: RMCPouchShotgunLarge
+    pocket2: RMCPouchShotgunLarge
+    back: RMCSatchelSPPRifleman
+    belt: RMCBeltHolsterPistolSPP
+    suitstorage: RMCWeaponShotgunType23
+  storage:
+    back:
+    - CMUCIACaseCovert
+    belt:
+    - RMCWeaponPistolNP92
+    - RMCMagazinePistolNP92
+    - RMCMagazinePistolNP92
+    - RMCMagazinePistolNP92
+    - RMCMagazinePistolNP92
+    - RMCMagazinePistolNP92
+    pocket1:
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    pocket2:
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+
+- type: startingGear
+  id: CMUCIAGearUPPSoldierSlugs
+  equipment:
+    id: CMUIDCardUPPLineRifleman
+    jumpsuit: CMUCIANavalUniform
+    outerClothing: RMCArmorSPPRifleman
+    head: ArmorHelmetSPP
+    gloves: RMCHandsVeteranSPP
+    shoes: RMCBootsSPPFilled
+    ears: RUMCHeadsetUnitUPP
+    pocket1: RMCPouchShotgunLarge
+    pocket2: RMCPouchShotgunLarge
+    back: RMCSatchelSPPRifleman
+    belt: RMCBeltHolsterPistolSPP
+    suitstorage: RMCWeaponShotgunType23
+  storage:
+    back:
+    - CMUCIACaseCovert
+    belt:
+    - RMCWeaponPistolNP92
+    - RMCMagazinePistolNP92
+    - RMCMagazinePistolNP92
+    - RMCMagazinePistolNP92
+    - RMCMagazinePistolNP92
+    - RMCMagazinePistolNP92
+    pocket1:
+    - RMCShellShotgunHeavySlugs
+    - RMCShellShotgunHeavySlugs
+    - RMCShellShotgunHeavySlugs
+    - RMCShellShotgunHeavySlugs
+    - RMCShellShotgunHeavySlugs
+    - RMCShellShotgunHeavySlugs
+    - RMCShellShotgunHeavySlugs
+    pocket2:
+    - RMCShellShotgunHeavySlugs
+    - RMCShellShotgunHeavySlugs
+    - RMCShellShotgunHeavySlugs
+    - RMCShellShotgunHeavySlugs
+    - RMCShellShotgunHeavySlugs
+    - RMCShellShotgunHeavySlugs
+    - RMCShellShotgunHeavySlugs
+
+- type: startingGear
+  id: CMUCIAGearUPPSoldierFlechette
+  equipment:
+    id: CMUIDCardUPPLineRifleman
+    jumpsuit: CMUCIANavalUniform
+    outerClothing: RMCArmorSPPRifleman
+    head: ArmorHelmetSPP
+    gloves: RMCHandsVeteranSPP
+    shoes: RMCBootsSPPFilled
+    ears: RUMCHeadsetUnitUPP
+    pocket1: RMCPouchShotgunLarge
+    pocket2: RMCPouchShotgunLarge
+    back: RMCSatchelSPPRifleman
+    belt: RMCBeltHolsterPistolSPP
+    suitstorage: RMCWeaponShotgunType23
+  storage:
+    back:
+    - CMUCIACaseCovert
+    belt:
+    - RMCWeaponPistolNP92
+    - RMCMagazinePistolNP92
+    - RMCMagazinePistolNP92
+    - RMCMagazinePistolNP92
+    - RMCMagazinePistolNP92
+    - RMCMagazinePistolNP92
+    pocket1:
+    - RMCShellShotgunHeavyFlechette
+    - RMCShellShotgunHeavyFlechette
+    - RMCShellShotgunHeavyFlechette
+    - RMCShellShotgunHeavyFlechette
+    - RMCShellShotgunHeavyFlechette
+    - RMCShellShotgunHeavyFlechette
+    - RMCShellShotgunHeavyFlechette
+    pocket2:
+    - RMCShellShotgunHeavyFlechette
+    - RMCShellShotgunHeavyFlechette
+    - RMCShellShotgunHeavyFlechette
+    - RMCShellShotgunHeavyFlechette
+    - RMCShellShotgunHeavyFlechette
+    - RMCShellShotgunHeavyFlechette
+    - RMCShellShotgunHeavyFlechette
+
+- type: startingGear
+  id: CMUCIAGearUPPSoldierRMCWeaponRifleType71
+  equipment:
+    id: CMUIDCardUPPLineRifleman
+    jumpsuit: CMUCIANavalUniform
+    outerClothing: RMCArmorSPPRifleman
+    head: ArmorHelmetSPP
+    gloves: RMCHandsVeteranSPP
+    shoes: RMCBootsSPPFilled
+    ears: RUMCHeadsetUnitUPP
+    pocket1: RMCPouchFirstAidERTFill
+    pocket2: RMCPouchShotgunLarge
+    back: RMCWeaponRifleType71
+    belt: RMCType71BeltFilled
+    suitstorage: RMCWeaponShotgunType23
+  storage:
+    pocket2:
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+  inhand:
+  - CMUCIACaseCovert
+
+- type: startingGear
+  id: CMUCIAGearUPPSoldierRMCWeaponRifleType71C
+  equipment:
+    id: CMUIDCardUPPLineRifleman
+    jumpsuit: CMUCIANavalUniform
+    outerClothing: RMCArmorSPPRifleman
+    head: ArmorHelmetSPP
+    gloves: RMCHandsVeteranSPP
+    shoes: RMCBootsSPPFilled
+    ears: RUMCHeadsetUnitUPP
+    pocket1: RMCPouchFirstAidERTFill
+    pocket2: RMCPouchShotgunLarge
+    back: RMCWeaponRifleType71C
+    belt: RMCType71BeltFilled
+    suitstorage: RMCWeaponShotgunType23
+  storage:
+    pocket2:
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+    - RMCShellShotgunHeavyBuckshot
+  inhand:
+  - CMUCIACaseCovert
+
+- type: startingGear
+  id: CMUCIAGearUPPOfficer
+  equipment:
+    id: CMUCIAIDUPPOfficer
+    jumpsuit: CMUCIAUPPUniform
+    outerClothing: RMCCoatSPP
+    head: CMHeadCapSPPBeret
+    gloves: RMCHandsVeteranSPP
+    shoes: RMCBootsSPPFilled
+    ears: RUMCHeadsetUnitUPP
+    pocket1: RMCPouchGeneralLarge
+    pocket2: RMCPouchAutoinjectorFill
+    back: RMCSatchelSPP
+    belt: RMCBeltHolsterPistolSPPT73
+    suitstorage: RMCWeaponRifleType71Flamer
+  storage:
+    back:
+    - CMUCIACase
+    - CMFireExtinguisherPortable
+    - RMCMRESPP
+    - RMCMotionDetector
+    - RMCMegaphone
+    outerClothing:
+    - RMCRangefinder
+    - CMGauze10
+    pocket1:
+    - AU14GrenadeIncendiaryUPP
+    - AU14GrenadeHighExplosiveUPP
+    - AU14GrenadeHighExplosiveUPP
+    jumpsuit:
+    - RMCMagazineRifleType71AP
+    - RMCMagazineRifleType71AP
+    - RMCMagazineRifleType71AP
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBlack1
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCJacketCorporateBlack
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBlack2
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCJacketCorporateBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBlack3
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCJacketCorporateBlue
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBlack4
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCCoatBomberKhaki
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBlack5
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCCoatBomberRed
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBlack6
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCCoatBomberGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBlack7
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCVestBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBlack8
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCVestTan
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBlack9
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCVestGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBrown1
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCJacketCorporateBlack
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBrown2
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCJacketCorporateBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBrown3
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCJacketCorporateBlue
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBrown4
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCCoatBomberKhaki
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBrown5
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCCoatBomberRed
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBrown6
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCCoatBomberGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBrown7
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCVestBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBrown8
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCVestTan
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorBrown9
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCVestGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorField1
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCJacketCorporateBlack
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorField2
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCJacketCorporateBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorField3
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCJacketCorporateBlue
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorField4
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCCoatBomberKhaki
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorField5
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCCoatBomberRed
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorField6
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCCoatBomberGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorField7
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCVestBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorField8
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCVestTan
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorField9
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCVestGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorOuting1
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCJacketCorporateBlack
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorOuting2
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCJacketCorporateBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorOuting3
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCJacketCorporateBlue
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorOuting4
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCCoatBomberKhaki
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorOuting5
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCCoatBomberRed
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorOuting6
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCCoatBomberGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorOuting7
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCVestBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorOuting8
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCVestTan
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearAdministratorOuting9
+  equipment:
+    id: CMUCIAIDAdministrator
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCVestGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBlack1
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCJacketCorporateBlack
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBlack2
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCJacketCorporateBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBlack3
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCJacketCorporateBlue
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBlack4
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCCoatBomberKhaki
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBlack5
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCCoatBomberRed
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBlack6
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCCoatBomberGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBlack7
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCVestBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBlack8
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCVestTan
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBlack9
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBlack
+    outerClothing: RMCVestGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBrown1
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCJacketCorporateBlack
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBrown2
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCJacketCorporateBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBrown3
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCJacketCorporateBlue
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBrown4
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCCoatBomberKhaki
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBrown5
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCCoatBomberRed
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBrown6
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCCoatBomberGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBrown7
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCVestBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBrown8
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCVestTan
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerBrown9
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilBrown
+    outerClothing: RMCVestGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerField1
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCJacketCorporateBlack
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerField2
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCJacketCorporateBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerField3
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCJacketCorporateBlue
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerField4
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCCoatBomberKhaki
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerField5
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCCoatBomberRed
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerField6
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCCoatBomberGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerField7
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCVestBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerField8
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCVestTan
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerField9
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilField
+    outerClothing: RMCVestGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerOuting1
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCJacketCorporateBlack
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerOuting2
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCJacketCorporateBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerOuting3
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCJacketCorporateBlue
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerOuting4
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCCoatBomberKhaki
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerOuting5
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCCoatBomberRed
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerOuting6
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCCoatBomberGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerOuting7
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCVestBrown
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerOuting8
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCVestTan
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearCommissionerOuting9
+  equipment:
+    id: CMUCIAIDCommissioner
+    jumpsuit: CMUCIACivilOuting
+    outerClothing: RMCVestGrey
+    eyes: CMUCIAGlasses
+    shoes: CMBootsBlackFilled
+    belt: RMCBeltUtilityGeneral
+    back: CMSatchelLiaisonSecure
+    ears: CMUCIAHeadset
+    pocket2: RMCPouchGeneralLarge
+  storage:
+    back:
+    - CMUCIACaseCovert
+    - CMUPhotoCamera
+    - CMUCIANotice
+    pocket2:
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearSecurity
+  equipment:
+    id: CMUCIAIDSecurity
+    jumpsuit: CMUCIASuit
+    outerClothing: RMCArmorBulletproof
+    suitstorage: CMUCIAM16A5Tactical
+    mask: RMCMaskScarfBlack
+    eyes: CMUCIAGlasses
+    shoes: RMCBootsPMCFilled
+    gloves: CMHandsBlackMarine
+    belt: CMUCIABlackBelt
+    ears: CMUCIAHeadset
+    back: RMCSatchelBlack
+    pocket1: RMCPouchMedicalSocMarineRaiderFill
+    pocket2: CMUPouchMagazineLargeFilledM16AP
+  storage:
+    back:
+    - CMUCIACase
+
+- type: startingGear
+  id: CMUCIAGearSADOfficer
+  equipment:
+    id: CMUCIAIDCardSADOfficer
+    jumpsuit: CMUCIAFieldUniform
+    head: CMUCIACap
+    outerClothing: CMUCIAChestRig
+    mask: CMUCIAShemagh
+    ears: CMUCIAFieldHeadset
+    gloves: CMHandsBlackMarine
+    shoes: CMBootsBlackFilled
+    suitstorage: CMUCIAM16A5Tactical
+    belt: AU14BeltPostelPistolM48A4Tactical
+    pocket1: RMCPouchFirstAidSplintsGauzeOintment
+    pocket2: CMUPouchMagazineLargeFilledM16AP
+    back: RMCSatchelBlack
+  storage:
+    back:
+    - CMUCIACase
+    - CMUMobilePhone
+    - RMCRangefinder
+
+- type: startingGear
+  id: CMUCIAGearSADMember
+  equipment:
+    id: CMUCIAIDCardSADMember
+    jumpsuit: CMUCIAWoodlandUniform
+    head: CMUCIAHelmet
+    outerClothing: CMUCIAArmor
+    mask: CMUCIADesertScarf
+    ears: CMUCIAFieldHeadset
+    gloves: CMHandsBlackMarine
+    shoes: CMBootsBlackFilled
+    suitstorage: CMUCIAM16A5Tactical
+    belt: AU14BeltPostelPistolM48A4Tactical
+    pocket1: RMCPouchFirstAidSplintsGauzeOintment
+    pocket2: CMUPouchMagazineLargeFilledM16AP
+    back: RMCSatchelBlack
+  storage:
+    back:
+    - CMUCIACase
+    - CMUMobilePhone
+    - CMUMagazineRifleM16AP
+    - CMUMagazineRifleM16AP
+    head:
+    - CMUCIABinocularNVG
+
+- type: startingGear
+  id: CMUCIAGearSADMemberUrban
+  equipment:
+    id: CMUCIAIDCardSADMember
+    jumpsuit: CMUCIAUrbanUniform
+    head: CMUCIAUrbanHelmet
+    outerClothing: CMUCIAUrbanArmor
+    mask: CMUCIAUrbanNeckWrap
+    ears: CMUCIAFieldHeadset
+    gloves: CMHandsBlackMarine
+    shoes: CMBootsBlackFilled
+    suitstorage: CMUCIAM16A5Tactical
+    belt: AU14BeltPostelPistolM48A4Tactical
+    pocket1: RMCPouchFirstAidSplintsGauzeOintment
+    pocket2: CMUPouchMagazineLargeFilledM16AP
+    back: RMCSatchelBlack
+  storage:
+    back:
+    - CMUCIACase
+    - CMUMobilePhone
+    - CMUMagazineRifleM16AP
+    - CMUMagazineRifleM16AP
+    head:
+    - CMUCIABinocularNVG
+
+- type: startingGear
+  id: CMUCIAGearSADMemberDesert
+  equipment:
+    id: CMUCIAIDCardSADMember
+    jumpsuit: CMUCIADesertUniform
+    head: CMUCIADesertHelmet
+    outerClothing: CMUCIADesertArmor
+    mask: CMUCIADesertNeckWrap
+    ears: CMUCIAFieldHeadset
+    gloves: CMHandsBlackMarine
+    shoes: CMBootsBlackFilled
+    suitstorage: CMUCIAM16A5Tactical
+    belt: AU14BeltPostelPistolM48A4Tactical
+    pocket1: RMCPouchFirstAidSplintsGauzeOintment
+    pocket2: CMUPouchMagazineLargeFilledM16AP
+    back: RMCSatchelBlack
+  storage:
+    back:
+    - CMUCIACase
+    - CMUMobilePhone
+    - CMUMagazineRifleM16AP
+    - CMUMagazineRifleM16AP
+    head:
+    - CMUCIABinocularNVG
+
+- type: startingGear
+  id: CMUCIAGearCivilianPool
+  cmuGearGroups:
+    1:
+    - CMUCIAGearCivilianBlack1
+    - CMUCIAGearCivilianBlack2
+    - CMUCIAGearCivilianBlack3
+    - CMUCIAGearCivilianBlack4
+    - CMUCIAGearCivilianBlack5
+    - CMUCIAGearCivilianBlack6
+    - CMUCIAGearCivilianBlack7
+    - CMUCIAGearCivilianBlack8
+    - CMUCIAGearCivilianBlack9
+    - CMUCIAGearCivilianBrown1
+    - CMUCIAGearCivilianBrown2
+    - CMUCIAGearCivilianBrown3
+    - CMUCIAGearCivilianBrown4
+    - CMUCIAGearCivilianBrown5
+    - CMUCIAGearCivilianBrown6
+    - CMUCIAGearCivilianBrown7
+    - CMUCIAGearCivilianBrown8
+    - CMUCIAGearCivilianBrown9
+    - CMUCIAGearCivilianField1
+    - CMUCIAGearCivilianField2
+    - CMUCIAGearCivilianField3
+    - CMUCIAGearCivilianField4
+    - CMUCIAGearCivilianField5
+    - CMUCIAGearCivilianField6
+    - CMUCIAGearCivilianField7
+    - CMUCIAGearCivilianField8
+    - CMUCIAGearCivilianField9
+    - CMUCIAGearCivilianOuting1
+    - CMUCIAGearCivilianOuting2
+    - CMUCIAGearCivilianOuting3
+    - CMUCIAGearCivilianOuting4
+    - CMUCIAGearCivilianOuting5
+    - CMUCIAGearCivilianOuting6
+    - CMUCIAGearCivilianOuting7
+    - CMUCIAGearCivilianOuting8
+    - CMUCIAGearCivilianOuting9
+
+- type: startingGear
+  id: CMUCIAGearCLFEngineerPool
+  cmuGearGroups:
+    1:
+    - CMUCIAGearCLFEngineerWeaponShotgunM357CMShellShotgunBuckshot
+    - CMUCIAGearCLFEngineerWeaponShotgunM357CMShellShotgunFlechette
+    - CMUCIAGearCLFEngineerWeaponShotgunM357SawnCMShellShotgunBuckshot
+    - CMUCIAGearCLFEngineerWeaponShotgunM357SawnCMShellShotgunIncendiary
+    - CMUCIAGearCLFEngineerAUWeaponRifleM20A
+    - CMUCIAGearCLFEngineerWeaponRifleMAR40
+    - CMUCIAGearCLFEngineerRMCWeaponRifleMAR30
+    - CMUCIAGearCLFEngineerWeaponRifleAR10
+    - CMUCIAGearCLFEngineerRMCWeaponRifleABR40
+    - CMUCIAGearCLFEngineerRMCWeaponPistolB92FS
+    - CMUCIAGearCLFEngineerRMCWeaponSMGMP27
+    - CMUCIAGearCLFEngineerWeaponSMGMP5
+    - CMUCIAGearCLFEngineerWeaponSMGMAC15
+    - CMUCIAGearCLFEngineerRMCWeaponSMGUZI
+
+- type: startingGear
+  id: CMUCIAGearUPPSoldierPool
+  cmuGearGroups:
+    66:
+    - CMUCIAGearUPPSoldier
+    19:
+    - CMUCIAGearUPPSoldierBuckshot
+    - CMUCIAGearUPPSoldierSlugs
+    - CMUCIAGearUPPSoldierFlechette
+    15:
+    - CMUCIAGearUPPSoldierRMCWeaponRifleType71
+    - CMUCIAGearUPPSoldierRMCWeaponRifleType71C
+
+- type: startingGear
+  id: CMUCIAGearAdministratorPool
+  cmuGearGroups:
+    1:
+    - CMUCIAGearAdministratorBlack1
+    - CMUCIAGearAdministratorBlack2
+    - CMUCIAGearAdministratorBlack3
+    - CMUCIAGearAdministratorBlack4
+    - CMUCIAGearAdministratorBlack5
+    - CMUCIAGearAdministratorBlack6
+    - CMUCIAGearAdministratorBlack7
+    - CMUCIAGearAdministratorBlack8
+    - CMUCIAGearAdministratorBlack9
+    - CMUCIAGearAdministratorBrown1
+    - CMUCIAGearAdministratorBrown2
+    - CMUCIAGearAdministratorBrown3
+    - CMUCIAGearAdministratorBrown4
+    - CMUCIAGearAdministratorBrown5
+    - CMUCIAGearAdministratorBrown6
+    - CMUCIAGearAdministratorBrown7
+    - CMUCIAGearAdministratorBrown8
+    - CMUCIAGearAdministratorBrown9
+    - CMUCIAGearAdministratorField1
+    - CMUCIAGearAdministratorField2
+    - CMUCIAGearAdministratorField3
+    - CMUCIAGearAdministratorField4
+    - CMUCIAGearAdministratorField5
+    - CMUCIAGearAdministratorField6
+    - CMUCIAGearAdministratorField7
+    - CMUCIAGearAdministratorField8
+    - CMUCIAGearAdministratorField9
+    - CMUCIAGearAdministratorOuting1
+    - CMUCIAGearAdministratorOuting2
+    - CMUCIAGearAdministratorOuting3
+    - CMUCIAGearAdministratorOuting4
+    - CMUCIAGearAdministratorOuting5
+    - CMUCIAGearAdministratorOuting6
+    - CMUCIAGearAdministratorOuting7
+    - CMUCIAGearAdministratorOuting8
+    - CMUCIAGearAdministratorOuting9
+
+- type: startingGear
+  id: CMUCIAGearCommissionerPool
+  cmuGearGroups:
+    1:
+    - CMUCIAGearCommissionerBlack1
+    - CMUCIAGearCommissionerBlack2
+    - CMUCIAGearCommissionerBlack3
+    - CMUCIAGearCommissionerBlack4
+    - CMUCIAGearCommissionerBlack5
+    - CMUCIAGearCommissionerBlack6
+    - CMUCIAGearCommissionerBlack7
+    - CMUCIAGearCommissionerBlack8
+    - CMUCIAGearCommissionerBlack9
+    - CMUCIAGearCommissionerBrown1
+    - CMUCIAGearCommissionerBrown2
+    - CMUCIAGearCommissionerBrown3
+    - CMUCIAGearCommissionerBrown4
+    - CMUCIAGearCommissionerBrown5
+    - CMUCIAGearCommissionerBrown6
+    - CMUCIAGearCommissionerBrown7
+    - CMUCIAGearCommissionerBrown8
+    - CMUCIAGearCommissionerBrown9
+    - CMUCIAGearCommissionerField1
+    - CMUCIAGearCommissionerField2
+    - CMUCIAGearCommissionerField3
+    - CMUCIAGearCommissionerField4
+    - CMUCIAGearCommissionerField5
+    - CMUCIAGearCommissionerField6
+    - CMUCIAGearCommissionerField7
+    - CMUCIAGearCommissionerField8
+    - CMUCIAGearCommissionerField9
+    - CMUCIAGearCommissionerOuting1
+    - CMUCIAGearCommissionerOuting2
+    - CMUCIAGearCommissionerOuting3
+    - CMUCIAGearCommissionerOuting4
+    - CMUCIAGearCommissionerOuting5
+    - CMUCIAGearCommissionerOuting6
+    - CMUCIAGearCommissionerOuting7
+    - CMUCIAGearCommissionerOuting8
+    - CMUCIAGearCommissionerOuting9

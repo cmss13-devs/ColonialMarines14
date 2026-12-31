@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared.Chat;
 using Content.Shared.CMU14.Radio; // CMU14
+using Content.Shared.CMU14.CIA; // CMU14
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
@@ -220,6 +221,9 @@ public abstract partial class SharedRadioDeviceSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnExamine(Entity<RadioMicrophoneComponent> ent, ref ExaminedEvent args)
     {
+        if (TryComp<CMUCIABugComponent>(ent, out var bug) && bug.Disguise != null) // CMU14
+            return;
+
         if (!args.IsInDetailsRange)
             return;
 
@@ -237,7 +241,8 @@ public abstract partial class SharedRadioDeviceSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnListen(Entity<RadioMicrophoneComponent> ent, ref ListenEvent args)
     {
-        if (HasComp<RadioSpeakerComponent>(args.Source))
+        // CMU14: if (HasComp<RadioSpeakerComponent>(args.Source))
+        if (HasComp<CMUCIABugComponent>(ent) || HasComp<RadioSpeakerComponent>(args.Source)) // CMU14
             return; // no feedback loops please.
 
         if (!CanRelaySpeech(ent, args.Source))

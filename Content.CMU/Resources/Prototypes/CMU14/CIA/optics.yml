@@ -1,0 +1,32 @@
+- type: entity
+  parent: CMUHelmetGarbPVS71NightVision
+  id: CMUCIABinocularNVG
+  name: "SAD binocular night vision goggles"
+  description: "A removable dual-tube helmet accessory. Lower the eyepieces to switch on green night vision."
+  components:
+  - type: CMUCIABinocular
+  - type: Battery
+    maxCharge: 300000
+    startingCharge: 300000
+  - type: PowerCellDraw
+    enabled: false
+    drawRate: 1000
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/binocular_nvg.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Clothing/CIA/binocular_nvg.rsi
+  - type: HelmetAccessory
+    rsi:
+      sprite: CMU14/Clothing/CIA/binocular_nvg.rsi
+      state: helmet
+    toggledRsi:
+      sprite: CMU14/Clothing/CIA/binocular_nvg.rsi
+      state: helmet-down
+  - type: NightVisionItem
+    green: true
+    tint: "#68F18A"
+    noiseStrength: 0.022
+    vignetteStrength: 1.65
+    defaultState: Full
+    restorePreviousState: true

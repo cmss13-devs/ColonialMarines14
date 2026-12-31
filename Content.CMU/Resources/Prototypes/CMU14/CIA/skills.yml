@@ -1,0 +1,46 @@
+- type: entity
+  id: CMUSkillPresetCIAAgent
+  categories:
+  - HideSpawnMenu
+  name: CIA Agent
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillCqc: 5
+      RMCSkillMeleeWeapons: 2
+      RMCSkillFirearms: 3
+      RMCSkillEndurance: 2
+      RMCSkillEngineer: 2
+      RMCSkillConstruction: 2
+      RMCSkillLeadership: 2
+      RMCSkillMedical: 2
+      RMCSkillAntagonist: 1
+      RMCSkillPolice: 2
+      RMCSkillJtac: 3
+      RMCSkillIntel: 2
+      RMCSkillFireman: 2
+
+- type: entity
+  id: CMUSkillPresetCIASenior
+  categories:
+  - HideSpawnMenu
+  name: CIA Senior Agent
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillCqc: 5
+      RMCSkillMeleeWeapons: 2
+      RMCSkillFirearms: 3
+      RMCSkillSpecialistWeapons: 9
+      RMCSkillEndurance: 4
+      RMCSkillEngineer: 2
+      RMCSkillConstruction: 2
+      RMCSkillLeadership: 3
+      RMCSkillOverwatch: 1
+      RMCSkillMedical: 4
+      RMCSkillAntagonist: 1
+      RMCSkillPolice: 2
+      RMCSkillJtac: 3
+      RMCSkillIntel: 2
+      RMCSkillFireman: 2
+      RMCSkillSmartGun: 1
