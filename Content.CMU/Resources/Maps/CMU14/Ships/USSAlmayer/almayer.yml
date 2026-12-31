@@ -4,8 +4,8 @@ meta:
   engineVersion: 297.0.6
   forkId: 1377820304
   forkVersion: ""
-  time: 12/30/2026 10:26:29
-  entityCount: 28542
+  time: 12/31/2026 00:18:18
+  entityCount: 28610
 maps:
 - 1
 grids:
@@ -700,7 +700,7 @@ entities:
           version: 7
         2,-5:
           ind: 2,-5
-          tiles: mgAAAAAAAJoAAAAAAACaAAAAAAAAmgAAAAAAAJoAAAAAAACaAAAAAAAAmgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAiAAAAAAAAIgAAAAAAACIAAAAAAAAiAAAAAAAAAQAAAAAAAJgAAAAAAACYAAAAAAAAmAAAAAAAAJgAAAAAAACYAAAAAAAAmAAAAAAAAJgAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAuAAAAAAAAEgAAAAAAAAIAAAAAAAACAAAAAAAAegAAAAAAAC4AAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAC4AAAAAAAABAAAAAAAALgAAAAAAAHUAAAAAAAABAAAAAAAAAQAAAAAAAHYAAAAAAAAuAAAAAAAAAQAAAAAAAAEAAAAAAAAuAAAAAAAALgAAAAAAAAEAAAAAAAABAAAAAAAALgAAAAAAAC4AAAAAAAAuAAAAAAAAAQAAAAAAAC4AAAAAAAB1AAAAAAAAAQAAAAAAAAEAAAAAAAB2AAAAAAAALgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAALgAAAAAAAAEAAAAAAAAuAAAAAAAAdQAAAAAAAAEAAAAAAAABAAAAAAAAdgAAAAAAAC4AAAAAAAA7AAAAAAAAOwAAAAAAADsAAAAAAAA7AAAAAAAAAQAAAAAAADkAAAAAAAAuAAAAAAAAAQAAAAAAAAEAAAAAAAAiAAAAAAAALgAAAAAAAA8AAAAAAAACAAAAAAAAAgAAAAAAAHkAAAAAAAAuAAAAAAAAOwAAAAAAADsAAAAAAAA7AAAAAAAAOwAAAAAAAAEAAAAAAAA5AAAAAAAALgAAAAAAAAEAAAAAAAAuAAAAAAAAAQAAAAAAAC4AAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAALgAAAAAAADkAAAAAAAA5AAAAAAAALgAAAAAAAC4AAAAAAAAiAAAAAAAALgAAAAAAAC4AAAAAAAABAAAAAAAALgAAAAAAAAEAAAAAAAABAAAAAAAAIgAAAAAAACIAAAAAAAAiAAAAAAAAIgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAACIAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAACIAAAAAAAABAAAAAAAALgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAuAAAAAAAAWgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAWgAAAAAAAC4AAAAAAAAuAAAAAAAAAQAAAAAAAC4AAAAAAAACAAAAAAAAAgAAAAAAAC4AAAAAAAABAAAAAAAAAQAAAAAAAAIAAAAAAABbAAAAAAAAWwAAAAAAAFsAAAAAAABbAAAAAAAAWwAAAAAAAAIAAAAAAAA8AAAAAAAALgAAAAAAAAEAAAAAAAAuAAAAAAAAAQAAAAAAAAIAAAAAAAAuAAAAAAAALgAAAAAAAC4AAAAAAAACAAAAAAAAWwAAAAAAAFsAAAAAAABbAAAAAAAAWwAAAAAAAFsAAAAAAAACAAAAAAAAPAAAAAAAAAEAAAAAAAABAAAAAAAALgAAAAAAAAEAAAAAAAACAAAAAAAALgAAAAAAAAEAAAAAAAAuAAAAAAAAAgAAAAAAAFsAAAAAAABbAAAAAAAAWwAAAAAAAFsAAAAAAABbAAAAAAAAAgAAAAAAADwAAAAAAAAuAAAAAAAAAQAAAAAAAC4AAAAAAAACAAAAAAAAAgAAAAAAAC4AAAAAAAABAAAAAAAALgAAAAAAAAIAAAAAAABbAAAAAAAAWwAAAAAAAFsAAAAAAABbAAAAAAAAWwAAAAAAAAIAAAAAAAA8AAAAAAAAOQAAAAAAAAEAAAAAAAAuAAAAAAAAAQAAAAAAAAIAAAAAAAAuAAAAAAAAAQAAAAAAAC4AAAAAAAACAAAAAAAAWwAAAAAAAFsAAAAAAABbAAAAAAAAWwAAAAAAAFsAAAAAAAACAAAAAAAAPAAAAAAAAC4AAAAAAAABAAAAAAAALgAAAAAAAAEAAAAAAAACAAAAAAAALgAAAAAAAAEAAAAAAAAuAAAAAAAAWgAAAAAAAGwAAAAAAAACAAAAAAAAbAAAAAAAAAIAAAAAAABsAAAAAAAAWgAAAAAAADwAAAAAAAABAAAAAAAAAQAAAAAAAC4AAAAAAAACAAAAAAAAAgAAAAAAAC4AAAAAAAABAAAAAAAALgAAAAAAAA==
+          tiles: mgAAAAAAAJoAAAAAAACaAAAAAAAAmgAAAAAAAJoAAAAAAACaAAAAAAAAmgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAiAAAAAAAAIgAAAAAAACIAAAAAAAAiAAAAAAAAAQAAAAAAAJgAAAAAAACYAAAAAAAAmAAAAAAAAJgAAAAAAACYAAAAAAAAmAAAAAAAAJgAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAuAAAAAAAAEgAAAAAAAAIAAAAAAAACAAAAAAAAegAAAAAAAC4AAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAC4AAAAAAAABAAAAAAAALgAAAAAAAHUAAAAAAAABAAAAAAAAAQAAAAAAAHYAAAAAAAAuAAAAAAAAAQAAAAAAAAEAAAAAAAAuAAAAAAAALgAAAAAAAAEAAAAAAAABAAAAAAAALgAAAAAAAC4AAAAAAAAuAAAAAAAAAQAAAAAAAC4AAAAAAAB1AAAAAAAAAQAAAAAAAAEAAAAAAAB2AAAAAAAALgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAALgAAAAAAAAEAAAAAAAAuAAAAAAAAdQAAAAAAAAEAAAAAAAABAAAAAAAAdgAAAAAAAC4AAAAAAAA7AAAAAAAAOwAAAAAAADsAAAAAAAA7AAAAAAAAAQAAAAAAADkAAAAAAAAuAAAAAAAAAQAAAAAAAAEAAAAAAAAiAAAAAAAALgAAAAAAAA8AAAAAAAACAAAAAAAAAgAAAAAAAHkAAAAAAAAuAAAAAAAAOwAAAAAAADsAAAAAAAA7AAAAAAAAOwAAAAAAAAEAAAAAAAA5AAAAAAAALgAAAAAAAAEAAAAAAAAuAAAAAAAAAQAAAAAAAC4AAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAALgAAAAAAADkAAAAAAAAuAAAAAAAALgAAAAAAAC4AAAAAAAAiAAAAAAAALgAAAAAAAC4AAAAAAAABAAAAAAAALgAAAAAAAAEAAAAAAAABAAAAAAAAIgAAAAAAACIAAAAAAAAiAAAAAAAAIgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAACIAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAACIAAAAAAAABAAAAAAAALgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAuAAAAAAAAWgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAWgAAAAAAAC4AAAAAAAAuAAAAAAAAAQAAAAAAAC4AAAAAAAACAAAAAAAAAgAAAAAAAC4AAAAAAAABAAAAAAAAAQAAAAAAAAIAAAAAAABbAAAAAAAAWwAAAAAAAFsAAAAAAABbAAAAAAAAWwAAAAAAAAIAAAAAAAA8AAAAAAAALgAAAAAAAAEAAAAAAAAuAAAAAAAAAQAAAAAAAAIAAAAAAAAuAAAAAAAALgAAAAAAAC4AAAAAAAACAAAAAAAAWwAAAAAAAFsAAAAAAABbAAAAAAAAWwAAAAAAAFsAAAAAAAACAAAAAAAAPAAAAAAAAAEAAAAAAAABAAAAAAAALgAAAAAAAAEAAAAAAAACAAAAAAAALgAAAAAAAAEAAAAAAAAuAAAAAAAAAgAAAAAAAFsAAAAAAABbAAAAAAAAWwAAAAAAAFsAAAAAAABbAAAAAAAAAgAAAAAAADwAAAAAAAAuAAAAAAAAAQAAAAAAAC4AAAAAAAACAAAAAAAAAgAAAAAAAC4AAAAAAAABAAAAAAAALgAAAAAAAAIAAAAAAABbAAAAAAAAWwAAAAAAAFsAAAAAAABbAAAAAAAAWwAAAAAAAAIAAAAAAAA8AAAAAAAAOQAAAAAAAAEAAAAAAAAuAAAAAAAAAQAAAAAAAAIAAAAAAAAuAAAAAAAAAQAAAAAAAC4AAAAAAAACAAAAAAAAWwAAAAAAAFsAAAAAAABbAAAAAAAAWwAAAAAAAFsAAAAAAAACAAAAAAAAPAAAAAAAAC4AAAAAAAABAAAAAAAALgAAAAAAAAEAAAAAAAACAAAAAAAALgAAAAAAAAEAAAAAAAAuAAAAAAAAWgAAAAAAAGwAAAAAAAACAAAAAAAAbAAAAAAAAAIAAAAAAABsAAAAAAAAWgAAAAAAADwAAAAAAAABAAAAAAAAAQAAAAAAAC4AAAAAAAACAAAAAAAAAgAAAAAAAC4AAAAAAAABAAAAAAAALgAAAAAAAA==
           version: 7
         2,-6:
           ind: 2,-6
@@ -28238,6 +28238,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 70.57585,-62.410034
+- proto: AU14AnalyzerMachine
+  entities:
+  - uid: 28608
+    components:
+    - type: Transform
+      parent: 1
+      pos: 162.5,67.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: AU14CMDefibrillator
   entities:
   - uid: 21581
@@ -28275,6 +28284,41 @@ entities:
     - type: Transform
       parent: 1
       pos: 96.5,-64.5
+- proto: AU14EncryptionKeyGovforCommandOnly
+  entities:
+  - uid: 28575
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 5890
+    - type: EmitSoundOnCollide
+      nextSound: -5111.3948886
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+    - type: Forensics
+      residues: []
+      fingerprints:
+      - CF05094C95FAFB06D0A1161D5E60E346
+      fibers: []
+      dNAs:
+      - GCCAAGTAAAGATAAT
+    - type: InsideEntityStorage
+      storage: 5890
+  - uid: 28577
+    components:
+    - type: Transform
+      parent: 5890
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+    - type: InsideEntityStorage
+      storage: 5890
 - proto: AU14GeneralMedicalVendor
   entities:
   - uid: 4674
@@ -28397,34 +28441,42 @@ entities:
     - type: Transform
       parent: 1
       pos: 141.84715,-26.616613
+- proto: AU14HeadsetGovforCommand
+  entities:
+  - uid: 7454
+    components:
+    - type: Transform
+      parent: 6137
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+    - type: InsideEntityStorage
+      storage: 6137
 - proto: AU14SpawnPointCivilianCorporateLiaison
   entities:
-  - uid: 7140
+  - uid: 3757
     components:
     - type: Transform
       parent: 1
       pos: 143.5,47.5
 - proto: AU14SpawnPointGOVFORAdjutant
   entities:
-  - uid: 8896
+  - uid: 5429
     components:
     - type: Transform
       parent: 1
       pos: 56.5,46.5
 - proto: AU14SpawnPointGOVFORadvisor
   entities:
-  - uid: 5425
+  - uid: 10715
     components:
     - type: Transform
       parent: 1
       pos: 192.5,-67.5
 - proto: AU14SpawnPointGOVFORAuxSupportSynth
   entities:
-  - uid: 5426
-    components:
-    - type: Transform
-      parent: 1
-      pos: 57.5,74.5
   - uid: 23059
     components:
     - type: Transform
@@ -28432,248 +28484,870 @@ entities:
       pos: 57.5,73.5
 - proto: AU14SpawnPointGOVFORAuxTech
   entities:
-  - uid: 10746
-    components:
-    - type: Transform
-      parent: 1
-      pos: 184.5,-59.5
-  - uid: 11479
+  - uid: 11470
     components:
     - type: Transform
       parent: 1
       pos: 184.5,-60.5
+  - uid: 15336
+    components:
+    - type: Transform
+      parent: 1
+      pos: 184.5,-59.5
 - proto: AU14SpawnPointGOVFORCombatCorrespondent
   entities:
-  - uid: 3757
+  - uid: 8065
     components:
     - type: Transform
       parent: 1
       pos: 143.5,49.5
 - proto: AU14SpawnPointGOVFORDCC
   entities:
-  - uid: 10744
-    components:
-    - type: Transform
-      parent: 1
-      pos: 39.5,-44.5
-  - uid: 10745
-    components:
-    - type: Transform
-      parent: 1
-      pos: 39.5,-43.5
-- proto: AU14SpawnPointGOVFORDSPilot
-  entities:
-  - uid: 3758
+  - uid: 11521
     components:
     - type: Transform
       parent: 1
       pos: 38.5,-44.5
-  - uid: 7141
-    components:
-    - type: Transform
-      parent: 1
-      pos: 39.5,-46.5
-  - uid: 7142
-    components:
-    - type: Transform
-      parent: 1
-      pos: 39.5,-45.5
-  - uid: 10754
+  - uid: 11522
     components:
     - type: Transform
       parent: 1
       pos: 38.5,-45.5
-- proto: AU14SpawnPointGOVFOREngineeringTech
+- proto: AU14SpawnPointGOVFORDSPilot
   entities:
-  - uid: 8895
+  - uid: 5427
     components:
     - type: Transform
       parent: 1
-      pos: 202.5,49.5
-  - uid: 10729
+      pos: 39.5,-43.5
+  - uid: 5428
+    components:
+    - type: Transform
+      parent: 1
+      pos: 39.5,-44.5
+  - uid: 10752
+    components:
+    - type: Transform
+      parent: 1
+      pos: 39.5,-46.5
+  - uid: 10753
+    components:
+    - type: Transform
+      parent: 1
+      pos: 39.5,-45.5
+- proto: AU14SpawnPointGOVFOREngineeringTech
+  entities:
+  - uid: 7627
     components:
     - type: Transform
       parent: 1
       pos: 205.5,48.5
-  - uid: 10730
+  - uid: 10729
     components:
     - type: Transform
       parent: 1
       pos: 205.5,49.5
+  - uid: 10730
+    components:
+    - type: Transform
+      parent: 1
+      pos: 202.5,49.5
 - proto: AU14SpawnPointGOVFORMilitaryDoctor
   entities:
-  - uid: 7143
-    components:
-    - type: Transform
-      parent: 1
-      pos: 123.5,-62.5
-  - uid: 8064
-    components:
-    - type: Transform
-      parent: 1
-      pos: 122.5,-62.5
-  - uid: 8065
+  - uid: 15441
     components:
     - type: Transform
       parent: 1
       pos: 123.5,-58.5
-  - uid: 8066
+  - uid: 15444
     components:
     - type: Transform
       parent: 1
       pos: 122.5,-58.5
+  - uid: 15445
+    components:
+    - type: Transform
+      parent: 1
+      pos: 123.5,-62.5
+  - uid: 15560
+    components:
+    - type: Transform
+      parent: 1
+      pos: 122.5,-62.5
 - proto: AU14SpawnPointGOVFORMilitaryPoliceMan
   entities:
-  - uid: 10731
-    components:
-    - type: Transform
-      parent: 1
-      pos: 34.5,75.5
-  - uid: 10732
-    components:
-    - type: Transform
-      parent: 1
-      pos: 34.5,76.5
-  - uid: 10733
-    components:
-    - type: Transform
-      parent: 1
-      pos: 36.5,77.5
-  - uid: 10734
-    components:
-    - type: Transform
-      parent: 1
-      pos: 36.5,76.5
-  - uid: 10735
+  - uid: 3761
     components:
     - type: Transform
       parent: 1
       pos: 36.5,74.5
-  - uid: 10736
+  - uid: 8895
+    components:
+    - type: Transform
+      parent: 1
+      pos: 34.5,76.5
+  - uid: 8896
+    components:
+    - type: Transform
+      parent: 1
+      pos: 34.5,75.5
+  - uid: 10712
+    components:
+    - type: Transform
+      parent: 1
+      pos: 36.5,77.5
+  - uid: 10713
+    components:
+    - type: Transform
+      parent: 1
+      pos: 36.5,76.5
+  - uid: 10714
     components:
     - type: Transform
       parent: 1
       pos: 36.5,75.5
 - proto: AU14SpawnPointGOVFORNurse
   entities:
-  - uid: 10737
-    components:
-    - type: Transform
-      parent: 1
-      pos: 123.5,-60.5
-  - uid: 10738
-    components:
-    - type: Transform
-      parent: 1
-      pos: 123.5,-59.5
-  - uid: 10739
-    components:
-    - type: Transform
-      parent: 1
-      pos: 122.5,-59.5
-  - uid: 11221
+  - uid: 15561
     components:
     - type: Transform
       parent: 1
       pos: 122.5,-60.5
+  - uid: 15562
+    components:
+    - type: Transform
+      parent: 1
+      pos: 123.5,-60.5
+  - uid: 15563
+    components:
+    - type: Transform
+      parent: 1
+      pos: 123.5,-59.5
+  - uid: 15564
+    components:
+    - type: Transform
+      parent: 1
+      pos: 122.5,-59.5
 - proto: AU14SpawnPointGOVFOROfficerEngi
   entities:
-  - uid: 10728
+  - uid: 3760
     components:
     - type: Transform
       parent: 1
       pos: 202.5,48.5
 - proto: AU14SpawnPointGOVFOROfficerIntel
   entities:
-  - uid: 11200
+  - uid: 7142
     components:
     - type: Transform
       parent: 1
       pos: 164.5,47.5
-  - uid: 11201
+  - uid: 7143
     components:
     - type: Transform
       parent: 1
       pos: 164.5,48.5
-  - uid: 11520
+  - uid: 8064
     components:
     - type: Transform
       parent: 1
       pos: 164.5,49.5
 - proto: AU14SpawnPointGOVFOROfficerLogistics
   entities:
-  - uid: 11204
+  - uid: 10755
     components:
     - type: Transform
       parent: 1
       pos: 184.5,-58.5
 - proto: AU14SpawnPointGOVFOROfficerMedical
   entities:
-  - uid: 5428
+  - uid: 26029
     components:
     - type: Transform
       parent: 1
       pos: 121.5,-62.5
 - proto: AU14SpawnPointGOVFOROfficerMP
   entities:
-  - uid: 10753
+  - uid: 8066
     components:
     - type: Transform
       parent: 1
       pos: 34.5,77.5
 - proto: AU14SpawnPointGOVFORPlatCo
   entities:
-  - uid: 11222
+  - uid: 11180
     components:
     - type: Transform
       parent: 1
       pos: 56.5,47.5
-- proto: AU14SpawnPointGOVFORPlatOp
+- proto: AU14SpawnPointGOVFORPlatoonCorpsmanAlpha
   entities:
-  - uid: 5429
+  - uid: 10749
     components:
     - type: Transform
       parent: 1
-      pos: 57.5,45.5
-  - uid: 10726
+      pos: 190.5,-27.5
+  - uid: 10750
     components:
     - type: Transform
       parent: 1
-      pos: 57.5,46.5
+      pos: 190.5,-26.5
+  - uid: 10751
+    components:
+    - type: Transform
+      parent: 1
+      pos: 190.5,-25.5
+  - uid: 10754
+    components:
+    - type: Transform
+      parent: 1
+      pos: 190.5,-28.5
+  - uid: 10756
+    components:
+    - type: Transform
+      parent: 1
+      pos: 190.5,-29.5
+- proto: AU14SpawnPointGOVFORPlatoonCorpsmanBravo
+  entities:
+  - uid: 10731
+    components:
+    - type: Transform
+      parent: 1
+      pos: 197.5,-40.5
+  - uid: 10757
+    components:
+    - type: Transform
+      parent: 1
+      pos: 197.5,-36.5
+  - uid: 10759
+    components:
+    - type: Transform
+      parent: 1
+      pos: 197.5,-37.5
+  - uid: 10760
+    components:
+    - type: Transform
+      parent: 1
+      pos: 197.5,-38.5
+  - uid: 11178
+    components:
+    - type: Transform
+      parent: 1
+      pos: 197.5,-39.5
+- proto: AU14SpawnPointGOVFORPlatoonCorpsmanCharlie
+  entities:
+  - uid: 10747
+    components:
+    - type: Transform
+      parent: 1
+      pos: 197.5,-76.5
+  - uid: 10748
+    components:
+    - type: Transform
+      parent: 1
+      pos: 197.5,-77.5
   - uid: 11197
     components:
     - type: Transform
       parent: 1
-      pos: 57.5,49.5
+      pos: 197.5,-80.5
+  - uid: 11201
+    components:
+    - type: Transform
+      parent: 1
+      pos: 197.5,-78.5
+  - uid: 11202
+    components:
+    - type: Transform
+      parent: 1
+      pos: 197.5,-79.5
+- proto: AU14SpawnPointGOVFORPlatoonCorpsmanDelta
+  entities:
+  - uid: 10724
+    components:
+    - type: Transform
+      parent: 1
+      pos: 190.5,-90.5
   - uid: 11198
     components:
     - type: Transform
       parent: 1
-      pos: 57.5,48.5
+      pos: 190.5,-87.5
   - uid: 11199
     components:
     - type: Transform
       parent: 1
+      pos: 190.5,-91.5
+  - uid: 11203
+    components:
+    - type: Transform
+      parent: 1
+      pos: 190.5,-88.5
+  - uid: 11206
+    components:
+    - type: Transform
+      parent: 1
+      pos: 190.5,-89.5
+- proto: AU14SpawnPointGOVFORPlatOp
+  entities:
+  - uid: 5425
+    components:
+    - type: Transform
+      parent: 1
+      pos: 57.5,45.5
+  - uid: 11171
+    components:
+    - type: Transform
+      parent: 1
+      pos: 57.5,46.5
+  - uid: 11172
+    components:
+    - type: Transform
+      parent: 1
       pos: 57.5,47.5
+  - uid: 11173
+    components:
+    - type: Transform
+      parent: 1
+      pos: 57.5,48.5
+  - uid: 11179
+    components:
+    - type: Transform
+      parent: 1
+      pos: 57.5,49.5
+- proto: AU14SpawnPointGOVFORRadioTelephoneOperatorAlpha
+  entities:
+  - uid: 11177
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-31.5
+- proto: AU14SpawnPointGOVFORRadioTelephoneOperatorBravo
+  entities:
+  - uid: 11174
+    components:
+    - type: Transform
+      parent: 1
+      pos: 193.5,-38.5
+- proto: AU14SpawnPointGOVFORRadioTelephoneOperatorCharlie
+  entities:
+  - uid: 4277
+    components:
+    - type: Transform
+      parent: 1
+      pos: 193.5,-78.5
+- proto: AU14SpawnPointGOVFORRadioTelephoneOperatorDelta
+  entities:
+  - uid: 4249
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-86.5
+- proto: AU14SpawnPointGOVFORRadioTrafficOperatorAlpha
+  entities:
+  - uid: 11169
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-30.5
+- proto: AU14SpawnPointGOVFORRadioTrafficOperatorBravo
+  entities:
+  - uid: 11168
+    components:
+    - type: Transform
+      parent: 1
+      pos: 193.5,-37.5
+- proto: AU14SpawnPointGOVFORRadioTrafficOperatorCharlie
+  entities:
+  - uid: 11200
+    components:
+    - type: Transform
+      parent: 1
+      pos: 193.5,-79.5
+- proto: AU14SpawnPointGOVFORRadioTrafficOperatorDelta
+  entities:
+  - uid: 11209
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-85.5
+- proto: AU14SpawnPointGOVFORSectionSergeantAlpha
+  entities:
+  - uid: 7140
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-33.5
+  - uid: 7141
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-34.5
+- proto: AU14SpawnPointGOVFORSectionSergeantBravo
+  entities:
+  - uid: 3762
+    components:
+    - type: Transform
+      parent: 1
+      pos: 193.5,-39.5
+  - uid: 3763
+    components:
+    - type: Transform
+      parent: 1
+      pos: 193.5,-40.5
+- proto: AU14SpawnPointGOVFORSectionSergeantCharlie
+  entities:
+  - uid: 5422
+    components:
+    - type: Transform
+      parent: 1
+      pos: 193.5,-77.5
+  - uid: 5423
+    components:
+    - type: Transform
+      parent: 1
+      pos: 193.5,-76.5
+- proto: AU14SpawnPointGOVFORSectionSergeantDelta
+  entities:
+  - uid: 11187
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-82.5
+  - uid: 11212
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-83.5
+- proto: AU14SpawnPointGOVFORSquadAutomaticRiflemanAlpha
+  entities:
+  - uid: 10763
+    components:
+    - type: Transform
+      parent: 1
+      pos: 186.5,-29.5
+- proto: AU14SpawnPointGOVFORSquadAutomaticRiflemanBravo
+  entities:
+  - uid: 10761
+    components:
+    - type: Transform
+      parent: 1
+      pos: 191.5,-37.5
+- proto: AU14SpawnPointGOVFORSquadAutomaticRiflemanCharlie
+  entities:
+  - uid: 11195
+    components:
+    - type: Transform
+      parent: 1
+      pos: 191.5,-79.5
+- proto: AU14SpawnPointGOVFORSquadAutomaticRiflemanDelta
+  entities:
+  - uid: 11194
+    components:
+    - type: Transform
+      parent: 1
+      pos: 186.5,-87.5
+- proto: AU14SpawnPointGOVFORSquadCombatTechAlpha
+  entities:
+  - uid: 7896
+    components:
+    - type: Transform
+      parent: 1
+      pos: 191.5,-25.5
+  - uid: 7897
+    components:
+    - type: Transform
+      parent: 1
+      pos: 191.5,-26.5
+  - uid: 10716
+    components:
+    - type: Transform
+      parent: 1
+      pos: 191.5,-27.5
+  - uid: 10717
+    components:
+    - type: Transform
+      parent: 1
+      pos: 191.5,-28.5
+  - uid: 10734
+    components:
+    - type: Transform
+      parent: 1
+      pos: 191.5,-29.5
+- proto: AU14SpawnPointGOVFORSquadCombatTechBravo
+  entities:
+  - uid: 10719
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-40.5
+  - uid: 10735
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-36.5
+  - uid: 10736
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-37.5
+  - uid: 11175
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-38.5
+  - uid: 11176
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-39.5
+- proto: AU14SpawnPointGOVFORSquadCombatTechCharlie
+  entities:
+  - uid: 10744
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-79.5
+  - uid: 10745
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-80.5
+  - uid: 11213
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-78.5
+  - uid: 11216
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-76.5
+  - uid: 11217
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-77.5
+- proto: AU14SpawnPointGOVFORSquadCombatTechDelta
+  entities:
+  - uid: 10725
+    components:
+    - type: Transform
+      parent: 1
+      pos: 191.5,-91.5
+  - uid: 10726
+    components:
+    - type: Transform
+      parent: 1
+      pos: 191.5,-90.5
+  - uid: 10727
+    components:
+    - type: Transform
+      parent: 1
+      pos: 191.5,-89.5
+  - uid: 10728
+    components:
+    - type: Transform
+      parent: 1
+      pos: 191.5,-88.5
+  - uid: 10746
+    components:
+    - type: Transform
+      parent: 1
+      pos: 191.5,-87.5
+- proto: AU14SpawnPointGOVFORSquadRiflemanAlpha
+  entities:
+  - uid: 10718
+    components:
+    - type: Transform
+      parent: 1
+      pos: 195.5,-29.5
+  - uid: 10720
+    components:
+    - type: Transform
+      parent: 1
+      pos: 196.5,-29.5
+  - uid: 10737
+    components:
+    - type: Transform
+      parent: 1
+      pos: 196.5,-28.5
+  - uid: 10738
+    components:
+    - type: Transform
+      parent: 1
+      pos: 195.5,-28.5
+  - uid: 10762
+    components:
+    - type: Transform
+      parent: 1
+      pos: 195.5,-26.5
+  - uid: 10766
+    components:
+    - type: Transform
+      parent: 1
+      pos: 195.5,-27.5
+  - uid: 10767
+    components:
+    - type: Transform
+      parent: 1
+      pos: 196.5,-27.5
+  - uid: 10768
+    components:
+    - type: Transform
+      parent: 1
+      pos: 195.5,-25.5
+  - uid: 11166
+    components:
+    - type: Transform
+      parent: 1
+      pos: 196.5,-25.5
+  - uid: 11167
+    components:
+    - type: Transform
+      parent: 1
+      pos: 196.5,-26.5
+- proto: AU14SpawnPointGOVFORSquadRiflemanBravo
+  entities:
+  - uid: 11210
+    components:
+    - type: Transform
+      parent: 1
+      pos: 203.5,-38.5
+  - uid: 11211
+    components:
+    - type: Transform
+      parent: 1
+      pos: 203.5,-40.5
+  - uid: 11214
+    components:
+    - type: Transform
+      parent: 1
+      pos: 203.5,-39.5
+  - uid: 11215
+    components:
+    - type: Transform
+      parent: 1
+      pos: 204.5,-40.5
+  - uid: 11219
+    components:
+    - type: Transform
+      parent: 1
+      pos: 203.5,-43.5
+  - uid: 11220
+    components:
+    - type: Transform
+      parent: 1
+      pos: 205.5,-43.5
+  - uid: 11221
+    components:
+    - type: Transform
+      parent: 1
+      pos: 205.5,-42.5
+  - uid: 11222
+    components:
+    - type: Transform
+      parent: 1
+      pos: 205.5,-41.5
+  - uid: 11468
+    components:
+    - type: Transform
+      parent: 1
+      pos: 204.5,-38.5
+  - uid: 11469
+    components:
+    - type: Transform
+      parent: 1
+      pos: 204.5,-39.5
+  - uid: 28595
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-43.5
+- proto: AU14SpawnPointGOVFORSquadRiflemanCharlie
+  entities:
+  - uid: 10721
+    components:
+    - type: Transform
+      parent: 1
+      pos: 203.5,-73.5
+  - uid: 10722
+    components:
+    - type: Transform
+      parent: 1
+      pos: 205.5,-73.5
+  - uid: 10723
+    components:
+    - type: Transform
+      parent: 1
+      pos: 205.5,-74.5
+  - uid: 10739
+    components:
+    - type: Transform
+      parent: 1
+      pos: 205.5,-75.5
+  - uid: 10740
+    components:
+    - type: Transform
+      parent: 1
+      pos: 204.5,-76.5
+  - uid: 11182
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-73.5
+  - uid: 11188
+    components:
+    - type: Transform
+      parent: 1
+      pos: 203.5,-78.5
+  - uid: 11189
+    components:
+    - type: Transform
+      parent: 1
+      pos: 204.5,-78.5
+  - uid: 11190
+    components:
+    - type: Transform
+      parent: 1
+      pos: 203.5,-76.5
+  - uid: 11192
+    components:
+    - type: Transform
+      parent: 1
+      pos: 204.5,-77.5
+  - uid: 11193
+    components:
+    - type: Transform
+      parent: 1
+      pos: 203.5,-77.5
+- proto: AU14SpawnPointGOVFORSquadRiflemanDelta
+  entities:
+  - uid: 10741
+    components:
+    - type: Transform
+      parent: 1
+      pos: 195.5,-88.5
+  - uid: 10742
+    components:
+    - type: Transform
+      parent: 1
+      pos: 195.5,-89.5
+  - uid: 10743
+    components:
+    - type: Transform
+      parent: 1
+      pos: 195.5,-90.5
+  - uid: 11181
+    components:
+    - type: Transform
+      parent: 1
+      pos: 195.5,-87.5
+  - uid: 28596
+    components:
+    - type: Transform
+      parent: 1
+      pos: 195.5,-91.5
+  - uid: 28597
+    components:
+    - type: Transform
+      parent: 1
+      pos: 196.5,-91.5
+  - uid: 28598
+    components:
+    - type: Transform
+      parent: 1
+      pos: 196.5,-90.5
+  - uid: 28599
+    components:
+    - type: Transform
+      parent: 1
+      pos: 196.5,-89.5
+  - uid: 28600
+    components:
+    - type: Transform
+      parent: 1
+      pos: 196.5,-88.5
+  - uid: 28601
+    components:
+    - type: Transform
+      parent: 1
+      pos: 196.5,-87.5
+- proto: AU14SpawnPointGOVFORSquadSergeantAlpha
+  entities:
+  - uid: 10758
+    components:
+    - type: Transform
+      parent: 1
+      pos: 186.5,-30.5
+- proto: AU14SpawnPointGOVFORSquadSergeantBravo
+  entities:
+  - uid: 10764
+    components:
+    - type: Transform
+      parent: 1
+      pos: 187.5,-37.5
+- proto: AU14SpawnPointGOVFORSquadSergeantCharlie
+  entities:
+  - uid: 10765
+    components:
+    - type: Transform
+      parent: 1
+      pos: 187.5,-79.5
+- proto: AU14SpawnPointGOVFORSquadSergeantDelta
+  entities:
+  - uid: 11170
+    components:
+    - type: Transform
+      parent: 1
+      pos: 186.5,-86.5
 - proto: AU14SpawnPointGOVFORVehicleCommander
   entities:
-  - uid: 3763
+  - uid: 11205
     components:
     - type: Transform
       parent: 1
       pos: 33.5,-72.5
 - proto: AU14SpawnPointGOVFORVehicleCrewman
   entities:
-  - uid: 3761
+  - uid: 11207
     components:
     - type: Transform
       parent: 1
       pos: 38.5,-73.5
-  - uid: 10755
+  - uid: 11208
     components:
     - type: Transform
       parent: 1
       pos: 38.5,-74.5
+- proto: AU14SpawnPointGOVFORWeaponsSpecialistAlpha
+  entities:
+  - uid: 28593
+    components:
+    - type: Transform
+      parent: 1
+      pos: 186.5,-31.5
+- proto: AU14SpawnPointGOVFORWeaponsSpecialistBravo
+  entities:
+  - uid: 28594
+    components:
+    - type: Transform
+      parent: 1
+      pos: 186.5,-37.5
+- proto: AU14SpawnPointGOVFORWeaponsSpecialistCharlie
+  entities:
+  - uid: 11186
+    components:
+    - type: Transform
+      parent: 1
+      pos: 186.5,-79.5
+- proto: AU14SpawnPointGOVFORWeaponsSpecialistDelta
+  entities:
+  - uid: 11183
+    components:
+    - type: Transform
+      parent: 1
+      pos: 186.5,-85.5
 - proto: AU14SpawnPointGOVFORWorkingJoe
   entities:
   - uid: 28584
@@ -28686,6 +29360,21 @@ entities:
     - type: Transform
       parent: 1
       pos: 298.5,-4.5
+- proto: AU14TabletGovfor
+  entities:
+  - uid: 7423
+    components:
+    - type: Transform
+      parent: 6137
+    - type: TacticalMapComputer
+      map: invalid
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+    - type: InsideEntityStorage
+      storage: 6137
 - proto: AU14VendorBlood
   entities:
   - uid: 4675
@@ -28723,6 +29412,16 @@ entities:
     - type: Transform
       parent: 1
       pos: 122.5,-51.5
+- proto: AU14WithdrawConsoleGovFor
+  entities:
+  - uid: 28606
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 67.5,60.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: Basketball
   entities:
   - uid: 16153
@@ -36054,6 +36753,16 @@ entities:
     - type: Transform
       parent: 1
       pos: 6.5,54.5
+- proto: CMActionToggleScope
+  entities:
+  - uid: 28088
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 22571
+    - type: Action
+      container: 22571
 - proto: CMAdvFirstAidKit
   entities:
   - uid: 23743
@@ -38990,6 +39699,28 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 91.5,50.5
+  - uid: 4313
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 40.5,-51.5
+  - uid: 4325
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 47.5,-73.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+  - uid: 4326
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 103.5,-53.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
   - uid: 4527
     components:
     - type: Transform
@@ -39056,12 +39787,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 209.5,-44.5
-  - uid: 10752
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 40.5,-51.5
   - uid: 11309
     components:
     - type: Transform
@@ -39146,12 +39871,6 @@ entities:
       pos: 78.5,-38.5
     - type: SpriteSetRenderOrder
       offset: -0.5,-1.5
-  - uid: 18593
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 103.5,-53.5
   - uid: 18594
     components:
     - type: Transform
@@ -39169,14 +39888,6 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 47.5,-38.5
-  - uid: 18597
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 47.5,-73.5
-    - type: SpriteSetRenderOrder
-      offset: -0.5,-1.5
   - uid: 18598
     components:
     - type: Transform
@@ -39279,11 +39990,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 101.5,-32.5
-  - uid: 18614
-    components:
-    - type: Transform
-      parent: 1
-      pos: 103.5,-63.5
   - uid: 18615
     components:
     - type: Transform
@@ -39804,6 +40510,21 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 189.5,39.5
+  - uid: 28603
+    components:
+    - type: Transform
+      parent: 1
+      pos: 103.5,-63.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+  - uid: 28604
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 60.5,-45.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: CMAPCElectronics
   entities:
   - uid: 22789
@@ -40098,30 +40819,30 @@ entities:
     - type: Transform
       parent: 1
       pos: 91.5,-73.5
-- proto: CMASRSConsole
+- proto: CMASRSConsoleGovfor
   entities:
-  - uid: 11468
-    components:
-    - type: Transform
-      parent: 1
-      pos: 178.5,-50.5
-  - uid: 11470
+  - uid: 4327
     components:
     - type: Transform
       parent: 1
       pos: 166.5,-61.5
-  - uid: 20547
-    components:
-    - type: Transform
-      parent: 1
-      pos: 184.5,-50.5
-- proto: CMASRSConsoleGovfor
-  entities:
-  - uid: 3759
+  - uid: 4328
     components:
     - type: Transform
       parent: 1
       pos: 166.5,-55.5
+  - uid: 4339
+    components:
+    - type: Transform
+      parent: 1
+      pos: 178.5,-50.5
+  - uid: 4409
+    components:
+    - type: Transform
+      parent: 1
+      pos: 184.5,-50.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: CMAutolathe
   entities:
   - uid: 7279
@@ -40302,7 +41023,7 @@ entities:
       pos: 202.5,-65.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -216482.95
+      secondsUntilStateChange: -214254.56
   - uid: 20471
     components:
     - type: Transform
@@ -40311,7 +41032,7 @@ entities:
       pos: 198.5,-65.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -216482.58
+      secondsUntilStateChange: -214254.19
   - uid: 20478
     components:
     - type: Transform
@@ -40319,7 +41040,7 @@ entities:
       pos: 202.5,-51.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -216492.22
+      secondsUntilStateChange: -214263.83
   - uid: 20479
     components:
     - type: Transform
@@ -40327,7 +41048,7 @@ entities:
       pos: 198.5,-51.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -216491.19
+      secondsUntilStateChange: -214262.8
 - proto: CMBeaker
   entities:
   - uid: 3439
@@ -40874,9 +41595,9 @@ entities:
     - type: Transform
       parent: 1
       pos: 218.63173,-66.558365
-- proto: CMCargoElevatorGovfor
+- proto: CMCargoElevator
   entities:
-  - uid: 3760
+  - uid: 11479
     components:
     - type: Transform
       parent: 1
@@ -49434,11 +50155,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 190.5,-29.5
-  - uid: 10750
-    components:
-    - type: Transform
-      parent: 1
-      pos: 199.5,-74.5
   - uid: 10853
     components:
     - type: Transform
@@ -50089,6 +50805,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 197.5,-74.5
+  - uid: 11130
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,-74.5
   - uid: 11131
     components:
     - type: Transform
@@ -61734,13 +62455,6 @@ entities:
       pos: 200.5,63.5
 - proto: CMComputerDropshipNavigationPlanetside
   entities:
-  - uid: 4409
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 65.5,62.65
-      anchored: False
   - uid: 5434
     components:
     - type: Transform
@@ -61755,6 +62469,14 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 66.5,-50.25
       anchored: False
+  - uid: 28610
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 65.5,62.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: CMCrematorium
   entities:
   - uid: 4669
@@ -65632,12 +66354,6 @@ entities:
       pos: 137.5,47.5
 - proto: CMHyperSleepChamber
   entities:
-  - uid: 3762
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 37.5,-73.5
   - uid: 3764
     components:
     - type: Transform
@@ -65833,23 +66549,16 @@ entities:
     - type: Transform
       parent: 1
       pos: 142.5,47.5
-  - uid: 11202
+  - uid: 11185
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
-      pos: 37.5,-45.5
-  - uid: 11203
+      pos: 37.5,-73.5
+  - uid: 11204
     components:
     - type: Transform
       parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 37.5,-44.5
-  - uid: 11469
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
       pos: 32.5,-72.5
   - uid: 11517
     components:
@@ -65893,6 +66602,18 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 40.5,-46.5
+  - uid: 15442
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 37.5,-45.5
+  - uid: 15443
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 37.5,-44.5
   - uid: 15551
     components:
     - type: Transform
@@ -67668,11 +68389,25 @@ entities:
       pos: 208.5,73.5
 - proto: CMLockerCMDCabinetFilled
   entities:
-  - uid: 7627
+  - uid: 6137
     components:
     - type: Transform
       parent: 1
       pos: 68.5,65.5
+    - type: ContainerContainer
+      containers:
+        entity_storage: !type:Container
+          ents:
+          - 7423
+          - 7454
+          showEnts: False
+          occludes: True
+        paper_label: !type:ContainerSlot
+          ent: null
+          showEnts: False
+          occludes: True
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: CMLockerCMO
   entities:
   - uid: 7964
@@ -79726,277 +80461,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 56.5,45.5
-- proto: CMSpawnPointCombatTechAlpha
-  entities:
-  - uid: 10759
-    components:
-    - type: Transform
-      parent: 1
-      pos: 191.5,-25.5
-  - uid: 10760
-    components:
-    - type: Transform
-      parent: 1
-      pos: 191.5,-26.5
-  - uid: 10761
-    components:
-    - type: Transform
-      parent: 1
-      pos: 191.5,-27.5
-  - uid: 10762
-    components:
-    - type: Transform
-      parent: 1
-      pos: 191.5,-28.5
-  - uid: 10763
-    components:
-    - type: Transform
-      parent: 1
-      pos: 191.5,-29.5
-- proto: CMSpawnPointCombatTechBravo
-  entities:
-  - uid: 10764
-    components:
-    - type: Transform
-      parent: 1
-      pos: 193.5,-39.5
-  - uid: 10765
-    components:
-    - type: Transform
-      parent: 1
-      pos: 193.5,-40.5
-  - uid: 10766
-    components:
-    - type: Transform
-      parent: 1
-      pos: 197.5,-38.5
-  - uid: 10767
-    components:
-    - type: Transform
-      parent: 1
-      pos: 197.5,-39.5
-  - uid: 10768
-    components:
-    - type: Transform
-      parent: 1
-      pos: 197.5,-40.5
-- proto: CMSpawnPointCombatTechCharlie
-  entities:
-  - uid: 11179
-    components:
-    - type: Transform
-      parent: 1
-      pos: 193.5,-76.5
-  - uid: 11180
-    components:
-    - type: Transform
-      parent: 1
-      pos: 193.5,-77.5
-  - uid: 11181
-    components:
-    - type: Transform
-      parent: 1
-      pos: 197.5,-76.5
-  - uid: 11182
-    components:
-    - type: Transform
-      parent: 1
-      pos: 197.5,-77.5
-  - uid: 11183
-    components:
-    - type: Transform
-      parent: 1
-      pos: 197.5,-78.5
-- proto: CMSpawnPointCombatTechDelta
-  entities:
-  - uid: 11174
-    components:
-    - type: Transform
-      parent: 1
-      pos: 191.5,-87.5
-  - uid: 11175
-    components:
-    - type: Transform
-      parent: 1
-      pos: 191.5,-88.5
-  - uid: 11176
-    components:
-    - type: Transform
-      parent: 1
-      pos: 191.5,-89.5
-  - uid: 11177
-    components:
-    - type: Transform
-      parent: 1
-      pos: 191.5,-90.5
-  - uid: 11178
-    components:
-    - type: Transform
-      parent: 1
-      pos: 191.5,-91.5
-- proto: CMSpawnPointExecutiveOfficer
-  entities:
-  - uid: 5423
-    components:
-    - type: Transform
-      parent: 1
-      pos: 56.5,46.5
-- proto: CMSpawnPointFireteamLeaderAlpha
-  entities:
-  - uid: 10757
-    components:
-    - type: Transform
-      parent: 1
-      pos: 190.5,-28.5
-  - uid: 10758
-    components:
-    - type: Transform
-      parent: 1
-      pos: 190.5,-29.5
-- proto: CMSpawnPointFireteamLeaderBravo
-  entities:
-  - uid: 10712
-    components:
-    - type: Transform
-      parent: 1
-      pos: 193.5,-37.5
-  - uid: 10713
-    components:
-    - type: Transform
-      parent: 1
-      pos: 193.5,-38.5
-- proto: CMSpawnPointFireteamLeaderCharlie
-  entities:
-  - uid: 11170
-    components:
-    - type: Transform
-      parent: 1
-      pos: 193.5,-78.5
-  - uid: 11171
-    components:
-    - type: Transform
-      parent: 1
-      pos: 193.5,-79.5
-- proto: CMSpawnPointFireteamLeaderDelta
-  entities:
-  - uid: 11172
-    components:
-    - type: Transform
-      parent: 1
-      pos: 190.5,-87.5
-  - uid: 11173
-    components:
-    - type: Transform
-      parent: 1
-      pos: 190.5,-88.5
-- proto: CMSpawnPointHospitalCorpsmanAlpha
-  entities:
-  - uid: 10719
-    components:
-    - type: Transform
-      parent: 1
-      pos: 190.5,-25.5
-  - uid: 10720
-    components:
-    - type: Transform
-      parent: 1
-      pos: 190.5,-26.5
-  - uid: 10721
-    components:
-    - type: Transform
-      parent: 1
-      pos: 190.5,-27.5
-  - uid: 10722
-    components:
-    - type: Transform
-      parent: 1
-      pos: 195.5,-28.5
-  - uid: 10723
-    components:
-    - type: Transform
-      parent: 1
-      pos: 195.5,-29.5
-- proto: CMSpawnPointHospitalCorpsmanBravo
-  entities:
-  - uid: 10716
-    components:
-    - type: Transform
-      parent: 1
-      pos: 199.5,-36.5
-  - uid: 10717
-    components:
-    - type: Transform
-      parent: 1
-      pos: 199.5,-37.5
-  - uid: 10718
-    components:
-    - type: Transform
-      parent: 1
-      pos: 199.5,-38.5
-  - uid: 10724
-    components:
-    - type: Transform
-      parent: 1
-      pos: 197.5,-36.5
-  - uid: 10725
-    components:
-    - type: Transform
-      parent: 1
-      pos: 197.5,-37.5
-- proto: CMSpawnPointHospitalCorpsmanCharlie
-  entities:
-  - uid: 11186
-    components:
-    - type: Transform
-      parent: 1
-      pos: 197.5,-79.5
-  - uid: 11187
-    components:
-    - type: Transform
-      parent: 1
-      pos: 197.5,-80.5
-  - uid: 11188
-    components:
-    - type: Transform
-      parent: 1
-      pos: 199.5,-78.5
-  - uid: 11189
-    components:
-    - type: Transform
-      parent: 1
-      pos: 199.5,-79.5
-  - uid: 11190
-    components:
-    - type: Transform
-      parent: 1
-      pos: 199.5,-80.5
-- proto: CMSpawnPointHospitalCorpsmanDelta
-  entities:
-  - uid: 11191
-    components:
-    - type: Transform
-      parent: 1
-      pos: 190.5,-89.5
-  - uid: 11192
-    components:
-    - type: Transform
-      parent: 1
-      pos: 190.5,-90.5
-  - uid: 11193
-    components:
-    - type: Transform
-      parent: 1
-      pos: 190.5,-91.5
-  - uid: 11194
-    components:
-    - type: Transform
-      parent: 1
-      pos: 195.5,-87.5
-  - uid: 11195
-    components:
-    - type: Transform
-      parent: 1
-      pos: 195.5,-88.5
 - proto: CMSpawnPointMessTech
   entities:
   - uid: 16424
@@ -80050,90 +80514,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 129.5,-35.5
-- proto: CMSpawnPointSmartGunOperatorAlpha
-  entities:
-  - uid: 10743
-    components:
-    - type: Transform
-      parent: 1
-      pos: 186.5,-29.5
-- proto: CMSpawnPointSmartGunOperatorBravo
-  entities:
-  - uid: 10742
-    components:
-    - type: Transform
-      parent: 1
-      pos: 191.5,-37.5
-- proto: CMSpawnPointSmartGunOperatorCharlie
-  entities:
-  - uid: 11167
-    components:
-    - type: Transform
-      parent: 1
-      pos: 191.5,-79.5
-- proto: CMSpawnPointSmartGunOperatorDelta
-  entities:
-  - uid: 11166
-    components:
-    - type: Transform
-      parent: 1
-      pos: 186.5,-87.5
-- proto: CMSpawnPointSquadLeaderAlpha
-  entities:
-  - uid: 10715
-    components:
-    - type: Transform
-      parent: 1
-      pos: 186.5,-30.5
-- proto: CMSpawnPointSquadLeaderBravo
-  entities:
-  - uid: 10714
-    components:
-    - type: Transform
-      parent: 1
-      pos: 187.5,-37.5
-- proto: CMSpawnPointSquadLeaderCharlie
-  entities:
-  - uid: 11185
-    components:
-    - type: Transform
-      parent: 1
-      pos: 187.5,-79.5
-- proto: CMSpawnPointSquadLeaderDelta
-  entities:
-  - uid: 11184
-    components:
-    - type: Transform
-      parent: 1
-      pos: 186.5,-86.5
-- proto: CMSpawnPointWeaponsSpecialistAlpha
-  entities:
-  - uid: 10741
-    components:
-    - type: Transform
-      parent: 1
-      pos: 186.5,-31.5
-- proto: CMSpawnPointWeaponsSpecialistBravo
-  entities:
-  - uid: 10740
-    components:
-    - type: Transform
-      parent: 1
-      pos: 186.5,-37.5
-- proto: CMSpawnPointWeaponsSpecialistCharlie
-  entities:
-  - uid: 11168
-    components:
-    - type: Transform
-      parent: 1
-      pos: 186.5,-79.5
-- proto: CMSpawnPointWeaponsSpecialistDelta
-  entities:
-  - uid: 11169
-    components:
-    - type: Transform
-      parent: 1
-      pos: 186.5,-85.5
 - proto: CMStampApproved
   entities:
   - uid: 20556
@@ -80884,12 +81264,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 161.5,66.5
-  - uid: 6137
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 161.5,67.5
   - uid: 6171
     components:
     - type: Transform
@@ -81912,6 +82286,14 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 194.5,-85.5
+  - uid: 11218
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 161.5,67.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
   - uid: 11493
     components:
     - type: Transform
@@ -85175,97 +85557,97 @@ entities:
       pos: 220.44685,60.516098
 - proto: CMUAirtightSeal
   entities:
-  - uid: 11205
+  - uid: 15567
     components:
     - type: Transform
       parent: 1
       pos: 232.5,67.5
       anchored: True
-  - uid: 11206
+  - uid: 15568
     components:
     - type: Transform
       parent: 1
       pos: 234.5,67.5
       anchored: True
-  - uid: 11207
+  - uid: 15978
     components:
     - type: Transform
       parent: 1
       pos: 237.5,77.5
       anchored: True
-  - uid: 11208
+  - uid: 16012
     components:
     - type: Transform
       parent: 1
       pos: 239.5,77.5
       anchored: True
-  - uid: 11209
+  - uid: 17724
     components:
     - type: Transform
       parent: 1
       pos: 237.5,55.5
       anchored: True
-  - uid: 11210
+  - uid: 17745
     components:
     - type: Transform
       parent: 1
       pos: 239.5,55.5
       anchored: True
-  - uid: 11211
+  - uid: 17746
     components:
     - type: Transform
       parent: 1
       pos: 232.5,55.5
       anchored: True
-  - uid: 11212
+  - uid: 18593
     components:
     - type: Transform
       parent: 1
       pos: 234.5,55.5
       anchored: True
-  - uid: 11213
+  - uid: 18597
     components:
     - type: Transform
       parent: 1
       pos: 232.5,45.5
       anchored: True
-  - uid: 11214
+  - uid: 18614
     components:
     - type: Transform
       parent: 1
       pos: 234.5,45.5
       anchored: True
-  - uid: 11215
+  - uid: 19787
     components:
     - type: Transform
       parent: 1
       pos: 237.5,45.5
       anchored: True
-  - uid: 11216
+  - uid: 20399
     components:
     - type: Transform
       parent: 1
       pos: 239.5,45.5
       anchored: True
-  - uid: 11217
+  - uid: 20547
     components:
     - type: Transform
       parent: 1
       pos: 232.5,77.5
       anchored: True
-  - uid: 11218
+  - uid: 20587
     components:
     - type: Transform
       parent: 1
       pos: 234.5,77.5
       anchored: True
-  - uid: 11219
+  - uid: 25995
     components:
     - type: Transform
       parent: 1
       pos: 237.5,67.5
       anchored: True
-  - uid: 11220
+  - uid: 27018
     components:
     - type: Transform
       parent: 1
@@ -85301,6 +85683,16 @@ entities:
     - type: Transform
       parent: 1
       pos: 124.5,59.5
+- proto: CMUCallsignConsoleGovfor
+  entities:
+  - uid: 28581
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 66.5,56.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: CMUChemSimulator
   entities:
   - uid: 22577
@@ -85310,6 +85702,89 @@ entities:
       pos: 116.5,63.5
     - type: Anchorable
       flags: Anchorable
+- proto: CMUEncryptionKeyGovforMedical
+  entities:
+  - uid: 28447
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 5890
+    - type: EmitSoundOnCollide
+      nextSound: -5111.3948886
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+    - type: Forensics
+      residues: []
+      fingerprints: []
+      fibers: []
+      dNAs: []
+    - type: InsideEntityStorage
+      storage: 5890
+  - uid: 28576
+    components:
+    - type: Transform
+      parent: 5890
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+    - type: InsideEntityStorage
+      storage: 5890
+- proto: CMUGovforRosterConsole
+  entities:
+  - uid: 28586
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 102.63045,60.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+  - uid: 28588
+    components:
+    - type: Transform
+      parent: 1
+      pos: 99.5,-57.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+  - uid: 28592
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 108.49592,67
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+- proto: CMUIDComputerGovfor
+  entities:
+  - uid: 28445
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 13.5,62.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+  - uid: 28446
+    components:
+    - type: Transform
+      parent: 1
+      pos: 131.75136,-57.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+  - uid: 28578
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 66.5,57.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: CMUInflatableWall
   entities:
   - uid: 27160
@@ -85402,35 +85877,146 @@ entities:
       pos: 115.5,62.5
     - type: Anchorable
       flags: Anchorable
-- proto: CMUSpawnPointGOVFORMortarOperator
+- proto: CMUShipWeaponsTerminalGovfor
   entities:
-  - uid: 10747
+  - uid: 28590
+    components:
+    - type: Transform
+      parent: 1
+      pos: 61.5,56.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+- proto: CMUSpawnPointGOVFORMortarOperatorAlpha
+  entities:
+  - uid: 10733
     components:
     - type: Transform
       parent: 1
       pos: 198.5,-32.5
-  - uid: 10748
+- proto: CMUSpawnPointGOVFORMortarOperatorBravo
+  entities:
+  - uid: 10732
     components:
     - type: Transform
       parent: 1
       pos: 197.5,-43.5
-  - uid: 10749
+- proto: CMUSpawnPointGOVFORMortarOperatorCharlie
+  entities:
+  - uid: 11191
     components:
     - type: Transform
       parent: 1
       pos: 197.5,-73.5
-  - uid: 10751
+- proto: CMUSpawnPointGOVFORMortarOperatorDelta
+  entities:
+  - uid: 11196
     components:
     - type: Transform
       parent: 1
       pos: 198.5,-84.5
-- proto: CMUSpawnPointWYSecuritySergeant
+- proto: CMUSpawnPointWYPersonalProtection
   entities:
-  - uid: 10727
+  - uid: 5426
     components:
     - type: Transform
       parent: 1
       pos: 143.5,48.5
+- proto: CMUTacticalMapTableGovfor
+  entities:
+  - uid: 28587
+    components:
+    - type: Transform
+      parent: 1
+      pos: 24.5,-58.5
+    - type: TacticalMapComputer
+      map: invalid
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+  - uid: 28591
+    components:
+    - type: Transform
+      parent: 1
+      pos: 61.5,61.5
+    - type: TacticalMapComputer
+      map: invalid
+      blips:
+        114:
+          status: Alive
+          occupantCount: 0
+          indices: 54,104
+          image:
+            sprite: /Textures/_RMC14/Interface/map_blips.rsi
+            state: supply
+          hiveLeader: False
+          fireteamNumber: 0
+          color: '#FFFFFFFF'
+          cMUFobLabel: null
+          background: null
+        115:
+          status: Alive
+          occupantCount: 0
+          indices: -7,-120
+          image:
+            sprite: /Textures/_RMC14/Interface/map_blips.rsi
+            state: supply
+          hiveLeader: False
+          fireteamNumber: 0
+          color: '#FFFFFFFF'
+          cMUFobLabel: null
+          background: null
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: TacticalMapLines
+      xenoLines: []
+      weYuLines: []
+      sharedLines: []
+      opforLines: []
+      marineLines: []
+      govforLines: []
+      clfLines: []
+    - type: TacticalMapLabels
+      xenoLabels: {}
+      weYuLabels: {}
+      opforLabels: {}
+      marineLabels: {}
+      govforLabels: {}
+      clfLabels: {}
+- proto: CMUTacticalMapTableLargeRotatedGovfor
+  entities:
+  - uid: 28444
+    components:
+    - type: Transform
+      parent: 1
+      pos: 70.5,60.5
+    - type: TacticalMapComputer
+      map: invalid
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+- proto: CMUTechTreeConsoleShipGovfor
+  entities:
+  - uid: 28607
+    components:
+    - type: Transform
+      parent: 1
+      pos: 66.5,55.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+- proto: CMUVendorChemistryGovfor
+  entities:
+  - uid: 15565
+    components:
+    - type: Transform
+      parent: 1
+      pos: 115.5,57.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+  - uid: 15566
+    components:
+    - type: Transform
+      parent: 1
+      pos: 91.5,-52.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: CMUXRFScannerGovfor
   entities:
   - uid: 21096
@@ -85480,18 +86066,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 125.5,-52.5
-- proto: CMVendorChemistry
-  entities:
-  - uid: 4682
-    components:
-    - type: Transform
-      parent: 1
-      pos: 115.5,57.5
-  - uid: 15978
-    components:
-    - type: Transform
-      parent: 1
-      pos: 91.5,-52.5
 - proto: CMVendorCigs
   entities:
   - uid: 24782
@@ -85513,6 +86087,11 @@ entities:
       pos: 216.5,-55.5
 - proto: CMVendorCoffee
   entities:
+  - uid: 3758
+    components:
+    - type: Transform
+      parent: 1
+      pos: 33.5,-51.5
   - uid: 4181
     components:
     - type: Transform
@@ -85524,11 +86103,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 43.5,57.5
-  - uid: 5427
-    components:
-    - type: Transform
-      parent: 1
-      pos: 33.5,-51.5
   - uid: 5438
     components:
     - type: Transform
@@ -85955,11 +86529,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 42.5,57.5
-  - uid: 5422
-    components:
-    - type: Transform
-      parent: 1
-      pos: 33.5,-50.5
   - uid: 5598
     components:
     - type: Transform
@@ -86006,6 +86575,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 57.5,65.5
+  - uid: 15440
+    components:
+    - type: Transform
+      parent: 1
+      pos: 33.5,-50.5
   - uid: 15968
     components:
     - type: Transform
@@ -124065,6 +124639,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 118.50644,69.546135
+- proto: CMWebbingSurgicalGreen
+  entities:
+  - uid: 27530
+    components:
+    - type: Transform
+      parent: 1
+      pos: 121.45093,-49.445595
 - proto: CMWelder
   entities:
   - uid: 8149
@@ -145580,6 +146161,24 @@ entities:
     - type: Transform
       parent: 1
       pos: 133.5,40.5
+- proto: ComputerObjectivesGovfor
+  entities:
+  - uid: 28579
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 61.5,60.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+  - uid: 28580
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 67.5,62.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: ConveyorBelt
   entities:
   - uid: 11485
@@ -162531,7 +163130,16 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 61.5,60.5
+      pos: 61.190582,62.519276
+    - type: Scope
+      scopingToggleActionEntity: 28088
+    - type: ActionsContainer
+    - type: ContainerContainer
+      containers:
+        actions: !type:Container
+          ents:
+          - 28088
+    - type: CMULastHolder
 - proto: RMCBookcase
   entities:
   - uid: 3689
@@ -165215,20 +165823,24 @@ entities:
     - type: Transform
       parent: 1
       pos: 122.50283,-53.120758
-- proto: RMCComputerIntel
+- proto: RMCComputerIntelGovfor
   entities:
-  - uid: 7896
+  - uid: 28355
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 161.5,66.5
-  - uid: 7897
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+  - uid: 28442
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 161.5,64.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: RMCCondiment
   entities:
   - uid: 24699
@@ -165733,36 +166345,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 241.5,-58.5
-  - uid: 11196
-    components:
-    - type: Transform
-      parent: 1
-      pos: 39.5,-63.5
-    - type: Fixtures
-      fixtures:
-        fix1:
-          shape: !type:PolygonShape
-            vertices:
-            - -0.4,-0.4
-            - 0.4,-0.4
-            - 0.4,0.29
-            - -0.4,0.29
-            radius: 0.01
-          restitution: 0
-          hard: True
-          friction: 0.4
-          density: 50
-          mask:
-          - Impassable
-          - HighImpassable
-          - LowImpassable
-          layer:
-          - Opaque
-    - type: EntityStorage
-      removedMasks: 20
-      open: True
-    - type: PlaceableSurface
-      isPlaceable: True
   - uid: 14590
     components:
     - type: Transform
@@ -166419,7 +167001,7 @@ entities:
       pos: 168.5,-16.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -204768.94
+      secondsUntilStateChange: -202540.55
   - uid: 18930
     components:
     - type: Transform
@@ -166447,7 +167029,7 @@ entities:
       pos: 145.5,50.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -450140.12
+      secondsUntilStateChange: -447911.75
   - uid: 8890
     components:
     - type: Transform
@@ -166455,7 +167037,7 @@ entities:
       pos: 144.5,50.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -450138.16
+      secondsUntilStateChange: -447909.78
   - uid: 8891
     components:
     - type: Transform
@@ -166463,7 +167045,7 @@ entities:
       pos: 143.5,50.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -450137.84
+      secondsUntilStateChange: -447909.47
   - uid: 20626
     components:
     - type: Transform
@@ -166692,6 +167274,13 @@ entities:
       pos: 182.5,-59.5
 - proto: RMCDeployerSentry
   entities:
+  - uid: 4320
+    components:
+    - type: Transform
+      parent: 1
+      pos: 297.5,-13.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
   - uid: 7829
     components:
     - type: Transform
@@ -166742,6 +167331,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 289.5,-1.5
+  - uid: 28602
+    components:
+    - type: Transform
+      parent: 1
+      pos: 285.5,-13.5
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: RMCDeskBell
   entities:
   - uid: 7338
@@ -185116,14 +185712,16 @@ entities:
       pos: 200.5,-51.5
 - proto: RMCGroundsideOperationsConsoleGovfor
   entities:
-  - uid: 7454
+  - uid: 28609
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
-      pos: 65.5,62
+      pos: 65.51967,62
     - type: TacticalMapComputer
       map: invalid
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: RMCHandcuffs
   entities:
   - uid: 9079
@@ -185572,23 +186170,6 @@ entities:
       pos: 61.5,80.5
 - proto: RMCIDComputer
   entities:
-  - uid: 4320
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 66.5,57.5
-  - uid: 7423
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 13.5,62.5
-  - uid: 16012
-    components:
-    - type: Transform
-      parent: 1
-      pos: 131.75,-57.5
   - uid: 21834
     components:
     - type: Transform
@@ -196243,8 +196824,20 @@ entities:
     - type: Transform
       parent: 1
       pos: 133.5,42.5
-    - type: Lock
-      locked: False
+    - type: ContainerContainer
+      containers:
+        entity_storage: !type:Container
+          ents:
+          - 28447
+          - 28575
+          - 28576
+          - 28577
+          showEnts: False
+          occludes: True
+        paper_label: !type:ContainerSlot
+          ent: null
+          showEnts: False
+          occludes: True
 - proto: RMCLockerTrainingDummyNorthFilled
   entities:
   - uid: 6000
@@ -198368,55 +198961,48 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 97.5,78.5
-- proto: RMCOverwatchConsole
+- proto: RMCOverwatchConsoleGovforRotating
   entities:
-  - uid: 4325
+  - uid: 4682
     components:
     - type: Transform
       parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 58.95,65
-      gridTraversal: False
+      rot: -1.5707963267948966 rad
+      pos: 59,65
     - type: TacticalMapComputer
       map: invalid
-    missingComponents:
-    - Corrodible
-    - Pullable
-  - uid: 4326
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+  - uid: 28582
     components:
     - type: Transform
       parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 57.95,63
+      rot: -1.5707963267948966 rad
+      pos: 58,60
     - type: TacticalMapComputer
       map: invalid
-    missingComponents:
-    - Corrodible
-    - Pullable
-  - uid: 4327
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+  - uid: 28589
     components:
     - type: Transform
       parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 57.95,60
-      gridTraversal: False
+      rot: -1.5707963267948966 rad
+      pos: 58,63
     - type: TacticalMapComputer
       map: invalid
-    missingComponents:
-    - Corrodible
-    - Pullable
-  - uid: 4328
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+  - uid: 28605
     components:
     - type: Transform
       parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 58.95,58
-      gridTraversal: False
+      rot: -1.5707963267948966 rad
+      pos: 59,58
     - type: TacticalMapComputer
       map: invalid
-    missingComponents:
-    - Corrodible
-    - Pullable
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: RMCOverwatchConsoleRotating
   entities:
   - uid: 20076
@@ -198532,12 +199118,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 205.5,75.5
-  - uid: 20587
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 108.49346,67
   - uid: 20748
     components:
     - type: Transform
@@ -198687,12 +199267,6 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 89.5,-64.5
-  - uid: 25995
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 102.65315,60.5
   - uid: 26542
     components:
     - type: Transform
@@ -198723,11 +199297,6 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 285.5,-10
-  - uid: 28355
-    components:
-    - type: Transform
-      parent: 1
-      pos: 99.58259,-57.07962
 - proto: RMCPhotocopier
   entities:
   - uid: 3686
@@ -208648,6 +209217,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 102.5,-32.5
+- proto: RMCSpawnerRandomMERCGuns
+  entities:
+  - uid: 11184
+    components:
+    - type: Transform
+      parent: 1
+      pos: 30.5,-70.5
 - proto: RMCSpawnerRandomPowercell
   entities:
   - uid: 20784
@@ -209016,6 +209592,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 116.5,66.5
+- proto: RMCSpawnPointSynth
+  entities:
+  - uid: 22580
+    components:
+    - type: Transform
+      parent: 1
+      pos: 57.5,74.5
 - proto: RMCSpawnRatBrown
   entities:
   - uid: 27558
@@ -209028,6 +209611,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 70.5,85.5
+  - uid: 27561
+    components:
+    - type: Transform
+      parent: 1
+      pos: 35.5,-74.5
   - uid: 27586
     components:
     - type: Transform
@@ -212200,6 +212788,12 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 122.5,-53.5
+  - uid: 15949
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 121.5,-49.5
   - uid: 15950
     components:
     - type: Transform
@@ -212304,13 +212898,6 @@ entities:
       pos: 157.5,-80.5
 - proto: RMCTacticalMapTable
   entities:
-  - uid: 4277
-    components:
-    - type: Transform
-      parent: 1
-      pos: 61.5,61.5
-    - type: TacticalMapComputer
-      map: invalid
   - uid: 5385
     components:
     - type: Transform
@@ -212330,22 +212917,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 165.5,55.5
-    - type: TacticalMapComputer
-      map: invalid
-  - uid: 15336
-    components:
-    - type: Transform
-      parent: 1
-      pos: 24.5,-58.5
-    - type: TacticalMapComputer
-      map: invalid
-- proto: RMCTacticalMapTableLargeRotated
-  entities:
-  - uid: 4249
-    components:
-    - type: Transform
-      parent: 1
-      pos: 70.5,60.5
     - type: TacticalMapComputer
       map: invalid
 - proto: RMCTacticalPrybar
@@ -212733,11 +213304,358 @@ entities:
     - type: Transform
       parent: 1
       pos: 61.5,66.5
-  - uid: 4339
-    components:
-    - type: Transform
-      parent: 1
-      pos: 61.5,56.5
+    - type: TechControlConsole
+      tree:
+        uploadData:
+          total: 0
+          current: 0
+        totalEarned: 0
+        tier: 0
+        retrieveItems:
+          total: 0
+          current: 0
+        rescueSurvivors: 0
+        recoverCorpses: 0
+        points: 0
+        options:
+        - - timesPurchased: 0
+            timeLock: 0
+            repurchasable: False
+            purchased: False
+            purchaseCooldown: 0
+            name: Unlock Tier 1
+            maxPurchases: 0
+            increase: 0
+            icon:
+              sprite: _RMC14/Interface/tech_tree.rsi
+              state: upgrade
+            events:
+            - !type:TechUnlockTierEvent
+              tier: 1
+              team: ""
+            description: Transitions the tree to another tier.
+            currentCost: 0
+            cost: 0
+        - - timesPurchased: 0
+            timeLock: 0
+            repurchasable: True
+            purchased: False
+            purchaseCooldown: 0
+            name: Requisition Budget Increase
+            maxPurchases: 0
+            increase: 1
+            icon:
+              sprite: _RMC14/Interface/tech_tree.rsi
+              state: budget_req
+            events:
+            - !type:TechRequisitionsBudgetEvent
+              team: ""
+              amount: 5000
+            - !type:TechAnnounceEvent
+              team: ""
+              sound: null
+              overlay: null
+              message: Additional supply budget has been authorised for this operation.
+              broadcast: False
+              author: SPECIAL ASSETS AUTHORIZED
+            description: Distributes resources to requisitions for spending.
+            currentCost: 7
+            cost: 7
+          - timesPurchased: 0
+            timeLock: 0
+            repurchasable: True
+            purchased: False
+            purchaseCooldown: 0
+            name: Dropship Budget Increase
+            maxPurchases: 0
+            increase: 1
+            icon:
+              sprite: _RMC14/Interface/tech_tree.rsi
+              state: budget_ds
+            events:
+            - !type:TechDropshipBudgetEvent
+              team: ""
+              amount: 2000
+            - !type:TechAnnounceEvent
+              team: ""
+              sound: null
+              overlay: null
+              message: Additional dropship part fabricator points have been authorised for this operation.
+              broadcast: False
+              author: SPECIAL ASSETS AUTHORIZED
+            description: Distributes resources to the dropship fabricator.
+            currentCost: 6
+            cost: 6
+          - timesPurchased: 0
+            timeLock: 0
+            repurchasable: False
+            purchased: False
+            purchaseCooldown: 0
+            name: Unlock Tier 2
+            maxPurchases: 0
+            increase: 0
+            icon:
+              sprite: _RMC14/Interface/tech_tree.rsi
+              state: upgrade
+            events:
+            - !type:TechUnlockTierEvent
+              tier: 2
+              team: ""
+            - !type:TechAnnounceEvent
+              team: ""
+              sound: !type:SoundPathSpecifier
+                path: /Audio/_RMC14/AI/commandreport.ogg
+                params:
+                  volume: 0
+                  variation: null
+                  rolloffFactor: 1
+                  referenceDistance: 1
+                  playOffsetSeconds: 0
+                  pitch: 1
+                  maxDistance: 15
+                  loop: False
+              overlay: null
+              message: >-
+                THREAT ASSESSMENT LEVEL INCREASED TO LEVEL 2.
+
+                LEVEL 2 assets have been authorised to handle the situation.
+              broadcast: False
+              author: ALMAYER DEFCON LEVEL INCREASED
+            description: Transitions the tree to another tier.
+            currentCost: 5
+            cost: 5
+        - - timesPurchased: 0
+            timeLock: 0
+            repurchasable: True
+            purchased: False
+            purchaseCooldown: 0
+            name: Additional OB projectiles - HE
+            maxPurchases: 0
+            increase: 2
+            icon:
+              sprite: _RMC14/Interface/tech_tree.rsi
+              state: ob_he
+            events:
+            - !type:TechLogisticsDeliveryEvent
+              team: ""
+              object: RMCOrbitalCannonWarheadExplosive
+            - !type:TechAnnounceEvent
+              team: ""
+              sound: null
+              overlay: null
+              message: Additional Orbital Bombardment warheads (HE) have been delivered to Requisitions' ASRS.
+              broadcast: False
+              author: SPECIAL ASSETS AUTHORIZED
+            description: Highly explosive bombardment ammo, to be loaded into the orbital cannon.
+            currentCost: 5
+            cost: 5
+          - timesPurchased: 0
+            timeLock: 0
+            repurchasable: True
+            purchased: False
+            purchaseCooldown: 0
+            name: Additional OB projectiles - Incendiary
+            maxPurchases: 0
+            increase: 2
+            icon:
+              sprite: _RMC14/Interface/tech_tree.rsi
+              state: ob_incend
+            events:
+            - !type:TechLogisticsDeliveryEvent
+              team: ""
+              object: RMCOrbitalCannonWarheadIncendiary
+            - !type:TechAnnounceEvent
+              team: ""
+              sound: null
+              overlay: null
+              message: Additional Orbital Bombardment warheads (Incendiary) have been delivered to Requisitions' ASRS.
+              broadcast: False
+              author: SPECIAL ASSETS AUTHORIZED
+            description: Highly flammable bombardment ammo, to be loaded into the orbital cannon.
+            currentCost: 5
+            cost: 5
+          - timesPurchased: 0
+            timeLock: 0
+            repurchasable: True
+            purchased: False
+            purchaseCooldown: 0
+            name: Additional OB projectiles - Cluster
+            maxPurchases: 0
+            increase: 2
+            icon:
+              sprite: _RMC14/Interface/tech_tree.rsi
+              state: ob_cluster
+            events:
+            - !type:TechLogisticsDeliveryEvent
+              team: ""
+              object: RMCOrbitalCannonWarheadCluster
+            - !type:TechAnnounceEvent
+              team: ""
+              sound: null
+              overlay: null
+              message: Additional Orbital Bombardment warheads (Cluster) have been delivered to Requisitions' ASRS.
+              broadcast: False
+              author: SPECIAL ASSETS AUTHORIZED
+            description: Highly explosive bombardment ammo that fragments, to be loaded into the orbital cannon.
+            currentCost: 5
+            cost: 5
+          - timesPurchased: 0
+            timeLock: 0
+            repurchasable: False
+            purchased: False
+            purchaseCooldown: 0
+            name: Unlock Tier 3
+            maxPurchases: 0
+            increase: 0
+            icon:
+              sprite: _RMC14/Interface/tech_tree.rsi
+              state: upgrade
+            events:
+            - !type:TechUnlockTierEvent
+              tier: 3
+              team: ""
+            - !type:TechAnnounceEvent
+              team: ""
+              sound: !type:SoundPathSpecifier
+                path: /Audio/_RMC14/AI/commandreport.ogg
+                params:
+                  volume: 0
+                  variation: null
+                  rolloffFactor: 1
+                  referenceDistance: 1
+                  playOffsetSeconds: 0
+                  pitch: 1
+                  maxDistance: 15
+                  loop: False
+              overlay: null
+              message: >-
+                THREAT ASSESSMENT LEVEL INCREASED TO LEVEL 3.
+
+                LEVEL 3 assets have been authorised to handle the situation.
+              broadcast: False
+              author: ALMAYER DEFCON LEVEL INCREASED
+            description: Transitions the tree to another tier.
+            currentCost: 5
+            cost: 5
+        - - timesPurchased: 0
+            timeLock: 0
+            repurchasable: True
+            purchased: False
+            purchaseCooldown: 0
+            name: Wake Up Additional Troops
+            maxPurchases: 0
+            increase: 6
+            icon:
+              sprite: _RMC14/Interface/tech_tree.rsi
+              state: cryotroops
+            events:
+            - !type:TechCryoMarinesEvent {}
+            - !type:TechAnnounceEvent
+              team: ""
+              sound: null
+              overlay: null
+              message: Additional troops are being taken out of cryo.
+              broadcast: False
+              author: SPECIAL ASSETS AUTHORIZED
+            description: Wakes up additional troops to fight against any threats.
+            currentCost: 6
+            cost: 6
+          - timesPurchased: 0
+            timeLock: 0
+            repurchasable: False
+            purchased: False
+            purchaseCooldown: 0
+            name: Wake Up Additional Specialist
+            maxPurchases: 0
+            increase: 0
+            icon:
+              sprite: _RMC14/Interface/tech_tree.rsi
+              state: overshield
+            events:
+            - !type:TechCryoSpecEvent {}
+            - !type:TechAnnounceEvent
+              team: ""
+              sound: null
+              overlay: null
+              message: An additional specialist is being taken out of cryo.
+              broadcast: False
+              author: SPECIAL ASSETS AUTHORIZED
+            description: Wakes up an additional specialist to fight against any threats.
+            currentCost: 8
+            cost: 8
+          - timesPurchased: 0
+            timeLock: 0
+            repurchasable: False
+            purchased: False
+            purchaseCooldown: 0
+            name: Unlock Tier 4
+            maxPurchases: 0
+            increase: 0
+            icon:
+              sprite: _RMC14/Interface/tech_tree.rsi
+              state: upgrade
+            events:
+            - !type:TechUnlockTierEvent
+              tier: 4
+              team: ""
+            - !type:TechAnnounceEvent
+              team: ""
+              sound: !type:SoundPathSpecifier
+                path: /Audio/_RMC14/AI/commandreport.ogg
+                params:
+                  volume: 0
+                  variation: null
+                  rolloffFactor: 1
+                  referenceDistance: 1
+                  playOffsetSeconds: 0
+                  pitch: 1
+                  maxDistance: 15
+                  loop: False
+              overlay: null
+              message: >-
+                THREAT ASSESSMENT LEVEL INCREASED TO LEVEL 4.
+
+                LEVEL 4 assets have been authorised to handle the situation.
+              broadcast: False
+              author: ALMAYER DEFCON LEVEL INCREASED
+            description: Transitions the tree to another tier.
+            currentCost: 5
+            cost: 5
+        - - timesPurchased: 0
+            timeLock: 6900
+            repurchasable: False
+            purchased: False
+            purchaseCooldown: 0
+            name: Nuclear Device
+            maxPurchases: 0
+            increase: 0
+            icon:
+              sprite: _RMC14/Interface/tech_tree.rsi
+              state: nuke
+            events:
+            - !type:TechLogisticsDeliveryEvent
+              team: ""
+              object: RMCNuke
+            - !type:TechAnnounceEvent
+              team: ""
+              sound: null
+              overlay: null
+              message: The deployment of Nuclear Ordnance have been authorized and will be delivered to the Requisitions Department, via ASRS.
+              broadcast: False
+              author: SPECIAL ASSETS AUTHORIZED
+            description: Purchase a nuclear device. Only purchasable 116 minutes into the operation. It's the only way to be sure.
+            currentCost: 5
+            cost: 5
+        miscellaneous:
+          total: 0
+          current: 0
+        documents:
+          total: 0
+          current: 0
+        colonyPower: False
+        colonyCommunications: False
+        clues: {}
+        analyzeChemicals: 0
 - proto: RMCTelecomBlackBoxDD
   entities:
   - uid: 6890
@@ -216491,15 +217409,14 @@ entities:
       pos: 220.5,-70.5
 - proto: RMCWarshipControlConsole
   entities:
-  - uid: 4313
+  - uid: 28443
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 65.5,61.5
-    missingComponents:
-    - Corrodible
-    - Pullable
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
 - proto: RMCWaterCooler
   entities:
   - uid: 8874
@@ -217877,14 +218794,14 @@ entities:
       pos: 93.5,-43.5
 - proto: VehicleLift
   entities:
-  - uid: 10756
+  - uid: 11520
     components:
     - type: Transform
       parent: 1
       pos: 35.5,-67.5
 - proto: VehicleSupplyConsole
   entities:
-  - uid: 11130
+  - uid: 3759
     components:
     - type: Transform
       parent: 1
