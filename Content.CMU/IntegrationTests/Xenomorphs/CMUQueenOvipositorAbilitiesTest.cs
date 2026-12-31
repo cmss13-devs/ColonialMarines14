@@ -715,13 +715,13 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
         {
             Assert.That(SEntMan.TryGetComponent<CMUQueenReclamationPulseComponent>(drone, out var pulse), Is.True,
                 "Xenomorphs inside an active Reclamation Pulse cloud should receive the drag-speed buff.");
-            Assert.That(pulse!.SlowdownReduction, Is.EqualTo(0.75f).Within(0.01f),
-                "Regular-weed Reclamation Pulse must grant 75% drag slowdown reduction.");
+            Assert.That(pulse!.SlowdownReduction, Is.EqualTo(0.50f).Within(0.01f),
+                "Regular-weed Reclamation Pulse must grant 50% drag slowdown reduction.");
 
             var slowEv = new PullSlowdownAttemptEvent(marine);
             SEntMan.EventBus.RaiseLocalEvent(drone, ref slowEv);
-            Assert.That(slowEv.SlowdownReduction, Is.EqualTo(0.75f).Within(0.01f),
-                "Reclamation Pulse must report 75% drag slowdown reduction on regular weeds.");
+            Assert.That(slowEv.SlowdownReduction, Is.EqualTo(0.50f).Within(0.01f),
+                "Reclamation Pulse must report 50% drag slowdown reduction on regular weeds.");
         });
     }
 
@@ -782,9 +782,9 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             Assert.That(SEntMan.TryGetComponent<CMUQueenReclamationPulseComponent>(rescuer, out var pulse), Is.True,
                 "Rescuer inside the hive-weed Reclamation Pulse cloud must receive the buff.");
             Assert.That(pulse!.IsHiveWeeds, Is.True);
-            Assert.That(pulse.SlowdownReduction, Is.EqualTo(1.0f).Within(0.01f),
-                "Hive-weed Reclamation Pulse must completely negate drag slowdown.");
-            Assert.That(pulse.ExpiresAt, Is.GreaterThan(timing.CurTime + TimeSpan.FromSeconds(6)),
+            Assert.That(pulse.SlowdownReduction, Is.EqualTo(0.75f).Within(0.01f),
+                "Hive-weed Reclamation Pulse must grant 75% drag slowdown reduction.");
+            Assert.That(pulse.ExpiresAt, Is.GreaterThan(timing.CurTime + TimeSpan.FromSeconds(4)),
                 "Reclamation Pulse must grant a lingering carry-out duration.");
 
             Assert.That(SEntMan.HasComponent<CMUQueenReclamationPulseComponent>(aegisDrone), Is.True,
@@ -810,8 +810,8 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
 
             var armorWhilePullingEv = new CMGetArmorEvent(SlotFlags.NONE);
             SEntMan.EventBus.RaiseLocalEvent(rescuer, ref armorWhilePullingEv);
-            Assert.That(armorWhilePullingEv.XenoArmor, Is.EqualTo(baseArmor + 15),
-                "Hive-weed Reclamation Pulse must grant +15 extraction armor while actively pulling a mob.");
+            Assert.That(armorWhilePullingEv.XenoArmor, Is.EqualTo(baseArmor + 8),
+                "Hive-weed Reclamation Pulse must grant +8 extraction armor while actively pulling a mob.");
         });
 
         await Server.WaitRunTicks(35);
@@ -914,7 +914,7 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             actions.AddAction(queen, "CMUActionXenoQueenReclamationPulse");
             foreach (var action in rmcActions.GetActionsWithEvent<CMUQueenReclamationPulseActionEvent>(queen))
             {
-                actions.SetCooldown(action.AsNullable(), TimeSpan.FromSeconds(45));
+                actions.SetCooldown(action.AsNullable(), TimeSpan.FromSeconds(60));
                 queenCooldownBeforeAegis = action.Comp.Cooldown!.Value.End;
             }
             Assert.That(queenCooldownBeforeAegis, Is.GreaterThan(TimeSpan.Zero));
@@ -1002,8 +1002,8 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
                 "Delivering a <=40% HP friendly xeno from outside into Brood Aegis must trigger Brood Reclaimed.");
 
             var woundedDamageAfter = (float) SEntMan.GetComponent<DamageableComponent>(woundedAlly).TotalDamage;
-            Assert.That(woundedDamageAfter, Is.LessThanOrEqualTo(woundedDamageBeforeDelivery - 40f),
-                "Brood Reclaimed must apply the +45 HP burst stabilize heal.");
+            Assert.That(woundedDamageAfter, Is.LessThanOrEqualTo(woundedDamageBeforeDelivery - 20f),
+                "Brood Reclaimed must apply the +25 HP burst stabilize heal.");
 
             var rescuerPlasmaAfter = (float) SEntMan.GetComponent<XenoPlasmaComponent>(rescuer).Plasma;
             Assert.That(rescuerPlasmaAfter, Is.GreaterThan(rescuerPlasmaBeforeDelivery),
@@ -1013,8 +1013,8 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             foreach (var action in rmcActions.GetActionsWithEvent<CMUQueenReclamationPulseActionEvent>(queen))
             {
                 queenCooldownAfterAegis = action.Comp.Cooldown!.Value.End;
-                Assert.That(queenCooldownAfterAegis, Is.LessThanOrEqualTo(queenCooldownBeforeAegis - TimeSpan.FromSeconds(9.5)),
-                    "Brood Reclaimed must refund 10s off the Queen's Reclamation Pulse cooldown.");
+                Assert.That(queenCooldownAfterAegis, Is.LessThanOrEqualTo(queenCooldownBeforeAegis - TimeSpan.FromSeconds(4.5)),
+                    "Brood Reclaimed must refund 5s off the Queen's Reclamation Pulse cooldown.");
             }
 
             // Stop pulling ally (must clean up CMUQueenReclamationPulledComponent) and drag captive marine through Closing Bloom.
@@ -1045,8 +1045,8 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             var pulse = SEntMan.GetComponent<CMUQueenReclamationPulseComponent>(rescuer);
             Assert.That(pulse.BloomDeliveryUsed, Is.True,
                 "Dragging a living hostile through Closing Bloom must trigger Prey Claimed.");
-            Assert.That(pulse.ExpiresAt, Is.GreaterThanOrEqualTo(rescuerExpiresBeforeBloom + TimeSpan.FromSeconds(1.9)),
-                "Prey Claimed must extend carry-out duration by +2s.");
+            Assert.That(pulse.ExpiresAt, Is.GreaterThanOrEqualTo(rescuerExpiresBeforeBloom + TimeSpan.FromSeconds(0.9)),
+                "Prey Claimed must extend carry-out duration by +1s.");
 
             var statusEffects = SEntMan.System<NewStatusEffectsSystem>();
             Assert.That(SEntMan.HasComponent<CMUQueenBloomSnagComponent>(captiveMarine), Is.False,
@@ -1057,8 +1057,8 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
             var rmcActions = SEntMan.System<SharedRMCActionsSystem>();
             foreach (var action in rmcActions.GetActionsWithEvent<CMUQueenReclamationPulseActionEvent>(queen))
             {
-                Assert.That(action.Comp.Cooldown!.Value.End, Is.LessThanOrEqualTo(queenCooldownAfterAegis - TimeSpan.FromSeconds(4.5)),
-                    "Prey Claimed must refund 5s off the Queen's Reclamation Pulse cooldown.");
+                Assert.That(action.Comp.Cooldown!.Value.End, Is.LessThanOrEqualTo(queenCooldownAfterAegis - TimeSpan.FromSeconds(2.5)),
+                    "Prey Claimed must refund 3s off the Queen's Reclamation Pulse cooldown.");
             }
         });
     }
@@ -1344,8 +1344,8 @@ public sealed class CMUQueenOvipositorAbilitiesTest : GameTest
 
             Assert.That(droneArmorWithAegis, Is.EqualTo(droneArmorWithoutAegis.XenoArmor + 10),
                 "Brood Aegis Warding on normal weeds must grant +10 armor to eligible xenos.");
-            Assert.That(droneArmorWithHiveAegis, Is.EqualTo(droneArmorWithoutAegis.XenoArmor + 15),
-                "Brood Aegis Warding on hive weeds must grant +15 armor to eligible xenos.");
+            Assert.That(droneArmorWithHiveAegis, Is.EqualTo(droneArmorWithoutAegis.XenoArmor + 10),
+                "Brood Aegis Warding on hive weeds must also grant a flat +10 armor to eligible xenos.");
             Assert.That(defenderArmorWithAegis, Is.EqualTo(defenderArmorWithoutAegis.XenoArmor + 5),
                 "Defenders must receive a flat +5 Brood Aegis Warding armor bonus on normal weeds.");
             Assert.That(defenderArmorWithHiveAegis, Is.EqualTo(defenderArmorWithoutAegis.XenoArmor + 5),

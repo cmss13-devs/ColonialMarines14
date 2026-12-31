@@ -125,31 +125,32 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private const int WeedRippleXenoSurgeHeal = 20;
     private const int WeedRippleHiveXenoSurgeHeal = 35;
 
-    private const int ReclamationPulseRegularRadius = 4;
-    private const int ReclamationPulseHiveRadius = 5;
-    private const float ReclamationRegularSlowdownReduction = 0.75f;
-    private const float ReclamationHiveSlowdownReduction = 1.0f;
-    private const float ReclamationBaseSpeedMultiplier = 1.08f;
-    private const float ReclamationPullingSpeedMultiplier = 1.10f;
-    private const int ReclamationRegularPullArmorBonus = 10;
-    private const int ReclamationHivePullArmorBonus = 15;
-    private const int ReclamationRegularPullHealPerSecond = 12;
-    private const int ReclamationHivePullHealPerSecond = 16;
+    private const int ReclamationPulseRegularRadius = 3;
+    private const int ReclamationPulseHiveRadius = 4;
+    private const float ReclamationRegularSlowdownReduction = 0.50f;
+    private const float ReclamationHiveSlowdownReduction = 0.75f;
+    private const float ReclamationBaseSpeedMultiplier = 1.03f;
+    private const float ReclamationPullingSpeedMultiplier = 1.05f;
+    private const int ReclamationRegularPullArmorBonus = 5;
+    private const int ReclamationHivePullArmorBonus = 8;
+    private const int ReclamationCappedPullArmorBonus = 3;
+    private const int ReclamationRegularPullHealPerSecond = 6;
+    private const int ReclamationHivePullHealPerSecond = 9;
     private const float ReclamationAegisDeliveryHealthRatioThreshold = 0.40f;
-    private const int ReclamationAegisDeliveryBurstHeal = 45;
-    private const int ReclamationAegisDeliveryRescuerPlasma = 50;
-    private static readonly TimeSpan ReclamationAegisDeliveryQueenCooldownRefund = TimeSpan.FromSeconds(10);
-    private static readonly TimeSpan ReclamationAegisDeliveryTargetCooldown = TimeSpan.FromSeconds(20);
-    private static readonly TimeSpan ReclamationBloomDeliveryCarryBonus = TimeSpan.FromSeconds(2);
-    private static readonly TimeSpan ReclamationBloomDeliveryQueenCooldownRefund = TimeSpan.FromSeconds(5);
+    private const int ReclamationAegisDeliveryBurstHeal = 25;
+    private const int ReclamationAegisDeliveryRescuerPlasma = 25;
+    private static readonly TimeSpan ReclamationAegisDeliveryQueenCooldownRefund = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ReclamationAegisDeliveryTargetCooldown = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan ReclamationBloomDeliveryCarryBonus = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan ReclamationBloomDeliveryQueenCooldownRefund = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan ReclamationPullAuraDuration = TimeSpan.FromSeconds(2.5);
     private static readonly TimeSpan ReclamationPulseTelegraphDuration = TimeSpan.FromSeconds(0.5);
-    private static readonly TimeSpan ReclamationPulseDuration = TimeSpan.FromSeconds(8);
-    private static readonly TimeSpan ReclamationPulseHiveDuration = TimeSpan.FromSeconds(12);
-    private static readonly TimeSpan ReclamationRegularCarryDuration = TimeSpan.FromSeconds(5);
-    private static readonly TimeSpan ReclamationHiveCarryDuration = TimeSpan.FromSeconds(8);
-    private static readonly TimeSpan ReclamationLeaderBurstDuration = TimeSpan.FromSeconds(6);
-    private static readonly TimeSpan ReclamationHiveLeaderBurstDuration = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan ReclamationPulseDuration = TimeSpan.FromSeconds(6);
+    private static readonly TimeSpan ReclamationPulseHiveDuration = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan ReclamationRegularCarryDuration = TimeSpan.FromSeconds(3.5);
+    private static readonly TimeSpan ReclamationHiveCarryDuration = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ReclamationLeaderBurstDuration = TimeSpan.FromSeconds(4);
+    private static readonly TimeSpan ReclamationHiveLeaderBurstDuration = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ReclamationPullHealInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan ReclamationNoticeCooldown = TimeSpan.FromSeconds(12);
     private static readonly Color ReclamationOutlineColor = Color.FromHex("#76FF76");
@@ -157,7 +158,6 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
     private const int AegisMaxNodes = 3;
     private const int AegisPlasmaCost = 350;
     private const int AegisWardingArmorBonus = 10;
-    private const int AegisWardingHiveArmorBonus = 15;
     private const int AegisWardingCappedArmorBonus = 5;
     private const int AegisWardingExtinguishStacksPerSecond = 2;
     private const float AegisFrenzyDamageMultiplier = 1.2f;
@@ -1120,16 +1120,13 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
 
         var bonus = ent.Comp.IsHiveWeeds ? ReclamationHivePullArmorBonus : ReclamationRegularPullArmorBonus;
         if (IsWardingArmorCapped(ent.Owner))
-            bonus = Math.Min(bonus, AegisWardingCappedArmorBonus);
+            bonus = Math.Min(bonus, ReclamationCappedPullArmorBonus);
 
         // Do not stack additively with Warding Brood Aegis armor; apply only the delta above any active Aegis bonus.
         if (TryComp<CMUQueenBroodAegisAuraComponent>(ent.Owner, out var aegisAura) &&
             aegisAura.Pheromones == XenoPheromones.Warding)
         {
-            var aegisBonus = aegisAura.IsHiveWeeds ? AegisWardingHiveArmorBonus : AegisWardingArmorBonus;
-            if (IsWardingArmorCapped(ent.Owner))
-                aegisBonus = Math.Min(aegisBonus, AegisWardingCappedArmorBonus);
-
+            var aegisBonus = IsWardingArmorCapped(ent.Owner) ? AegisWardingCappedArmorBonus : AegisWardingArmorBonus;
             bonus = Math.Max(0, bonus - aegisBonus);
         }
 
@@ -1843,7 +1840,7 @@ public sealed partial class CMUQueenOvipositorAbilitySystem : EntitySystem
             return;
         }
 
-        args.XenoArmor += ent.Comp.IsHiveWeeds ? AegisWardingHiveArmorBonus : AegisWardingArmorBonus;
+        args.XenoArmor += AegisWardingArmorBonus;
     }
 
     private void OnAegisGetMeleeDamage(Entity<CMUQueenBroodAegisAuraComponent> ent, ref GetMeleeDamageEvent args)

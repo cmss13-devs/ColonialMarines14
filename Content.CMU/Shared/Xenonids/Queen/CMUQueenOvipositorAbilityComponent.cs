@@ -87,16 +87,16 @@ public sealed partial class CMUQueenReclamationPulseComponent : Component
     public TimeSpan ExpiresAt;
 
     [DataField, AutoNetworkedField]
-    public float SlowdownReduction = 0.75f;
+    public float SlowdownReduction = 0.50f;
 
     [DataField, AutoNetworkedField]
     public bool IsHiveWeeds;
 
     [DataField, AutoNetworkedField]
-    public float BaseSpeedMultiplier = 1.08f;
+    public float BaseSpeedMultiplier = 1.03f;
 
     [DataField, AutoNetworkedField]
-    public float PullingSpeedMultiplier = 1.10f;
+    public float PullingSpeedMultiplier = 1.05f;
 
     [DataField, AutoNetworkedField]
     public bool GrabRefreshUsed;

@@ -42,11 +42,11 @@
 - type: entity
   parent: CMUActionXenoQueenWeedRipple
   id: CMUActionXenoQueenReclamationPulse
-  name: Reclamation Pulse (200)
+  name: Reclamation Pulse (250)
   description: Create a pheromone cloud that grants lingering drag speed, friendly-xeno phase-through, extraction armor, pulled-ally stabilization, and Brood Aegis / Closing Bloom delivery bonuses, pulsing through living hive leaders and brood aegis nodes. Stronger and wider on hive weeds.
   components:
   - type: Action
-    useDelay: 45
+    useDelay: 60
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/Xeno/queen_ovi_actions.rsi
@@ -55,7 +55,7 @@
   - type: WorldTargetAction
     event: !type:CMUQueenReclamationPulseActionEvent
   - type: XenoActionPlasma
-    cost: 200
+    cost: 250
 
 - type: entity
   parent: ActionXenoBase
