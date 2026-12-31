@@ -7,8 +7,14 @@ A standing appointment survives round changes, reconnects and restarts. It is st
 the PvE server's own data directory in **CMUPveGameMasters**. It never creates a main-server rank.
 Use **Revoke GM** for either type, including offline standing appointments. An appointed GM cannot appoint
 others. A temporary grant also ends on a disconnect or permission reload. Existing staff keep their own
-permissions. The grant covers Admin, Round, Spawn and the appointing admin’s available Fun, Mapping,
-AdminGhost, GhostSenses, FreeZoom and PlayerList flags. Only appoint trusted operators.
+permissions. A temporary grant covers Admin, Round, Spawn and the appointing admin’s available Fun, Mapping,
+AdminGhost, GhostSenses, FreeZoom and PlayerList flags.
+
+Standing GMs get all of those tools plus Moderator, Server, Debug, VarEdit, Query, AdminAlerts,
+AdminWho, Adminchat and Stealth on PvE. This includes server controls and live variable editing.
+Only appoint trusted operators. Existing standing appointments gain these tools on reconnect.
+Disabling the PvE lobby removes the active standing grant. The appointment does not grant Host,
+rank management, bans, private player data or access to shared admin logs.
 
 ## Join an operation
 

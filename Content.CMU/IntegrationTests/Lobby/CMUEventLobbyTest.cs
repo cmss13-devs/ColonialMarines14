@@ -659,15 +659,30 @@ public sealed class CMUEventLobbyTest : GameTest
             SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
             Assert.That(manager.GetAdminData(gm, true), Is.Null);
             Assert.That(manager.CanAppoint(ServerSession!), Is.True);
+            const AdminFlags expanded = AdminFlags.Moderator | AdminFlags.Server | AdminFlags.Debug |
+                AdminFlags.VarEdit | AdminFlags.Query | AdminFlags.AdminAlerts;
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, false);
+            Assert.That(manager.SetGameMaster(ServerSession!, gm, true, standing: true), Is.False);
             Server.CfgMan.SetCVar(CCVars.CMUPveLobby, true);
+            Assert.That(manager.SetGameMaster(ServerSession!, gm, true), Is.True);
+            Assert.That(manager.GetAdminData(gm)!.Flags & expanded, Is.EqualTo(AdminFlags.None));
             Assert.That(manager.SetGameMaster(ServerSession!, gm, true, standing: true), Is.True);
             SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
             Assert.That(manager.IsGameMaster(gm), Is.True);
             Assert.That(manager.IsStandingGm(gm.UserId), Is.True);
+            var permanent = manager.GetAdminData(gm)!;
+            Assert.That(permanent.HasFlag(expanded | AdminFlags.Mapping | AdminFlags.Fun), Is.True);
+            Assert.That(permanent.Flags & (AdminFlags.Host | AdminFlags.Permissions | AdminFlags.Ban |
+                AdminFlags.MassBan | AdminFlags.Pii | AdminFlags.Logs | AdminFlags.EditNotes), Is.EqualTo(AdminFlags.None));
             Assert.That(manager.CanAppoint(gm), Is.False);
             Assert.That(manager.RevokeStandingGm(ServerSession!, gm.UserId), Is.True);
             Assert.That(manager.GetAdminData(gm, true), Is.Null);
             Assert.That(manager.IsStandingGm(gm.UserId), Is.False);
+
+            Assert.That(manager.SetGameMaster(ServerSession!, gm, true, standing: true), Is.True);
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, false);
+            Assert.That(manager.GetAdminData(gm, true), Is.Null);
+            Assert.That(manager.RevokeStandingGm(ServerSession!, gm.UserId), Is.True);
         });
     }
 

@@ -15,6 +15,11 @@ public sealed partial class AdminManager
     private const AdminFlags OperationTools = Required | AdminFlags.Fun | AdminFlags.Mapping |
         AdminFlags.AdminGhost | AdminFlags.GhostSenses | AdminFlags.FreeZoom | AdminFlags.PlayerList;
 
+    // Server-local operation controls. Never copy host or shared account management rights.
+    private const AdminFlags StandingTools = OperationTools | AdminFlags.Moderator | AdminFlags.Server |
+        AdminFlags.Debug | AdminFlags.VarEdit | AdminFlags.Query |
+        AdminFlags.AdminAlerts | AdminFlags.AdminWho | AdminFlags.Adminchat | AdminFlags.Stealth;
+
     // Keep the exact registration, so revocation can never restore stale database permissions after a reload.
     private readonly Dictionary<ICommonSession, (AdminData Temporary, AdminData? Original)> _gameMasters = new();
 
@@ -34,7 +39,17 @@ public sealed partial class AdminManager
     private void LoadStandingGms()
     {
         // Minimal IoC graphs can inject the manager before game CVars are registered.
-        if (!_cfg.IsCVarRegistered(CCVars.CMUPveLobby.Name) || !_cfg.GetCVar(CCVars.CMUPveLobby))
+        if (!_cfg.IsCVarRegistered(CCVars.CMUPveLobby.Name))
+            return;
+        _cfg.OnValueChanged(CCVars.CMUPveLobby, enabled =>
+        {
+            if (!enabled)
+            {
+                foreach (var session in _gameMasters.Keys.Where(s => IsStandingGm(s.UserId)).ToArray())
+                    RevokeGameMaster(session);
+            }
+        });
+        if (!_cfg.GetCVar(CCVars.CMUPveLobby))
             return;
         var data = _res.UserData;
         data.CreateDir(GmFolder);
@@ -124,12 +139,16 @@ public sealed partial class AdminManager
 
     private void GrantGameMaster(ICommonSession target, AdminFlags flags)
     {
+        // Resolve the current policy on both appointment and reconnect, including older save files.
+        var tools = _cfg.GetCVar(CCVars.CMUPveLobby) && IsStandingGm(target.UserId)
+            ? StandingTools
+            : flags & OperationTools;
         var original = IsGameMaster(target) ? _gameMasters[target].Original : GetAdminData(target, true);
         var data = new AdminData
         {
             Active = true,
             Title = Loc.GetString("cmu-operation-gm"),
-            Flags = (original?.Flags ?? AdminFlags.None) | (flags & OperationTools),
+            Flags = (original?.Flags ?? AdminFlags.None) | tools,
             Stealth = original?.Stealth ?? false,
         };
         _gameMasters[target] = (data, original);
