@@ -116,7 +116,7 @@ public sealed partial class CMUZLevelsSystem
         SetActiveStatus(ent, true, unchangedGround);
     }
 
-    private bool CanUseZPhysics(Entity<CMUZPhysicsComponent> ent)
+    internal bool CanUseZPhysics(Entity<CMUZPhysicsComponent> ent)
     {
         if (!_zLevelsEnabled ||
             TerminatingOrDeleted(ent))

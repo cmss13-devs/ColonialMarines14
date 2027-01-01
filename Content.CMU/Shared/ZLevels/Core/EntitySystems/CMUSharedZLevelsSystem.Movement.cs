@@ -220,16 +220,22 @@ public abstract partial class CMUSharedZLevelsSystem
         return true;
     }
 
-    private void OnFallDamage(Entity<DamageableComponent> ent, ref CMUZLevelHitEvent args)
+    /// <summary>Species and equipment that can already drop safely have no need for a landing roll.</summary>
+    public bool IgnoresFallDamage(EntityUid uid)
     {
         // CMU14: a Yautja descent is a controlled landing - CM-SS13 gives the species no fall damage from dropping a
         // level, so this returns before both the knockdown and the Blunt damage. YautjaComponent is the species marker
         // (CMUMobYautja, and a youngblood gains it when the role is taken); plain humans keep normal fall damage.
-        if (HasComp<YautjaComponent>(ent.Owner) || HasComp<CMUSoftLandingComponent>(ent.Owner))
-            return;
+        if (HasComp<YautjaComponent>(uid) || HasComp<CMUSoftLandingComponent>(uid))
+            return true;
 
         // CMU14: a CMUZLeap leaper (the Early Warning Joe) lands a dropped level like a yautja
-        if (TryComp(ent.Owner, out CMUZLeapComponent? zLeap) && zLeap.IgnoreFallDamage)
+        return TryComp(uid, out CMUZLeapComponent? zLeap) && zLeap.IgnoreFallDamage;
+    }
+
+    private void OnFallDamage(Entity<DamageableComponent> ent, ref CMUZLevelHitEvent args)
+    {
+        if (args.Rolled || IgnoresFallDamage(ent.Owner))
             return;
 
         var knockdownTime = MathF.Min(args.ImpactPower * 0.25f, 5f);
@@ -252,8 +258,9 @@ public abstract partial class CMUSharedZLevelsSystem
     /// </summary>
     private void OnFallAreaImpact(Entity<PhysicsComponent> ent, ref CMUZLevelHitEvent args)
     {
-        if (_vehicleTraversalQuery.HasComp(ent.Owner) || HasComp<CMUPathogenPopperComponent>(ent.Owner) ||
-            HasComp<CMUSoftLandingComponent>(ent.Owner) || !HasSolidFallImpact(ent.Owner))
+        if (args.Rolled || _vehicleTraversalQuery.HasComp(ent.Owner)
+            || HasComp<CMUPathogenPopperComponent>(ent.Owner) || HasComp<CMUSoftLandingComponent>(ent.Owner)
+            || !HasSolidFallImpact(ent.Owner))
             return;
 
         _fallImpactVictims.Clear();
@@ -361,6 +368,8 @@ public abstract partial class CMUSharedZLevelsSystem
 
             var beforeMovement = new CMUZBeforeMovementEvent(frameTime);
             RaiseLocalEvent(uid, ref beforeMovement);
+            if (beforeMovement.Held)
+                continue;
 
             if (_hoverQuery.TryComp(uid, out var hover))
             {
@@ -2270,6 +2279,8 @@ public sealed class CMUZLevelFallEvent : EntityEventArgs;
 /// <param name="impactPower">The speed at the moment of impact. Always positive</param>
 public sealed class CMUZLevelHitEvent(float impactPower, bool zJump = false, bool sameLevelJump = false) : EntityEventArgs
 {
+    /// <summary>A controlled roll absorbs the body impact. Ground hazards still receive the original impact.</summary>
+    public bool Rolled;
     public EntityUid? CeilingGrid { get; init; }
     public bool ZJump = zJump;
     public bool SameLevelJump = sameLevelJump;
