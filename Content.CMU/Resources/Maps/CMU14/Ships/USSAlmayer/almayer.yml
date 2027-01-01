@@ -4,8 +4,8 @@ meta:
   engineVersion: 297.0.6
   forkId: 1377820304
   forkVersion: ""
-  time: 12/31/2026 00:18:18
-  entityCount: 28610
+  time: 01/01/2027 08:15:55
+  entityCount: 28604
 maps:
 - 1
 grids:
@@ -400,7 +400,7 @@ entities:
           version: 7
         4,2:
           ind: 4,2
-          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAIAAAAAAAACAAAAAAAAmgAAAAAAAJoAAAAAAACaAAAAAAAAmgAAAAAAAJoAAAAAAACaAAAAAAAAmgAAAAAAAJoAAAAAAACaAAAAAAAAmgAAAAAAAJoAAAAAAACaAAAAAAAAmgAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAmAAAAAAAAJgAAAAAAACYAAAAAAAAmAAAAAAAAJgAAAAAAAABAAAAAAAAWgAAAAAAAFoAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAuAAAAAAAAOQAAAAAAAAIAAAAAAAAuAAAAAAAAAQAAAAAAAJgAAAAAAACYAAAAAAAAmAAAAAAAAJgAAAAAAACYAAAAAAAAAQAAAAAAABUAAAAAAAAWAAAAAAAALgAAAAAAAC4AAAAAAAAuAAAAAAAALgAAAAAAADkAAAAAAAACAAAAAAAALgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAEAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAEwAAAAAAABQAAAAAAAAuAAAAAAAALgAAAAAAAC4AAAAAAAAuAAAAAAAAAgAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAQAAAAAAAFoAAAAAAABaAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAF4AAAAAAAABAAAAAAAAcgAAAAAAAHMAAAAAAAABAAAAAAAAOwAAAAAAADsAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAuAAAAAAAALgAAAAAAAC4AAAAAAABfAAAAAAAAAQAAAAAAAHIAAAAAAABzAAAAAAAAAQAAAAAAADsAAAAAAAA7AAAAAAAAAQAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAAuAAAAAAAAXwAAAAAAAAEAAAAAAAAuAAAAAAAALgAAAAAAAAEAAAAAAAABAAAAAAAAIgAAAAAAAAEAAAAAAAACAAAAAAAAAQAAAAAAAAIAAAAAAABaAAAAAAAAWgAAAAAAAAEAAAAAAAABAAAAAAAALgAAAAAAAF8AAAAAAAAiAAAAAAAAAwAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAF4AAAAAAAABAAAAAAAAAgAAAAAAAAEAAAAAAAACAAAAAAAAWgAAAAAAAFoAAAAAAAABAAAAAAAAAQAAAAAAAC4AAAAAAABfAAAAAAAAIgAAAAAAAAUAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAABgAAAAAAAAAQAAAAAAAAIAAAAAAAABAAAAAAAAAgAAAAAAAFoAAAAAAABaAAAAAAAAAgAAAAAAAAIAAAAAAAAuAAAAAAAAXwAAAAAAAAEAAAAAAAABAAAAAAAAIgAAAAAAAAEAAAAAAAABAAAAAAAAIgAAAAAAAAEAAAAAAAACAAAAAAAAAQAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAA==
+          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAIAAAAAAAACAAAAAAAAmgAAAAAAAJoAAAAAAACaAAAAAAAAmgAAAAAAAJoAAAAAAACaAAAAAAAAmgAAAAAAAJoAAAAAAACaAAAAAAAAmgAAAAAAAJoAAAAAAACaAAAAAAAAmgAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAmAAAAAAAAJgAAAAAAACYAAAAAAAAmAAAAAAAAJgAAAAAAAABAAAAAAAAWgAAAAAAAFoAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAuAAAAAAAAOQAAAAAAAAIAAAAAAAAuAAAAAAAAAQAAAAAAAJgAAAAAAACYAAAAAAAAmAAAAAAAAJgAAAAAAACYAAAAAAAAAQAAAAAAABUAAAAAAAAWAAAAAAAALgAAAAAAAC4AAAAAAAAuAAAAAAAALgAAAAAAADkAAAAAAAACAAAAAAAALgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAEAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAEwAAAAAAABQAAAAAAAAuAAAAAAAALgAAAAAAAC4AAAAAAAAuAAAAAAAAAgAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAQAAAAAAAFoAAAAAAABaAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAF4AAAAAAAABAAAAAAAAcgAAAAAAAHMAAAAAAAABAAAAAAAAOwAAAAAAADsAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAuAAAAAAAALgAAAAAAAC4AAAAAAABfAAAAAAAAAQAAAAAAADgAAAAAAAA4AAAAAAAAAQAAAAAAADsAAAAAAAA7AAAAAAAAAQAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAAuAAAAAAAAXwAAAAAAAAEAAAAAAAAuAAAAAAAALgAAAAAAAAEAAAAAAAABAAAAAAAAIgAAAAAAAAEAAAAAAAACAAAAAAAAAQAAAAAAAAIAAAAAAABaAAAAAAAAWgAAAAAAAAEAAAAAAAABAAAAAAAALgAAAAAAAF8AAAAAAAAiAAAAAAAAAwAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAF4AAAAAAAABAAAAAAAAAgAAAAAAAAEAAAAAAAACAAAAAAAAWgAAAAAAAFoAAAAAAAABAAAAAAAAAQAAAAAAAC4AAAAAAABfAAAAAAAAIgAAAAAAAAUAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAABgAAAAAAAAAQAAAAAAAAIAAAAAAAABAAAAAAAAAgAAAAAAAFoAAAAAAABaAAAAAAAAAgAAAAAAAAIAAAAAAAAuAAAAAAAAXwAAAAAAAAEAAAAAAAABAAAAAAAAIgAAAAAAAAEAAAAAAAABAAAAAAAAIgAAAAAAAAEAAAAAAAACAAAAAAAAAQAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAA==
           version: 7
         4,3:
           ind: 4,3
@@ -28187,6 +28187,16 @@ entities:
       - 28572
       - 28573
       - 28574
+- proto: ActionToggleLight
+  entities:
+  - uid: 13922
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 13921
+    - type: Action
+      container: 13921
 - proto: ArmorHelmetM10
   entities:
   - uid: 22646
@@ -28240,7 +28250,7 @@ entities:
       pos: 70.57585,-62.410034
 - proto: AU14AnalyzerMachine
   entities:
-  - uid: 28608
+  - uid: 28620
     components:
     - type: Transform
       parent: 1
@@ -28284,9 +28294,77 @@ entities:
     - type: Transform
       parent: 1
       pos: 96.5,-64.5
+- proto: AU14CommsArrayShipGovfor
+  entities:
+  - uid: 4692
+    components:
+    - type: Transform
+      parent: 1
+      pos: 173.5,60.5
+  - uid: 4779
+    components:
+    - type: Transform
+      parent: 1
+      pos: 174.5,60.5
+- proto: AU14EncryptionKeyGovforCommand
+  entities:
+  - uid: 11219
+    components:
+    - type: Transform
+      parent: 6891
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+  - uid: 11222
+    components:
+    - type: Transform
+      parent: 6892
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+  - uid: 11469
+    components:
+    - type: Transform
+      parent: 6893
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+  - uid: 15336
+    components:
+    - type: Transform
+      parent: 6894
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+  - uid: 15444
+    components:
+    - type: Transform
+      parent: 6895
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+  - uid: 15560
+    components:
+    - type: Transform
+      parent: 6896
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
 - proto: AU14EncryptionKeyGovforCommandOnly
   entities:
-  - uid: 28575
+  - uid: 28590
     mapInit: true
     paused: true
     components:
@@ -28308,7 +28386,7 @@ entities:
       - GCCAAGTAAAGATAAT
     - type: InsideEntityStorage
       storage: 5890
-  - uid: 28577
+  - uid: 28592
     components:
     - type: Transform
       parent: 5890
@@ -28420,7 +28498,8 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 36.275097,-52.545177
+      pos: 35.968945,-52.426056
+    - type: CMULastHolder
   - uid: 27582
     components:
     - type: Transform
@@ -28446,14 +28525,14 @@ entities:
   - uid: 7454
     components:
     - type: Transform
-      parent: 6137
+      parent: 3709
     - type: Physics
       canCollide: False
     - type: CMUDrawDepthOverride
       drawDepth: 2
     - type: CMULastHolder
     - type: InsideEntityStorage
-      storage: 6137
+      storage: 3709
 - proto: AU14SpawnPointCivilianCorporateLiaison
   entities:
   - uid: 3757
@@ -28484,12 +28563,12 @@ entities:
       pos: 57.5,73.5
 - proto: AU14SpawnPointGOVFORAuxTech
   entities:
-  - uid: 11470
+  - uid: 15567
     components:
     - type: Transform
       parent: 1
       pos: 184.5,-60.5
-  - uid: 15336
+  - uid: 15568
     components:
     - type: Transform
       parent: 1
@@ -28554,22 +28633,22 @@ entities:
       pos: 202.5,49.5
 - proto: AU14SpawnPointGOVFORMilitaryDoctor
   entities:
-  - uid: 15441
+  - uid: 15978
     components:
     - type: Transform
       parent: 1
       pos: 123.5,-58.5
-  - uid: 15444
+  - uid: 16012
     components:
     - type: Transform
       parent: 1
       pos: 122.5,-58.5
-  - uid: 15445
+  - uid: 17724
     components:
     - type: Transform
       parent: 1
       pos: 123.5,-62.5
-  - uid: 15560
+  - uid: 17745
     components:
     - type: Transform
       parent: 1
@@ -28608,22 +28687,22 @@ entities:
       pos: 36.5,75.5
 - proto: AU14SpawnPointGOVFORNurse
   entities:
-  - uid: 15561
+  - uid: 17746
     components:
     - type: Transform
       parent: 1
       pos: 122.5,-60.5
-  - uid: 15562
+  - uid: 18593
     components:
     - type: Transform
       parent: 1
       pos: 123.5,-60.5
-  - uid: 15563
+  - uid: 18597
     components:
     - type: Transform
       parent: 1
       pos: 123.5,-59.5
-  - uid: 15564
+  - uid: 18614
     components:
     - type: Transform
       parent: 1
@@ -29129,37 +29208,37 @@ entities:
     - type: Transform
       parent: 1
       pos: 204.5,-40.5
-  - uid: 11219
+  - uid: 15561
     components:
     - type: Transform
       parent: 1
       pos: 203.5,-43.5
-  - uid: 11220
+  - uid: 15562
     components:
     - type: Transform
       parent: 1
       pos: 205.5,-43.5
-  - uid: 11221
+  - uid: 15563
     components:
     - type: Transform
       parent: 1
       pos: 205.5,-42.5
-  - uid: 11222
+  - uid: 15564
     components:
     - type: Transform
       parent: 1
       pos: 205.5,-41.5
-  - uid: 11468
+  - uid: 15565
     components:
     - type: Transform
       parent: 1
       pos: 204.5,-38.5
-  - uid: 11469
+  - uid: 15566
     components:
     - type: Transform
       parent: 1
       pos: 204.5,-39.5
-  - uid: 28595
+  - uid: 28607
     components:
     - type: Transform
       parent: 1
@@ -29243,32 +29322,32 @@ entities:
     - type: Transform
       parent: 1
       pos: 195.5,-87.5
-  - uid: 28596
+  - uid: 28608
     components:
     - type: Transform
       parent: 1
       pos: 195.5,-91.5
-  - uid: 28597
+  - uid: 28609
     components:
     - type: Transform
       parent: 1
       pos: 196.5,-91.5
-  - uid: 28598
+  - uid: 28610
     components:
     - type: Transform
       parent: 1
       pos: 196.5,-90.5
-  - uid: 28599
+  - uid: 28611
     components:
     - type: Transform
       parent: 1
       pos: 196.5,-89.5
-  - uid: 28600
+  - uid: 28612
     components:
     - type: Transform
       parent: 1
       pos: 196.5,-88.5
-  - uid: 28601
+  - uid: 28613
     components:
     - type: Transform
       parent: 1
@@ -29322,14 +29401,14 @@ entities:
       pos: 38.5,-74.5
 - proto: AU14SpawnPointGOVFORWeaponsSpecialistAlpha
   entities:
-  - uid: 28593
+  - uid: 28605
     components:
     - type: Transform
       parent: 1
       pos: 186.5,-31.5
 - proto: AU14SpawnPointGOVFORWeaponsSpecialistBravo
   entities:
-  - uid: 28594
+  - uid: 28606
     components:
     - type: Transform
       parent: 1
@@ -29365,7 +29444,7 @@ entities:
   - uid: 7423
     components:
     - type: Transform
-      parent: 6137
+      parent: 3709
     - type: TacticalMapComputer
       map: invalid
     - type: Physics
@@ -29374,7 +29453,7 @@ entities:
       drawDepth: 2
     - type: CMULastHolder
     - type: InsideEntityStorage
-      storage: 6137
+      storage: 3709
 - proto: AU14VendorBlood
   entities:
   - uid: 4675
@@ -29414,7 +29493,7 @@ entities:
       pos: 122.5,-51.5
 - proto: AU14WithdrawConsoleGovFor
   entities:
-  - uid: 28606
+  - uid: 28618
     components:
     - type: Transform
       parent: 1
@@ -36755,7 +36834,15 @@ entities:
       pos: 6.5,54.5
 - proto: CMActionToggleScope
   entities:
-  - uid: 28088
+  - uid: 18560
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 7671
+    - type: Action
+      container: 7671
+  - uid: 28579
     mapInit: true
     paused: true
     components:
@@ -40510,14 +40597,14 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 189.5,39.5
-  - uid: 28603
+  - uid: 28615
     components:
     - type: Transform
       parent: 1
       pos: 103.5,-63.5
     - type: CMUDrawDepthOverride
       drawDepth: 2
-  - uid: 28604
+  - uid: 28616
     components:
     - type: Transform
       parent: 1
@@ -40537,6 +40624,39 @@ entities:
     - type: Transform
       parent: 1
       pos: 116.93506,32.707027
+- proto: CMArmorHelmetM10MP
+  entities:
+  - uid: 13923
+    components:
+    - type: Transform
+      parent: 13920
+    - type: CycleableVisor
+      action: 13924
+    - type: ContainerContainer
+      containers:
+        storagebase: !type:Container
+          ents: []
+          showEnts: False
+          occludes: False
+        actions: !type:Container
+          ents:
+          - 13924
+          showEnts: False
+          occludes: True
+        rmc_visor_one: !type:ContainerSlot
+          ent: null
+          showEnts: False
+          occludes: True
+        rmc_visor_two: !type:ContainerSlot
+          ent: null
+          showEnts: False
+          occludes: True
+    - type: Physics
+      canCollide: False
+    - type: CMULastHolder
+    - type: InsideEntityStorage
+      storage: 13920
+    - type: ActionsContainer
 - proto: CMArmorHelmetM30
   entities:
   - uid: 22632
@@ -40812,6 +40932,31 @@ entities:
     - type: Transform
       parent: 1
       pos: 49.25325,-39.48228
+- proto: CMArmorM3Warden
+  entities:
+  - uid: 13921
+    components:
+    - type: Transform
+      parent: 13920
+    - type: HandheldLight
+      toggleActionEntity: 13922
+    - type: ContainerContainer
+      containers:
+        storagebase: !type:Container
+          ents: []
+          showEnts: False
+          occludes: True
+        actions: !type:Container
+          ents:
+          - 13922
+          showEnts: False
+          occludes: True
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 13920
+    - type: ActionsContainer
+    - type: CMULastHolder
 - proto: CMArmylathe
   entities:
   - uid: 14586
@@ -41023,7 +41168,7 @@ entities:
       pos: 202.5,-65.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -214254.56
+      secondsUntilStateChange: -276457.5
   - uid: 20471
     components:
     - type: Transform
@@ -41032,7 +41177,7 @@ entities:
       pos: 198.5,-65.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -214254.19
+      secondsUntilStateChange: -276457.12
   - uid: 20478
     components:
     - type: Transform
@@ -41040,7 +41185,7 @@ entities:
       pos: 202.5,-51.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -214263.83
+      secondsUntilStateChange: -276466.75
   - uid: 20479
     components:
     - type: Transform
@@ -41048,7 +41193,7 @@ entities:
       pos: 198.5,-51.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -214262.8
+      secondsUntilStateChange: -276465.72
 - proto: CMBeaker
   entities:
   - uid: 3439
@@ -41212,11 +41357,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 65.5,77.5
-  - uid: 4356
+  - uid: 3705
     components:
     - type: Transform
       parent: 1
-      pos: 82.5,51.5
+      pos: 103.5,67.5
   - uid: 4625
     components:
     - type: Transform
@@ -41294,11 +41439,11 @@ entities:
       pos: 182.5,49.5
     - type: Anchorable
       snap: False
-  - uid: 7485
+  - uid: 7076
     components:
     - type: Transform
       parent: 1
-      pos: 102.5,67.5
+      pos: 81.5,52.5
   - uid: 20450
     components:
     - type: Transform
@@ -41326,12 +41471,6 @@ entities:
       pos: 182.5,49.5
 - proto: CMBedsheetGray
   entities:
-  - uid: 3695
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 82.5,51.5
   - uid: 3697
     components:
     - type: Transform
@@ -41342,16 +41481,16 @@ entities:
     components:
     - type: Transform
       parent: 1
-      rot: 3.141592653589793 rad
-      pos: 82.5,51.5
+      pos: 81.5,52.5
+    - type: CMULastHolder
 - proto: CMBedsheetGreen
   entities:
   - uid: 7486
     components:
     - type: Transform
       parent: 1
-      rot: 3.141592653589793 rad
-      pos: 102.5,67.5
+      pos: 103.5,67.5
+    - type: CMULastHolder
 - proto: CMBedsheetMedical
   entities:
   - uid: 7559
@@ -41366,7 +41505,8 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 200.5,75.5
+      pos: 201.5,75.5
+    - type: CMULastHolder
   - uid: 20742
     components:
     - type: Transform
@@ -61609,7 +61749,8 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 201.5,75.5
+      pos: 200.3714,75.516716
+    - type: CMULastHolder
   - uid: 21072
     components:
     - type: Transform
@@ -62469,7 +62610,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 66.5,-50.25
       anchored: False
-  - uid: 28610
+  - uid: 28622
     components:
     - type: Transform
       parent: 1
@@ -65174,7 +65315,7 @@ entities:
       parent: 1
       pos: 66.5,66.5
     - type: FaxMachine
-      name: Combat Information Centre
+      name: Combat Information Center
   - uid: 4478
     components:
     - type: MetaData
@@ -65266,7 +65407,7 @@ entities:
       parent: 1
       pos: 208.5,74.5
     - type: FaxMachine
-      name: CE's Office
+      name: Chief Engineer Office
   - uid: 20039
     components:
     - type: Transform
@@ -65304,6 +65445,11 @@ entities:
       pos: 70.25,80.5
     - type: Physics
       bodyType: Static
+  - uid: 3703
+    components:
+    - type: Transform
+      parent: 1
+      pos: 168.5,-66.5
   - uid: 4383
     components:
     - type: Transform
@@ -65501,11 +65647,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 179.5,-50.5
-  - uid: 20613
-    components:
-    - type: Transform
-      parent: 1
-      pos: 168.5,-66.5
   - uid: 21002
     components:
     - type: Transform
@@ -65880,7 +66021,8 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 201.5,75.5
+      pos: 200.3714,75.579216
+    - type: CMULastHolder
   - uid: 22601
     components:
     - type: Transform
@@ -66144,6 +66286,17 @@ entities:
     - type: Transform
       parent: 1
       pos: 85.49269,-76.38025
+- proto: CMHeadCapWarden
+  entities:
+  - uid: 19854
+    components:
+    - type: Transform
+      parent: 5376
+    - type: Physics
+      canCollide: False
+    - type: CMULastHolder
+    - type: InsideEntityStorage
+      storage: 5376
 - proto: CMHeadFlapCap
   entities:
   - uid: 7975
@@ -68387,9 +68540,9 @@ entities:
     - type: Transform
       parent: 1
       pos: 208.5,73.5
-- proto: CMLockerCMDCabinetFilled
+- proto: CMLockerCMDCabinet
   entities:
-  - uid: 6137
+  - uid: 3709
     components:
     - type: Transform
       parent: 1
@@ -68398,16 +68551,18 @@ entities:
       containers:
         entity_storage: !type:Container
           ents:
-          - 7423
+          - 3710
+          - 3711
+          - 4356
+          - 4358
           - 7454
+          - 7423
           showEnts: False
           occludes: True
         paper_label: !type:ContainerSlot
           ent: null
           showEnts: False
           occludes: True
-    - type: CMUDrawDepthOverride
-      drawDepth: 2
 - proto: CMLockerCMO
   entities:
   - uid: 7964
@@ -68675,6 +68830,25 @@ entities:
     - type: Transform
       parent: 1
       pos: 7.5,64.5
+  - uid: 13920
+    components:
+    - type: MetaData
+      name: Warden locker
+    - type: Transform
+      parent: 1
+      pos: 37.5,46.5
+    - type: ContainerContainer
+      containers:
+        entity_storage: !type:Container
+          ents:
+          - 13921
+          - 13923
+          showEnts: False
+          occludes: True
+        paper_label: !type:ContainerSlot
+          ent: null
+          showEnts: False
+          occludes: True
 - proto: CMLockerQM
   entities:
   - uid: 18719
@@ -74968,7 +75142,8 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 198.5,59.5
+      pos: 198.42003,59.725285
+    - type: CMULastHolder
   - uid: 22805
     components:
     - type: Transform
@@ -80516,6 +80691,24 @@ entities:
       pos: 129.5,-35.5
 - proto: CMStampApproved
   entities:
+  - uid: 4356
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 3709
+    - type: EmitSoundOnCollide
+      nextSound: -47414.6859186
+    - type: Physics
+      canCollide: False
+    - type: CMULastHolder
+    - type: Forensics
+      residues: []
+      fingerprints: []
+      fibers: []
+      dNAs: []
+    - type: InsideEntityStorage
+      storage: 3709
   - uid: 20556
     components:
     - type: Transform
@@ -80551,6 +80744,24 @@ entities:
       pos: 71.36573,80.76187
 - proto: CMStampDenied
   entities:
+  - uid: 4358
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 3709
+    - type: EmitSoundOnCollide
+      nextSound: -47414.6859186
+    - type: Physics
+      canCollide: False
+    - type: CMULastHolder
+    - type: Forensics
+      residues: []
+      fingerprints: []
+      fibers: []
+      dNAs: []
+    - type: InsideEntityStorage
+      storage: 3709
   - uid: 20566
     components:
     - type: Transform
@@ -80568,8 +80779,12 @@ entities:
   - uid: 25984
     components:
     - type: Transform
-      parent: 1
-      pos: 37.846622,45.85768
+      parent: 5376
+    - type: Physics
+      canCollide: False
+    - type: CMULastHolder
+    - type: InsideEntityStorage
+      storage: 5376
 - proto: CMStampQM
   entities:
   - uid: 7966
@@ -80606,6 +80821,12 @@ entities:
     - type: Transform
       parent: 1
       pos: 118.5,69.5
+  - uid: 3706
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 199.5,75.5
   - uid: 3717
     components:
     - type: Transform
@@ -81612,24 +81833,12 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 179.5,49.5
-  - uid: 7073
+  - uid: 7072
     components:
     - type: Transform
       parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 199.5,73.5
-  - uid: 7074
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 199.5,74.5
-  - uid: 7075
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 201.5,75.5
+      rot: 1.5707963267948966 rad
+      pos: 168.5,-48.5
   - uid: 7179
     components:
     - type: Transform
@@ -83836,6 +84045,12 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 121.5,-38.5
+  - uid: 18559
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 200.5,75.5
   - uid: 18713
     components:
     - type: Transform
@@ -83900,6 +84115,12 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 183.5,-52.5
+  - uid: 20548
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 168.5,-68.5
   - uid: 20611
     components:
     - type: Transform
@@ -85262,31 +85483,139 @@ entities:
     - type: Transform
       parent: 1
       pos: 176.5,64.5
+    - type: EncryptionKeyHolder
+      defaultChannel: radioGovforCommand
+    - type: ContainerContainer
+      containers:
+        key_slots: !type:Container
+          ents:
+          - 11219
+          - 11220
+          showEnts: False
+          occludes: True
+        machine_board: !type:Container
+          ents: []
+          showEnts: False
+          occludes: True
+        machine_parts: !type:Container
+          ents: []
+          showEnts: False
+          occludes: True
   - uid: 6892
     components:
     - type: Transform
       parent: 1
       pos: 176.5,65.5
+    - type: EncryptionKeyHolder
+      defaultChannel: CMURadioGovforMedical
+    - type: ContainerContainer
+      containers:
+        key_slots: !type:Container
+          ents:
+          - 11221
+          - 11222
+          showEnts: False
+          occludes: True
+        machine_board: !type:Container
+          ents: []
+          showEnts: False
+          occludes: True
+        machine_parts: !type:Container
+          ents: []
+          showEnts: False
+          occludes: True
   - uid: 6893
     components:
     - type: Transform
       parent: 1
       pos: 171.5,61.5
+    - type: EncryptionKeyHolder
+      defaultChannel: CMURadioGovforMedical
+    - type: ContainerContainer
+      containers:
+        key_slots: !type:Container
+          ents:
+          - 11468
+          - 11469
+          showEnts: False
+          occludes: True
+        machine_board: !type:Container
+          ents: []
+          showEnts: False
+          occludes: True
+        machine_parts: !type:Container
+          ents: []
+          showEnts: False
+          occludes: True
   - uid: 6894
     components:
     - type: Transform
       parent: 1
       pos: 171.5,62.5
+    - type: EncryptionKeyHolder
+      defaultChannel: CMURadioGovforMedical
+    - type: ContainerContainer
+      containers:
+        key_slots: !type:Container
+          ents:
+          - 11470
+          - 15336
+          showEnts: False
+          occludes: True
+        machine_board: !type:Container
+          ents: []
+          showEnts: False
+          occludes: True
+        machine_parts: !type:Container
+          ents: []
+          showEnts: False
+          occludes: True
   - uid: 6895
     components:
     - type: Transform
       parent: 1
       pos: 171.5,65.5
+    - type: EncryptionKeyHolder
+      defaultChannel: CMURadioGovforMedical
+    - type: ContainerContainer
+      containers:
+        key_slots: !type:Container
+          ents:
+          - 15441
+          - 15444
+          showEnts: False
+          occludes: True
+        machine_board: !type:Container
+          ents: []
+          showEnts: False
+          occludes: True
+        machine_parts: !type:Container
+          ents: []
+          showEnts: False
+          occludes: True
   - uid: 6896
     components:
     - type: Transform
       parent: 1
       pos: 171.5,64.5
+    - type: EncryptionKeyHolder
+      defaultChannel: CMURadioGovforMedical
+    - type: ContainerContainer
+      containers:
+        key_slots: !type:Container
+          ents:
+          - 15445
+          - 15560
+          showEnts: False
+          occludes: True
+        machine_board: !type:Container
+          ents: []
+          showEnts: False
+          occludes: True
+        machine_parts: !type:Container
+          ents: []
+          showEnts: False
+          occludes: True
 - proto: CMToiletEmpty
   entities:
   - uid: 4768
@@ -85557,97 +85886,97 @@ entities:
       pos: 220.44685,60.516098
 - proto: CMUAirtightSeal
   entities:
-  - uid: 15567
+  - uid: 13925
     components:
     - type: Transform
       parent: 1
       pos: 232.5,67.5
       anchored: True
-  - uid: 15568
+  - uid: 13926
     components:
     - type: Transform
       parent: 1
       pos: 234.5,67.5
       anchored: True
-  - uid: 15978
+  - uid: 13927
     components:
     - type: Transform
       parent: 1
       pos: 237.5,77.5
       anchored: True
-  - uid: 16012
+  - uid: 13928
     components:
     - type: Transform
       parent: 1
       pos: 239.5,77.5
       anchored: True
-  - uid: 17724
+  - uid: 13929
     components:
     - type: Transform
       parent: 1
       pos: 237.5,55.5
       anchored: True
-  - uid: 17745
+  - uid: 13930
     components:
     - type: Transform
       parent: 1
       pos: 239.5,55.5
       anchored: True
-  - uid: 17746
+  - uid: 13931
     components:
     - type: Transform
       parent: 1
       pos: 232.5,55.5
       anchored: True
-  - uid: 18593
+  - uid: 13932
     components:
     - type: Transform
       parent: 1
       pos: 234.5,55.5
       anchored: True
-  - uid: 18597
+  - uid: 13933
     components:
     - type: Transform
       parent: 1
       pos: 232.5,45.5
       anchored: True
-  - uid: 18614
+  - uid: 13935
     components:
     - type: Transform
       parent: 1
       pos: 234.5,45.5
       anchored: True
-  - uid: 19787
+  - uid: 15460
     components:
     - type: Transform
       parent: 1
       pos: 237.5,45.5
       anchored: True
-  - uid: 20399
+  - uid: 15462
     components:
     - type: Transform
       parent: 1
       pos: 239.5,45.5
       anchored: True
-  - uid: 20547
+  - uid: 15463
     components:
     - type: Transform
       parent: 1
       pos: 232.5,77.5
       anchored: True
-  - uid: 20587
+  - uid: 15573
     components:
     - type: Transform
       parent: 1
       pos: 234.5,77.5
       anchored: True
-  - uid: 25995
+  - uid: 15574
     components:
     - type: Transform
       parent: 1
       pos: 237.5,67.5
       anchored: True
-  - uid: 27018
+  - uid: 15575
     components:
     - type: Transform
       parent: 1
@@ -85685,7 +86014,7 @@ entities:
       pos: 124.5,59.5
 - proto: CMUCallsignConsoleGovfor
   entities:
-  - uid: 28581
+  - uid: 28596
     components:
     - type: Transform
       parent: 1
@@ -85704,7 +86033,61 @@ entities:
       flags: Anchorable
 - proto: CMUEncryptionKeyGovforMedical
   entities:
-  - uid: 28447
+  - uid: 11220
+    components:
+    - type: Transform
+      parent: 6891
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+  - uid: 11221
+    components:
+    - type: Transform
+      parent: 6892
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+  - uid: 11468
+    components:
+    - type: Transform
+      parent: 6893
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+  - uid: 11470
+    components:
+    - type: Transform
+      parent: 6894
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+  - uid: 15441
+    components:
+    - type: Transform
+      parent: 6895
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+  - uid: 15445
+    components:
+    - type: Transform
+      parent: 6896
+    - type: Physics
+      canCollide: False
+    - type: CMUDrawDepthOverride
+      drawDepth: 2
+    - type: CMULastHolder
+  - uid: 28589
     mapInit: true
     paused: true
     components:
@@ -85724,7 +86107,7 @@ entities:
       dNAs: []
     - type: InsideEntityStorage
       storage: 5890
-  - uid: 28576
+  - uid: 28591
     components:
     - type: Transform
       parent: 5890
@@ -85737,7 +86120,7 @@ entities:
       storage: 5890
 - proto: CMUGovforRosterConsole
   entities:
-  - uid: 28586
+  - uid: 28598
     components:
     - type: Transform
       parent: 1
@@ -85745,14 +86128,14 @@ entities:
       pos: 102.63045,60.5
     - type: CMUDrawDepthOverride
       drawDepth: 2
-  - uid: 28588
+  - uid: 28600
     components:
     - type: Transform
       parent: 1
       pos: 99.5,-57.5
     - type: CMUDrawDepthOverride
       drawDepth: 2
-  - uid: 28592
+  - uid: 28604
     components:
     - type: Transform
       parent: 1
@@ -85762,7 +86145,13 @@ entities:
       drawDepth: 2
 - proto: CMUIDComputerGovfor
   entities:
-  - uid: 28445
+  - uid: 20547
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 68.5,78.5
+  - uid: 28587
     components:
     - type: Transform
       parent: 1
@@ -85770,14 +86159,14 @@ entities:
       pos: 13.5,62.5
     - type: CMUDrawDepthOverride
       drawDepth: 2
-  - uid: 28446
+  - uid: 28588
     components:
     - type: Transform
       parent: 1
       pos: 131.75136,-57.5
     - type: CMUDrawDepthOverride
       drawDepth: 2
-  - uid: 28578
+  - uid: 28593
     components:
     - type: Transform
       parent: 1
@@ -85867,6 +86256,34 @@ entities:
     - type: Transform
       parent: 1
       pos: 231.5,46.5
+- proto: CMUIntelSectionClothingVendor
+  entities:
+  - uid: 13905
+    components:
+    - type: Transform
+      parent: 1
+      pos: 159.5,49.5
+- proto: CMUPamphletWarden
+  entities:
+  - uid: 18561
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.407398,61.88764
+    - type: CMULastHolder
+- proto: CMURequisitionsStockConsole
+  entities:
+  - uid: 13910
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 168.5,-48.5
+  - uid: 13911
+    components:
+    - type: Transform
+      parent: 1
+      pos: 168.5,-68.5
 - proto: CMUResearchDataTerminalGovfor
   entities:
   - uid: 4314
@@ -85879,7 +86296,7 @@ entities:
       flags: Anchorable
 - proto: CMUShipWeaponsTerminalGovfor
   entities:
-  - uid: 28590
+  - uid: 28602
     components:
     - type: Transform
       parent: 1
@@ -85923,7 +86340,7 @@ entities:
       pos: 143.5,48.5
 - proto: CMUTacticalMapTableGovfor
   entities:
-  - uid: 28587
+  - uid: 28599
     components:
     - type: Transform
       parent: 1
@@ -85932,7 +86349,7 @@ entities:
       map: invalid
     - type: CMUDrawDepthOverride
       drawDepth: 2
-  - uid: 28591
+  - uid: 28603
     components:
     - type: Transform
       parent: 1
@@ -85983,7 +86400,7 @@ entities:
       clfLabels: {}
 - proto: CMUTacticalMapTableLargeRotatedGovfor
   entities:
-  - uid: 28444
+  - uid: 28586
     components:
     - type: Transform
       parent: 1
@@ -85994,7 +86411,7 @@ entities:
       drawDepth: 2
 - proto: CMUTechTreeConsoleShipGovfor
   entities:
-  - uid: 28607
+  - uid: 28619
     components:
     - type: Transform
       parent: 1
@@ -86003,20 +86420,170 @@ entities:
       drawDepth: 2
 - proto: CMUVendorChemistryGovfor
   entities:
-  - uid: 15565
+  - uid: 19787
     components:
     - type: Transform
       parent: 1
       pos: 115.5,57.5
     - type: CMUDrawDepthOverride
       drawDepth: 2
-  - uid: 15566
+  - uid: 20399
     components:
     - type: Transform
       parent: 1
       pos: 91.5,-52.5
     - type: CMUDrawDepthOverride
       drawDepth: 2
+- proto: CMUVMarkerCommanderClothing
+  entities:
+  - uid: 7074
+    components:
+    - type: Transform
+      parent: 1
+      pos: 61.5,75.5
+- proto: CMUVMarkerCommanderWeapons
+  entities:
+  - uid: 7075
+    components:
+    - type: Transform
+      parent: 1
+      pos: 62.5,75.5
+- proto: CMUVMarkerShipMessDrink
+  entities:
+  - uid: 13762
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 193.5,-36.5
+  - uid: 13763
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 186.5,-36.5
+  - uid: 13764
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 193.5,-44.5
+  - uid: 13765
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 186.5,-44.5
+  - uid: 13772
+    components:
+    - type: Transform
+      parent: 1
+      pos: 186.5,-72.5
+  - uid: 13775
+    components:
+    - type: Transform
+      parent: 1
+      pos: 193.5,-72.5
+  - uid: 13777
+    components:
+    - type: Transform
+      parent: 1
+      pos: 193.5,-80.5
+  - uid: 13901
+    components:
+    - type: Transform
+      parent: 1
+      pos: 186.5,-80.5
+- proto: CMUVMarkerShipMessFood
+  entities:
+  - uid: 13760
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 194.5,-44.5
+  - uid: 13761
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 192.5,-44.5
+  - uid: 13766
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 187.5,-44.5
+  - uid: 13767
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 185.5,-44.5
+  - uid: 13768
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 185.5,-36.5
+  - uid: 13769
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 187.5,-36.5
+  - uid: 13770
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 192.5,-36.5
+  - uid: 13771
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 194.5,-36.5
+  - uid: 13773
+    components:
+    - type: Transform
+      parent: 1
+      pos: 194.5,-80.5
+  - uid: 13774
+    components:
+    - type: Transform
+      parent: 1
+      pos: 187.5,-80.5
+  - uid: 13776
+    components:
+    - type: Transform
+      parent: 1
+      pos: 192.5,-80.5
+  - uid: 13778
+    components:
+    - type: Transform
+      parent: 1
+      pos: 187.5,-72.5
+  - uid: 13779
+    components:
+    - type: Transform
+      parent: 1
+      pos: 192.5,-72.5
+  - uid: 13780
+    components:
+    - type: Transform
+      parent: 1
+      pos: 194.5,-72.5
+  - uid: 13900
+    components:
+    - type: Transform
+      parent: 1
+      pos: 185.5,-72.5
+  - uid: 13902
+    components:
+    - type: Transform
+      parent: 1
+      pos: 185.5,-80.5
 - proto: CMUXRFScannerGovfor
   entities:
   - uid: 21096
@@ -128257,48 +128824,12 @@ entities:
       pos: 117.5,56.5
 - proto: CMWindowStrongReinforcedDirectional
   entities:
-  - uid: 3704
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 28.5,76.5
-  - uid: 3706
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 29.5,76.5
   - uid: 3708
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 29.5,76.5
-  - uid: 3709
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 28.5,76.5
-  - uid: 3710
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 27.5,76.5
-  - uid: 3711
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 26.5,76.5
-  - uid: 3713
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 25.5,76.5
   - uid: 4158
     components:
     - type: Transform
@@ -128347,18 +128878,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 127.5,59.5
-  - uid: 4780
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 27.5,76.5
-  - uid: 4782
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 26.5,76.5
   - uid: 4784
     components:
     - type: Transform
@@ -129379,2872 +129898,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 164.5,-58.5
-- proto: ColMarTechCargoGuns
-  entities:
-  - uid: 11435
-    components:
-    - type: Transform
-      parent: 1
-      pos: 165.5,-58.5
-    - type: CMAutomatedVendor
-      sections:
-      - takeOne: null
-        takeAll: null
-        sharedSpecLimit: null
-        sharedJOLimit: null
-        ranks: []
-        name: Primary firearms
-        jobs: []
-        holidays: []
-        hasBoxes: False
-        entries:
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: WeaponShotgunM42A2
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 28
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: WeaponSMGM63
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 60
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCWeaponRifleM54C
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 60
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: WeaponRifleM4SPR
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 20
-        choices: null
-      - takeOne: null
-        takeAll: null
-        sharedSpecLimit: null
-        sharedJOLimit: null
-        ranks: []
-        name: Sidearms
-        jobs: []
-        holidays: []
-        hasBoxes: False
-        entries:
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCWeaponPistolM77Empty
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 50
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCWeaponRevolverM44Empty
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 50
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMWeaponPistolM1984Empty
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 50
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCWeaponPistolM13Empty
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 50
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCWeaponPistolM82FEmpty
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 20
-        choices: null
-      - takeOne: null
-        takeAll: null
-        sharedSpecLimit: null
-        sharedJOLimit: null
-        ranks: []
-        name: Restricted Firearms
-        jobs: []
-        holidays: []
-        hasBoxes: False
-        entries:
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCGunCasePistolMK80
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 4
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCGunCasePistolSmart
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 3
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCMOU53Case
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCCaseXM88
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 3
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCGunCaseRifleM54CE2
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 3
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCM54CMK1Case
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 3
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCML66DCase
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCM2CCase
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCCaseFlamer
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCM85A1Case
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 3
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCGunCasePistolM13
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 3
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCXM51Case
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 3
-        choices: null
-      - takeOne: null
-        takeAll: null
-        sharedSpecLimit: null
-        sharedJOLimit: null
-        ranks: []
-        name: Explosives
-        jobs: []
-        holidays: []
-        hasBoxes: False
-        entries:
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMGrenadeFragOld
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCExplosiveClaymoreMine
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 4
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMGrenadeHighExplosive
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 25
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCGrenadeIncendiary
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 4
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMGrenadeSmoke
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMC40MMGrenadeM74AGMF
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 4
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMC40MMGrenadeM74AGMI
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 4
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMC40MMGrenadeM74AGMS
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 4
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCStarShellM74AGMS
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCHornetShellM74AGMS
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 4
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCBatonSlugHIRR
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 8
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCExplosivePlastic
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 3
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCExplosiveBreachingCharge
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        choices: null
-      - takeOne: null
-        takeAll: null
-        sharedSpecLimit: null
-        sharedJOLimit: null
-        ranks: []
-        name: Webbings
-        jobs: []
-        holidays: []
-        hasBoxes: False
-        entries:
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMWebbingBrown
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMWebbingBlack
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCWebbingLegPouch
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCWebbingLegPouchBlack
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMWebbing
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCWebbingBlackSmall
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCWebbingDropPouch
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCWebbingDropPouchBlack
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMWebbingHolster
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCWebbingHolsterBlack
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMWebbingKnivesFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCOuterClothingExternalWebbing
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        choices: null
-      - takeOne: null
-        takeAll: null
-        sharedSpecLimit: null
-        sharedJOLimit: null
-        ranks: []
-        name: Backpacks
-        jobs: []
-        holidays: []
-        hasBoxes: False
-        entries:
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMBackpackMarine
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 15
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCScabbardShotgun
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 10
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCBackpackFlamer
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMBackpackWelder
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMBackpackMortar
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCSatchelWelder
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCBackpackAmmo
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCBackpackRTO
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCParachute
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 20
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCSatchelGrenadeSpec
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        choices: null
-      - takeOne: null
-        takeAll: null
-        sharedSpecLimit: null
-        sharedJOLimit: null
-        ranks: []
-        name: Belts
-        jobs: []
-        holidays: []
-        hasBoxes: False
-        entries:
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCBeltUtilityGeneral
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMBeltMarine
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 15
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCBeltHolsterPistol
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 10
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCBeltHolsterM13
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 10
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: M276 Knife Rig (Full)
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMBeltKnifeFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCBeltHolsterSMG
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCBeltHolsterSMGPouch
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCBeltGrenade
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCBeltHolsterRevolver
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCM82FHolster
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCM276ShotgunShellLoadingRig
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 10
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMBeltMortar
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        choices: null
-      - takeOne: null
-        takeAll: null
-        sharedSpecLimit: null
-        sharedJOLimit: null
-        ranks: []
-        name: Pouches
-        jobs: []
-        holidays: []
-        hasBoxes: False
-        entries:
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchAutoinjector
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchMedkit
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchFirstAidInjectors
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: First Responder Pouch (Empty)
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchFirstResponder
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchSyringe
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: Tools Pouch (Full)
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchToolsFill
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchConstruction
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchElectronics
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchExplosive
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: flare pouch (Full)
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchFlareFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchDocumentSmall
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchSling
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: machete pouch (Full)
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchMacheteFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: Bayonet Sheath (Full)
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchBayonetFill
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchGeneralMedium
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchMagazine
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchShotgun
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchPistol
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchMagazinePistolLarge
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 5
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchFuelTank
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 4
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchGeneralLarge
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchMagazineLarge
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPouchShotgunLarge
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        choices: null
-      - takeOne: null
-        takeAll: null
-        sharedSpecLimit: null
-        sharedJOLimit: null
-        ranks: []
-        name: Essential Devices
-        jobs: []
-        holidays: []
-        hasBoxes: False
-        entries:
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCMotionDetector
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 4
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCIntelDetector
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 4
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCBinoculars
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCRangefinder
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCLaserDesignator
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCFulton20
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCSentryLaptop
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 4
-        choices: null
-      - takeOne: null
-        takeAll: null
-        sharedSpecLimit: null
-        sharedJOLimit: null
-        ranks: []
-        name: Flare and Light
-        jobs: []
-        holidays: []
-        hasBoxes: False
-        entries:
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCFlashlight
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 8
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPackFlareCAS
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 2
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMPackFlare
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 10
-        choices: null
-      - takeOne: null
-        takeAll: null
-        sharedSpecLimit: null
-        sharedJOLimit: null
-        ranks: []
-        name: Miscellaneous
-        jobs: []
-        holidays: []
-        hasBoxes: False
-        entries:
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMEntrenchingTool
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 4
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMMaskGas
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 10
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCScabbardMacheteFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 6
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCWeldingGoggles
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 3
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMFireExtinguisherPortable
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 3
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPowerCellHigh
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPowerCellCrap
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 10
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCMagazineSMGNailgun
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 4
-        choices: null
-      - takeOne: null
-        takeAll: null
-        sharedSpecLimit: null
-        sharedJOLimit: null
-        ranks: []
-        name: Pamphlets
-        jobs: []
-        holidays: []
-        hasBoxes: False
-        entries:
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMPamphletJTAC
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMPamphletEngineer
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: null
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMPamphletPowerloader
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: null
-          boxAmount: null
-          box: null
-          amount: 1
-        choices: null
-      - takeOne: null
-        takeAll: null
-        sharedSpecLimit: null
-        sharedJOLimit: null
-        ranks: []
-        name: Explosive Boxes
-        jobs: []
-        holidays: []
-        hasBoxes: True
-        entries:
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: M15 fragmentation grenade packet
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMPacketGrenadeFragOldFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: 3
-          boxAmount: 3
-          box: CMGrenadeFragOld
-          amount: null
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: 30mm HEDP grenade packet
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: CMPacketGrenadeHighExplosiveFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: 3
-          boxAmount: 3
-          box: CMGrenadeHighExplosive
-          amount: null
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: 30mm HIDP grenade packet
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPacketGrenadeIncendiaryFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: 3
-          boxAmount: 3
-          box: RMCGrenadeIncendiary
-          amount: null
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: 30mm HSDP grenade packet
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPacketGrenadeSmokeFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: 3
-          boxAmount: 3
-          box: CMGrenadeSmoke
-          amount: null
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: M74 AGM-F grenade packet
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPacketGrenadeM74AGMFFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: 3
-          boxAmount: 3
-          box: RMC40MMGrenadeM74AGMF
-          amount: null
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: M74 AGM-I grenade packet
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPacketGrenadeM74AGMIFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: 3
-          boxAmount: 3
-          box: RMC40MMGrenadeM74AGMI
-          amount: null
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: M74 AGM-S grenade packet
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPacketGrenadeM74AGMSFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: 3
-          boxAmount: 3
-          box: RMC40MMGrenadeM74AGMS
-          amount: null
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: M74 AGM-S Starshell grenade packet
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPacketGrenadeM74AGMSStarShellFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: 3
-          boxAmount: 3
-          box: RMCStarShellM74AGMS
-          amount: null
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: M74 AGM-S Hornet grenade packet
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPacketGrenadeM74AGMSHornetFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: 3
-          boxAmount: 3
-          box: RMCHornetShellM74AGMS
-          amount: null
-        - spawn: 1
-          replaceSlot: null
-          recommended: False
-          points: null
-          name: HIRR Baton Slug packet
-          multiplier: null
-          maxPerUser: null
-          max: null
-          mandatory: False
-          linkedEntries: []
-          isAppendSquadRoleName: False
-          isAppendPrefix: False
-          id: RMCPacketGrenadeBatonSlugHIRRFilled
-          giveSquadRoleName: null
-          givePrefix: null
-          giveMapBlip: null
-          giveIcon: null
-          choices: null
-          boxSlots: 3
-          boxAmount: 3
-          box: RMCBatonSlugHIRR
-          amount: null
-        choices: null
-    - type: RMCAnimation
-      animations: {}
-- proto: ColMarTechCargoUniform
-  entities:
-  - uid: 11471
-    components:
-    - type: Transform
-      parent: 1
-      pos: 165.5,-64.5
-- proto: ColMarTechCommandingOfficerClothing
-  entities:
-  - uid: 3698
-    components:
-    - type: Transform
-      parent: 1
-      pos: 62.5,75.5
-- proto: ColMarTechCommandingOfficerEquipment
-  entities:
-  - uid: 3702
-    components:
-    - type: Transform
-      parent: 1
-      pos: 60.5,75.5
-- proto: ColMarTechCommandingOfficerWeapon
-  entities:
-  - uid: 3703
-    components:
-    - type: Transform
-      parent: 1
-      pos: 61.5,75.5
 - proto: ColMarTechCrewCombatCorrespondent
   entities:
   - uid: 8932
@@ -132253,53 +129906,6 @@ entities:
       parent: 1
       pos: 181.5,50
       anchored: False
-- proto: ColMarTechCrewMaintTech
-  entities:
-  - uid: 7154
-    components:
-    - type: Transform
-      parent: 1
-      pos: 207.5,49.5
-  - uid: 7155
-    components:
-    - type: Transform
-      parent: 1
-      pos: 208.5,49.5
-  - uid: 7156
-    components:
-    - type: Transform
-      parent: 1
-      pos: 209.5,49.5
-- proto: ColMarTechCrewMedicalEquipment
-  entities:
-  - uid: 15573
-    components:
-    - type: Transform
-      parent: 1
-      pos: 124.25,-55.5
-      anchored: False
-  - uid: 15574
-    components:
-    - type: Transform
-      parent: 1
-      pos: 124.25,-54.5
-      anchored: False
-  - uid: 15575
-    components:
-    - type: Transform
-      parent: 1
-      pos: 124.25,-53.5
-      anchored: False
-  - uid: 26402
-    components:
-    - type: Transform
-      parent: 1
-      pos: 122.5,70.5
-  - uid: 27017
-    components:
-    - type: Transform
-      parent: 1
-      pos: 121.5,70.5
 - proto: ColMarTechCrewSynthetic
   entities:
   - uid: 4774
@@ -132316,462 +129922,18 @@ entities:
       pos: 58.5,77.5
 - proto: ColMarTechDropshipCrewEquipment
   entities:
-  - uid: 15462
-    components:
-    - type: Transform
-      parent: 1
-      pos: 40.5,-52.5
-  - uid: 15463
-    components:
-    - type: Transform
-      parent: 1
-      pos: 39.5,-52.5
-- proto: ColMarTechDropshipCrewWeapon
-  entities:
-  - uid: 15460
+  - uid: 7487
     components:
     - type: Transform
       parent: 1
       pos: 38.5,-52.5
+- proto: ColMarTechDropshipCrewWeapon
+  entities:
   - uid: 15461
     components:
     - type: Transform
       parent: 1
       pos: 37.5,-52.5
-- proto: ColMarTechEquipment
-  entities:
-  - uid: 13748
-    components:
-    - type: Transform
-      parent: 1
-      pos: 183.5,-81
-      anchored: False
-  - uid: 13749
-    components:
-    - type: Transform
-      parent: 1
-      pos: 182.5,-81
-      anchored: False
-  - uid: 13750
-    components:
-    - type: Transform
-      parent: 1
-      pos: 181.5,-81
-      anchored: False
-  - uid: 13751
-    components:
-    - type: Transform
-      parent: 1
-      pos: 180.5,-81
-      anchored: False
-  - uid: 13752
-    components:
-    - type: Transform
-      parent: 1
-      pos: 179.5,-81
-      anchored: False
-  - uid: 13753
-    components:
-    - type: Transform
-      parent: 1
-      pos: 178.5,-81
-      anchored: False
-  - uid: 13754
-    components:
-    - type: Transform
-      parent: 1
-      pos: 177.5,-81
-      anchored: False
-  - uid: 13755
-    components:
-    - type: Transform
-      parent: 1
-      pos: 176.5,-81
-      anchored: False
-  - uid: 13756
-    components:
-    - type: Transform
-      parent: 1
-      pos: 175.5,-81
-      anchored: False
-  - uid: 13757
-    components:
-    - type: Transform
-      parent: 1
-      pos: 174.5,-81
-      anchored: False
-  - uid: 13758
-    components:
-    - type: Transform
-      parent: 1
-      pos: 173.5,-81
-      anchored: False
-  - uid: 13759
-    components:
-    - type: Transform
-      parent: 1
-      pos: 172.5,-81
-      anchored: False
-  - uid: 13760
-    components:
-    - type: Transform
-      parent: 1
-      pos: 171.5,-81
-      anchored: False
-  - uid: 13761
-    components:
-    - type: Transform
-      parent: 1
-      pos: 170.5,-81
-      anchored: False
-  - uid: 13762
-    components:
-    - type: Transform
-      parent: 1
-      pos: 169.5,-81
-      anchored: False
-  - uid: 13763
-    components:
-    - type: Transform
-      parent: 1
-      pos: 168.5,-81
-      anchored: False
-  - uid: 13764
-    components:
-    - type: Transform
-      parent: 1
-      pos: 167.5,-81
-      anchored: False
-  - uid: 13765
-    components:
-    - type: Transform
-      parent: 1
-      pos: 166.5,-81
-      anchored: False
-  - uid: 13766
-    components:
-    - type: Transform
-      parent: 1
-      pos: 183.5,-80
-      anchored: False
-  - uid: 13767
-    components:
-    - type: Transform
-      parent: 1
-      pos: 182.5,-80
-      anchored: False
-  - uid: 13768
-    components:
-    - type: Transform
-      parent: 1
-      pos: 181.5,-80
-      anchored: False
-  - uid: 13769
-    components:
-    - type: Transform
-      parent: 1
-      pos: 180.5,-80
-      anchored: False
-  - uid: 13770
-    components:
-    - type: Transform
-      parent: 1
-      pos: 179.5,-80
-      anchored: False
-  - uid: 13771
-    components:
-    - type: Transform
-      parent: 1
-      pos: 178.5,-80
-      anchored: False
-  - uid: 13772
-    components:
-    - type: Transform
-      parent: 1
-      pos: 177.5,-80
-      anchored: False
-  - uid: 13773
-    components:
-    - type: Transform
-      parent: 1
-      pos: 176.5,-80
-      anchored: False
-  - uid: 13774
-    components:
-    - type: Transform
-      parent: 1
-      pos: 175.5,-80
-      anchored: False
-  - uid: 13775
-    components:
-    - type: Transform
-      parent: 1
-      pos: 174.5,-80
-      anchored: False
-  - uid: 13776
-    components:
-    - type: Transform
-      parent: 1
-      pos: 173.5,-80
-      anchored: False
-  - uid: 13777
-    components:
-    - type: Transform
-      parent: 1
-      pos: 172.5,-80
-      anchored: False
-  - uid: 13778
-    components:
-    - type: Transform
-      parent: 1
-      pos: 171.5,-80
-      anchored: False
-  - uid: 13779
-    components:
-    - type: Transform
-      parent: 1
-      pos: 170.5,-80
-      anchored: False
-  - uid: 13780
-    components:
-    - type: Transform
-      parent: 1
-      pos: 169.5,-80
-      anchored: False
-  - uid: 13781
-    components:
-    - type: Transform
-      parent: 1
-      pos: 168.5,-80
-      anchored: False
-  - uid: 13782
-    components:
-    - type: Transform
-      parent: 1
-      pos: 167.5,-80
-      anchored: False
-  - uid: 13783
-    components:
-    - type: Transform
-      parent: 1
-      pos: 166.5,-80
-      anchored: False
-  - uid: 13899
-    components:
-    - type: Transform
-      parent: 1
-      pos: 166.5,-36
-      anchored: False
-  - uid: 13900
-    components:
-    - type: Transform
-      parent: 1
-      pos: 167.5,-36
-      anchored: False
-  - uid: 13901
-    components:
-    - type: Transform
-      parent: 1
-      pos: 168.5,-36
-      anchored: False
-  - uid: 13902
-    components:
-    - type: Transform
-      parent: 1
-      pos: 169.5,-36
-      anchored: False
-  - uid: 13903
-    components:
-    - type: Transform
-      parent: 1
-      pos: 170.5,-36
-      anchored: False
-  - uid: 13904
-    components:
-    - type: Transform
-      parent: 1
-      pos: 171.5,-36
-      anchored: False
-  - uid: 13905
-    components:
-    - type: Transform
-      parent: 1
-      pos: 172.5,-36
-      anchored: False
-  - uid: 13906
-    components:
-    - type: Transform
-      parent: 1
-      pos: 173.5,-36
-      anchored: False
-  - uid: 13907
-    components:
-    - type: Transform
-      parent: 1
-      pos: 174.5,-36
-      anchored: False
-  - uid: 13908
-    components:
-    - type: Transform
-      parent: 1
-      pos: 175.5,-36
-      anchored: False
-  - uid: 13909
-    components:
-    - type: Transform
-      parent: 1
-      pos: 176.5,-36
-      anchored: False
-  - uid: 13910
-    components:
-    - type: Transform
-      parent: 1
-      pos: 177.5,-36
-      anchored: False
-  - uid: 13911
-    components:
-    - type: Transform
-      parent: 1
-      pos: 178.5,-36
-      anchored: False
-  - uid: 13912
-    components:
-    - type: Transform
-      parent: 1
-      pos: 179.5,-36
-      anchored: False
-  - uid: 13913
-    components:
-    - type: Transform
-      parent: 1
-      pos: 180.5,-36
-      anchored: False
-  - uid: 13914
-    components:
-    - type: Transform
-      parent: 1
-      pos: 181.5,-36
-      anchored: False
-  - uid: 13915
-    components:
-    - type: Transform
-      parent: 1
-      pos: 182.5,-36
-      anchored: False
-  - uid: 13916
-    components:
-    - type: Transform
-      parent: 1
-      pos: 183.5,-36
-      anchored: False
-  - uid: 13917
-    components:
-    - type: Transform
-      parent: 1
-      pos: 183.5,-37
-      anchored: False
-  - uid: 13918
-    components:
-    - type: Transform
-      parent: 1
-      pos: 182.5,-37
-      anchored: False
-  - uid: 13919
-    components:
-    - type: Transform
-      parent: 1
-      pos: 181.5,-37
-      anchored: False
-  - uid: 13920
-    components:
-    - type: Transform
-      parent: 1
-      pos: 180.5,-37
-      anchored: False
-  - uid: 13921
-    components:
-    - type: Transform
-      parent: 1
-      pos: 179.5,-37
-      anchored: False
-  - uid: 13922
-    components:
-    - type: Transform
-      parent: 1
-      pos: 178.5,-37
-      anchored: False
-  - uid: 13923
-    components:
-    - type: Transform
-      parent: 1
-      pos: 177.5,-37
-      anchored: False
-  - uid: 13924
-    components:
-    - type: Transform
-      parent: 1
-      pos: 176.5,-37
-      anchored: False
-  - uid: 13925
-    components:
-    - type: Transform
-      parent: 1
-      pos: 174.5,-37
-      anchored: False
-  - uid: 13926
-    components:
-    - type: Transform
-      parent: 1
-      pos: 172.5,-37
-      anchored: False
-  - uid: 13927
-    components:
-    - type: Transform
-      parent: 1
-      pos: 173.5,-37
-      anchored: False
-  - uid: 13928
-    components:
-    - type: Transform
-      parent: 1
-      pos: 171.5,-37
-      anchored: False
-  - uid: 13929
-    components:
-    - type: Transform
-      parent: 1
-      pos: 170.5,-37
-      anchored: False
-  - uid: 13930
-    components:
-    - type: Transform
-      parent: 1
-      pos: 169.5,-37
-      anchored: False
-  - uid: 13931
-    components:
-    - type: Transform
-      parent: 1
-      pos: 168.5,-37
-      anchored: False
-  - uid: 13932
-    components:
-    - type: Transform
-      parent: 1
-      pos: 167.5,-37
-      anchored: False
-  - uid: 13933
-    components:
-    - type: Transform
-      parent: 1
-      pos: 166.5,-37
-      anchored: False
-  - uid: 13935
-    components:
-    - type: Transform
-      parent: 1
-      pos: 175.5,-37
-      anchored: False
 - proto: ColMarTechEquipmentSEA
   entities:
   - uid: 20452
@@ -132781,12 +129943,11 @@ entities:
       pos: 190.5,-54.5
 - proto: ColMarTechExecutiveOfficerWeapon
   entities:
-  - uid: 4358
+  - uid: 3702
     components:
     - type: Transform
       parent: 1
-      pos: 82.5,53.25
-      anchored: False
+      pos: 82.5,51.5
 - proto: ColMarTechFLEquipment
   entities:
   - uid: 13688
@@ -132898,140 +130059,26 @@ entities:
     - type: Transform
       parent: 1
       pos: 31.5,74.5
-  - uid: 10671
-    components:
-    - type: Transform
-      parent: 1
-      pos: 185.5,-35.5
-  - uid: 10672
-    components:
-    - type: Transform
-      parent: 1
-      pos: 186.5,-35.5
-  - uid: 10673
-    components:
-    - type: Transform
-      parent: 1
-      pos: 187.5,-35.5
-  - uid: 10674
-    components:
-    - type: Transform
-      parent: 1
-      pos: 192.5,-35.5
-  - uid: 10675
-    components:
-    - type: Transform
-      parent: 1
-      pos: 193.5,-35.5
-  - uid: 10676
-    components:
-    - type: Transform
-      parent: 1
-      pos: 194.5,-35.5
-  - uid: 10677
-    components:
-    - type: Transform
-      parent: 1
-      pos: 194.5,-43.5
-  - uid: 10678
-    components:
-    - type: Transform
-      parent: 1
-      pos: 193.5,-43.5
-  - uid: 10679
-    components:
-    - type: Transform
-      parent: 1
-      pos: 192.5,-43.5
-  - uid: 10680
-    components:
-    - type: Transform
-      parent: 1
-      pos: 187.5,-43.5
-  - uid: 10681
-    components:
-    - type: Transform
-      parent: 1
-      pos: 186.5,-43.5
-  - uid: 10682
-    components:
-    - type: Transform
-      parent: 1
-      pos: 185.5,-43.5
-  - uid: 11032
-    components:
-    - type: Transform
-      parent: 1
-      pos: 187.5,-73
-      anchored: False
-  - uid: 11036
-    components:
-    - type: Transform
-      parent: 1
-      pos: 186.5,-73
-      anchored: False
-  - uid: 11037
-    components:
-    - type: Transform
-      parent: 1
-      pos: 185.5,-73
-      anchored: False
-  - uid: 11055
-    components:
-    - type: Transform
-      parent: 1
-      pos: 192.5,-73
-      anchored: False
-  - uid: 11056
-    components:
-    - type: Transform
-      parent: 1
-      pos: 193.5,-73
-      anchored: False
-  - uid: 11057
-    components:
-    - type: Transform
-      parent: 1
-      pos: 194.5,-73
-      anchored: False
-  - uid: 11059
-    components:
-    - type: Transform
-      parent: 1
-      pos: 192.5,-81
-      anchored: False
-  - uid: 11060
-    components:
-    - type: Transform
-      parent: 1
-      pos: 193.5,-81
-      anchored: False
-  - uid: 11061
-    components:
-    - type: Transform
-      parent: 1
-      pos: 194.5,-81
-      anchored: False
-  - uid: 11812
+  - uid: 13781
     components:
     - type: Transform
       parent: 1
       pos: 156.5,-58.5
-  - uid: 11813
+  - uid: 13782
     components:
     - type: Transform
       parent: 1
       pos: 155.5,-58.5
-  - uid: 11814
-    components:
-    - type: Transform
-      parent: 1
-      pos: 151.5,-58.5
-  - uid: 11815
+  - uid: 13783
     components:
     - type: Transform
       parent: 1
       pos: 150.5,-58.5
+  - uid: 13899
+    components:
+    - type: Transform
+      parent: 1
+      pos: 151.5,-58.5
   - uid: 16102
     components:
     - type: Transform
@@ -133048,24 +130095,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 130.5,-39.5
-  - uid: 18559
-    components:
-    - type: Transform
-      parent: 1
-      pos: 187.5,-81
-      anchored: False
-  - uid: 18560
-    components:
-    - type: Transform
-      parent: 1
-      pos: 186.5,-81
-      anchored: False
-  - uid: 18561
-    components:
-    - type: Transform
-      parent: 1
-      pos: 185.5,-81
-      anchored: False
 - proto: ColMarTechGuns
   entities:
   - uid: 13669
@@ -133215,42 +130244,20 @@ entities:
     - type: Transform
       parent: 1
       pos: 189.5,-54.5
-- proto: ColMarTechIntelEquipment
-  entities:
-  - uid: 8038
-    components:
-    - type: Transform
-      parent: 1
-      pos: 161.5,49.95
-      anchored: False
-  - uid: 8040
-    components:
-    - type: Transform
-      parent: 1
-      pos: 160.5,49.95
-      anchored: False
 - proto: ColMarTechIntelGear
   entities:
-  - uid: 8037
+  - uid: 13915
     components:
     - type: Transform
       parent: 1
-      pos: 159.5,49.95
-      anchored: False
-  - uid: 8039
-    components:
-    - type: Transform
-      parent: 1
-      pos: 158.5,49.95
-      anchored: False
+      pos: 158.5,49.5
 - proto: ColMarTechIntelWeapons
   entities:
-  - uid: 8036
+  - uid: 13906
     components:
     - type: Transform
       parent: 1
-      pos: 157.5,49.95
-      anchored: False
+      pos: 157.5,49.5
 - proto: ColMarTechMedicalEquipment
   entities:
   - uid: 13692
@@ -133415,38 +130422,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 168.5,-31.5
-- proto: ColMarTechMilitaryPoliceEquipment
-  entities:
-  - uid: 3705
-    components:
-    - type: Transform
-      parent: 1
-      pos: 28.5,76.95
-      anchored: False
-  - uid: 3707
-    components:
-    - type: Transform
-      parent: 1
-      pos: 29.5,76.95
-      anchored: False
-  - uid: 4779
-    components:
-    - type: Transform
-      parent: 1
-      pos: 27.5,76.95
-      anchored: False
-  - uid: 4781
-    components:
-    - type: Transform
-      parent: 1
-      pos: 26.5,76.95
-      anchored: False
-  - uid: 4783
-    components:
-    - type: Transform
-      parent: 1
-      pos: 25.5,76.95
-      anchored: False
 - proto: ColMarTechMunitions
   entities:
   - uid: 13665
@@ -133615,54 +130590,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 176.5,-43.5
-- proto: ColMarTechSeniorOfficerEquipment
-  entities:
-  - uid: 4359
-    components:
-    - type: Transform
-      parent: 1
-      pos: 81.5,53.25
-      anchored: False
-  - uid: 4691
-    components:
-    - type: Transform
-      parent: 1
-      pos: 73.5,56.5
-  - uid: 4692
-    components:
-    - type: Transform
-      parent: 1
-      pos: 69.5,68.5
-  - uid: 5248
-    components:
-    - type: Transform
-      parent: 1
-      pos: 46.5,51.5
-  - uid: 5487
-    components:
-    - type: Transform
-      parent: 1
-      pos: 79.5,70.95
-      anchored: False
-  - uid: 7157
-    components:
-    - type: Transform
-      parent: 1
-      pos: 200.5,76.4
-      anchored: False
-    - type: WallMount
-      arc: 3.141592653589793 rad
-  - uid: 7487
-    components:
-    - type: Transform
-      parent: 1
-      pos: 103.5,68
-      anchored: False
-  - uid: 20548
-    components:
-    - type: Transform
-      parent: 1
-      pos: 185.5,-50.5
 - proto: ColMarTechSGEquipment
   entities:
   - uid: 13740
@@ -146027,28 +142954,6 @@ entities:
           box: null
           amount: null
         choices: null
-- proto: ColMarTechStaffOfficerEquipment
-  entities:
-  - uid: 8973
-    components:
-    - type: Transform
-      parent: 1
-      pos: 68.5,43.5
-  - uid: 8974
-    components:
-    - type: Transform
-      parent: 1
-      pos: 68.5,42.5
-  - uid: 8975
-    components:
-    - type: Transform
-      parent: 1
-      pos: 71.5,43.5
-  - uid: 8976
-    components:
-    - type: Transform
-      parent: 1
-      pos: 71.5,42.5
 - proto: ColMarTechSurplus
   entities:
   - uid: 13681
@@ -146147,13 +143052,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 159.5,-42.5
-- proto: ColMarTechWardenEquipment
-  entities:
-  - uid: 5247
-    components:
-    - type: Transform
-      parent: 1
-      pos: 37.5,46.5
 - proto: ColMarTechWardrobeCorp
   entities:
   - uid: 5889
@@ -146163,7 +143061,7 @@ entities:
       pos: 133.5,40.5
 - proto: ComputerObjectivesGovfor
   entities:
-  - uid: 28579
+  - uid: 28594
     components:
     - type: Transform
       parent: 1
@@ -146171,7 +143069,7 @@ entities:
       pos: 61.5,60.5
     - type: CMUDrawDepthOverride
       drawDepth: 2
-  - uid: 28580
+  - uid: 28595
     components:
     - type: Transform
       parent: 1
@@ -158611,6 +155509,16 @@ entities:
       mode: Idle
       idleLoad: 50
       activeLoad: 1000
+- proto: RMCActionCycleVisor
+  entities:
+  - uid: 13924
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 13923
+    - type: Action
+      container: 13923
 - proto: RMCAIConsoleARES
   entities:
   - uid: 28073
@@ -158907,6 +155815,23 @@ entities:
     - type: Transform
       parent: 1
       pos: 241.5,-60.5
+- proto: RMCAlienTankEmpty
+  entities:
+  - uid: 3695
+    components:
+    - type: Transform
+      parent: 1
+      pos: 135.5,66.5
+  - uid: 4359
+    components:
+    - type: Transform
+      parent: 1
+      pos: 134.5,66.5
+  - uid: 4691
+    components:
+    - type: Transform
+      parent: 1
+      pos: 133.5,66.5
 - proto: RMCAlmayerStairs
   entities:
   - uid: 3986
@@ -163044,11 +159969,11 @@ entities:
       pos: 142.5,-88.5
 - proto: RMCBedPsych
   entities:
-  - uid: 7072
+  - uid: 3707
     components:
     - type: Transform
       parent: 1
-      pos: 200.5,75.5
+      pos: 201.5,75.5
 - proto: RMCBeltMedicalDefibAnalyzerFilled
   entities:
   - uid: 22548
@@ -163100,7 +160025,16 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 201.5,75.5
+      pos: 200.65265,75.56359
+    - type: Scope
+      scopingToggleActionEntity: 18560
+    - type: ActionsContainer
+    - type: ContainerContainer
+      containers:
+        actions: !type:Container
+          ents:
+          - 18560
+    - type: CMULastHolder
   - uid: 19990
     components:
     - type: Transform
@@ -163132,13 +160066,13 @@ entities:
       parent: 1
       pos: 61.190582,62.519276
     - type: Scope
-      scopingToggleActionEntity: 28088
+      scopingToggleActionEntity: 28579
     - type: ActionsContainer
     - type: ContainerContainer
       containers:
         actions: !type:Container
           ents:
-          - 28088
+          - 28579
     - type: CMULastHolder
 - proto: RMCBookcase
   entities:
@@ -163344,7 +160278,8 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 36.5,46.5
+      pos: 36.45699,46.526417
+    - type: CMULastHolder
   - uid: 9075
     components:
     - type: Transform
@@ -163981,6 +160916,18 @@ entities:
     - type: Transform
       parent: 1
       pos: 36.5,46.5
+    - type: ContainerContainer
+      containers:
+        entity_storage: !type:Container
+          ents:
+          - 19854
+          - 25984
+          showEnts: False
+          occludes: True
+        paper_label: !type:ContainerSlot
+          ent: null
+          showEnts: False
+          occludes: True
   - uid: 5528
     components:
     - type: Transform
@@ -164001,11 +160948,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 73.5,42.5
-  - uid: 7076
-    components:
-    - type: Transform
-      parent: 1
-      pos: 199.5,75.5
   - uid: 7484
     components:
     - type: Transform
@@ -164021,6 +160963,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 44.5,51.5
+  - uid: 13916
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,74.5
   - uid: 14404
     components:
     - type: Transform
@@ -165825,7 +162772,7 @@ entities:
       pos: 122.50283,-53.120758
 - proto: RMCComputerIntelGovfor
   entities:
-  - uid: 28355
+  - uid: 28580
     components:
     - type: Transform
       parent: 1
@@ -165833,7 +162780,7 @@ entities:
       pos: 161.5,66.5
     - type: CMUDrawDepthOverride
       drawDepth: 2
-  - uid: 28442
+  - uid: 28581
     components:
     - type: Transform
       parent: 1
@@ -167001,7 +163948,7 @@ entities:
       pos: 168.5,-16.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -202540.55
+      secondsUntilStateChange: -264743.47
   - uid: 18930
     components:
     - type: Transform
@@ -167029,7 +163976,7 @@ entities:
       pos: 145.5,50.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -447911.75
+      secondsUntilStateChange: -510114.66
   - uid: 8890
     components:
     - type: Transform
@@ -167037,7 +163984,7 @@ entities:
       pos: 144.5,50.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -447909.78
+      secondsUntilStateChange: -510112.7
   - uid: 8891
     components:
     - type: Transform
@@ -167045,7 +163992,7 @@ entities:
       pos: 143.5,50.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -447909.47
+      secondsUntilStateChange: -510112.38
   - uid: 20626
     components:
     - type: Transform
@@ -167331,7 +164278,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 289.5,-1.5
-  - uid: 28602
+  - uid: 28614
     components:
     - type: Transform
       parent: 1
@@ -185712,7 +182659,7 @@ entities:
       pos: 200.5,-51.5
 - proto: RMCGroundsideOperationsConsoleGovfor
   entities:
-  - uid: 28609
+  - uid: 28621
     components:
     - type: Transform
       parent: 1
@@ -186167,7 +183114,8 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 61.5,80.5
+      pos: 61.466503,80.51287
+    - type: CMULastHolder
 - proto: RMCIDComputer
   entities:
   - uid: 21834
@@ -186176,12 +183124,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 85,57.5
-  - uid: 21839
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 68.5,78.5
 - proto: RMCInformationDogtagProp
   entities:
   - uid: 20171
@@ -187473,6 +184415,12 @@ entities:
       pos: 120.5,-33.5
     - type: SpriteSetRenderOrder
       offset: -0.5,-1.5
+  - uid: 4781
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 33.5,-51.5
   - uid: 5433
     components:
     - type: Transform
@@ -187481,6 +184429,11 @@ entities:
       pos: 194.5,-28.5
     - type: SpriteSetRenderOrder
       offset: -0.5,-0.4
+  - uid: 7485
+    components:
+    - type: Transform
+      parent: 1
+      pos: 36.5,-52.5
   - uid: 8071
     components:
     - type: Transform
@@ -192525,20 +189478,6 @@ entities:
       pos: 204.5,65.5
     - type: SpriteSetRenderOrder
       offset: 0.45,-0.32
-  - uid: 19854
-    components:
-    - type: Transform
-      parent: 1
-      pos: 33.5,-52.5
-    - type: SpriteSetRenderOrder
-      offset: 0.45,-0.32
-  - uid: 19855
-    components:
-    - type: Transform
-      parent: 1
-      pos: 39.5,-52.5
-    - type: SpriteSetRenderOrder
-      offset: 0.45,-0.32
   - uid: 19857
     components:
     - type: Transform
@@ -196828,10 +193767,10 @@ entities:
       containers:
         entity_storage: !type:Container
           ents:
-          - 28447
-          - 28575
-          - 28576
-          - 28577
+          - 28589
+          - 28590
+          - 28591
+          - 28592
           showEnts: False
           occludes: True
         paper_label: !type:ContainerSlot
@@ -197393,6 +194332,30 @@ entities:
       pos: 116.5,65.5
 - proto: RMCMegaphone
   entities:
+  - uid: 3710
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 3709
+    - type: UseDelay
+      delays:
+        default:
+          startTime: 0
+          length: 2
+          endTime: 1.7666649
+    - type: EmitSoundOnCollide
+      nextSound: -47414.6859186
+    - type: Physics
+      canCollide: False
+    - type: CMULastHolder
+    - type: Forensics
+      residues: []
+      fingerprints: []
+      fibers: []
+      dNAs: []
+    - type: InsideEntityStorage
+      storage: 3709
   - uid: 9004
     components:
     - type: Transform
@@ -198973,7 +195936,7 @@ entities:
       map: invalid
     - type: CMUDrawDepthOverride
       drawDepth: 2
-  - uid: 28582
+  - uid: 28597
     components:
     - type: Transform
       parent: 1
@@ -198983,7 +195946,7 @@ entities:
       map: invalid
     - type: CMUDrawDepthOverride
       drawDepth: 2
-  - uid: 28589
+  - uid: 28601
     components:
     - type: Transform
       parent: 1
@@ -198993,7 +195956,7 @@ entities:
       map: invalid
     - type: CMUDrawDepthOverride
       drawDepth: 2
-  - uid: 28605
+  - uid: 28617
     components:
     - type: Transform
       parent: 1
@@ -204170,6 +201133,21 @@ entities:
     - type: Transform
       parent: 1
       pos: 117.44989,36.601566
+- proto: RMCPowerCell
+  entities:
+  - uid: 3713
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 3711
+    - type: Battery
+      lastUpdate: -46374.6044
+      lastCharge: 1000
+    - type: EmitSoundOnCollide
+      nextSound: -47414.6859186
+    - type: Physics
+      canCollide: False
 - proto: RMCPowerCellCrap
   entities:
   - uid: 24766
@@ -204560,7 +201538,8 @@ entities:
       parent: 1
       pos: 17,61.5
     - type: RotaryPhone
-      category: Brig
+      faction: govfor
+      category: Brigs
     - type: Fixtures
       fixtures: {}
   - uid: 4300
@@ -204571,6 +201550,7 @@ entities:
       parent: 1
       pos: 67.65,61.5
     - type: RotaryPhone
+      faction: govfor
       category: Command
     - type: Fixtures
       fixtures: {}
@@ -204582,6 +201562,7 @@ entities:
       parent: 1
       pos: 58.5,62.5
     - type: RotaryPhone
+      faction: govfor
       category: Command
     - type: Fixtures
       fixtures: {}
@@ -204593,6 +201574,7 @@ entities:
       parent: 1
       pos: 59.5,64.5
     - type: RotaryPhone
+      faction: govfor
       category: Command
     - type: Fixtures
       fixtures: {}
@@ -204604,6 +201586,7 @@ entities:
       parent: 1
       pos: 58.5,60.5
     - type: RotaryPhone
+      faction: govfor
       category: Command
     - type: Fixtures
       fixtures: {}
@@ -204615,18 +201598,20 @@ entities:
       parent: 1
       pos: 59.5,58.5
     - type: RotaryPhone
+      faction: govfor
       category: Command
     - type: Fixtures
       fixtures: {}
   - uid: 7331
     components:
     - type: MetaData
-      name: CL's Office
+      name: Corporate Liaison Office
     - type: Transform
       parent: 1
       pos: 124.375,43.2
     - type: RotaryPhone
-      category: Civilian
+      category: USS Almayer
+      callableByAll: True
     - type: Fixtures
       fixtures: {}
   - uid: 7398
@@ -204637,7 +201622,8 @@ entities:
       parent: 1
       pos: 40,49.5
     - type: RotaryPhone
-      category: Brig
+      faction: govfor
+      category: Brigs
     - type: Fixtures
       fixtures: {}
   - uid: 7418
@@ -204648,16 +201634,21 @@ entities:
       parent: 1
       pos: 31.98,49.55
     - type: RotaryPhone
-      category: Brig
+      faction: govfor
+      category: Brigs
     - type: Fixtures
       fixtures: {}
   - uid: 7859
     components:
     - type: MetaData
-      name: Intel Lab
+      name: Intel Office
     - type: Transform
       parent: 1
       pos: 167.25,55.5
+    - type: RotaryPhone
+      faction: govfor
+      category: USS Almayer
+      callableByAll: True
     - type: Fixtures
       fixtures: {}
   - uid: 8017
@@ -204668,6 +201659,7 @@ entities:
       parent: 1
       pos: 159.5,60.5
     - type: RotaryPhone
+      faction: govfor
       category: ARES
     - type: Fixtures
       fixtures: {}
@@ -204679,6 +201671,7 @@ entities:
       parent: 1
       pos: 139.32841,62.034042
     - type: RotaryPhone
+      faction: govfor
       category: Medical
     - type: Fixtures
       fixtures: {}
@@ -204690,6 +201683,7 @@ entities:
       parent: 1
       pos: 116.97,59.7
     - type: RotaryPhone
+      faction: govfor
       category: Medical
     - type: Fixtures
       fixtures: {}
@@ -204701,6 +201695,7 @@ entities:
       parent: 1
       pos: 89.318474,-63.710396
     - type: RotaryPhone
+      faction: govfor
       category: Medical
     - type: Fixtures
       fixtures: {}
@@ -204712,6 +201707,7 @@ entities:
       parent: 1
       pos: 100.67429,-57.41471
     - type: RotaryPhone
+      faction: govfor
       category: Medical
     - type: Fixtures
       fixtures: {}
@@ -204723,6 +201719,7 @@ entities:
       parent: 1
       pos: 109.29483,-49.245335
     - type: RotaryPhone
+      faction: govfor
       category: Medical
     - type: Fixtures
       fixtures: {}
@@ -204734,6 +201731,7 @@ entities:
       parent: 1
       pos: 111.704254,-49.245335
     - type: RotaryPhone
+      faction: govfor
       category: Medical
     - type: Fixtures
       fixtures: {}
@@ -204745,6 +201743,7 @@ entities:
       parent: 1
       pos: 111.708725,-67.54962
     - type: RotaryPhone
+      faction: govfor
       category: Medical
     - type: Fixtures
       fixtures: {}
@@ -204756,6 +201755,7 @@ entities:
       parent: 1
       pos: 109.30115,-67.54962
     - type: RotaryPhone
+      faction: govfor
       category: Medical
     - type: Fixtures
       fixtures: {}
@@ -204766,6 +201766,9 @@ entities:
     - type: Transform
       parent: 1
       pos: 85.75683,68.49756
+    - type: RotaryPhone
+      faction: govfor
+      category: Command
     - type: Fixtures
       fixtures: {}
   - uid: 20180
@@ -204776,6 +201779,7 @@ entities:
       parent: 1
       pos: 71.203415,77.79356
     - type: RotaryPhone
+      faction: govfor
       category: Command
     - type: Fixtures
       fixtures: {}
@@ -204786,6 +201790,10 @@ entities:
     - type: Transform
       parent: 1
       pos: 190.33098,-62.526142
+    - type: RotaryPhone
+      faction: govfor
+      category: USS Almayer
+      callableByAll: True
     - type: Fixtures
       fixtures: {}
   - uid: 21420
@@ -204796,6 +201804,7 @@ entities:
       parent: 1
       pos: 45.5,61.6
     - type: RotaryPhone
+      faction: govfor
       category: Command
     - type: Fixtures
       fixtures: {}
@@ -204807,7 +201816,8 @@ entities:
       parent: 1
       pos: 176.76941,48.0876
     - type: RotaryPhone
-      category: Civilian
+      category: USS Almayer
+      callableByAll: True
     - type: Fixtures
       fixtures: {}
   - uid: 21815
@@ -204818,6 +201828,7 @@ entities:
       parent: 1
       pos: 76.338066,60.522736
     - type: RotaryPhone
+      faction: govfor
       category: Command
     - type: Fixtures
       fixtures: {}
@@ -204829,6 +201840,7 @@ entities:
       parent: 1
       pos: 297.77722,-9.972483
     - type: RotaryPhone
+      faction: govfor
       category: ARES
     - type: Fixtures
       fixtures: {}
@@ -204843,13 +201855,14 @@ entities:
       pos: 79.5,57.5
       anchored: True
     - type: RotaryPhone
+      faction: govfor
       category: Command
     - type: Fixtures
       fixtures: {}
   - uid: 8235
     components:
     - type: MetaData
-      name: CE's Office
+      name: Chief Engineer Office
     - type: Transform
       parent: 1
       pos: 204.5,76.5
@@ -204857,6 +201870,7 @@ entities:
     - type: WallMount
       arc: 3.141592653589793 rad
     - type: RotaryPhone
+      faction: govfor
       category: Engineering
     - type: Fixtures
       fixtures: {}
@@ -204869,6 +201883,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 107,68.5
     - type: RotaryPhone
+      faction: govfor
       category: Medical
     - type: Fixtures
       fixtures: {}
@@ -204881,7 +201896,8 @@ entities:
       pos: 21.5,71.5
       anchored: True
     - type: RotaryPhone
-      category: Brig
+      faction: govfor
+      category: Brigs
     - type: Fixtures
       fixtures: {}
   - uid: 17977
@@ -204894,7 +201910,8 @@ entities:
     - type: WallMount
       arc: 3.6651914291880923 rad
     - type: RotaryPhone
-      category: Req
+      faction: govfor
+      category: Requisitions
     - type: Fixtures
       fixtures: {}
   - uid: 19618
@@ -204907,6 +201924,7 @@ entities:
     - type: WallMount
       arc: 3.141592653589793 rad
     - type: RotaryPhone
+      faction: govfor
       category: Medical
     - type: Fixtures
       fixtures: {}
@@ -204920,7 +201938,8 @@ entities:
     - type: WallMount
       arc: 3.141592653589793 rad
     - type: RotaryPhone
-      category: Req
+      faction: govfor
+      category: Requisitions
     - type: Fixtures
       fixtures: {}
   - uid: 20555
@@ -204932,7 +201951,8 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 185.95,-51.3
     - type: RotaryPhone
-      category: Req
+      faction: govfor
+      category: Requisitions
     - type: Fixtures
       fixtures: {}
   - uid: 21534
@@ -204943,6 +201963,9 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 45.05,39.5
+    - type: RotaryPhone
+      faction: govfor
+      category: USS Almayer
     - type: Fixtures
       fixtures: {}
   - uid: 21589
@@ -204953,6 +201976,9 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 45.05,83.5
+    - type: RotaryPhone
+      faction: govfor
+      category: USS Almayer
     - type: Fixtures
       fixtures: {}
   - uid: 22165
@@ -204964,6 +201990,7 @@ entities:
       pos: 21.5,-64.5
       anchored: True
     - type: RotaryPhone
+      faction: govfor
       category: Engineering
     - type: Fixtures
       fixtures: {}
@@ -204975,6 +202002,9 @@ entities:
       parent: 1
       pos: 51.5,-37.5
       anchored: True
+    - type: RotaryPhone
+      faction: govfor
+      category: USS Almayer
     - type: Fixtures
       fixtures: {}
   - uid: 24669
@@ -204986,6 +202016,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 100.95,-75.5
     - type: RotaryPhone
+      faction: govfor
       category: Engineering
     - type: Fixtures
       fixtures: {}
@@ -204997,6 +202028,7 @@ entities:
       parent: 1
       pos: 212.0359,-53.49968
     - type: RotaryPhone
+      faction: govfor
       category: Engineering
     - type: Fixtures
       fixtures: {}
@@ -212357,6 +209389,38 @@ entities:
       pos: 77.5,-44
     - type: Fixtures
       fixtures: {}
+- proto: RMCSynthResetKey
+  entities:
+  - uid: 3711
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 3709
+    - type: UseDelay
+      delays:
+        default:
+          startTime: 0
+          length: 1
+          endTime: 1.7666649
+    - type: EmitSoundOnCollide
+      nextSound: -47414.6859186
+    - type: Physics
+      canCollide: False
+    - type: ContainerContainer
+      containers:
+        cell_slot: !type:ContainerSlot
+          ent: 3713
+          showEnts: False
+          occludes: True
+    - type: CMULastHolder
+    - type: Forensics
+      residues: []
+      fingerprints: []
+      fibers: []
+      dNAs: []
+    - type: InsideEntityStorage
+      storage: 3709
 - proto: RMCSyringeCase
   entities:
   - uid: 19612
@@ -217409,7 +214473,7 @@ entities:
       pos: 220.5,-70.5
 - proto: RMCWarshipControlConsole
   entities:
-  - uid: 28443
+  - uid: 28582
     components:
     - type: Transform
       parent: 1
@@ -218394,7 +215458,8 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 61.5,80.5
+      pos: 61.466503,80.51287
+    - type: CMULastHolder
 - proto: SeedExtractor
   entities:
   - uid: 17827
@@ -218806,6 +215871,401 @@ entities:
     - type: Transform
       parent: 1
       pos: 30.5,-69.5
+- proto: VMarkershipClothing
+  entities:
+  - uid: 8036
+    components:
+    - type: Transform
+      parent: 1
+      pos: 166.5,-79.5
+  - uid: 8037
+    components:
+    - type: Transform
+      parent: 1
+      pos: 169.5,-81.5
+  - uid: 8038
+    components:
+    - type: Transform
+      parent: 1
+      pos: 172.5,-79.5
+  - uid: 8039
+    components:
+    - type: Transform
+      parent: 1
+      pos: 175.5,-79.5
+  - uid: 8040
+    components:
+    - type: Transform
+      parent: 1
+      pos: 178.5,-81.5
+  - uid: 8973
+    components:
+    - type: Transform
+      parent: 1
+      pos: 181.5,-81.5
+  - uid: 10674
+    components:
+    - type: Transform
+      parent: 1
+      pos: 166.5,-81.5
+  - uid: 10675
+    components:
+    - type: Transform
+      parent: 1
+      pos: 169.5,-79.5
+  - uid: 10676
+    components:
+    - type: Transform
+      parent: 1
+      pos: 172.5,-81.5
+  - uid: 10677
+    components:
+    - type: Transform
+      parent: 1
+      pos: 175.5,-81.5
+  - uid: 10678
+    components:
+    - type: Transform
+      parent: 1
+      pos: 178.5,-79.5
+  - uid: 10679
+    components:
+    - type: Transform
+      parent: 1
+      pos: 181.5,-79.5
+  - uid: 11055
+    components:
+    - type: Transform
+      parent: 1
+      pos: 166.5,-37.5
+  - uid: 11056
+    components:
+    - type: Transform
+      parent: 1
+      pos: 169.5,-35.5
+  - uid: 11057
+    components:
+    - type: Transform
+      parent: 1
+      pos: 172.5,-37.5
+  - uid: 11059
+    components:
+    - type: Transform
+      parent: 1
+      pos: 175.5,-35.5
+  - uid: 11060
+    components:
+    - type: Transform
+      parent: 1
+      pos: 178.5,-35.5
+  - uid: 11061
+    components:
+    - type: Transform
+      parent: 1
+      pos: 181.5,-37.5
+  - uid: 13753
+    components:
+    - type: Transform
+      parent: 1
+      pos: 181.5,-35.5
+  - uid: 13754
+    components:
+    - type: Transform
+      parent: 1
+      pos: 178.5,-37.5
+  - uid: 13755
+    components:
+    - type: Transform
+      parent: 1
+      pos: 175.5,-37.5
+  - uid: 13756
+    components:
+    - type: Transform
+      parent: 1
+      pos: 172.5,-35.5
+  - uid: 13757
+    components:
+    - type: Transform
+      parent: 1
+      pos: 169.5,-37.5
+  - uid: 13758
+    components:
+    - type: Transform
+      parent: 1
+      pos: 166.5,-35.5
+  - uid: 13904
+    components:
+    - type: Transform
+      parent: 1
+      pos: 161.5,49.5
+  - uid: 13908
+    components:
+    - type: Transform
+      parent: 1
+      pos: 165.5,-66.5
+- proto: VMarkerShipDCC
+  entities:
+  - uid: 7157
+    components:
+    - type: Transform
+      parent: 1
+      pos: 40.5,-52.5
+- proto: VMarkerShipDoctor
+  entities:
+  - uid: 7156
+    components:
+    - type: Transform
+      parent: 1
+      pos: 123.5,-53.5
+- proto: VMarkerShipEngiEquipment
+  entities:
+  - uid: 7155
+    components:
+    - type: Transform
+      parent: 1
+      pos: 209.5,49.5
+- proto: VMarkerShipJuniorOfficer
+  entities:
+  - uid: 13918
+    components:
+    - type: Transform
+      parent: 1
+      pos: 69.5,42.5
+- proto: VMarkerShipMPPoliceman
+  entities:
+  - uid: 5247
+    components:
+    - type: Transform
+      parent: 1
+      pos: 27.5,76.5
+  - uid: 5487
+    components:
+    - type: Transform
+      parent: 1
+      pos: 25.5,76.5
+  - uid: 13919
+    components:
+    - type: Transform
+      parent: 1
+      pos: 29.5,76.5
+- proto: VMarkerShipOperationsOfficer
+  entities:
+  - uid: 3698
+    components:
+    - type: Transform
+      parent: 1
+      pos: 102.5,67.5
+  - uid: 13912
+    components:
+    - type: Transform
+      parent: 1
+      pos: 82.5,52.5
+  - uid: 13913
+    components:
+    - type: Transform
+      parent: 1
+      pos: 46.5,51.5
+  - uid: 13914
+    components:
+    - type: Transform
+      parent: 1
+      pos: 79.5,70.5
+  - uid: 13917
+    components:
+    - type: Transform
+      parent: 1
+      pos: 185.5,-50.5
+  - uid: 19855
+    components:
+    - type: Transform
+      parent: 1
+      pos: 199.5,73.5
+- proto: VMarkerShipPilot
+  entities:
+  - uid: 20587
+    components:
+    - type: Transform
+      parent: 1
+      pos: 39.5,-52.5
+- proto: VMarkershiprequisitionsvendor
+  entities:
+  - uid: 6137
+    components:
+    - type: Transform
+      parent: 1
+      pos: 165.5,-58.5
+- proto: VMarkerShipRifleman
+  entities:
+  - uid: 3704
+    components:
+    - type: Transform
+      parent: 1
+      pos: 73.5,56.5
+  - uid: 4780
+    components:
+    - type: Transform
+      parent: 1
+      pos: 298.5,-3.5
+  - uid: 4782
+    components:
+    - type: Transform
+      parent: 1
+      pos: 69.5,68.5
+  - uid: 4783
+    components:
+    - type: Transform
+      parent: 1
+      pos: 26.5,76.5
+  - uid: 5248
+    components:
+    - type: Transform
+      parent: 1
+      pos: 28.5,76.5
+  - uid: 7073
+    components:
+    - type: Transform
+      parent: 1
+      pos: 60.5,75.5
+  - uid: 7154
+    components:
+    - type: Transform
+      parent: 1
+      pos: 208.5,49.5
+  - uid: 8974
+    components:
+    - type: Transform
+      parent: 1
+      pos: 167.5,-81.5
+  - uid: 8975
+    components:
+    - type: Transform
+      parent: 1
+      pos: 170.5,-79.5
+  - uid: 8976
+    components:
+    - type: Transform
+      parent: 1
+      pos: 173.5,-81.5
+  - uid: 10671
+    components:
+    - type: Transform
+      parent: 1
+      pos: 176.5,-81.5
+  - uid: 10672
+    components:
+    - type: Transform
+      parent: 1
+      pos: 179.5,-81.5
+  - uid: 10673
+    components:
+    - type: Transform
+      parent: 1
+      pos: 182.5,-81.5
+  - uid: 10680
+    components:
+    - type: Transform
+      parent: 1
+      pos: 167.5,-79.5
+  - uid: 10681
+    components:
+    - type: Transform
+      parent: 1
+      pos: 170.5,-81.5
+  - uid: 10682
+    components:
+    - type: Transform
+      parent: 1
+      pos: 173.5,-79.5
+  - uid: 11032
+    components:
+    - type: Transform
+      parent: 1
+      pos: 176.5,-79.5
+  - uid: 11036
+    components:
+    - type: Transform
+      parent: 1
+      pos: 179.5,-79.5
+  - uid: 11037
+    components:
+    - type: Transform
+      parent: 1
+      pos: 182.5,-79.5
+  - uid: 11435
+    components:
+    - type: Transform
+      parent: 1
+      pos: 182.5,-35.5
+  - uid: 11471
+    components:
+    - type: Transform
+      parent: 1
+      pos: 179.5,-37.5
+  - uid: 11812
+    components:
+    - type: Transform
+      parent: 1
+      pos: 176.5,-37.5
+  - uid: 11813
+    components:
+    - type: Transform
+      parent: 1
+      pos: 173.5,-37.5
+  - uid: 11814
+    components:
+    - type: Transform
+      parent: 1
+      pos: 170.5,-37.5
+  - uid: 11815
+    components:
+    - type: Transform
+      parent: 1
+      pos: 167.5,-37.5
+  - uid: 13748
+    components:
+    - type: Transform
+      parent: 1
+      pos: 167.5,-35.5
+  - uid: 13749
+    components:
+    - type: Transform
+      parent: 1
+      pos: 170.5,-35.5
+  - uid: 13750
+    components:
+    - type: Transform
+      parent: 1
+      pos: 176.5,-35.5
+  - uid: 13751
+    components:
+    - type: Transform
+      parent: 1
+      pos: 182.5,-37.5
+  - uid: 13752
+    components:
+    - type: Transform
+      parent: 1
+      pos: 179.5,-35.5
+  - uid: 13759
+    components:
+    - type: Transform
+      parent: 1
+      pos: 173.5,-35.5
+  - uid: 13903
+    components:
+    - type: Transform
+      parent: 1
+      pos: 160.5,49.5
+  - uid: 13907
+    components:
+    - type: Transform
+      parent: 1
+      pos: 207.5,49.5
+  - uid: 13909
+    components:
+    - type: Transform
+      parent: 1
+      pos: 165.5,-64.5
 - proto: WarpPoint
   entities:
   - uid: 24779
