@@ -7,6 +7,7 @@ using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Eye;
 using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared.CMU14.Xenonids.Queen; // CMU14
 using Content.Shared._RMC14.Xenonids.Watch;
 using Content.Shared.Mobs; // CMU edit
 using Content.Shared.Mobs.Systems;
@@ -148,6 +149,17 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
             xenos.Add(new Xeno(GetNetEntity(uid), Name(uid, metaData), metaData.EntityPrototype?.ID));
         }
 
+        // CMU14 Begin: include friendly Brood Aegis nodes in the xeno watch menu
+        var aegisQuery = EntityQueryEnumerator<CMUQueenBroodAegisComponent, HiveMemberComponent, MetaDataComponent>();
+        while (aegisQuery.MoveNext(out var uid, out _, out var member, out var metaData))
+        {
+            if (member.Hive != hive.Owner)
+                continue;
+
+            xenos.Add(new Xeno(GetNetEntity(uid), Name(uid, metaData), metaData.EntityPrototype?.ID));
+        }
+        // CMU14 End
+
         xenos.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
 
         // CMU14: the pathogen hive is anchored on its core, not a queen body.
@@ -156,7 +168,7 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
             var structures = EntityQueryEnumerator<XenoStructureMapTrackedComponent, HiveMemberComponent, MetaDataComponent>();
             while (structures.MoveNext(out var uid, out _, out var member, out var metaData))
             {
-                if (member.Hive != hive.Owner)
+                if (member.Hive != hive.Owner || HasComp<CMUQueenBroodAegisComponent>(uid)) // CMU14: avoid duplicating Brood Aegis entries
                     continue;
 
                 xenos.Add(new Xeno(GetNetEntity(uid), Name(uid, metaData), metaData.EntityPrototype?.ID));
@@ -173,7 +185,9 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
     public bool CanQueenWatch(EntityUid queen, EntityUid target) =>
         queen != target && !TerminatingOrDeleted(queen) && !TerminatingOrDeleted(target) &&
         HasComp<QueenEyeActionComponent>(queen) && HasComp<XenoComponent>(queen) &&
-        !HasComp<GhostComponent>(queen) && HasComp<XenoComponent>(target) &&
+        // CMU14: !HasComp<GhostComponent>(queen) && HasComp<XenoComponent>(target) &&
+        !HasComp<GhostComponent>(queen) &&
+        (HasComp<XenoComponent>(target) || HasComp<CMUQueenBroodAegisComponent>(target)) && // CMU14: allow Queen tactical map watch on Brood Aegis
         !_mobState.IsDead(queen) && !_mobState.IsDead(target) && _hive.FromSameHive(queen, target);
 
     public void WatchFromTacticalMap(EntityUid queen, EntityUid target)

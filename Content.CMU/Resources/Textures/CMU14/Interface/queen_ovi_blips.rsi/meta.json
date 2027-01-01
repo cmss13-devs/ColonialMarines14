@@ -1,0 +1,23 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 PR #13511 at commit e459c8eae333592603353e8e9283bbdb36493c34",
+    "size": {
+        "x": 7,
+        "y": 7
+    },
+    "states": [
+        {
+            "name": "brood_aegis",
+            "delays": [
+                [
+                    4,
+                    0.125,
+                    0.125,
+                    0.125,
+                    4
+                ]
+            ]
+        }
+    ]
+}

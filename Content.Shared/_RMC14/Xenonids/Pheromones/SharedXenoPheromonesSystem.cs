@@ -296,6 +296,17 @@ public abstract partial class SharedXenoPheromonesSystem : EntitySystem
         return xeno.Comp.PheroSuffix;
     }
 
+    // CMU14 method: update pheromone range and multiplier dynamically for Brood Aegis nodes
+    public void SetPheromonesRangeAndMultiplier(Entity<XenoPheromonesComponent> ent, int range, FixedPoint2 multiplier)
+    {
+        if (ent.Comp.PheromonesRange == range && ent.Comp.PheromonesMultiplier == multiplier)
+            return;
+
+        ent.Comp.PheromonesRange = range;
+        ent.Comp.PheromonesMultiplier = multiplier;
+        Dirty(ent);
+    }
+
     // CMU14 method: compare completed frenzy strengths and only dispatch spatial work when due.
     public override void Update(float frameTime)
     {

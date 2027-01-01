@@ -89,17 +89,24 @@ public sealed partial class TackleSystem : EntitySystem
         if (_net.IsClient)
             return;
 
+        // CMU14 Begin: allow dynamic tackle min/max modifiers (e.g. Brood Aegis Frenzy)
+        var tackleEv = new RMCGetTackleEvent(tackle.Min, tackle.Max);
+        RaiseLocalEvent(user, ref tackleEv);
+        var tackleMin = Math.Max(1, tackleEv.Min);
+        var tackleMax = Math.Max(tackleMin, tackleEv.Max);
+        // CMU14 End
+
         // CMU14: upstream condition, kept verbatim and bound to a local so a Yautja can be resolved
         // separately below; upstream was `if (tracker.Count < tackle.Min || tracker.Count < _random.Next(...))`.
-        var failing = tracker.Count < tackle.Min ||
-                      tracker.Count < _random.Next(tackle.Min, tackle.Max + 1);
+        var failing = tracker.Count < tackleMin ||
+                      tracker.Count < _random.Next(tackleMin, tackleMax + 1); // CMU14
 
         // CMU14 Begin: CM-SS13 (/mob/living/carbon/xenomorph/attack_alien.dm) tackles a Yautja with
         // tackle_mult 0.2 and +2 on both ends of the tackle counter, so its fail check differs.
         if (IsRegularYautja(target))
         {
-            var minTackles = tackle.Min + YautjaTackleCounterOffset;
-            var maxTackles = tackle.Max + YautjaTackleCounterOffset;
+            var minTackles = tackleMin + YautjaTackleCounterOffset;
+            var maxTackles = tackleMax + YautjaTackleCounterOffset;
             failing = tracker.Count < minTackles ||
                       (tracker.Count < maxTackles && !_random.Prob(tackle.Chance * YautjaTackleChanceMultiplier));
         }
@@ -420,3 +427,7 @@ public sealed partial class TackleSystem : EntitySystem
         }
     }
 }
+
+// CMU14 event: allows modifiers to adjust tackle min/max counts
+[ByRefEvent]
+public record struct RMCGetTackleEvent(int Min, int Max);

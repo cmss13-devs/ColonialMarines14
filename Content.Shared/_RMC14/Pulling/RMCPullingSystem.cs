@@ -295,10 +295,13 @@ public sealed partial class RMCPullingSystem : EntitySystem
         if (ev.Cancelled)
             return;
 
+        var reduction = Math.Clamp(ev.SlowdownReduction, 0f, 1f); // CMU14: Reclamation Pulse drag slowdown reduction
+
         // CMU14 Begin: a struggling captive temporarily replaces the normal caste drag speed.
         if (ev.OverrideMultiplier is { } multiplier)
         {
-            args.ModifySpeed(multiplier, multiplier);
+            var adjusted = 1f - (1f - multiplier) * (1f - reduction);
+            args.ModifySpeed(adjusted, adjusted);
             return;
         }
         // CMU14 End
@@ -308,12 +311,19 @@ public sealed partial class RMCPullingSystem : EntitySystem
             if (_whitelist.IsWhitelistPass(slowdown.Whitelist, puller.Pulling.Value))
             {
                 // CMU14: args.ModifySpeed(slowdown.Multiplier, slowdown.Multiplier);
-                args.ModifySpeed(slowdown.Multiplier, slowdown.SprintMultiplier ?? slowdown.Multiplier); // CMU14
+                // CMU14 Begin: apply sprint multiplier and drag slowdown reduction
+                var walkMult = 1f - (1f - slowdown.Multiplier) * (1f - reduction);
+                var sprintBase = slowdown.SprintMultiplier ?? slowdown.Multiplier;
+                var sprintMult = 1f - (1f - sprintBase) * (1f - reduction);
+                args.ModifySpeed(walkMult, sprintMult);
+                // CMU14 End
                 return;
             }
         }
 
-        args.ModifySpeed(slow.Multiplier, slow.Multiplier);
+        // CMU14: args.ModifySpeed(slow.Multiplier, slow.Multiplier);
+        var fallbackMult = 1f - (1f - slow.Multiplier) * (1f - reduction); // CMU14
+        args.ModifySpeed(fallbackMult, fallbackMult); // CMU14
     }
 
     private void OnPullWhitelistPullAttempt(Entity<PullWhitelistComponent> ent, ref PullAttemptEvent args)

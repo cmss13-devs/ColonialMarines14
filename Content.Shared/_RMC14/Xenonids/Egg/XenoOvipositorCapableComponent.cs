@@ -25,6 +25,10 @@ public sealed partial class XenoOvipositorCapableComponent : Component
     [
         "ActionXenoLeader", "ActionXenoHeal", "ActionXenoTransferPlasmaQueen",
         "ActionXenoQueenEye",
+        // CMU14 Begin: Queen ovipositor ability expansion
+        "CMUActionXenoQueenWeedRipple", "CMUActionXenoQueenClosingBloom",
+        "CMUActionXenoQueenReclamationPulse", "CMUActionXenoQueenBroodAegis",
+        // CMU14 End
     ];
 
     [DataField, AutoNetworkedField]
