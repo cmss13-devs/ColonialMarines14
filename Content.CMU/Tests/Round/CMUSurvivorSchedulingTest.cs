@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Content.Server.CMU14.Lobby;
 using Content.Server.CMU14.Round;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets;
@@ -95,6 +96,8 @@ public sealed class CMUSurvivorSchedulingTest : ContentUnitTest
             .Returns(new PlatoonSpawnRuleSystem());
         var entities = new Mock<IEntityManager>();
         entities.SetupGet(manager => manager.EntitySysManager).Returns(systems.Object);
+        // Distress Signal uses automatic scheduling outside the manual PvE lobby.
+        entities.Setup(manager => manager.System<CMUEventAccessSystem>()).Returns(new CMUEventAccessSystem());
         var random = new Mock<IRobustRandom>();
         random.Setup(value => value.Next(It.IsAny<int>())).Returns(0);
 

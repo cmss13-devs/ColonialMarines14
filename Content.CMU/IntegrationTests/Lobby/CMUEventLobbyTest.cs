@@ -531,6 +531,9 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(source.MapPath, Is.EqualTo(original));
             Assert.That(drafts.Request(gm, Request("Alpha", CMUOperationAction.ClearMapDraft), out _), Is.True);
             Assert.That(drafts.ResolveMap(source), Is.SameAs(source));
+            // Drafts persist across rounds, including on a recycled test server.
+            Assert.That(drafts.Request(gm, Request("Alpha", CMUOperationAction.DeleteMapDraft), out _), Is.True);
+            Assert.That(drafts.Request(gm, Request("Bravo", CMUOperationAction.DeleteMapDraft), out _), Is.True);
             Server.CfgMan.SetCVar(CCVars.CMUPveLobby, false);
         });
     }
@@ -591,6 +594,9 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(drafts.Request(gm, Request(CMUOperationAction.NewMapDraft), out message), Is.True, message);
             Assert.That(drafts.Finish(gm, CMUMapDraftAction.SaveAndLeave), Is.True);
             Assert.That(drafts.ListDrafts().Single().Selected, Is.False);
+            Assert.That(drafts.Request(gm, delete, out message), Is.True, message);
+            data.Delete(folder / sibling);
+            Assert.That(data.DirectoryEntries(folder), Is.Empty);
             Server.CfgMan.SetCVar(CCVars.CMUPveLobby, false);
         });
     }
