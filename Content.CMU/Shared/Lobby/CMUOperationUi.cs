@@ -81,6 +81,7 @@ public sealed class CMUOperationState : EuiStateBase
 public enum CMUOperationAction : byte
 {
     Refresh, Appoint, Revoke, Publish, Pause, Countdown, SetForces, NewMapDraft, EditMapDraft, UseMapDraft, ClearMapDraft, SetAvailability, ReserveGhost, SetFleet,
+    DeleteMapDraft,
 }
 
 [Serializable, NetSerializable]
@@ -132,9 +133,17 @@ public sealed class CMUChooseOperationRole(string? job, JobPriority priority = J
 public sealed record CMUMapDraftInfo(string Map, string Name, int Editors, bool Saved, bool Selected);
 
 [Serializable, NetSerializable]
-public sealed class CMUMapDraftCommand(bool leave) : EntityEventArgs
+public enum CMUMapDraftAction : byte
 {
-    public bool Leave { get; } = leave;
+    Save,
+    SaveAndLeave,
+    LeaveWithoutSaving,
+}
+
+[Serializable, NetSerializable]
+public sealed class CMUMapDraftCommand(CMUMapDraftAction action) : EntityEventArgs
+{
+    public CMUMapDraftAction Action { get; } = action;
 }
 
 [Serializable, NetSerializable]

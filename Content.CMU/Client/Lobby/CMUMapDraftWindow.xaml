@@ -1,4 +1,7 @@
-<DefaultWindow xmlns="https://spacestation14.io" xmlns:ui="clr-namespace:Content.Client.CMU14.Lobby" Title="{Loc cmu-map-draft}" MinSize="648 528">
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:ui="clr-namespace:Content.Client.CMU14.Lobby"
+               xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+               Title="{Loc cmu-map-draft}" MinSize="648 528">
     <BoxContainer Orientation="Vertical" Margin="12" SeparationOverride="10">
         <ui:CMUSection>
             <BoxContainer Orientation="Vertical" SeparationOverride="6">
@@ -23,6 +26,8 @@
             <ui:CMUActionButton Name="EditDraft" Access="Public" Primary="True" Text="{Loc cmu-map-edit}" Disabled="True" />
             <ui:CMUActionButton Name="UseDraft" Access="Public" Text="{Loc cmu-map-use}" Disabled="True" />
             <Control HorizontalExpand="True" />
+            <controls:ConfirmButton Name="DeleteDraft" Access="Public" Text="{Loc cmu-map-delete}" Disabled="True"
+                                    ConfirmationText="{Loc cmu-map-confirm-delete}" ToolTip="{Loc cmu-map-delete-help}" />
             <ui:CMUActionButton Name="Reload" Access="Public" Text="{Loc cmu-event-setup-refresh}" />
         </BoxContainer>
         <RichTextLabel Name="Status" Access="Public" MaxWidth="554" />

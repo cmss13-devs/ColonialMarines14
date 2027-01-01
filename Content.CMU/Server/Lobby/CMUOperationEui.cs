@@ -207,6 +207,7 @@ public sealed partial class CMUOperationEui : BaseEui
             case CMUOperationAction.EditMapDraft:
             case CMUOperationAction.UseMapDraft:
             case CMUOperationAction.ClearMapDraft:
+            case CMUOperationAction.DeleteMapDraft:
                 changed = _drafts.Request(Player, request, out _feedback);
                 if (changed && request.Action is CMUOperationAction.NewMapDraft or CMUOperationAction.EditMapDraft)
                 {

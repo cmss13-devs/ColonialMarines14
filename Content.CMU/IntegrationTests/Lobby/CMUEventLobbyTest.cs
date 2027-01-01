@@ -27,6 +27,7 @@ using Content.Shared.Roles;
 using Robust.Shared.Console;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 using ClientAccess = Content.Client.CMU14.Lobby.CMUEventAccessSystem;
 
 namespace Content.IntegrationTests.CMU14.Lobby;
@@ -230,6 +231,16 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(drafts.DraftName.PlaceHolder, Is.EqualTo("Hopes Retreat 2"));
             Assert.That(drafts.EditDraft.Disabled, Is.False);
             Assert.That(drafts.UseDraft.Disabled, Is.True);
+            Assert.That(drafts.DeleteDraft.Disabled, Is.True);
+            drafts.RefreshDrafts(new CMUOperationState
+            {
+                Drafts = [new CMUMapDraftInfo("hopesretreat", "Hopes Retreat 1", 0, true, true)],
+            }, []);
+            Assert.That(drafts.DeleteDraft.Disabled, Is.False);
+            drafts.DeleteDraft.IsConfirming = true;
+            drafts.FindDraft.SetText("no match", invokeEvent: true);
+            Assert.That(drafts.DeleteDraft.IsConfirming, Is.False);
+            Assert.That(drafts.DeleteDraft.Disabled, Is.True);
             op.Pages.CurrentTab = 4;
             Assert.That(op.EventsPage.Children.Single(), Is.TypeOf<Content.Client.CMU14.Lobby.CMUEventSetupWindow>());
             Assert.That(op.LiveControls.Visible, Is.False);
@@ -464,10 +475,14 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(drafts.MarkPoint(gm, "Bridge", false), Is.True);
             Assert.That(drafts.MarkPoint(others[0], "To remove", false), Is.True);
             Assert.That(drafts.MarkPoint(gm, "To remove", true), Is.True);
-            Assert.That(drafts.Finish(gm, false), Is.True);
-            Assert.That(drafts.Finish(others[0], true), Is.True);
-            Assert.That(drafts.Finish(others[1], true), Is.True);
-            Assert.That(drafts.Finish(gm, true), Is.True);
+            Assert.That(drafts.Finish(others[0], CMUMapDraftAction.LeaveWithoutSaving), Is.True);
+            var shared = drafts.ListDrafts().Single(d => d.Name == "Alpha");
+            Assert.That(shared.Editors, Is.EqualTo(1));
+            Assert.That(shared.Saved, Is.False);
+            Assert.That(drafts.Finish(gm, CMUMapDraftAction.Save), Is.True);
+            Assert.That(drafts.Request(others[0], Request("Alpha", CMUOperationAction.DeleteMapDraft), out _), Is.False);
+            Assert.That(drafts.Finish(others[1], CMUMapDraftAction.SaveAndLeave), Is.True);
+            Assert.That(drafts.Finish(gm, CMUMapDraftAction.SaveAndLeave), Is.True);
             Assert.That(drafts.HasEditors, Is.False);
             Assert.That(drafts.Request(gm, Request("Alpha", CMUOperationAction.EditMapDraft), out message), Is.True, message);
             var pens = 0;
@@ -484,6 +499,7 @@ public sealed class CMUEventLobbyTest : GameTest
             }
             Assert.That(pens, Is.EqualTo(1));
             Assert.That(ghosts, Is.EqualTo(1));
+            Assert.That(drafts.MarkPoint(gm, "Bridge", true), Is.True);
         });
         await Pair.RunTicksSync(15);
         await Client.WaitAssertion(() =>
@@ -491,7 +507,12 @@ public sealed class CMUEventLobbyTest : GameTest
             var ui = Client.ResolveDependency<IUserInterfaceManager>();
             var gui = ui.GetActiveUIWidgetOrNull<Content.Client.UserInterface.Systems.Ghost.Widgets.GhostGui>();
             Assert.That(gui?.DraftButtons.Visible, Is.True);
+            var leave = gui!.FindControl<Content.Client.UserInterface.Controls.ConfirmButton>("LeaveWithoutSaving");
+            Assert.That(leave.Disabled, Is.False);
+            CEntMan.EntityNetManager.SendSystemNetworkMessage(
+                new CMUMapDraftCommand(CMUMapDraftAction.LeaveWithoutSaving));
         });
+        await Pair.RunTicksSync(15);
         await Server.WaitAssertion(() =>
         {
             var gm = ServerSession!;
@@ -500,7 +521,8 @@ public sealed class CMUEventLobbyTest : GameTest
             var original = source.MapPath;
             CMUOperationMessage Request(string name, CMUOperationAction action) =>
                 new(action) { DraftMap = source.ID, DraftName = name };
-            Assert.That(drafts.Finish(gm, true), Is.True);
+            Assert.That(gm.AttachedEntity, Is.Null);
+            Assert.That(drafts.HasEditors, Is.False);
             Server.System<Content.Server.CMU14.Round.AuRoundSystem>().SetGovforShip(source.ID);
             Assert.That(drafts.Request(gm, Request("Alpha", CMUOperationAction.UseMapDraft), out var message), Is.True, message);
             Assert.That(drafts.SelectedPoints().Single().Name, Is.EqualTo("Bridge"));
@@ -509,6 +531,66 @@ public sealed class CMUEventLobbyTest : GameTest
             Assert.That(source.MapPath, Is.EqualTo(original));
             Assert.That(drafts.Request(gm, Request("Alpha", CMUOperationAction.ClearMapDraft), out _), Is.True);
             Assert.That(drafts.ResolveMap(source), Is.SameAs(source));
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, false);
+        });
+    }
+
+    [Test]
+    public async Task MapDraftDeletionRemovesOnlyTheClosedDraftAndItsPoints()
+    {
+        await Server.WaitPost(() => Server.CfgMan.SetCVar(CCVars.ConsoleLoginLocal, false));
+        var players = await Server.AddDummySessions(2);
+        await Pair.RunTicksSync(30);
+        await Server.WaitAssertion(() =>
+        {
+            Server.CfgMan.SetCVar(CCVars.CMUPveLobby, true);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            // Exercise repeated file operations without rebuilding the real client's lobby four times in one tick.
+            var gm = players[0];
+            var admin = (AdminManager) Server.ResolveDependency<IAdminManager>();
+            Assert.That(admin.SetGameMaster(ServerSession!, gm, true), Is.True);
+            var drafts = Server.System<CMUMapDraftSystem>();
+            var source = SProtoMan.Index(StationMap);
+            var data = Server.ResolveDependency<IResourceManager>().UserData;
+            var folder = new ResPath("/CMUPveDrafts");
+            CMUOperationMessage Request(CMUOperationAction action, string name = "Alpha") =>
+                new(action) { DraftMap = source.ID, DraftName = name };
+
+            Assert.That(drafts.Request(gm, Request(CMUOperationAction.NewMapDraft), out var message), Is.True, message);
+            Assert.That(drafts.Finish(gm, CMUMapDraftAction.LeaveWithoutSaving), Is.True);
+            Assert.That(drafts.HasEditors, Is.False);
+            Assert.That(drafts.ListDrafts(), Is.Empty);
+            Assert.That(data.DirectoryEntries(folder), Is.Empty);
+
+            Assert.That(drafts.Request(gm, Request(CMUOperationAction.NewMapDraft), out message), Is.True, message);
+            Assert.That(drafts.MarkPoint(gm, "Bridge", false), Is.True);
+            Assert.That(drafts.Finish(gm, CMUMapDraftAction.SaveAndLeave), Is.True);
+            Server.System<AuRoundSystem>().SetGovforShip(source.ID);
+            Assert.That(drafts.Request(gm, Request(CMUOperationAction.UseMapDraft), out message), Is.True, message);
+            var saved = drafts.ResolveMap(source).MapPath;
+            Assert.That(drafts.Request(gm, Request(CMUOperationAction.EditMapDraft), out message), Is.True, message);
+            Assert.That(drafts.MarkPoint(gm, "Bridge", true), Is.True);
+            Assert.That(drafts.Finish(gm, CMUMapDraftAction.LeaveWithoutSaving), Is.True);
+            Assert.That(drafts.ResolveMap(source).MapPath, Is.EqualTo(saved));
+            Assert.That(drafts.SelectedPoints().Single().Name, Is.EqualTo("Bridge"));
+
+            // A previous version left behind by an interrupted save must not revive the draft.
+            data.WriteAllText(folder / $"{source.ID}~Alpha~0000000000000000001.yml", "old");
+            data.WriteAllText(folder / $"{source.ID}~Alpha~0000000000000000001.yml.points", "[]");
+            var sibling = $"{source.ID}~Alpha 2~0000000000000000001.yml";
+            data.WriteAllText(folder / sibling, "other");
+            var delete = Request(CMUOperationAction.DeleteMapDraft);
+            Assert.That(drafts.Request(players[1], delete, out _), Is.False);
+            Assert.That(drafts.Request(gm, Request(CMUOperationAction.DeleteMapDraft, "../Alpha"), out _), Is.False);
+            Assert.That(drafts.Request(gm, delete, out message), Is.True, message);
+            Assert.That(drafts.Request(gm, delete, out _), Is.False);
+            Assert.That(drafts.ListDrafts(), Is.Empty);
+            Assert.That(drafts.SelectedPoints(), Is.Empty);
+            Assert.That(drafts.ResolveMap(source), Is.SameAs(source));
+            Assert.That(data.DirectoryEntries(folder), Is.EquivalentTo(new[] { sibling }));
+            Assert.That(drafts.Request(gm, Request(CMUOperationAction.NewMapDraft), out message), Is.True, message);
+            Assert.That(drafts.Finish(gm, CMUMapDraftAction.SaveAndLeave), Is.True);
+            Assert.That(drafts.ListDrafts().Single().Selected, Is.False);
             Server.CfgMan.SetCVar(CCVars.CMUPveLobby, false);
         });
     }

@@ -128,11 +128,18 @@ Other editors can choose **Join editors** on that copy or open a
 different draft. The lobby stays paused while anyone edits. Use the placement tools beside **Ghost Roles**.
 Stand on a clear tile and choose **Mark spawn**. Give the point a short name. Reuse its name to move it.
 **Save draft** writes a shared snapshot. **Save and leave** saves again and returns you to the lobby.
+Choose **Leave without saving** and confirm to return without writing a snapshot. Other editors keep
+working on the same map. When the last editor leaves without saving, the draft returns to its last
+save. A draft that nobody saved disappears.
 
 Later, select the matching planet or carrier, apply it and open **Map drafts**. Select the saved name,
 then **Edit draft** or **Use this round**. A star marks the active copy. To use the original map,
 choose **Use original**. In **Jobs & gear → Spawn**, choose a saved point, save the role and
 publish. A point copies coordinates into the role. Select it again if you move the point.
+
+To remove a shared draft, wait for all editors to leave, select it in **Map drafts**, then choose
+**Delete draft** and **Confirm delete**. This permanently removes the saved map copy and its marked
+points. If the draft was selected for this round, the operation switches back to the original map.
 
 The server keeps saved map data and point files under **CMUPveDrafts** across restarts. Back up the
 entire directory. Each draft covers a single source map, including its grids. It does not capture

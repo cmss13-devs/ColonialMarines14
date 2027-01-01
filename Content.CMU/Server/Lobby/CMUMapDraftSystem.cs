@@ -81,6 +81,16 @@ public sealed partial class CMUMapDraftSystem : EntitySystem
         name is { Length: > 0 and <= 36 } && name == name.Trim() &&
         name.All(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '_' or '-');
 
+    private static Key? SavedKey(string file)
+    {
+        if (!file.EndsWith(".yml", StringComparison.Ordinal))
+            return null;
+        var parts = file[..^4].Split('~');
+        return parts.Length == 3 && ValidKey(parts[0], parts[1]) && long.TryParse(parts[2], out _)
+            ? new Key(parts[0], parts[1])
+            : null;
+    }
+
     // Publish each save under a fresh filename. A failed write or interrupted rename keeps the previous save readable.
     private void IndexFiles()
     {
@@ -90,13 +100,54 @@ public sealed partial class CMUMapDraftSystem : EntitySystem
         data.CreateDir(Folder);
         foreach (var file in data.DirectoryEntries(Folder).Order(StringComparer.Ordinal))
         {
-            if (!file.EndsWith(".yml", StringComparison.Ordinal))
-                continue;
-            var parts = file[..^4].Split('~');
-            if (parts.Length == 3 && ValidKey(parts[0], parts[1]) && long.TryParse(parts[2], out _))
-                _files[new Key(parts[0], parts[1])] = Folder / file;
+            if (SavedKey(file) is { } key && !data.IsDir(Folder / file))
+                _files[key] = Folder / file;
         }
         _indexed = true;
+    }
+
+    private bool DeleteDraft(Key key, ResPath current)
+    {
+        var data = _resources.UserData;
+        var points = MarkFile(current);
+        try
+        {
+            if (data.IsDir(current))
+                return false;
+
+            // An interrupted save can leave older snapshots that would reappear on the next restart.
+            // Remove those first so a failed cleanup leaves the current copy available.
+            foreach (var name in data.DirectoryEntries(Folder).ToArray())
+            {
+                var path = Folder / name;
+                if (path == current || path == points)
+                    continue;
+                var map = name.EndsWith(".points", StringComparison.Ordinal) ? name[..^7] : name;
+                if ((SavedKey(map) == key || name == $"{key.Map}~{key.Name}.tmp") && !data.IsDir(path))
+                    data.Delete(path);
+            }
+
+            data.Delete(current);
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Failed to delete PvE map draft {key}: {e}");
+            return false;
+        }
+
+        _files.Remove(key);
+        if (_selected.GetValueOrDefault(key.Map) == key)
+            _selected.Remove(key.Map);
+        try
+        {
+            if (!data.IsDir(points))
+                data.Delete(points);
+        }
+        catch (Exception e)
+        {
+            Log.Warning($"Could not remove orphaned points for deleted PvE draft {key}: {e.Message}");
+        }
+        return true;
     }
 
     public List<CMUMapDraftInfo> ListDrafts()
@@ -143,6 +194,18 @@ public sealed partial class CMUMapDraftSystem : EntitySystem
                     return false;
                 _selected.Remove(key.Map);
                 break;
+            case CMUOperationAction.DeleteMapDraft:
+                if (_rooms.ContainsKey(key))
+                {
+                    message = Loc.GetString("cmu-map-delete-busy");
+                    return false;
+                }
+                if (!_files.TryGetValue(key, out var current) || !DeleteDraft(key, current))
+                {
+                    message = Loc.GetString("cmu-map-delete-error");
+                    return false;
+                }
+                break;
             case CMUOperationAction.NewMapDraft:
             case CMUOperationAction.EditMapDraft:
                 if (player.AttachedEntity != null || _ticker.UserHasJoinedGame(player))
@@ -182,7 +245,9 @@ public sealed partial class CMUMapDraftSystem : EntitySystem
         }
 
         _logs.Add(LogType.AdminCommands, LogImpact.High, $"{player.Name} used {request.Action} on {key.Map} / {key.Name}");
-        message = Loc.GetString("cmu-operation-saved");
+        message = request.Action == CMUOperationAction.DeleteMapDraft
+            ? Loc.GetString("cmu-map-deleted", ("name", key.Name))
+            : Loc.GetString("cmu-operation-saved");
         Changed?.Invoke();
         return true;
     }
@@ -279,9 +344,9 @@ public sealed partial class CMUMapDraftSystem : EntitySystem
     }
 
     private void OnCommand(CMUMapDraftCommand request, EntitySessionEventArgs args) =>
-        Finish(args.SenderSession, request.Leave);
+        Finish(args.SenderSession, request.Action);
 
-    public bool Finish(ICommonSession player, bool leave)
+    public bool Finish(ICommonSession player, CMUMapDraftAction action)
     {
         if (!CanEdit(player))
             return false;
@@ -289,18 +354,29 @@ public sealed partial class CMUMapDraftSystem : EntitySystem
         {
             if (!room.Editors.TryGetValue(player, out var ghost) || player.AttachedEntity != ghost)
                 continue;
-            if (!leave && room.NextSave > _time.RealTime)
-                return false;
-            room.NextSave = _time.RealTime + TimeSpan.FromSeconds(3);
-            if (!Save(key, room))
+            switch (action)
             {
-                _chat.DispatchServerMessage(player, Loc.GetString("cmu-map-save-error"));
-                return false;
+                case CMUMapDraftAction.LeaveWithoutSaving:
+                    _logs.Add(LogType.AdminCommands, LogImpact.High,
+                        $"{player.Name} left PvE draft {key.Map} / {key.Name} without saving");
+                    break;
+                case CMUMapDraftAction.Save when room.NextSave <= _time.RealTime:
+                case CMUMapDraftAction.SaveAndLeave:
+                    room.NextSave = _time.RealTime + TimeSpan.FromSeconds(3);
+                    if (!Save(key, room))
+                    {
+                        _chat.DispatchServerMessage(player, Loc.GetString("cmu-map-save-error"));
+                        return false;
+                    }
+                    _logs.Add(LogType.AdminCommands, LogImpact.High, $"{player.Name} saved PvE draft {key.Map} / {key.Name}");
+                    foreach (var editor in room.Editors.Keys)
+                        _chat.DispatchServerMessage(editor,
+                            Loc.GetString("cmu-map-saved", ("name", key.Name), ("editor", player.Name)));
+                    break;
+                default:
+                    return false;
             }
-            _logs.Add(LogType.AdminCommands, LogImpact.High, $"{player.Name} saved PvE draft {key.Map} / {key.Name}");
-            foreach (var editor in room.Editors.Keys)
-                _chat.DispatchServerMessage(editor, Loc.GetString("cmu-map-saved", ("name", key.Name), ("editor", player.Name)));
-            if (leave)
+            if (action != CMUMapDraftAction.Save)
                 Leave(key, room, player);
             Changed?.Invoke();
             return true;

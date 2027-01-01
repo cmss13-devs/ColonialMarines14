@@ -1,4 +1,6 @@
-﻿<widgets:GhostGui xmlns="https://spacestation14.io"
+﻿<!-- CMU14: confirmation control for leaving a PvE draft. -->
+<widgets:GhostGui xmlns="https://spacestation14.io"
+                  xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                   xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Ghost.Widgets"
                   HorizontalAlignment="Center">
     <BoxContainer Orientation="Horizontal">
@@ -14,6 +16,8 @@
             <Button Name="DraftTiles" Text="{Loc cmu-map-tiles}" />
             <Button Name="DraftDecals" Text="{Loc cmu-map-decals}" />
             <Button Name="LeaveMapDraft" Text="{Loc cmu-map-leave}" />
+            <controls:ConfirmButton Name="LeaveWithoutSaving" Text="{Loc cmu-map-leave-unsaved}"
+                                    ConfirmationText="{Loc cmu-map-confirm-leave}" ToolTip="{Loc cmu-map-leave-help}" />
         </BoxContainer>
         <!-- CMU14 End -->
         <Button Name="LateJoinButton" Text="Respawn" />

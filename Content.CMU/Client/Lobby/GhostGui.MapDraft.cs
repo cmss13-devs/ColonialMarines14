@@ -40,8 +40,10 @@ public sealed partial class GhostGui
             window.OpenCentered();
             name.GrabKeyboardFocus();
         };
-        SaveMapDraft.OnPressed += _ => network.SendSystemNetworkMessage(new CMUMapDraftCommand(false));
-        LeaveMapDraft.OnPressed += _ => network.SendSystemNetworkMessage(new CMUMapDraftCommand(true));
+        void DraftAction(CMUMapDraftAction action) => network.SendSystemNetworkMessage(new CMUMapDraftCommand(action));
+        SaveMapDraft.OnPressed += _ => DraftAction(CMUMapDraftAction.Save);
+        LeaveMapDraft.OnPressed += _ => DraftAction(CMUMapDraftAction.SaveAndLeave);
+        LeaveWithoutSaving.OnPressed += _ => DraftAction(CMUMapDraftAction.LeaveWithoutSaving);
         DraftObjects.OnPressed += _ =>
         {
             if (admins.CanAdminPlace())

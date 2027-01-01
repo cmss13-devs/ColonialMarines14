@@ -133,6 +133,7 @@ public sealed partial class CMUMapDraftWindow : DefaultWindow
         }
         EditDraft.OnPressed += _ => Request(CMUOperationAction.EditMapDraft);
         UseDraft.OnPressed += _ => Request(_chosen?.Selected == true ? CMUOperationAction.ClearMapDraft : CMUOperationAction.UseMapDraft);
+        DeleteDraft.OnPressed += _ => Request(CMUOperationAction.DeleteMapDraft);
         Reload.OnPressed += _ => send(new CMUOperationMessage(CMUOperationAction.Refresh));
     }
 
@@ -191,7 +192,8 @@ public sealed partial class CMUMapDraftWindow : DefaultWindow
     {
         EditDraft.Disabled = _chosen == null;
         EditDraft.Text = Loc.GetString(_chosen?.Editors > 0 ? "cmu-map-join" : "cmu-map-edit");
-        UseDraft.Disabled = _chosen is not { Saved: true, Editors: 0 };
+        // Setting Disabled also resets a pending confirmation when the selected draft changes.
+        DeleteDraft.Disabled = UseDraft.Disabled = _chosen is not { Saved: true, Editors: 0 };
         UseDraft.Text = Loc.GetString(_chosen?.Selected == true ? "cmu-map-clear" : "cmu-map-use");
     }
 }
