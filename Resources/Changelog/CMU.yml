@@ -22859,5 +22859,144 @@
   id: 1263
   time: '2026-12-29T11:47:05.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2914
+- author: getoffmilawn8-create
+  changes:
+  - message: Fixed the LW-317's metadata
+    type: Fix
+  - message: Fixed platoon being able to be called in several times, increased point
+      cost as well.
+    type: Fix
+  - message: CLF Platoon ammo rigs now have the correct magazines.
+    type: Fix
+  - message: LB-ST Delta-9 now capable of negotiations/bribery. Operators also get
+      police skills and police equipment. Firearm skills reduced to 1
+    type: Tweak
+  - message: Added gas mask filters for the LGD
+    type: Add
+  - message: AT & HE rocket stocks for the LGD have been reduced, INCEN rockets remain
+      unchanged.
+    type: Tweak
+  - message: CLF Rogue TG platoon has been made currently unusable.
+    type: Remove
+  - message: Gave UPP Naval Infantry a Type-317 kit in their ASRS and req vendor
+    type: Add
+  - message: Removed Rogue TG Platoon from all INSFOR call ins, minus the legion.
+    type: Remove
+  - message: Both CANC & Rogue TG platoons will have military dogtags and ranks.
+    type: Tweak
+  - message: Gave the LGD a unique tech tree.
+    type: Add
+  - message: LGD tech tree requires you to reveal your presence to the colony before
+      call ins are available.
+    type: Add
+  - message: Poison rounds have their stats reduced (15 tox 35 pierce)
+    type: Tweak
+  - message: Poison magazines have been made more scarce
+    type: Tweak
+  - message: Added the Type-32 Submachinegun, currently unused.
+    type: Add
+  - message: Added Azure Dragoon Commandos, the 3rd and final intended call in.
+    type: Add
+  id: 1264
+  time: '2026-12-30T09:37:42.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2865
+- author: P-MCT
+  changes:
+  - message: 'Added the Automated Loadout Vendor. Save what you''re wearing, then
+      print it later as a kit case for future rounds. Also includes three default
+      loadouts as a baseline for new players: Rifleman, Corpsman, Smartgunner'
+    type: Add
+  - message: Platoon medical vendors now stock surgical webbing.
+    type: Add
+  - message: Iron pills contain nutriment again.
+    type: Tweak
+  - message: Added the loadoutadmin command for viewing player created loadouts.
+    type: Admin
+  id: 1265
+  time: '2026-12-30T11:11:12.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2903
+- author: flex5hybrid
+  changes:
+  - message: Medics can order Bob from Research to practice surgery, try treatments
+      and measure damage on a training dummy.
+    type: Add
+  id: 1266
+  time: '2026-12-31T13:22:51.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2913
+- author: P-MCT
+  changes:
+  - message: Storms now give a warning siren, can put out fires, weaken acid, and
+      wash away blood / washable decals.
+    type: Add
+  - message: Some storms can now emit a lightning strike that has a chance to hit
+      a player.
+    type: Add
+  - message: More faction vendors stock ponchos.
+    type: Add
+  - message: Weather no longer reaches inside tents.
+    type: Tweak
+  - message: Added a weather panel. Open it from the Round tab or with cmuweather.
+    type: Admin
+  id: 1267
+  time: '2026-12-31T13:24:29.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2927
+- author: rokudara-sen
+  changes:
+  - message: The Yautja hunt commands no longer give away whether there is a hunt.
+    type: Fix
+  - message: Yautja leaps always end, no more walking through tables and doors.
+    type: Fix
+  - message: The seeker bracer is hidden while cloaked.
+    type: Fix
+  - message: Yautja can reach the bone grinder over its table.
+    type: Fix
+  - message: Hunters sit on the bone throne and the hunter ship chairs instead of
+      next to them.
+    type: Fix
+  - message: The UPP Territorial Defense speak Russian, Chinese and Spanish.
+    type: Fix
+  - message: Removed duplicate loadout sections from the CLF Guerilla, Mob Boss, Mob
+      Goon, Corporate Assistant, ICC Arbiter, ICC Consultor, Scientist, Lead Researcher
+      and W-Y Security Sergeant.
+    type: Fix
+  - message: The CLF Radio Operator can pick a mask and the CLF Cell Leader a civilian
+      jacket.
+    type: Fix
+  - message: The W-Y Security Sergeant can pick masks, eyewear and pouches.
+    type: Fix
+  id: 1268
+  time: '2026-12-31T13:25:35.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2919
+- author: sunsetxyz
+  changes:
+  - message: Slot machine payouts drawn from stocked prize pool; spin price added
+      to pool; no funds created from thin air.
+    type: Code
+  - message: Block slot machine spins when the prize pool can't afford the win; machine
+      lacks adequate prize money message.
+    type: Tweak
+  - message: Slot machine access tuner hack always takes 15s regardless of skill;
+      bypass UseTool skill multiplier.
+    type: Tweak
+  - message: Check slot machine prize-pool affordability before spinning so it never
+      gets stuck mid-spin; refunds spin price and resets state.
+    type: Fix
+  - message: Gate slot machine spins on prize pool covering max non-jackpot payout
+      (pre-stocked funds, not thin air).
+    type: Tweak
+  - message: Gate slot spins on realistic max single-line payout; sapper siphon rig
+      requires maintenance panel open.
+    type: Tweak
+  id: 1269
+  time: '2026-12-31T13:27:12.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2920
+- author: humumy
+  changes:
+  - message: Fixed Boiler acid/neurotoxin gas and other spreaders failing to disperse
+      across walkable roof and grate tiles on upper Z-levels (BUG-1565).
+    type: Fix
+  id: 1270
+  time: '2026-12-31T14:04:34.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2924
 Name: CMU
 Order: -1
