@@ -413,7 +413,8 @@
   parent: ActionXenoBase
   id: ActionXenoSpikeShield
   name: Spike Shield (150 shards)
-  description: Expend shards to gain a temporary shield that lasts for a short amount of time. Whenever the shield is damaged, spray bone shards around you in a 5x5 AoE centered on yourself. Shield lasts for 2 seconds.
+  # CMU14: description: Expend shards to gain a temporary shield that lasts for a short amount of time. Whenever the shield is damaged, spray bone shards around you in a 5x5 AoE centered on yourself. Shield lasts for 2 seconds.
+  description: Spend 150 shards to raise a shield for up to 3 seconds. Projectile hits on the shield spray spikes around you.
   components:
   - type: Action
     itemIconStyle: NoItem

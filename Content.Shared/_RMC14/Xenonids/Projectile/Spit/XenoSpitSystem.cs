@@ -314,6 +314,8 @@ public sealed partial class XenoSpitSystem : EntitySystem
         charging.ExpiresAt = _timing.CurTime + xeno.Comp.Duration;
         charging.Armor = xeno.Comp.Armor;
         charging.Speed = xeno.Comp.Speed;
+        if (xeno.Comp.Projectile is { } projectile) // CMU14
+            charging.Projectile = projectile;
         Dirty(xeno, charging);
 
         _movementSpeed.RefreshMovementSpeedModifiers((xeno.Owner, null));
@@ -393,12 +395,13 @@ public sealed partial class XenoSpitSystem : EntitySystem
         {
             var ev = new HitBySlowingSpitEvent(SlotFlags.OUTERCLOTHING | SlotFlags.INNERCLOTHING);
             RaiseLocalEvent(args.Target, ref ev);
-            // resisted = ev.Cancelled;
-            resisted = ev.Cancelled && !BypassesHardArmor(spit); // CMU14
+            resisted = ev.Cancelled;
         }
 
         if (!resisted) // CMU14: upstream line; neurotoxin immunity is resolved earlier in this method
             _stun.TryParalyze(target, spit.Comp.Paralyze, true);
+        else // CMU14: only hard armor can reach this branch. Neurotoxin immunity returned above.
+            ApplyArmoredSpitKnockdown(spit, target);
     }
 
     // CMU14 method

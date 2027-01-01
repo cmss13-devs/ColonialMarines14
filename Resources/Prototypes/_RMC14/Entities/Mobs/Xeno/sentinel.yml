@@ -29,8 +29,6 @@
     tags:
     - DoorBumpOpener
     - RMCSynthGrabbable
-  - type: CMUSpitPenetration # CMU14
-    hardArmorBypass: 0.1
   - type: Xeno
     role: CMXenoSentinel
     tier: 1
@@ -141,6 +139,7 @@
   - type: XenoAcid
   - type: XenoParalyzingSlash
   - type: XenoSlowingSpit
+  - type: CMUSentinelSpit # CMU14
   - type: XenoScatteredSpit
   - type: XenoTailStab
     tailDamage:
@@ -177,6 +176,7 @@
     explosionArmor: 10
   - type: XenoAcid
   - type: XenoToxicSpit
+  - type: CMUSpitPenetration # CMU14
   - type: XenoToxicSlash
   - type: XenoDrainSting
   - type: MeleeWeapon

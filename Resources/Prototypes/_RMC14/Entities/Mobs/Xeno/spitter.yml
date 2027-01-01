@@ -72,8 +72,10 @@
     - CMXenoSpitterVenator
     - CMXenoSpitterAlchemist
   - type: XenoSpit
+    projectileId: CMUSpitterAcid # CMU14
   - type: CMUSpitPenetration # CMU14
   - type: XenoChargeSpit
+    projectile: CMUSpitterChargedAcid # CMU14
   - type: XenoScatteredSpit
   - type: XenoSprayAcid
     barricadeDamage:
