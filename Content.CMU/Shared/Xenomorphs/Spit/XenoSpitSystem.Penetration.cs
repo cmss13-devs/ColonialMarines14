@@ -15,16 +15,23 @@ public sealed partial class CMUSpitPenetrationComponent : Component
 [RegisterComponent]
 public sealed partial class CMUSentinelSpitComponent : Component
 {
+    [DataField] public int HitsRequired = 4;
     [DataField] public TimeSpan HitWindow = TimeSpan.FromSeconds(8);
-    [DataField] public TimeSpan Knockdown = TimeSpan.FromSeconds(1.5);
+    [DataField] public TimeSpan Knockdown = TimeSpan.FromSeconds(1);
+    [DataField] public TimeSpan Recovery = TimeSpan.FromSeconds(6);
 }
 
-/// <summary>The server checks the target's last qualifying hit when another Sentinel connects.</summary>
+/// <summary>Sentinels share the hit count and recovery on each hard-armored target.</summary>
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class CMUSentinelSpitMarkComponent : Component
 {
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan ExpiresAt;
+
+    [DataField] public int Hits;
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan ProtectedUntil;
 }
 
 public sealed partial class XenoSpitSystem
@@ -47,17 +54,32 @@ public sealed partial class XenoSpitSystem
             !TryComp(shooter, out CMUSentinelSpitComponent? sentinel))
             return;
 
+        var mark = EnsureComp<CMUSentinelSpitMarkComponent>(target);
         var now = _timing.CurTime;
-        if (TryComp(target, out CMUSentinelSpitMarkComponent? mark) && now < mark.ExpiresAt)
+        if (now < mark.ProtectedUntil)
         {
-            RemComp<CMUSentinelSpitMarkComponent>(target);
-            _stun.TryParalyze(target, sentinel.Knockdown, true);
+            _popup.PopupEntity(Loc.GetString("cmu-sentinel-spit-protected"), target, shooter);
             return;
         }
 
-        mark ??= EnsureComp<CMUSentinelSpitMarkComponent>(target);
-        mark.ExpiresAt = now + sentinel.HitWindow;
-        var message = Loc.GetString("cmu-sentinel-spit-first-hit", ("seconds", sentinel.HitWindow.TotalSeconds));
+        // Only the first hit starts the window. Follow-ups never extend it.
+        if (mark.Hits == 0 || now >= mark.ExpiresAt)
+        {
+            mark.Hits = 0;
+            mark.ExpiresAt = now + sentinel.HitWindow;
+        }
+
+        mark.Hits++;
+        if (mark.Hits >= sentinel.HitsRequired)
+        {
+            mark.Hits = 0;
+            if (_stun.TryParalyze(target, sentinel.Knockdown, true))
+                mark.ProtectedUntil = now + sentinel.Knockdown + sentinel.Recovery;
+            return;
+        }
+
+        var message = Loc.GetString("cmu-sentinel-spit-progress",
+            ("hits", mark.Hits), ("required", sentinel.HitsRequired));
         _popup.PopupEntity(message, target, shooter);
     }
 }

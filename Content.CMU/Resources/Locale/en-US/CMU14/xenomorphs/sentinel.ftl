@@ -1,1 +1,2 @@
-cmu-sentinel-spit-first-hit = One more hit from a Sentinel within {$seconds} seconds will knock this target down.
+cmu-sentinel-spit-progress = Slowing Spit hit hard armor ({$hits}/{$required}).
+cmu-sentinel-spit-protected = This target is still protected from Slowing Spit knockdowns.

@@ -120,7 +120,39 @@ public sealed class CMUXenoBalanceTest : GameTest
     }
 
     [Test]
-    public async Task ArmoredSpitRequiresTwoHitsOnTheSameTargetAndConsumesTheMark()
+    public async Task SentinelCanKnockDownHardArmorOnTheFourthSpitAtNormalCadence()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid sentinel = default, marine = default;
+        await Server.WaitAssertion(() =>
+        {
+            sentinel = SSpawnAtPosition("CMXenoSentinel", map.GridCoords);
+            marine = SSpawnAtPosition("CMMobHuman", map.GridCoords);
+            EquipHardArmor(marine);
+        });
+
+        for (var hit = 1; hit < 4; hit++)
+        {
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(HitWithSlowingSpit(sentinel, marine), Is.Null);
+                Assert.That(SEntMan.HasComponent<RMCSuperSlowdownComponent>(marine), Is.True);
+                Assert.That(SComp<CMUSentinelSpitMarkComponent>(marine).Hits, Is.EqualTo(hit));
+            });
+            await Pair.RunSeconds(2.1f);
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(HitWithSlowingSpit(sentinel, marine), Is.EqualTo(TimeSpan.FromSeconds(1)));
+            var mark = SComp<CMUSentinelSpitMarkComponent>(marine);
+            Assert.That(mark.Hits, Is.Zero);
+            Assert.That(mark.ProtectedUntil - SGameTiming.CurTime, Is.EqualTo(TimeSpan.FromSeconds(7)));
+        });
+    }
+
+    [Test]
+    public async Task SentinelsShareProgressAndRecoveryOnlyOnTheStruckTarget()
     {
         var map = await Pair.CreateTestMap();
         EntityUid first = default, second = default, marine = default, other = default;
@@ -132,28 +164,52 @@ public sealed class CMUXenoBalanceTest : GameTest
             other = SSpawnAtPosition("CMMobHuman", map.GridCoords);
             EquipHardArmor(marine);
             EquipHardArmor(other);
-
-            Assert.That(HitWithSlowingSpit(first, marine), Is.Null);
-            Assert.That(SEntMan.HasComponent<RMCSuperSlowdownComponent>(marine), Is.True);
-            var mark = SComp<CMUSentinelSpitMarkComponent>(marine);
-            Assert.That(mark.ExpiresAt - SGameTiming.CurTime, Is.EqualTo(TimeSpan.FromSeconds(8)));
-            Assert.That(HitWithSlowingSpit(second, other), Is.Null);
         });
 
-        await Pair.RunSeconds(7.5f);
+        for (var hit = 1; hit < 4; hit++)
+        {
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(HitWithSlowingSpit(first, marine), Is.Null);
+                Assert.That(HitWithSlowingSpit(second, other), Is.Null);
+                Assert.That(SComp<CMUSentinelSpitMarkComponent>(other).Hits, Is.EqualTo(hit));
+            });
+            await Pair.RunSeconds(2.1f);
+        }
+
         await Server.WaitAssertion(() =>
         {
-            Assert.That(HitWithSlowingSpit(second, marine), Is.EqualTo(TimeSpan.FromSeconds(1.5)));
-            Assert.That(SEntMan.HasComponent<CMUSentinelSpitMarkComponent>(marine), Is.False);
+            Assert.That(HitWithSlowingSpit(second, marine), Is.EqualTo(TimeSpan.FromSeconds(1)));
+            // A simultaneous hit cannot start a new count during the knockdown.
+            Assert.That(HitWithSlowingSpit(first, marine), Is.EqualTo(TimeSpan.FromSeconds(1)));
+            Assert.That(SComp<CMUSentinelSpitMarkComponent>(marine).Hits, Is.Zero);
         });
 
-        await Pair.RunSeconds(0.75f);
+        await Pair.RunSeconds(2.1f);
         await Server.WaitAssertion(() =>
-            Assert.That(HitWithSlowingSpit(first, other), Is.Null, "The other target's mark expired."));
+        {
+            // The first hit on the other target is over eight seconds old, even though the third is recent.
+            Assert.That(HitWithSlowingSpit(first, other), Is.Null);
+            var mark = SComp<CMUSentinelSpitMarkComponent>(other);
+            Assert.That(mark.Hits, Is.EqualTo(1));
+            Assert.That(mark.ExpiresAt - SGameTiming.CurTime, Is.EqualTo(TimeSpan.FromSeconds(8)));
+            Assert.That(HitWithSlowingSpit(second, marine), Is.Null);
+            Assert.That(SComp<CMUSentinelSpitMarkComponent>(marine).Hits, Is.Zero);
+        });
 
-        await Pair.RunSeconds(1.75f);
+        await Pair.RunSeconds(4.4f);
         await Server.WaitAssertion(() =>
-            Assert.That(HitWithSlowingSpit(second, marine), Is.Null, "The previous pair was consumed."));
+        {
+            Assert.That(HitWithSlowingSpit(first, marine), Is.Null);
+            Assert.That(SComp<CMUSentinelSpitMarkComponent>(marine).Hits, Is.Zero);
+        });
+
+        await Pair.RunSeconds(0.8f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(HitWithSlowingSpit(second, marine), Is.Null);
+            Assert.That(SComp<CMUSentinelSpitMarkComponent>(marine).Hits, Is.EqualTo(1));
+        });
     }
 
     [Test]

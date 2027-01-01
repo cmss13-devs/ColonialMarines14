@@ -357,7 +357,7 @@
   parent: ActionXenoBase
   name: Slowing Spit (20) # TODO RMC14 proper plasma costs
   # CMU14: description: Launches a damageless projectile that will slow the first enemy that it hits, and paralyze them if they have no armor. It'll also drain helpful substances from their body.
-  description: Slow the first enemy hit and drain beneficial chemicals. Targets without hard armor fall for 3.5 seconds. Against hard armor, land two hits within 8 seconds to knock them down for 1.5 seconds. Deals no damage.
+  description: Slow the first enemy hit and drain beneficial chemicals. Targets without hard armor fall for 3.5 seconds. Against hard armor, land four hits within 8 seconds for a 1-second knockdown. Other Sentinels can help. Hits during the knockdown and for 6 seconds afterward do not count. Deals no damage.
   components:
   - type: Action
     itemIconStyle: NoItem
