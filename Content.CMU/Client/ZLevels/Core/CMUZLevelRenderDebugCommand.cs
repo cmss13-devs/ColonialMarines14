@@ -158,7 +158,7 @@ public sealed partial class CMUZLevelRenderDebugCommand : IConsoleCommand
             $"lightsScanned={stats.LightsScanned}, lightsAccepted={stats.LightsAccepted}, " +
             $"lightsRejectedByCap={stats.LightsRejectedBySourceCap}, " +
             $"lightsRejectedByOpenings={stats.LightsRejectedByOpeningBounds}, " +
-            $"openingSearches={stats.OpeningSearches}, searchesReused={stats.OpeningSearchesReused}, openingsFound={stats.OpeningsFound}, " +
+            $"openingSearches={stats.OpeningSearches}, searchesReused={stats.OpeningSearchesReused}, windowHits={stats.OpeningWindowHits}, nearbySelections={stats.NearbySelections}, openingsFound={stats.OpeningsFound}, " +
             $"openingsRejected={stats.OpeningsRejectedByCurrentView}, " +
             $"openingsRejectedByCap={stats.OpeningsRejectedBySourceCap}");
         shell.WriteLine(

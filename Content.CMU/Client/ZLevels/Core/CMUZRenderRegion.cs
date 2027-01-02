@@ -41,66 +41,6 @@ internal readonly record struct CMUZRenderRegion(Vector2i Origin, Vector2i Exten
         return FitBounds(size, scale, bounds, padding, previousExtent);
     }
 
-    // At most one split. Only pay for a second world traversal when a wide empty strip
-    // separates two sets of openings and the rounded, padded targets are still much cheaper.
-    public static bool TrySplit(Vector2i size, float scale, Matrix3x2 worldToLocal, IReadOnlyList<Box2> openings,
-        int padding, CMUZRenderRegion single, out CMUZRenderRegion first, out CMUZRenderRegion second,
-        List<Box2>? projected = null)
-    {
-        first = single;
-        second = default;
-        if (openings.Count is < 2 or > 64 || single.Pixels < 131072)
-            return false;
-
-        // The stock launcher rejects localloc. Reuse the viewport's managed buffer each frame.
-        projected ??= new List<Box2>(openings.Count);
-        projected.Clear();
-        for (var i = 0; i < openings.Count; i++)
-            projected.Add(worldToLocal.TransformBox(openings[i]));
-
-        var best = single.Pixels / 2;
-        for (var axis = 0; axis < 2; axis++)
-        {
-            if (axis == 0)
-                projected.Sort(static (a, b) => a.Left.CompareTo(b.Left));
-            else
-                projected.Sort(static (a, b) => a.Bottom.CompareTo(b.Bottom));
-
-            var group = projected[0];
-            var gap = 2f * padding;
-            var split = 0;
-            var before = default(Box2);
-            for (var i = 1; i < projected.Count; i++)
-            {
-                var distance = axis == 0 ? projected[i].Left - group.Right : projected[i].Bottom - group.Top;
-                if (distance > gap)
-                {
-                    gap = distance;
-                    split = i;
-                    before = group;
-                }
-                group = group.Union(projected[i]);
-            }
-
-            if (split == 0)
-                continue;
-            var after = projected[split];
-            for (var i = split + 1; i < projected.Count; i++)
-                after = after.Union(projected[i]);
-
-            var a = FitBounds(size, scale, before, padding, default);
-            var b = FitBounds(size, scale, after, padding, default);
-            var end = a.Origin + a.Extent;
-            if ((axis == 0 ? end.X > b.Origin.X : end.Y > b.Origin.Y) || a.Pixels + b.Pixels >= best)
-                continue;
-            first = a;
-            second = b;
-            best = a.Pixels + b.Pixels;
-        }
-
-        return second.Pixels > 0;
-    }
-
     // Fit in the first floor's already-scaled pixels so the copy is exactly 1:1.
     // Require a large saving to pay for a second viewport and one extra composite.
     internal static CMUZRenderRegion FitDeep(Vector2i size, Box2 coverage, Vector2i previousExtent)
@@ -113,7 +53,7 @@ internal readonly record struct CMUZRenderRegion(Vector2i Origin, Vector2i Exten
         return crop.Pixels * 2 <= full.Pixels ? crop : full;
     }
 
-    private static CMUZRenderRegion FitBounds(Vector2i size, float scale, Box2 bounds, int padding, Vector2i previousExtent)
+    internal static CMUZRenderRegion FitBounds(Vector2i size, float scale, Box2 bounds, int padding, Vector2i previousExtent)
     {
         var min = Vector2.Max(Vector2.Zero, bounds.BottomLeft - new Vector2(padding));
         var max = Vector2.Min(size, bounds.TopRight + new Vector2(padding));

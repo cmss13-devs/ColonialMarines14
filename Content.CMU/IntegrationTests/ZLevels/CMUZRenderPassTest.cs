@@ -261,6 +261,34 @@ public sealed class CMUZRenderPassTest : GameTest
                 control.RenderZLevelPasses(source.Object, handle.Object);
                 Assert.That(stats.LowerRegions, Is.Zero);
                 Assert.That(stats.ReusedLowerPasses, Is.Zero);
+
+                // Four separated shafts should retain two complete depth passes
+                // each, then release the unused targets as the deck closes.
+                size = new Vector2i(1280, 960);
+                control.ViewportSize = size;
+                source.SetupGet(v => v.Size).Returns(size);
+                config.SetCVar(CMUZRenderSettings.SecondaryScale, 1f);
+                for (var x = -24; x <= 24; x++)
+                for (var y = -19; y <= 19; y++)
+                    maps.SetTile(grid, new Vector2i(x, y), floor);
+                Vector2i[] shafts = [new(-17, -12), new(16, 11), new(16, -12), new(-17, 11)];
+                foreach (var tile in shafts)
+                    maps.SetTile(grid, tile, lattice);
+                events.Clear();
+                control.RenderZLevelPasses(source.Object, handle.Object);
+                Assert.That(stats.LowerRegions, Is.EqualTo(4));
+                Assert.That(stats.LowerPassesRendered, Is.EqualTo(8));
+                Assert.That(stats.SecondaryPixels, Is.LessThan(stats.FullSizePixels / 6));
+                Assert.That(events, Is.EqualTo(new[] { "copy", "copy", "copy", "copy", "map 0 clear=False" }));
+                for (var n = 3; n >= 0; n--)
+                {
+                    maps.SetTile(grid, shafts[n], floor);
+                    events.Clear();
+                    control.RenderZLevelPasses(source.Object, handle.Object);
+                    Assert.That(stats.LowerRegions, Is.EqualTo(n));
+                    Assert.That(stats.LowerPassesRendered, Is.EqualTo(2 * n));
+                    Assert.That(events.Count, Is.EqualTo(n + 1));
+                }
             }
             finally
             {

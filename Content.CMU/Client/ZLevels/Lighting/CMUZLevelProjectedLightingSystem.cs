@@ -1425,50 +1425,46 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         if (limit <= 0 || openings.Count <= limit)
             return;
 
-        // At the default cap of four, a fifth result detects a tie at the
-        // cutoff. Keep the input untouched until we know the exact ordering.
-        if (limit < nearest.Length && openings.Count > 32)
-        {
-            var used = 0;
-            foreach (var portal in openings)
-            {
-                if (used > limit && portal.Distance.CompareTo(nearest[limit].Distance) >= 0)
-                    continue;
-
-                var i = Math.Min(used, limit);
-                while (i > 0 && portal.Distance.CompareTo(nearest[i - 1].Distance) < 0)
-                {
-                    nearest[i] = nearest[i - 1];
-                    i--;
-                }
-                nearest[i] = portal;
-                if (used <= limit)
-                    used++;
-            }
-
-            var unique = true;
-            for (var i = 0; i < limit; i++)
-            {
-                if (nearest[i].Distance.CompareTo(nearest[i + 1].Distance) == 0)
-                {
-                    unique = false;
-                    break;
-                }
-            }
-
-            if (unique)
-            {
-                openings.Clear();
-                for (var i = 0; i < limit; i++)
-                    openings.Add(nearest[i]);
-                return;
-            }
-        }
+        if (limit < nearest.Length && openings.Count > 32 && TryKeepUniqueNearest(openings, limit, nearest))
+            return;
 
         // List.Sort is unstable. Use its original input for symmetric light
         // positions so equal-distance apertures still select the same tiles.
         openings.Sort(CompareOpeningDistance);
         openings.RemoveRange(limit, openings.Count - limit);
+    }
+
+    // At the default cap of four, a fifth result detects a tie at the
+    // cutoff. Keep the input untouched until we know the exact ordering.
+    private static bool TryKeepUniqueNearest(List<CMUZOpeningPortal> openings, int limit, CMUZOpeningPortal[] nearest)
+    {
+        var used = 0;
+        foreach (var portal in openings)
+        {
+            if (used > limit && portal.Distance.CompareTo(nearest[limit].Distance) >= 0)
+                continue;
+
+            var i = Math.Min(used, limit);
+            while (i > 0 && portal.Distance.CompareTo(nearest[i - 1].Distance) < 0)
+            {
+                nearest[i] = nearest[i - 1];
+                i--;
+            }
+            nearest[i] = portal;
+            if (used <= limit)
+                used++;
+        }
+
+        for (var i = 0; i < limit; i++)
+        {
+            if (nearest[i].Distance.CompareTo(nearest[i + 1].Distance) == 0)
+                return false;
+        }
+
+        openings.Clear();
+        for (var i = 0; i < limit; i++)
+            openings.Add(nearest[i]);
+        return true;
     }
 
     private static int CompareOpeningDistance(
@@ -1497,7 +1493,8 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         MapId openingMapId,
         Vector2 sourcePosition,
         float searchRadius,
-        List<CMUZOpeningPortal> openings)
+        List<CMUZOpeningPortal> openings,
+        int maxOpenings = int.MaxValue)
     {
         _zLevels.OpeningCache.FindOpeningPortalsNear(
             openingMapId,
@@ -1508,7 +1505,8 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             _map,
             _transform,
             _tile,
-            edgeOnly: false);
+            edgeOnly: false,
+            maxOpenings: maxOpenings);
     }
 
     private static double GetElapsedMilliseconds(long start)
@@ -1596,6 +1594,8 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         public int LightsRejectedByOpeningBounds;
         public int OpeningSearches;
         public int OpeningSearchesReused;
+        public int OpeningWindowHits;
+        public int NearbySelections;
         public int OpeningSearchesSkippedByPortal;
         public int OpeningsFound;
         public int PortalOpeningCandidates;
@@ -1652,6 +1652,8 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             LightsRejectedByOpeningBounds = 0;
             OpeningSearches = 0;
             OpeningSearchesReused = 0;
+            OpeningWindowHits = 0;
+            NearbySelections = 0;
             OpeningSearchesSkippedByPortal = 0;
             OpeningsFound = 0;
             PortalOpeningCandidates = 0;
