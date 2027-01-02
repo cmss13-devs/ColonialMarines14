@@ -25,7 +25,8 @@ public sealed partial class NightVisionOverlay : Overlay
     public bool DisableNoise = false;
 
     public override OverlaySpace Space => OverlaySpace.BeforeLighting | OverlaySpace.WorldSpace;
-    public override bool RequestScreenTexture => true;
+    // CMU14: public override bool RequestScreenTexture => true;
+    public override bool RequestScreenTexture => _cmuNeedsTexture;
 
     public NightVisionOverlay()
     {
@@ -49,14 +50,17 @@ public sealed partial class NightVisionOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (ScreenTexture == null)
-            return;
+        // CMU14: if (ScreenTexture == null)
+        //     return;
 
         var handle = args.WorldHandle;
         var isSpace = args.Space == OverlaySpace.WorldSpace;
 
         if (isSpace)
         {
+            if (ScreenTexture == null) // CMU14: only this shader consumes a screen copy.
+                return;
+
             _nightVisionShader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
             _nightVisionShader.SetParameter("noise_amount", !DisableNoise ? NoiseAmount : 0);
             _nightVisionShader.SetParameter("noise_multiplier", !DisableNoise ? NoiseMultiplier : 0);

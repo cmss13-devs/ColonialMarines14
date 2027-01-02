@@ -40,6 +40,7 @@ public sealed partial class PlanetLightSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<GetClearColorEvent>(OnClearColor);
+        InitializeCMUTileGlow(); // CMU14
 
         _cfgManager.OnValueChanged(CCVars.AmbientOcclusion, val =>
         {

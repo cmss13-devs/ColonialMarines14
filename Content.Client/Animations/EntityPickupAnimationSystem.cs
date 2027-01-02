@@ -1,10 +1,10 @@
 using System.Numerics;
-using Robust.Client.Animations;
+// CMU14: using Robust.Client.Animations;
 using Robust.Client.GameObjects;
-using Robust.Shared.Animations;
+// CMU14: using Robust.Shared.Animations;
 using Robust.Shared.Map;
 using Robust.Shared.Spawners;
-using static Robust.Client.Animations.AnimationTrackProperty;
+// CMU14: using static Robust.Client.Animations.AnimationTrackProperty;
 
 namespace Content.Client.Animations;
 
@@ -13,11 +13,12 @@ namespace Content.Client.Animations;
 /// </summary>
 public sealed partial class EntityPickupAnimationSystem : EntitySystem
 {
-    [Dependency] private AnimationPlayerSystem _animations = default!;
+    // CMU14: [Dependency] private AnimationPlayerSystem _animations = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private TransformSystem _transform = default!;
 
+    /* CMU14: the clone moves for one linear track. Retire it outside the stock playback loop.
     public override void Initialize()
     {
         base.Initialize();
@@ -29,6 +30,7 @@ public sealed partial class EntityPickupAnimationSystem : EntitySystem
     {
         Del(uid);
     }
+    */
 
     /// <summary>
     ///     Animates a clone of an entity moving from one point to another before
@@ -45,10 +47,11 @@ public sealed partial class EntityPickupAnimationSystem : EntitySystem
         if (IsPaused(uid, metadata))
             return;
 
-        var animatableClone = Spawn("clientsideclone", initial);
-        EnsureComp<EntityPickupAnimationComponent>(animatableClone);
-        var val = metadata.EntityName;
-        _metaData.SetEntityName(animatableClone, val);
+        // CMU14: validate before spawning so a sprite-less item cannot leak a clone.
+        // var animatableClone = Spawn("clientsideclone", initial);
+        // EnsureComp<EntityPickupAnimationComponent>(animatableClone);
+        // var val = metadata.EntityName;
+        // _metaData.SetEntityName(animatableClone, val);
 
         if (!TryComp(uid, out SpriteComponent? sprite0))
         {
@@ -56,16 +59,23 @@ public sealed partial class EntityPickupAnimationSystem : EntitySystem
             return;
         }
 
+        // CMU14
+        var animatableClone = SpawnAttachedTo("clientsideclone", initial);
+        var pickup = EnsureComp<EntityPickupAnimationComponent>(animatableClone);
+        pickup.Start = initial.Position;
+        pickup.End = final;
+        _metaData.SetEntityName(animatableClone, metadata.EntityName);
         var sprite = Comp<SpriteComponent>(animatableClone);
         _sprite.CopySprite((uid, sprite0), (animatableClone, sprite));
         _sprite.SetVisible((animatableClone, sprite), true);
 
-        var animations = Comp<AnimationPlayerComponent>(animatableClone);
+        // CMU14: var animations = Comp<AnimationPlayerComponent>(animatableClone);
 
         var despawn = EnsureComp<TimedDespawnComponent>(animatableClone);
         despawn.Lifetime = 0.25f;
         _transform.SetLocalRotationNoLerp(animatableClone, initialAngle);
 
+        /* CMU14: advanced by EntityPickupAnimationSystem.FrameUpdate.
         _animations.Play(new Entity<AnimationPlayerComponent>(animatableClone, animations), new Animation
         {
             Length = TimeSpan.FromMilliseconds(125),
@@ -84,5 +94,6 @@ public sealed partial class EntityPickupAnimationSystem : EntitySystem
                 },
             }
         }, "fancy_pickup_anim");
+        */
     }
 }

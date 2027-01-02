@@ -157,6 +157,7 @@ public sealed partial class CMUClientPerformanceSystem : EntitySystem
             text.AppendLine($"limits: eventsPerFrame={CMUClientProfileReader.MaxEventsPerFrame} scopePaths={CMUClientProfileReader.MaxScopes} wallSamples=4096 profileLogEntries={_profiler.Buffer.LogBuffer.Length}; data loss/truncation is reported explicitly.");
             AppendSettings(text);
             AppendContext(text, "start");
+            ResetAmbientCounters();
             AppendInventory(text);
             Write(text.ToString());
             Write($"startDiagnosticMs={F(probe.Elapsed.TotalMilliseconds)} startDiagnosticBytes={probe.ElapsedAlloc}");
@@ -307,6 +308,7 @@ public sealed partial class CMUClientPerformanceSystem : EntitySystem
         text.AppendLine($"network-window: rxBytesPerSecond={F(Math.Max(0, net.ReceivedBytes - _lastNetwork.ReceivedBytes) / elapsed)} txBytesPerSecond={F(Math.Max(0, net.SentBytes - _lastNetwork.SentBytes) / elapsed)} rxPackets={Math.Max(0, net.ReceivedPackets - _lastNetwork.ReceivedPackets)} txPackets={Math.Max(0, net.SentPackets - _lastNetwork.SentPackets)} countersReset={net.ReceivedBytes < _lastNetwork.ReceivedBytes || net.SentBytes < _lastNetwork.SentBytes}");
         text.AppendLine($"churn-window: entitiesCreated={_created} entitiesDeleted={_deleted} componentsAdded={_addedComponents} componentsRemoved={_removedComponents}");
         AppendContext(text, "report-time");
+        AppendSceneCounts(text);
         AppendProfile(text, _reader, _wallMaxFrame);
         text.Append(_worstContext);
         if (inventory)
