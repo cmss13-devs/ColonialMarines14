@@ -22,6 +22,11 @@ public abstract partial class CMUSharedAudioBudgetSystem : EntitySystem
     private readonly List<(ICommonSession Listener, string File)> _empty = new();
     private TimeSpan _nextCleanup;
 
+    // Random variants of a casing clink compete for the same listener slots.
+    private const string Casings = "/Audio/Weapons/Guns/Casings/";
+    private static string BudgetKey(string file) =>
+        file.StartsWith(Casings, StringComparison.Ordinal) ? Casings : file;
+
     public virtual (EntityUid Entity, AudioComponent Component)? PlayPredicted(
         SoundSpecifier? sound, EntityUid source, EntityUid? user, AudioParams? parameters = null)
     {
@@ -34,11 +39,12 @@ public abstract partial class CMUSharedAudioBudgetSystem : EntitySystem
             return audience;
 
         var limit = Math.Max(0, Configuration.GetCVar(CCVars.CMUTransientAudioPerFile));
+        var key = BudgetKey(file);
         var admitted = Filter.Empty();
         foreach (var listener in audience.Recipients)
         {
             var count = 0;
-            if (_active.TryGetValue((listener, file), out var playing))
+            if (_active.TryGetValue((listener, key), out var playing))
             {
                 playing.RemoveAll(static audio => audio.Deleted);
                 count = playing.Count;
@@ -54,9 +60,10 @@ public abstract partial class CMUSharedAudioBudgetSystem : EntitySystem
         if (audio.Params.Loop)
             return;
 
+        var file = BudgetKey(audio.FileName);
         foreach (var listener in audience.Recipients)
         {
-            var key = (listener, audio.FileName);
+            var key = (listener, file);
             if (!_active.TryGetValue(key, out var playing))
                 _active.Add(key, playing = new());
             playing.Add(audio);

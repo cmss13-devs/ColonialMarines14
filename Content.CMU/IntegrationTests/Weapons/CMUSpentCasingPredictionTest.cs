@@ -1,16 +1,68 @@
+using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
+using Content.Shared.CCVar;
 using Content.Shared.CMU14.Weapons.Ranged;
 using Content.Shared.Stacks;
+using Content.Shared.Throwing;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Components;
+using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Physics;
+using Robust.Shared.Physics.Components;
 
 namespace Content.IntegrationTests.CMU14.Weapons;
 
 public sealed class CMUSpentCasingPredictionTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
+
+    [Test]
+    public async Task OrdinaryGunfirePreservesCasesAndSharesOneSoundLimitAcrossVariants()
+    {
+        var map = await Pair.CreateTestMap();
+        var cases = new List<EntityUid>();
+        await Server.WaitAssertion(() =>
+        {
+            var shooter = SSpawnAtPosition("CMMobHuman", map.GridCoords);
+            Server.PlayerMan.SetAttachedEntity(ServerSession!, shooter);
+            var gun = SSpawnAtPosition("CMWeaponPistolM1984", map.GridCoords);
+            var guns = Server.System<SharedGunSystem>();
+            Server.ResolveDependency<IConfigurationManager>().SetCVar(CCVars.CMUTransientAudioPerFile, 2);
+            for (var i = 0; i < 6; i++)
+            {
+                var uid = SSpawnAtPosition("CMCartridgePistol9mm", map.GridCoords);
+                var cartridge = SComp<CartridgeAmmoComponent>(uid);
+                cartridge.EjectSound = new SoundPathSpecifier($"/Audio/Weapons/Guns/Casings/casing_fall_{1 + i % 3}.ogg");
+                cases.Add(uid);
+                var projectiles = guns.Shoot((gun, SComp<GunComponent>(gun)), uid,
+                    map.GridCoords, map.GridCoords.Offset(Vector2.UnitX), out _, shooter);
+                Assert.That(projectiles, Has.Count.EqualTo(1));
+                Assert.That(cartridge.Spent, Is.True);
+                Assert.That(SComp<ThrownItemComponent>(uid).PlayLandSound, Is.False);
+                Assert.That(SEntMan.HasComponent<CMUSpentCasingComponent>(uid), Is.True);
+            }
+
+            var sounds = SEntMan.EntityQuery<AudioComponent>().Select(a => a.FileName);
+            Assert.That(sounds.Count(file => file.Contains("/Casings/")), Is.EqualTo(2));
+        });
+
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitAssertion(() =>
+        {
+            foreach (var uid in cases)
+            {
+                Assert.That(SEntMan.HasComponent<ThrownItemComponent>(uid), Is.False);
+                Assert.That(SComp<PhysicsComponent>(uid).BodyType, Is.EqualTo(BodyType.Static));
+                Assert.That(SComp<PhysicsComponent>(uid).CanCollide, Is.False);
+                Assert.That(SEntMan.HasComponent<FixturesComponent>(uid), Is.True);
+                Assert.That(SEntMan.IsQueuedForDeletion(uid), Is.False);
+            }
+        });
+    }
 
     [Test]
     public async Task OnlyServerStripsStackFromEjectedShell()

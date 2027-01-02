@@ -303,7 +303,9 @@ public partial class SharedGunSystem
                     if (TryComp<CartridgeAmmoComponent>(uid, out var cartridge))
                         SetCartridgeSpent(uid, cartridge, !(bool)chamber);
 
-                    EjectCartridge(uid);
+                    // CMU14: distinguish spent cases from live rounds when unloading in Gun Game.
+                    // EjectCartridge(uid);
+                    EjectCartridge(uid, user: user);
                 }
 
                 ent.Comp.Chambers[i] = null;
@@ -316,7 +318,11 @@ public partial class SharedGunSystem
                 ent.Comp.Chambers[i] = null;
 
                 if (!_netManager.IsClient)
-                    EjectCartridge(slot.Value);
+                {
+                    // CMU14: handle already materialized cartridges too.
+                    // EjectCartridge(slot.Value);
+                    EjectCartridge(slot.Value, user: user);
+                }
 
                 anyEmpty = true;
             }

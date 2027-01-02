@@ -5,6 +5,7 @@ using Content.Client._RMC14.Movement;
 using Content.Client._RMC14.Vehicle;
 using Content.Client._RMC14.Weapons.Ranged.Prediction;
 using Content.Client.Animations;
+using Content.Client.CMU14.Weapons.Ranged; // CMU14
 using Content.Client.Clickable;
 using Content.Client.Gameplay;
 using Content.Client.Items;
@@ -24,14 +25,14 @@ using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
-using Robust.Client.Animations;
+// CMU14: using Robust.Client.Animations;
 using Robust.Client.ComponentTrees;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Client.State;
-using Robust.Shared.Animations;
+// CMU14: using Robust.Shared.Animations;
 using Robust.Shared.Audio;
 using Robust.Shared.Configuration;
 using Robust.Shared.Graphics;
@@ -54,7 +55,8 @@ public sealed partial class GunSystem : SharedGunSystem
     [Dependency] private IInputManager _inputManager = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IStateManager _state = default!;
-    [Dependency] private AnimationPlayerSystem _animPlayer = default!;
+    // CMU14: [Dependency] private AnimationPlayerSystem _animPlayer = default!;
+    [Dependency] private CMUCombatEffectSystem _combatEffects = default!;
     [Dependency] private InputSystem _inputSystem = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private SharedMapSystem _maps = default!;
@@ -171,12 +173,14 @@ public sealed partial class GunSystem : SharedGunSystem
             var delta = targetWorldRot - _xform.GetWorldRotation(xform);
             _xform.SetLocalRotationNoLerp(ent, xform.LocalRotation + delta, xform);
 
-            sprite[EffectLayers.Unshaded].AutoAnimated = false;
+            // CMU14: sprite[EffectLayers.Unshaded].AutoAnimated = false;
             _sprite.LayerSetSprite((ent, sprite), EffectLayers.Unshaded, rsi);
             _sprite.LayerSetRsiState((ent, sprite), EffectLayers.Unshaded, rsi.RsiState);
             _sprite.SetScale((ent, sprite), new Vector2(a.Distance, 1f));
             sprite[EffectLayers.Unshaded].Visible = true;
 
+            _combatEffects.StartFlick((ent, sprite), 0.48f); // CMU14
+            /* CMU14: use the existing layer and advance its clock directly.
             var anim = new Animation()
             {
                 Length = TimeSpan.FromSeconds(0.48f),
@@ -194,6 +198,7 @@ public sealed partial class GunSystem : SharedGunSystem
             };
 
             _animPlayer.Play(ent, anim, "hitscan-effect");
+            */
         }
     }
 
@@ -414,7 +419,9 @@ public sealed partial class GunSystem : SharedGunSystem
                     if (!caseless && // cmu edit
                         !Containers.IsEntityInContainer(ent!.Value))
                     {
-                        EjectCartridge(ent.Value, angle, ejectCoordinates: Transform(gun).Coordinates); // CMU14
+                        // CMU14: predict the same casing policy as the server.
+                        // EjectCartridge(ent.Value, angle, ejectCoordinates: Transform(gun).Coordinates);
+                        EjectCartridge(ent.Value, angle, ejectCoordinates: Transform(gun).Coordinates, user: user);
                     }
 
                     if (IsClientSide(ent!.Value))
@@ -626,6 +633,7 @@ public sealed partial class GunSystem : SharedGunSystem
             lifetime = despawn.Lifetime;
         }
 
+        /* CMU14: update sprite opacity and light energy together below.
         var anim = new Animation()
         {
             Length = TimeSpan.FromSeconds(lifetime),
@@ -646,6 +654,7 @@ public sealed partial class GunSystem : SharedGunSystem
         };
 
         _animPlayer.Play(ent, anim, "muzzle-flash");
+        */
         if (!TryComp(ent, out PointLightComponent? light))
         {
             light = Factory.GetComponent<PointLightComponent>();
@@ -654,7 +663,9 @@ public sealed partial class GunSystem : SharedGunSystem
         }
 
         ConfigureMuzzleFlashLight(ent, light, Lights); // CMU14
+        _combatEffects.StartFlash(ent, lifetime); // CMU14
 
+        /* CMU14: the flash uses a single client-side timer.
         var animTwo = new Animation()
         {
             Length = TimeSpan.FromSeconds(lifetime),
@@ -689,6 +700,7 @@ public sealed partial class GunSystem : SharedGunSystem
 
         _animPlayer.Stop(ent, uidPlayer, "muzzle-flash-light");
         _animPlayer.Play((ent, uidPlayer), animTwo, "muzzle-flash-light");
+        */
     }
 
     public override void ShootProjectile(EntityUid uid,
