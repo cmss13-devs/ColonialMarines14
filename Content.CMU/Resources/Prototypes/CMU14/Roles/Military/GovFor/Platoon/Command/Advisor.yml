@@ -209,7 +209,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORadvisor
   - type: Sprite
-    state: syn_spawn
+    state: sea_spawn
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -219,7 +219,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORadvisor
   - type: Sprite
-    state: syn_spawn
+    state: sea_spawn
 
 # ├──[ Factions ]────────────────────────────────────────────────────┤
 - type: job

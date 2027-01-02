@@ -169,7 +169,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORDSPilot
   - type: Sprite
-    state: syn_spawn
+    state: po_spawn
 
 - type: job
   parent: AU14JobDSPilotBase
@@ -235,7 +235,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORDSPilot
   - type: Sprite
-    state: syn_spawn
+    state: po_spawn
 
 - type: startingGear
   id: AU14GearopforDSPilotDummy

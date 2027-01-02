@@ -91,7 +91,7 @@
   - type: SpawnPoint
     job_id: CMUJobWYSecuritySergeant
   - type: Sprite
-    state: syn_spawn
+    state: cl_spawn
 
 - type: playTimeTracker
   id: CMUJobWYSecuritySergeant
@@ -192,7 +192,7 @@
   - type: SpawnPoint
     job_id: CMUJobWYPersonalProtection
   - type: Sprite
-    state: syn_spawn
+    state: cl_spawn
 
 - type: playTimeTracker
   id: CMUJobWYPersonalProtection
@@ -282,7 +282,7 @@
   - type: SpawnPoint
     job_id: CMUJobWYPersonalProtectionCoordinator
   - type: Sprite
-    state: syn_spawn
+    state: cl_spawn
 
 - type: playTimeTracker
   id: CMUJobWYPersonalProtectionCoordinator

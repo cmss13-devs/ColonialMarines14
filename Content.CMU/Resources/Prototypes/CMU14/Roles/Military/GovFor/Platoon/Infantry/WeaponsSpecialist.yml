@@ -99,7 +99,51 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORWeaponsSpecialist
   - type: Sprite
-    state: syn_spawn
+    state: spec_spawn
+
+- type: entity
+  parent: AU14SpawnPointGOVFORWeaponsSpecialist
+  id: AU14SpawnPointGOVFORWeaponsSpecialistAlpha
+  suffix: Alpha
+  components:
+  - type: SquadSpawner
+    squad: SquadAlpha
+    role: AU14JobGOVFORWeaponsSpecialist
+  - type: Sprite
+    state: spec_spawn_alpha
+
+- type: entity
+  parent: AU14SpawnPointGOVFORWeaponsSpecialist
+  id: AU14SpawnPointGOVFORWeaponsSpecialistBravo
+  suffix: Bravo
+  components:
+  - type: SquadSpawner
+    squad: SquadBravo
+    role: AU14JobGOVFORWeaponsSpecialist
+  - type: Sprite
+    state: spec_spawn_bravo
+
+- type: entity
+  parent: AU14SpawnPointGOVFORWeaponsSpecialist
+  id: AU14SpawnPointGOVFORWeaponsSpecialistCharlie
+  suffix: Charlie
+  components:
+  - type: SquadSpawner
+    squad: SquadCharlie
+    role: AU14JobGOVFORWeaponsSpecialist
+  - type: Sprite
+    state: spec_spawn_charlie
+
+- type: entity
+  parent: AU14SpawnPointGOVFORWeaponsSpecialist
+  id: AU14SpawnPointGOVFORWeaponsSpecialistDelta
+  suffix: Delta
+  components:
+  - type: SquadSpawner
+    squad: SquadDelta
+    role: AU14JobGOVFORWeaponsSpecialist
+  - type: Sprite
+    state: spec_spawn_delta
 
 - type: job
   parent: AU14JobWeaponsSpecialistBase
@@ -160,4 +204,4 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORWeaponsSpecialist
   - type: Sprite
-    state: syn_spawn
+    state: spec_spawn

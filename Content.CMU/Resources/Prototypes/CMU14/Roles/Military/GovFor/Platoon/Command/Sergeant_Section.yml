@@ -166,12 +166,56 @@
 - type: entity
   parent: CMSpawnPointJobBase
   id: AU14SpawnPointGOVFORSectionSergeant
-  name: Spawn Point GOVFOR Section Sergeant
+  name: Spawn Point GOVFOR Section Sergeant (FTL).
   components:
   - type: SpawnPoint
     job_id: AU14JobGOVFORSectionSergeant
   - type: Sprite
-    state: syn_spawn
+    state: tl_spawn
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSectionSergeant
+  id: AU14SpawnPointGOVFORSectionSergeantAlpha
+  suffix: Alpha
+  components:
+  - type: SquadSpawner
+    squad: SquadAlpha
+    role: AU14JobGOVFORSectionSergeant
+  - type: Sprite
+    state: tl_spawn_alpha
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSectionSergeant
+  id: AU14SpawnPointGOVFORSectionSergeantBravo
+  suffix: Bravo
+  components:
+  - type: SquadSpawner
+    squad: SquadBravo
+    role: AU14JobGOVFORSectionSergeant
+  - type: Sprite
+    state: tl_spawn_bravo
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSectionSergeant
+  id: AU14SpawnPointGOVFORSectionSergeantCharlie
+  suffix: Charlie
+  components:
+  - type: SquadSpawner
+    squad: SquadCharlie
+    role: AU14JobGOVFORSectionSergeant
+  - type: Sprite
+    state: tl_spawn_charlie
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSectionSergeant
+  id: AU14SpawnPointGOVFORSectionSergeantDelta
+  suffix: Delta
+  components:
+  - type: SquadSpawner
+    squad: SquadDelta
+    role: AU14JobGOVFORSectionSergeant
+  - type: Sprite
+    state: tl_spawn_delta
 
 - type: job
   parent: AU14JobSectionSergeantBase
@@ -228,7 +272,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORSectionSergeant
   - type: Sprite
-    state: syn_spawn
+    state: tl_spawn
 
 - type: startingGear
   id: AU14GearopforPlatoonSergantDummy

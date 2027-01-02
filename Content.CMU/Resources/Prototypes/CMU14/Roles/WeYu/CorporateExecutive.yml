@@ -85,7 +85,7 @@
   - type: SpawnPoint
     job_id: CMUJobCorporateExecutive
   - type: Sprite
-    state: syn_spawn
+    state: cl_spawn
 
 - type: playTimeTracker
   id: CMUJobCorporateExecutive

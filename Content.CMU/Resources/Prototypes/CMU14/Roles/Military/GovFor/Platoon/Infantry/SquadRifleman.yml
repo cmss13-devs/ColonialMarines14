@@ -145,7 +145,51 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORSquadRifleman
   - type: Sprite
-    state: syn_spawn
+    state: marine_spawn
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadRifleman
+  id: AU14SpawnPointGOVFORSquadRiflemanAlpha
+  suffix: Alpha
+  components:
+  - type: SquadSpawner
+    squad: SquadAlpha
+    role: AU14JobGOVFORSquadRifleman
+  - type: Sprite
+    state: marine_spawn_alpha
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadRifleman
+  id: AU14SpawnPointGOVFORSquadRiflemanBravo
+  suffix: Bravo
+  components:
+  - type: SquadSpawner
+    squad: SquadBravo
+    role: AU14JobGOVFORSquadRifleman
+  - type: Sprite
+    state: marine_spawn_bravo
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadRifleman
+  id: AU14SpawnPointGOVFORSquadRiflemanCharlie
+  suffix: Charlie
+  components:
+  - type: SquadSpawner
+    squad: SquadCharlie
+    role: AU14JobGOVFORSquadRifleman
+  - type: Sprite
+    state: marine_spawn_charlie
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadRifleman
+  id: AU14SpawnPointGOVFORSquadRiflemanDelta
+  suffix: Delta
+  components:
+  - type: SquadSpawner
+    squad: SquadDelta
+    role: AU14JobGOVFORSquadRifleman
+  - type: Sprite
+    state: marine_spawn_delta
 
 - type: job
   parent: AU14JobSquadRiflemanBase
@@ -197,7 +241,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORSquadRifleman
   - type: Sprite
-    state: syn_spawn
+    state: marine_spawn
 
 - type: startingGear
   id: AU14GearopforRiflemanDummy

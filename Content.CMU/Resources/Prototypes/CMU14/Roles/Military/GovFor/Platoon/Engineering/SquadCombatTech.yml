@@ -122,7 +122,51 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORSquadCombatTech
   - type: Sprite
-    state: syn_spawn
+    state: engi_spawn
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadCombatTech
+  id: AU14SpawnPointGOVFORSquadCombatTechAlpha
+  suffix: Alpha
+  components:
+  - type: SquadSpawner
+    squad: SquadAlpha
+    role: AU14JobGOVFORSquadCombatTech
+  - type: Sprite
+    state: engi_spawn_alpha
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadCombatTech
+  id: AU14SpawnPointGOVFORSquadCombatTechBravo
+  suffix: Bravo
+  components:
+  - type: SquadSpawner
+    squad: SquadBravo
+    role: AU14JobGOVFORSquadCombatTech
+  - type: Sprite
+    state: engi_spawn_bravo
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadCombatTech
+  id: AU14SpawnPointGOVFORSquadCombatTechCharlie
+  suffix: Charlie
+  components:
+  - type: SquadSpawner
+    squad: SquadCharlie
+    role: AU14JobGOVFORSquadCombatTech
+  - type: Sprite
+    state: engi_spawn_charlie
+
+- type: entity
+  parent: AU14SpawnPointGOVFORSquadCombatTech
+  id: AU14SpawnPointGOVFORSquadCombatTechDelta
+  suffix: Delta
+  components:
+  - type: SquadSpawner
+    squad: SquadDelta
+    role: AU14JobGOVFORSquadCombatTech
+  - type: Sprite
+    state: engi_spawn_delta
 
 - type: job
   parent: AU14JobSquadCombatTechBase
@@ -174,7 +218,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORSquadCombatTech
   - type: Sprite
-    state: syn_spawn
+    state: engi_spawn
 
 - type: startingGear
   id: AU14GearOPFORCTDummy

@@ -111,7 +111,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORNurse
   - type: Sprite
-    state: syn_spawn
+    state: nur_spawn
 
 - type: job
   parent: AU14JobNurseBase
@@ -187,4 +187,4 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORNurse
   - type: Sprite
-    state: syn_spawn
+    state: nur_spawn

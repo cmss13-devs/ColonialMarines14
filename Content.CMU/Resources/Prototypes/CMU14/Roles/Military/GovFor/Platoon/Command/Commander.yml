@@ -204,7 +204,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORPlatCo
   - type: Sprite
-    state: syn_spawn
+    state: co_spawn
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -214,7 +214,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORPlatCo
   - type: Sprite
-    state: syn_spawn
+    state: co_spawn
 
 # ├──[ Factions ]────────────────────────────────────────────────────┤
 - type: job

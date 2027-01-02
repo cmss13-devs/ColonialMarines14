@@ -176,7 +176,7 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFOROfficerLogistics
   - type: Sprite
-    state: syn_spawn
+    state: ro_spawn
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -186,7 +186,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFOROfficerLogistics
   - type: Sprite
-    state: syn_spawn
+    state: ro_spawn
 
 # ├──[ Factions ]────────────────────────────────────────────────────┤
 - type: job

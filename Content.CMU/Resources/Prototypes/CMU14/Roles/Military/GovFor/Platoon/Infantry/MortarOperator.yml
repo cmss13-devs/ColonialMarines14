@@ -107,7 +107,51 @@
   - type: SpawnPoint
     job_id: CMUJobGOVFORMortarOperator
   - type: Sprite
-    state: syn_spawn
+    state: marine_spawn
+
+- type: entity
+  parent: CMUSpawnPointGOVFORMortarOperator
+  id: CMUSpawnPointGOVFORMortarOperatorAlpha
+  suffix: Alpha
+  components:
+  - type: SquadSpawner
+    squad: SquadAlpha
+    role: CMUJobGOVFORMortarOperator
+  - type: Sprite
+    state: marine_spawn_alpha
+
+- type: entity
+  parent: CMUSpawnPointGOVFORMortarOperator
+  id: CMUSpawnPointGOVFORMortarOperatorBravo
+  suffix: Bravo
+  components:
+  - type: SquadSpawner
+    squad: SquadBravo
+    role: CMUJobGOVFORMortarOperator
+  - type: Sprite
+    state: marine_spawn_bravo
+
+- type: entity
+  parent: CMUSpawnPointGOVFORMortarOperator
+  id: CMUSpawnPointGOVFORMortarOperatorCharlie
+  suffix: Charlie
+  components:
+  - type: SquadSpawner
+    squad: SquadCharlie
+    role: CMUJobGOVFORMortarOperator
+  - type: Sprite
+    state: marine_spawn_charlie
+
+- type: entity
+  parent: CMUSpawnPointGOVFORMortarOperator
+  id: CMUSpawnPointGOVFORMortarOperatorDelta
+  suffix: Delta
+  components:
+  - type: SquadSpawner
+    squad: SquadDelta
+    role: CMUJobGOVFORMortarOperator
+  - type: Sprite
+    state: marine_spawn_delta
 
 - type: job
   parent: CMUJobMortarOperatorBase
@@ -186,7 +230,7 @@
   - type: SpawnPoint
     job_id: CMUJobOPFORMortarOperator
   - type: Sprite
-    state: syn_spawn
+    state: marine_spawn
 
 # Dog tags
 

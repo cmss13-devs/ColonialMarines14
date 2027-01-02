@@ -151,7 +151,51 @@
   - type: SpawnPoint
     job_id: AU14JobGOVFORPlatoonCorpsman
   - type: Sprite
-    state: syn_spawn
+    state: medic_spawn
+
+- type: entity
+  parent: AU14SpawnPointGOVFORPlatoonCorpsman
+  id: AU14SpawnPointGOVFORPlatoonCorpsmanAlpha
+  suffix: Alpha
+  components:
+  - type: SquadSpawner
+    squad: SquadAlpha
+    role: AU14JobGOVFORPlatoonCorpsman
+  - type: Sprite
+    state: medic_spawn_alpha
+
+- type: entity
+  parent: AU14SpawnPointGOVFORPlatoonCorpsman
+  id: AU14SpawnPointGOVFORPlatoonCorpsmanBravo
+  suffix: Bravo
+  components:
+  - type: SquadSpawner
+    squad: SquadBravo
+    role: AU14JobGOVFORPlatoonCorpsman
+  - type: Sprite
+    state: medic_spawn_bravo
+
+- type: entity
+  parent: AU14SpawnPointGOVFORPlatoonCorpsman
+  id: AU14SpawnPointGOVFORPlatoonCorpsmanCharlie
+  suffix: Charlie
+  components:
+  - type: SquadSpawner
+    squad: SquadCharlie
+    role: AU14JobGOVFORPlatoonCorpsman
+  - type: Sprite
+    state: medic_spawn_charlie
+
+- type: entity
+  parent: AU14SpawnPointGOVFORPlatoonCorpsman
+  id: AU14SpawnPointGOVFORPlatoonCorpsmanDelta
+  suffix: Delta
+  components:
+  - type: SquadSpawner
+    squad: SquadDelta
+    role: AU14JobGOVFORPlatoonCorpsman
+  - type: Sprite
+    state: medic_spawn_delta
 
 - type: job
   parent: AU14JobPlatoonCorpsmanBase
@@ -204,7 +248,7 @@
   - type: SpawnPoint
     job_id: AU14JobOPFORPlatoonCorpsman
   - type: Sprite
-    state: syn_spawn
+    state: medic_spawn
 
 - type: startingGear
   id: AU14GearopforCorpsmanDummy
