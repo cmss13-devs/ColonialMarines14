@@ -90,6 +90,7 @@ public sealed partial class XenoDancerAfterimageSystem : EntitySystem
 
         var clone = Spawn("clientsideclone", coordinates);
         var cloneSprite = Comp<SpriteComponent>(clone);
+        EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().RestoreForCopy(source); // CMU14
         _sprite.CopySprite((source, sourceSprite), (clone, cloneSprite));
         _sprite.SetVisible((clone, cloneSprite), true);
         _sprite.SetColor((clone, cloneSprite), sourceSprite.Color.WithAlpha(AfterimageAlpha));

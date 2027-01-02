@@ -17,7 +17,10 @@ public sealed class MohawkLandingBorderOverlay : Overlay
     private readonly ShaderInstance _unshaded = IoCManager.Resolve<IPrototypeManager>()
         .Index(UnshadedShader).Instance();
 
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
+    public override OverlaySpace Space =>
+        _entities.Count<MohawkLandingBorderComponent>() != 0
+            ? OverlaySpace.WorldSpaceEntities
+            : OverlaySpace.None;
 
     public MohawkLandingBorderOverlay(IEntityManager entities, IGameTiming timing)
     {

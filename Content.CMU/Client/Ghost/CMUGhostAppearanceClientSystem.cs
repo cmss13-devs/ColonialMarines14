@@ -131,6 +131,7 @@ public sealed class CMUGhostAppearanceClientSystem : EntitySystem
             // Its original visualizer targets ghostVariant and ghost_* states. Those layers no longer exist
             // after copying a body; a later appearance update would recreate them against the body's RSI.
             RemComp<GenericVisualizerComponent>(uid);
+            EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().RestoreForCopy(source);
             _sprite.CopySprite((source, sourceSprite), (uid, sprite));
             _sprite.SetDrawDepth((uid, sprite), drawDepth);
             _sprite.SetVisible((uid, sprite), visible);

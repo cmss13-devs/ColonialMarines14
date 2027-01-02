@@ -107,6 +107,7 @@ public sealed class CMUSurrenderVisualsSystem : EntitySystem
         _pending.Remove(ent);
         Restore(ent);
         RestoreFacing(ent);
+        EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().QueueBody(ent.Owner);
     }
 
     private void OnBodyRefresh(Entity<CMUSurrenderComponent> ent, ref VisualBodySpriteRefreshEvent args)
@@ -168,6 +169,7 @@ public sealed class CMUSurrenderVisualsSystem : EntitySystem
 
     private void Apply(Entity<SpriteComponent> ent)
     {
+        EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().RestoreBody(ent.Owner);
         if (!TryComp<CMUSurrenderFacingComponent>(ent.Owner, out var facing))
         {
             facing = AddComp<CMUSurrenderFacingComponent>(ent.Owner);

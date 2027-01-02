@@ -26,6 +26,7 @@ public sealed partial class VisualBodySystem
         Entity<VisualBodyComponent?> body,
         Dictionary<string, (EntityUid Organ, HumanoidVisualLayers Layer)> localMarkingLayers)
     {
+        EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().RestoreBody(body.Owner); // CMU14
         RemoveLocalMarkingLayers(body.Owner, localMarkingLayers);
 
         if (!Resolve(body, ref body.Comp, false))

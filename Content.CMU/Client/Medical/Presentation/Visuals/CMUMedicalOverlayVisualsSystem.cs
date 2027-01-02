@@ -181,6 +181,7 @@ public sealed partial class CMUMedicalOverlayVisualsSystem : EntitySystem
 
     private void UpdateBody(EntityUid body)
     {
+        EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().QueueBody(body);
         if (TryComp<CMUReplayBodyComponent>(body, out var replay))
         {
             if (TryComp<SpriteComponent>(body, out var preview))

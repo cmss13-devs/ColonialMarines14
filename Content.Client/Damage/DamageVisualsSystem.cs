@@ -454,6 +454,7 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
             || !TryComp(uid, out DamageableComponent? damageComponent))
             return;
 
+        EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().QueueBody(uid); // CMU14
         if (damageVisComp.TargetLayers != null && damageVisComp.DamageOverlayGroups != null)
             UpdateDisabledLayers(uid, spriteComponent, component, damageVisComp);
 

@@ -73,19 +73,36 @@ namespace Content.Client.IconSmoothing
 
         public void SetStateBase(EntityUid uid, IconSmoothComponent component, string newState)
         {
+            // CMU14: Repeated appearance notifications do not require any new layers.
+            if (component.StateBase == newState)
+                return;
+
             if (!TryComp<SpriteComponent>(uid, out var sprite))
                 return;
 
             component.StateBase = newState;
-            SetCornerLayers((uid, sprite), component);
+            // CMU14: Recompute the current connections, keeping the existing layers and shaders.
+            // SetCornerLayers((uid, sprite), component);
+            if (component.Mode == IconSmoothingMode.Corners && !CMUHasCorners((uid, sprite)))
+                SetCornerLayers((uid, sprite), component);
+            _dirtyEntities.Enqueue(uid);
         }
 
         private void SetCornerLayers(Entity<SpriteComponent?> sprite, IconSmoothComponent component)
         {
+            // CMU14: Removing a map key alone leaves its old layer in the render list.
+            if (CMUHasCorners(sprite))
+                return;
+            /*
             _sprite.LayerMapRemove(sprite, CornerLayers.SE);
             _sprite.LayerMapRemove(sprite, CornerLayers.NE);
             _sprite.LayerMapRemove(sprite, CornerLayers.NW);
             _sprite.LayerMapRemove(sprite, CornerLayers.SW);
+            */
+            _sprite.RemoveLayer(sprite, CornerLayers.SE, logMissing: false);
+            _sprite.RemoveLayer(sprite, CornerLayers.NE, logMissing: false);
+            _sprite.RemoveLayer(sprite, CornerLayers.NW, logMissing: false);
+            _sprite.RemoveLayer(sprite, CornerLayers.SW, logMissing: false);
 
             var state0 = $"{component.StateBase}0";
             _sprite.LayerMapSet(sprite, CornerLayers.SE, _sprite.AddRsiLayer(sprite, state0, index: component.Index));
@@ -398,11 +415,14 @@ namespace Content.Client.IconSmoothing
             // It will also result in 4-8 sprite update events being raised when it only needs to be 1-2.
             // At the very least each event currently only queues a sprite for updating.
             // Oh god sprite component is a mess.
+            // CMU14: Only the layer writes change. Edge calculation and smoothing events still run.
             var sprite = spriteEnt.Comp;
+            /*
             _sprite.LayerSetRsiState(spriteEnt.AsNullable(), CornerLayers.NE, $"{smooth.StateBase}{(int)cornerNE}");
             _sprite.LayerSetRsiState(spriteEnt.AsNullable(), CornerLayers.SE, $"{smooth.StateBase}{(int)cornerSE}");
             _sprite.LayerSetRsiState(spriteEnt.AsNullable(), CornerLayers.SW, $"{smooth.StateBase}{(int)cornerSW}");
-            _sprite.LayerSetRsiState(spriteEnt.AsNullable(), CornerLayers.NW, $"{smooth.StateBase}{(int)cornerNW}");
+            _sprite.LayerSetRsiState(spriteEnt.AsNullable(), CornerLayers.NW, $"{smooth.StateBase}{(int)cornerNW}"); */
+            CMUApplyCorners(spriteEnt, smooth, (int) cornerSE, (int) cornerNE, (int) cornerNW, (int) cornerSW);
 
             var directions = DirectionFlag.None;
 

@@ -30,7 +30,8 @@ public sealed partial class GridStencilSystem : EntitySystem
 
     /// <summary>
     /// Returns a viewport-sized texture where non-space grid tiles are white and everything else is transparent.
-    /// The texture is rebuilt at most once per viewport per frame.
+    /// CMU14: The texture is rebuilt only when the exact grid mask or its target changes.
+    /// Original: The texture is rebuilt at most once per viewport per frame.
     /// </summary>
     public IRenderTexture GetNonSpaceStencil(in OverlayDrawArgs args)
     {
@@ -58,6 +59,7 @@ public sealed partial class GridStencilSystem : EntitySystem
                 new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb),
                 name: name);
             targetRes.LastFrame = 0;
+            targetRes.NonSpace = new CMUGridMask(); // CMU14
         }
 
         var worldHandle = args.WorldHandle;
@@ -65,6 +67,8 @@ public sealed partial class GridStencilSystem : EntitySystem
         var mapId = args.MapId;
         var worldBounds = args.WorldBounds;
 
+        // CMU14: Compare mask geometry, including same-frame edits and camera motion.
+        /*
         if (targetRes.LastFrame == _timing.CurFrame &&
             targetRes.LastMapId == mapId &&
             targetRes.LastWorldBounds.Equals(worldBounds))
@@ -101,7 +105,25 @@ public sealed partial class GridStencilSystem : EntitySystem
                     worldHandle.DrawRectsUnmodulated(CollectionsMarshal.AsSpan(_rects));
                 }
             },
-            Color.Transparent);
+            Color.Transparent); */
+        var mask = targetRes.NonSpace ??= new CMUGridMask();
+        mask.Begin();
+        _grids.Clear();
+        _map.FindGridsIntersecting(mapId, worldBounds, ref _grids);
+        foreach (var grid in _grids)
+        {
+            var matrix = Matrix3x2.Multiply(_xform.GetWorldMatrix(grid.Owner), invMatrix);
+            mask.BeginGrid(matrix);
+            var tiles = _map.GetTilesIntersecting(grid.Owner, grid, worldBounds);
+            while (tiles.MoveNext(out var tileRef))
+            {
+                if (predicate(tileRef.Tile))
+                    mask.Add(_lookup.GetLocalBounds(tileRef, grid.Comp.TileSize));
+            }
+        }
+
+        if (!mask.CanReuse())
+            mask.Render(worldHandle, targetRes.Target!);
 
         return targetRes.Target!;
     }
@@ -220,6 +242,7 @@ public sealed partial class GridStencilSystem : EntitySystem
 
     private sealed class CachedTarget
     {
+        public CMUGridMask? NonSpace; // CMU14
         public IRenderTexture? Target;
         public uint LastFrame;
         public MapId LastMapId;

@@ -89,7 +89,8 @@ public sealed partial class XenoVisualizerSystem : VisualizerSystem<XenoComponen
             state = MobState.Critical;
 
         if (sprite is not { BaseRSI: { } rsi } ||
-            !SpriteSystem.LayerMapTryGet((entity.Owner, sprite), XenoVisualLayers.Base, out var layer, false))
+            // CMU14: !SpriteSystem.LayerMapTryGet((entity.Owner, sprite), XenoVisualLayers.Base, out var layer, false))
+            !SpriteSystem.LayerMapTryGet((entity.Owner, sprite), BaseKey, out var layer, false))
         {
             return;
         }
@@ -133,7 +134,8 @@ public sealed partial class XenoVisualizerSystem : VisualizerSystem<XenoComponen
                     break;
                 }
 
-                if (AppearanceSystem.TryGetData(entity, XenoVisualLayers.Base, out XenoRestState resting, appearance) &&
+                // CMU14: if (AppearanceSystem.TryGetData(entity, XenoVisualLayers.Base, out XenoRestState resting, appearance) &&
+                if (AppearanceSystem.TryGetData(entity, BaseKey, out XenoRestState resting, appearance) &&
                     resting == XenoRestState.Resting &&
                     rsi.TryGetState("sleeping", out _))
                 {
@@ -150,7 +152,8 @@ public sealed partial class XenoVisualizerSystem : VisualizerSystem<XenoComponen
                     break;
                 }
 
-                if (AppearanceSystem.TryGetData(entity, XenoVisualLayers.Fortify, out bool fortify, appearance) &&
+                // CMU14: if (AppearanceSystem.TryGetData(entity, XenoVisualLayers.Fortify, out bool fortify, appearance) &&
+                if (AppearanceSystem.TryGetData(entity, FortifyKey, out bool fortify, appearance) &&
                     fortify &&
                     rsi.TryGetState("fortify", out _))
                 {
@@ -159,7 +162,8 @@ public sealed partial class XenoVisualizerSystem : VisualizerSystem<XenoComponen
                     break;
                 }
 
-                if (AppearanceSystem.TryGetData(entity, XenoVisualLayers.Crest, out bool crest, appearance) &&
+                // CMU14: if (AppearanceSystem.TryGetData(entity, XenoVisualLayers.Crest, out bool crest, appearance) &&
+                if (AppearanceSystem.TryGetData(entity, CrestKey, out bool crest, appearance) &&
                     crest &&
                     rsi.TryGetState("crest", out _))
                 {
@@ -168,7 +172,8 @@ public sealed partial class XenoVisualizerSystem : VisualizerSystem<XenoComponen
                     break;
                 }
 
-                if (AppearanceSystem.TryGetData(entity, XenoVisualLayers.Burrow, out bool burrowed, appearance) &&
+                // CMU14: if (AppearanceSystem.TryGetData(entity, XenoVisualLayers.Burrow, out bool burrowed, appearance) &&
+                if (AppearanceSystem.TryGetData(entity, BurrowKey, out bool burrowed, appearance) &&
                     burrowed &&
                     rsi.TryGetState("burrowed", out _))
                 {
@@ -199,7 +204,8 @@ public sealed partial class XenoVisualizerSystem : VisualizerSystem<XenoComponen
 
         UpdateBloodyLayer(entity, sprite, rsi, appearance, chosenState);
 
-        if (!SpriteSystem.LayerMapTryGet((entity.Owner, sprite), XenoVisualLayers.Ovipositor, out var oviLayer, false))
+        // CMU14: if (!SpriteSystem.LayerMapTryGet((entity.Owner, sprite), XenoVisualLayers.Ovipositor, out var oviLayer, false))
+        if (!SpriteSystem.LayerMapTryGet((entity.Owner, sprite), OvipositorKey, out var oviLayer, false))
             return;
 
         if (oviState == null)
@@ -219,7 +225,8 @@ public sealed partial class XenoVisualizerSystem : VisualizerSystem<XenoComponen
         if (!SpriteSystem.LayerMapTryGet((uid, sprite), "bloody", out var bloodyLayer, false))
             return;
 
-        var isBloody = AppearanceSystem.TryGetData(uid, BloodyLarvaVisuals.Bloody, out bool bloody, appearance) && bloody;
+        // CMU14: var isBloody = AppearanceSystem.TryGetData(uid, BloodyLarvaVisuals.Bloody, out bool bloody, appearance) && bloody;
+        var isBloody = AppearanceSystem.TryGetData(uid, BloodyKey, out bool bloody, appearance) && bloody;
 
         if (!isBloody || chosenState == null)
         {
@@ -268,6 +275,9 @@ public sealed partial class XenoVisualizerSystem : VisualizerSystem<XenoComponen
 
     public override void Update(float frameTime)
     {
+        // CMU14: Intermediate prediction poses never reach the renderer.
+        _refreshPoses = true;
+        /*
         var xenoQuery = EntityQueryEnumerator<XenoComponent>();
         while (xenoQuery.MoveNext(out var uid, out _))
         {
@@ -276,10 +286,14 @@ public sealed partial class XenoVisualizerSystem : VisualizerSystem<XenoComponen
 
             UpdateSprite(uid);
         }
+        */
     }
 
     public override void FrameUpdate(float frameTime)
     {
+        // CMU14: Resolve the final predicted pose before drawing. Movement castes
+        // still update on every frame, including frames between simulation ticks.
+        RefreshPredictedPoses();
         var animateQuery = EntityQueryEnumerator<XenoAnimateMovementComponent>();
         while (animateQuery.MoveNext(out var uid, out _))
         {

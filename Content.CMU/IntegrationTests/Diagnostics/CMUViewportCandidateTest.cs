@@ -37,6 +37,9 @@ public sealed class CMUViewportCandidateTest : GameTest
                 Assert.That(sample.Live, Is.EqualTo(1));
                 Assert.That(sample.Spent, Is.EqualTo(1));
                 Assert.That(sample.Sprites, Is.EqualTo(2));
+                Assert.That(sample.Drawable, Is.GreaterThanOrEqualTo(2));
+                Assert.That(sample.Layers, Is.GreaterThanOrEqualTo(sample.Drawable));
+                Assert.That(sample.CombinedWalls, Is.Zero);
                 Assert.That(sample.Truncated, Is.False);
             }
             finally

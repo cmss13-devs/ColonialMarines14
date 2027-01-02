@@ -89,6 +89,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void ApplyVisual(Entity<VisualOrganComponent> ent, EntityUid target)
     {
+        EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().RestoreBody(target); // CMU14
         if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
             return;
 
@@ -127,6 +128,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void RemoveVisual(Entity<VisualOrganComponent> ent, EntityUid target)
     {
+        EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().RestoreBody(target); // CMU14
         if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
             return;
 
@@ -228,6 +230,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void ApplyMarkings(Entity<VisualOrganMarkingsComponent> ent, Entity<SpriteComponent?> target)
     {
+        EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().RestoreBody(target.Owner); // CMU14
         if (!Resolve(target, ref target.Comp))
             return;
 
@@ -305,6 +308,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void RemoveMarkings(Entity<VisualOrganMarkingsComponent> ent, Entity<SpriteComponent?> target)
     {
+        EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().QueueBody(target.Owner); // CMU14
         if (!Resolve(target, ref target.Comp))
             return;
 

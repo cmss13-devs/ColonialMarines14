@@ -7,6 +7,18 @@ namespace Content.Client._RMC14.Xenonids.Damage;
 public sealed partial class RMCXenoDamageVisualsSystem : VisualizerSystem<RMCXenoDamageVisualsComponent>
 {
     [Dependency] private SpriteSystem _sprite = default!;
+    // CMU14: reuse the existing wound traversal after pose and opacity changes.
+    private static readonly Enum DamageKey = RMCDamageVisualLayers.Base;
+    [Dependency] private CMU14.Sprite.CMUActorSpriteSystem _actors = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        UpdatesAfter.Add(typeof(AppearanceSystem));
+        UpdatesAfter.Add(typeof(XenoVisualizerSystem));
+        UpdatesAfter.Add(typeof(Content.Client._RMC14.Sprite.RMCSpriteFadeSystem));
+        UpdatesAfter.Add(typeof(Content.Client.Sprite.SpriteFadeSystem));
+    }
 
     // CMU14
     public static int GetDamageVisualState(int states, int level)
@@ -23,11 +35,23 @@ public sealed partial class RMCXenoDamageVisualsSystem : VisualizerSystem<RMCXen
         var query = EntityQueryEnumerator<RMCXenoDamageVisualsComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out _, out var sprite))
         {
-            if (!_sprite.LayerMapTryGet((uid, sprite), RMCDamageVisualLayers.Base, out var layer, false))
-                continue;
-
-            SyncDamageAnimation((uid, sprite), layer);
+            // CMU14: if (!_sprite.LayerMapTryGet((uid, sprite), RMCDamageVisualLayers.Base, out var layer, false))
+            //     continue;
+            // SyncDamageAnimation((uid, sprite), layer);
+            UpdateWound((uid, sprite));
         }
+    }
+
+    // CMU14
+    internal void UpdateWound(Entity<SpriteComponent> entity)
+    {
+        if (_actors.KeepWound(entity) || !_sprite.LayerMapTryGet(entity.AsNullable(), DamageKey, out var layer, false))
+            return;
+
+        if (entity.Comp.Visible && !entity.Comp.ContainerOccluded)
+            _actors.TryCombineWound(entity, layer);
+
+        SyncDamageAnimation(entity, layer);
     }
 
     protected override void OnAppearanceChange(EntityUid uid, RMCXenoDamageVisualsComponent component, ref AppearanceChangeEvent args)
@@ -35,13 +59,15 @@ public sealed partial class RMCXenoDamageVisualsSystem : VisualizerSystem<RMCXen
         var sprite = args.Sprite;
         if (sprite == null ||
             !AppearanceSystem.TryGetData(uid, RMCDamageVisuals.State, out int level) ||
-            !_sprite.LayerMapTryGet((uid, sprite), RMCDamageVisualLayers.Base, out var layer, false))
+            // CMU14: !_sprite.LayerMapTryGet((uid, sprite), RMCDamageVisualLayers.Base, out var layer, false))
+            !_sprite.LayerMapTryGet((uid, sprite), DamageKey, out var layer, false))
         {
             return;
         }
 
         if (level == 0)
         {
+            _actors.RestoreWound(uid); // CMU14
             _sprite.LayerSetVisible((uid, sprite), layer, false);
             return;
         }
@@ -70,6 +96,9 @@ public sealed partial class RMCXenoDamageVisualsSystem : VisualizerSystem<RMCXen
         }
 
         // CMU14
+        if (_actors.HasCombinedWound(uid, rsiState))
+            return;
+        _actors.RestoreWound(uid);
         if (!HasDamageVisualState(sprite, layer, rsiState))
         {
             _sprite.LayerSetVisible((uid, sprite), layer, false);
@@ -93,7 +122,11 @@ public sealed partial class RMCXenoDamageVisualsSystem : VisualizerSystem<RMCXen
 
     private void SyncDamageAnimation(Entity<SpriteComponent> spriteEnt, int damageLayer)
     {
-        if (!_sprite.LayerMapTryGet(spriteEnt.AsNullable(), XenoVisualLayers.Base, out var baseLayer, false))
+        // CMU14: A hidden or single-frame wound has no animation to synchronize.
+        var wound = spriteEnt.Comp.LayerData[damageLayer];
+        // if (!_sprite.LayerMapTryGet(spriteEnt.AsNullable(), XenoVisualLayers.Base, out var baseLayer, false))
+        if (!wound.Visible || wound.ActualState is not { IsAnimated: true } ||
+            !_sprite.LayerMapTryGet(spriteEnt.AsNullable(), XenoVisualizerSystem.BaseKey, out var baseLayer, false))
             return;
 
         var baseSpriteLayer = spriteEnt.Comp[baseLayer];

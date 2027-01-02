@@ -22,7 +22,10 @@ public sealed class MohawkApproachRoofOverlay : Overlay
     private readonly ShaderInstance _unshaded = IoCManager.Resolve<IPrototypeManager>()
         .Index(UnshadedShader).Instance();
 
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
+    public override OverlaySpace Space =>
+        _entities.Count<MohawkLandingBorderComponent>() != 0
+            ? OverlaySpace.WorldSpaceEntities
+            : OverlaySpace.None;
 
     public MohawkApproachRoofOverlay(IEntityManager entities, IGameTiming timing)
     {

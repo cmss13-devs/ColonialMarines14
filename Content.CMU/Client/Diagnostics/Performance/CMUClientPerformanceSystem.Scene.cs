@@ -1,6 +1,8 @@
 using System.Text;
 using Content.Client.Light;
 using Content.Client.Viewport;
+using Content.Shared._RMC14.Xenonids;
+using Content.Shared.Body;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Client.ComponentTrees;
@@ -13,18 +15,24 @@ namespace Content.Client.CMU14.Diagnostics.Performance;
 public sealed partial class CMUClientPerformanceSystem
 {
     private (long Reused, long Rebuilt, long Replaced, long Tiles, long Rects) _ambient;
+    private (long Reused, long Rebuilt) _occlusion;
 
     private void ResetAmbientCounters()
     {
         _ambient = _overlays.TryGetOverlay<BeforeLightTargetOverlay>(out var light)
             ? (light.Reused, light.Rebuilt, light.Replaced, light.TilesSubmitted, light.RectanglesDrawn)
             : default;
+        _occlusion = _overlays.TryGetOverlay<AmbientOcclusionOverlay>(out var ao)
+            ? (ao.CMUReused, ao.CMURebuilt)
+            : default;
     }
 
     private void AppendSceneCounts(StringBuilder text)
     {
         var last = _ambient;
+        var previousAo = _occlusion;
         ResetAmbientCounters();
+        text.AppendLine($"occlusion-window: reused={_occlusion.Reused - previousAo.Reused} rebuilt={_occlusion.Rebuilt - previousAo.Rebuilt}");
         text.AppendLine($"ambient-window: reused={_ambient.Reused - last.Reused} rebuilt={_ambient.Rebuilt - last.Rebuilt} replaced={_ambient.Replaced - last.Replaced} roofTiles={_ambient.Tiles - last.Tiles} drawnRects={_ambient.Rects - last.Rects}");
 
         // One bounded spatial query per report, never in the regular frame path.
@@ -34,13 +42,15 @@ public sealed partial class CMUClientPerformanceSystem
         if (!view.UsedZRender || view.BaseMapId == MapId.Nullspace || view.ViewportWorldArea <= 0f)
             return;
         var scene = CountScene(view.BaseMapId, view.ViewportWorldAabb);
+        text.AppendLine($"actor-sprite-candidates: humanoids={scene.Humanoids} humanoidLayers={scene.HumanoidLayers} limbGroups={scene.LimbGroups} xenos={scene.Xenos} xenoLayers={scene.XenoLayers} combinedWounds={scene.CombinedWounds} layersSaved={scene.LimbGroups * 2 + scene.CombinedWounds}");
+        text.AppendLine($"sprite-layer-candidates: layers={scene.Layers} drawable={scene.Drawable} shaderLayers={scene.ShaderLayers} combinedWalls={scene.CombinedWalls} emptySprites={scene.EmptySprites}");
         text.AppendLine($"viewport-candidates: map={view.BaseMapId} sprites={scene.Sprites} anchored={scene.Anchored} mobs={scene.Mobs} spent={scene.Spent} live={scene.Live} playing={scene.Playing} truncated={scene.Truncated}");
     }
 
     internal SceneCounts CountScene(MapId map, Box2 bounds)
     {
         var scene = new SceneCounts(GetEntityQuery<MobStateComponent>(), GetEntityQuery<CartridgeAmmoComponent>(),
-            GetEntityQuery<AnimationPlayerComponent>());
+            GetEntityQuery<AnimationPlayerComponent>(), GetEntityQuery<VisualBodyComponent>(), GetEntityQuery<XenoComponent>());
         EntityManager.System<SpriteTreeSystem>().QueryAabb(ref scene,
             static (ref SceneCounts state, in ComponentTreeEntry<SpriteComponent> entry) => state.Visit(entry),
             map, bounds, approx: true);
@@ -48,9 +58,11 @@ public sealed partial class CMUClientPerformanceSystem
     }
 
     internal struct SceneCounts(EntityQuery<MobStateComponent> mobs, EntityQuery<CartridgeAmmoComponent> ammo,
-        EntityQuery<AnimationPlayerComponent> players)
+        EntityQuery<AnimationPlayerComponent> players, EntityQuery<VisualBodyComponent> bodies, EntityQuery<XenoComponent> xenos)
     {
         public int Sprites, Anchored, Mobs, Spent, Live, Playing;
+        public int Layers, Drawable, ShaderLayers, CombinedWalls, EmptySprites;
+        public int Humanoids, HumanoidLayers, LimbGroups, Xenos, XenoLayers, CombinedWounds;
         public bool Truncated;
 
         public bool Visit(in ComponentTreeEntry<SpriteComponent> entry)
@@ -61,6 +73,38 @@ public sealed partial class CMUClientPerformanceSystem
                 return false;
             }
             Sprites++;
+            var layers = entry.Component.LayerData;
+            var xeno = xenos.HasComp(entry.Uid);
+            var humanoid = !xeno && bodies.HasComp(entry.Uid);
+            Layers += layers.Count;
+            var before = Drawable;
+            for (var i = 0; i < layers.Count; i++)
+            {
+                var layer = layers[i];
+                if (!layer.Visible || layer.Blank || layer.CopyToShaderParameters != null)
+                    continue;
+                Drawable++;
+                if (layer.Shader != null)
+                    ShaderLayers++;
+                if (layer.State.Name?.StartsWith("CMUwall_", StringComparison.Ordinal) == true)
+                    CombinedWalls++;
+                else if (humanoid && layer.State.Name is "CMUlimbs_arms" or "CMUlimbs_hands")
+                    LimbGroups++;
+                else if (xeno && layer.State.Name?.StartsWith("CMUinjured_", StringComparison.Ordinal) == true)
+                    CombinedWounds++;
+            }
+            if (xeno)
+            {
+                Xenos++;
+                XenoLayers += Drawable - before;
+            }
+            else if (humanoid)
+            {
+                Humanoids++;
+                HumanoidLayers += Drawable - before;
+            }
+            if (before == Drawable)
+                EmptySprites++;
             if (entry.Transform.Anchored)
                 Anchored++;
             if (mobs.HasComp(entry.Uid))

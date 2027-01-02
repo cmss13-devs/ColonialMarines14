@@ -77,6 +77,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             // Otherwise copy the target's current physical appearance
             else
             {
+                EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().RestoreForCopy(target.Value); // CMU14
                 _sprite.CopySprite((target.Value, targetSprite), (hologram, hologramSprite));
             }
         }

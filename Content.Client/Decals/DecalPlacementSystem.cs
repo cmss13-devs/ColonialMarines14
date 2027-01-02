@@ -35,6 +35,9 @@ public sealed partial class DecalPlacementSystem : EntitySystem
     private bool _cleanable;
 
     private bool _active;
+
+    // CMU14: Test preview availability without resolving a prototype for every render stage.
+    internal bool CMUHasActiveDecal => _active && _decalId != null;
     private bool _placing;
     private bool _erasing;
 
