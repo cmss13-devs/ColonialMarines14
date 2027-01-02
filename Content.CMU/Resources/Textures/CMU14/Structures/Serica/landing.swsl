@@ -1,0 +1,89 @@
+// The projection is drawn on the colony, under the people looking up at it.
+light_mode unshaded;
+uniform highp vec2 span;
+uniform highp float remaining;
+uniform highp float contact;
+
+highp float dustNoise(highp vec2 p) {
+    // Sample the noise channel of the filtered distance map at three scales.
+    // Keep UVs away from the clamped border.
+    highp vec2 q = p / span;
+    return 0.55 * texture(TEXTURE, 0.5 + q * 0.15).b
+        + 0.29 * texture(TEXTURE, 0.5 + vec2(q.y, -q.x) * 0.34).b
+        + 0.16 * texture(TEXTURE, 0.5 + q * 0.81).b;
+}
+
+highp float band(highp float x, highp float width) {
+    return 1.0 - smoothstep(0.0, width, abs(x));
+}
+
+void fragment() {
+    highp vec2 p = (UV - 0.5) * span;
+    highp vec2 field = texture(TEXTURE, UV).rg;
+    highp float edge = (field.r - 0.5) * 32.0;
+    highp float jet = field.g * 16.0;
+    highp float close = 1.0 - smoothstep(0.0, 30.0, remaining);
+    highp float burn = 1.0 - smoothstep(0.0, 9.0, remaining);
+    highp vec3 amber = vec3(1.0, 0.41, 0.048);
+    highp vec3 dust = vec3(0.60, 0.44, 0.28);
+    highp float opacity = 0.0;
+    highp vec3 light = vec3(0.0);
+
+    if (contact < 0.0) {
+        // Broken lights trace the actual crush boundary. A double sweep of
+        // approach lamps passes down the keel, accelerating under reverse thrust.
+        highp float lane = abs(p.x) + abs(p.y);
+        highp float dash = smoothstep(0.26, 0.34, fract(lane * 0.5));
+        highp float pass = fract(remaining / 8.0 + p.y * 0.009 - 0.25);
+        highp float beam = band(pass - 0.35, 0.055) + 0.6 * band(pass - 0.47, 0.025);
+        highp float warning = (0.34 + close * 0.48 + beam * 0.3) * (1.0 - smoothstep(176.0, 180.0, remaining));
+        highp float line = band(edge + 0.12, 0.19) * (0.25 + 0.75 * dash);
+        highp float border = warning * (line + 0.17 * band(edge, 0.82));
+        light += amber * border;
+        opacity += border;
+        highp float lamp = beam * band(jet, 4.7) * (0.1 + close * 0.21);
+        light += vec3(0.56, 0.80, 1.0) * lamp;
+        opacity += lamp;
+
+        // The detached penumbra narrows and aligns with the keel before contact.
+        if (remaining < 30.0) {
+            highp float altitude = 1.0 - close;
+            highp vec2 offset = vec2(-4.4, 6.2) * altitude;
+            highp float d = (texture(TEXTURE, UV - offset / span).r - 0.5) * 32.0;
+            highp float feather = 0.22 + 4.0 * altitude;
+            highp float shade = (1.0 - smoothstep(-feather, feather, d)) * 0.72 * smoothstep(0.0, 0.72, close);
+            light += vec3(0.008, 0.013, 0.029) * shade;
+            opacity += shade * (1.0 - opacity);
+        }
+    }
+
+    // Ten thrust cones brighten in place, with ripples and vented grit moving
+    // outwards. The same centers drive the server's exhaust lights and heat.
+    if (remaining < 9.0 && jet < 12.0 && contact < 0.16) {
+        highp float t = max(0.0, contact * 4.0) - remaining;
+        highp float grit = dustNoise(p - normalize(p + vec2(0.13)) * t * 2.2);
+        highp float plume = burn * (1.0 - smoothstep(0.0, 0.16, contact));
+        highp float radius = jet / (0.58 + 0.42 * plume) + (grit - 0.5) * 1.1;
+        highp float ripple = band(fract(0.36 * radius - t * 1.45 + grit * 0.4) - 0.5, 0.24);
+        highp float wash = band(radius, 11.5) * plume * (0.09 + grit * 0.45 + ripple * 0.21);
+        highp float core = band(radius, 2.4) * plume * (0.63 + 0.4 * grit);
+        light += mix(dust, amber, band(radius, 6.0)) * wash + vec3(1.0, 0.90, 0.63) * core;
+        opacity += (wash + core) * (1.0 - opacity);
+    }
+
+    // The pressure wave only exists after the server confirms contact.
+    // It rolls off the hull outline, leaving a slower, ragged bank of dust.
+    if (contact >= 0.0 && edge > -0.3 && edge < 15.0) {
+        highp float front = 14.0 * (1.0 - exp(-contact * 4.0));
+        highp float grit = dustNoise(p - normalize(p + vec2(0.13)) * front * 0.47);
+        highp float d = edge - front + (grit - 0.5) * 1.4;
+        highp float rim = band(d, 0.33 + contact * 0.65) * 0.62 + band(d, 1.45) * 0.21;
+        highp float wake = band(d + front * 0.32, 1.4 + front * 0.56) * smoothstep(0.19, 0.79, grit);
+        highp float fade = (1.0 - smoothstep(0.18, 1.0, contact)) * (1.0 - smoothstep(12.0, 15.0, edge));
+        highp float glint = band(edge, 2.3) * (1.0 - smoothstep(0.0, 0.13, contact));
+        light += (vec3(0.95, 0.86, 0.67) * rim + mix(dust, vec3(0.32, 0.32, 0.34), contact) * wake * 0.69
+            + vec3(0.99, 0.59, 0.20) * glint) * fade;
+        opacity += (rim + wake * 0.69 + glint) * fade;
+    }
+    COLOR = vec4(light / max(opacity, 0.001), min(0.92, opacity));
+}

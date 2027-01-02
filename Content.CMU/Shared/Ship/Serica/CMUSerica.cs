@@ -17,7 +17,35 @@ public sealed partial class CMUSericaDeckComponent : Component
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan ApproachStarted;
 
+    // Measured on the same descent clock as the sky and the cabin fixtures.
+    // A clear site has no launch at all.
+    [AutoNetworkedField] public float? LastLaunch;
+    [AutoNetworkedField] public bool PortLaunch;
+
     public bool Grounded => Phase is CMUSericaPhase.Landed or CMUSericaPhase.Charging or CMUSericaPhase.Liftoff;
+}
+
+// One world-space projection per incoming ship. The surface may be visible
+// from outside the PVS of its center, or to a player joining mid-descent.
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+public sealed partial class CMUSericaLandingFieldComponent : Component
+{
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan Started;
+
+    [AutoNetworkedField] public bool Touchdown;
+    [AutoNetworkedField] public Box2i[] Hull = [];
+
+    public const float DissipationSeconds = 4f;
+
+    public static readonly Vector2i[] Nozzles =
+    [
+        new(-4, 14), new(4, 14),
+        new(-16, 6), new(16, 6),
+        new(-16, -9), new(16, -9),
+        new(-16, -20), new(16, -20),
+        new(-7, -27), new(7, -27),
+    ];
 }
 
 [RegisterComponent, NetworkedComponent]

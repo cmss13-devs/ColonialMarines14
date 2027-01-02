@@ -717,6 +717,12 @@ public sealed class CMUSericaTest : CMUSericaMapTest
                 Assert.That(data.Salvos, Is.EqualTo(i));
                 Flight.Advance(ship, now);
                 Assert.That(data.Salvos, Is.EqualTo(i + 1));
+                foreach (var deck in data.Decks)
+                {
+                    var flash = SEntMan.GetComponent<CMUSericaDeckComponent>(deck);
+                    Assert.That(flash.LastLaunch, Is.EqualTo((float)launches[i]));
+                    Assert.That(flash.PortLaunch, Is.EqualTo(i % 2 == 0));
+                }
                 Assert.That(data.FinalSalvos, Is.EqualTo(Math.Max(0, i - 2)));
                 Assert.That(data.PendingHits, Has.Count.EqualTo(1));
                 CheckAudio(final ? "final_launch" : "clearance_launch", final ? "final_incoming" : "incoming");
@@ -798,10 +804,14 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             Assert.That(ship.Comp.PendingHits, Has.Count.EqualTo(1));
             var pad = SEntMan.SpawnAttachedTo("CMDropshipDestination", pos.Offset(Vector2.One));
             Server.System<SharedDropshipSystem>().SetDestinationShip(pad, ship.Owner);
+            var field = ship.Comp.LandingField!.Value;
             Flight.ResolveVolley(ship, now + TimeSpan.FromSeconds(CMUSericaState.FirstVolley + 5));
             Assert.That(Phase(ship), Is.EqualTo(Selecting));
             Assert.That(ship.Comp.PendingHits, Is.Empty);
             Assert.That(ship.Comp.Warnings, Is.Empty);
+            Assert.That(ship.Comp.LandingField, Is.Null);
+            Assert.That(SEntMan.IsQueuedForDeletion(field), Is.True);
+            Assert.That(SEntMan.GetComponent<CMUSericaLandingFieldComponent>(field).Touchdown, Is.False);
             Assert.That(SEntMan.EntityExists(wall), Is.True);
         });
     }
@@ -1669,6 +1679,17 @@ public sealed class CMUSericaTest : CMUSericaMapTest
         Assert.That(Cue(79.2f, 1, 13).Power, Is.LessThan(Cue(79.2f, 1, 1).Power));
         Assert.That(Cue(150.45f, 0, 0).Power, Is.GreaterThan(Cue(150.45f, 0, 4).Power));
         Assert.That(Cue(177.5f, 1, 0).Power, Is.LessThan(Cue(179.9f, 1, 0).Power));
+        Assert.That(Cue(169f, 1, 0).Power, Is.GreaterThan(Cue(169f, 1, 13).Power));
+
+        foreach (var port in new[] { true, false })
+        {
+            var near = port ? -21 : 18;
+            var far = port ? 18 : -21;
+            float Launch(float age, int x) => CMUSericaSystem.CabinCue(30 + age, 1, 4, 0.4f, Color.White, age, x, port).Power;
+            Assert.That(Launch(0.14f, near), Is.GreaterThan(Launch(0.14f, far)));
+            Assert.That(Launch(0.8f, far), Is.GreaterThan(Launch(0.8f, near)));
+            Assert.That(Launch(1.8f, far), Is.EqualTo(Cue(31.8f, 1, 4).Power));
+        }
     }
 
     [Test]
@@ -1840,8 +1861,15 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             CheckLayers("CMUSericaItemDeviceRadioIntercomOmahac8496705", "intercom", "serica_c84967050dd6", "broadcasting", "speaker");
             CheckLayers("CMUSericaComputerAaConsoleSerica7bfeed50", "cmonitor", "serica_7bfeed50010f");
             CheckLayers("CMUSericaComputerCamerasWoodenTvBroadcastWhfd824c38", "serica_fd824c388972");
-            using var shader = Client.ResolveDependency<IPrototypeManager>()
-                .Index<Robust.Client.Graphics.ShaderPrototype>("CMUSericaReentry").InstanceUnique();
+            var prototypes = Client.ResolveDependency<IPrototypeManager>();
+            ProtoId<Robust.Client.Graphics.ShaderPrototype> skyShader = "CMUSericaReentry";
+            ProtoId<Robust.Client.Graphics.ShaderPrototype> groundShader = "CMUSericaLanding";
+            using var shader = prototypes.Index(skyShader).InstanceUnique();
+            using var ground = prototypes.Index(groundShader).InstanceUnique();
+            ground.SetParameter("remaining", 6f);
+            ground.SetParameter("contact", -1f);
+            ground.SetParameter("span", new Vector2(76, 98));
+            shader.SetParameter("launch", new Vector2(0.25f, -1));
             shader.SetParameter("elapsed", 65f);
             shader.SetParameter("span", new Vector2(64f));
             shader.SetParameter("origin", new Vector2(-32f));
@@ -2414,14 +2442,34 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             Assert.That(data.Plumes, Is.Empty);
             Flight.Advance(ship, now += TimeSpan.FromSeconds(130));
             Assert.That(data.Salvos, Is.Zero);
-            Assert.That(data.Warnings.Count, Is.GreaterThan(100));
-            var shadows = data.Warnings.Count;
+            Assert.That(data.Warnings, Has.Count.EqualTo(CMUSericaLandingFieldComponent.Nozzles.Length));
+            var projector = data.LandingField!.Value;
+            var field = SEntMan.GetComponent<CMUSericaLandingFieldComponent>(projector);
+            Assert.That(field.Touchdown, Is.False);
+            Assert.That(SEntMan.GetComponent<TransformComponent>(projector).LocalPosition, Is.EqualTo((Vector2)Target));
+            var well = SEntMan.GetComponent<CMUSericaDeckComponent>(ship);
+            Assert.That(field.Started, Is.EqualTo(well.ApproachStarted));
+            Assert.That(well.LastLaunch, Is.Null);
+            using var mask = Content.Client.CMU14.Ship.Serica.CMUSericaLandingOverlay.BuildMask(field.Hull);
+            for (var y = -CMUSericaState.HalfHeight; y <= CMUSericaState.HalfHeight; y++)
+            for (var x = -CMUSericaState.HalfWidth; x <= CMUSericaState.HalfWidth; x++)
+            {
+                var sample = mask[mask.Width / 2 + 2 * x, mask.Height / 2 - 2 * y - 1];
+                Assert.That(sample.R < 128, Is.EqualTo(data.Footprint.Contains(new Vector2i(x, y))));
+            }
+            foreach (var offset in CMUSericaLandingFieldComponent.Nozzles)
+                Assert.That(mask[mask.Width / 2 + offset.X * 2, mask.Height / 2 - offset.Y * 2 - 1].G, Is.LessThan(8));
+
             Flight.Advance(ship, now += TimeSpan.FromSeconds(27));
-            Assert.That(data.Warnings, Has.Count.EqualTo(shadows + 10));
+            Assert.That(data.Warnings, Has.Count.EqualTo(2 * CMUSericaLandingFieldComponent.Nozzles.Length));
             Flight.Advance(ship, now += TimeSpan.FromSeconds(3));
             Assert.That(Phase(ship), Is.EqualTo(Landed));
             Assert.That(data.Sentries, Has.Count.EqualTo(4));
             Assert.That(data.Warnings, Is.Empty);
+            Assert.That(data.LandingField, Is.Null);
+            Assert.That(field.Touchdown, Is.True);
+            Assert.That(SEntMan.GetComponent<Robust.Shared.Spawners.TimedDespawnComponent>(projector).Lifetime,
+                Is.EqualTo(CMUSericaLandingFieldComponent.DissipationSeconds));
             Assert.That(data.CabinPower, Is.LessThan(1));
             for (var i = 1; i <= 30; i++)
                 Flight.UpdateLighting(data, now + TimeSpan.FromMilliseconds(i * 100));
@@ -2652,6 +2700,42 @@ public sealed class CMUSericaTest : CMUSericaMapTest
 public sealed class CMUSericaCameraSessionTest : CMUSericaMapTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
+
+    [Test]
+    public async Task LandingFieldReachesObserversOutsideTheCenterAndTracksContact()
+    {
+        Entity<CMUSericaFlightComponent> ship = default;
+        var now = TimeSpan.FromMinutes(22);
+        var hullTiles = 0;
+        await Server.WaitAssertion(() =>
+        {
+            Server.CfgMan.SetCVar(Robust.Shared.CVars.NetPVS, true);
+            ship = Load();
+            hullTiles = ship.Comp.Footprint.Count;
+            var edge = new EntityCoordinates(ship.Comp.Surface, Target + new Vector2(29.5f, 0.5f));
+            var viewer = SEntMan.SpawnAttachedTo("CMMobHuman", edge);
+            Server.PlayerMan.SetAttachedEntity(ServerSession!, viewer);
+            Assert.That(Flight.Order(ship, Designate, Target, now), Is.Null);
+            Assert.That(Flight.Order(ship, Descend, Target, now), Is.Null);
+        });
+        await Pair.RunTicksSync(15);
+        await Client.WaitAssertion(() =>
+        {
+            var field = CEntMan.QueryEntities<CMUSericaLandingFieldComponent>().Single();
+            Assert.That(field.Comp.Hull.Sum(row => row.Width), Is.EqualTo(hullTiles));
+            Assert.That(field.Comp.Touchdown, Is.False);
+            Assert.That(CEntMan.GetComponent<TransformComponent>(field.Owner).LocalPosition, Is.EqualTo((Vector2)Target));
+        });
+
+        await Server.WaitAssertion(() => Flight.Advance(ship, now + TimeSpan.FromSeconds(CMUSericaState.ApproachSeconds)));
+        await Pair.RunTicksSync(15);
+        await Client.WaitAssertion(() =>
+        {
+            var field = CEntMan.QueryEntities<CMUSericaLandingFieldComponent>().Single();
+            Assert.That(field.Comp.Touchdown, Is.True);
+            Assert.That(field.Comp.Hull.Sum(row => row.Width), Is.EqualTo(hullTiles));
+        });
+    }
 
     [Test]
     public async Task ShipSecurityMonitorShowsAllThreeCameraDecksWithGeneralMapsOff()

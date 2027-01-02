@@ -1,6 +1,7 @@
 // CM14 orbital descent. Only the parallax pass samples this shader.
 light_mode unshaded;
 uniform highp float elapsed;
+uniform highp vec2 launch;
 uniform highp vec2 origin;
 uniform highp vec2 span;
 
@@ -35,10 +36,38 @@ highp float sericaFront(highp float t, highp vec2 p) {
         + (1.0 - smoothstep(0.0, 8.0, abs(d + 1.5))) * 0.31;
 }
 
-void fragment() {
-    // Fixed world coordinates keep the same cloud field behind the windows of all four decks.
-    highp vec2 p = floor((origin + vec2(UV.x, 1.0 - UV.y) * span) * 32.0) / 32.0;
-    highp float t = elapsed;
+highp vec4 sericaSky(highp vec2 p, highp float t) {
+    // Short ice trails against the existing starfield as the drive builds.
+    highp float drift = smoothstep(0.0, 19.0, t) * (1.0 - smoothstep(41.0, 59.0, t));
+    highp vec2 dust = (p + vec2(0.0, t * (1.0 + 0.13 * min(t, 60.0)))) / vec2(2.8, 5.4);
+    highp float salt = sericaHash(floor(dust));
+    highp vec2 fleck = fract(dust) - vec2(0.08 + 0.84 * salt, 0.5);
+    highp float line = 1.0 - smoothstep(0.0, 0.018, abs(fleck.x));
+    highp float ice = drift * line * step(0.61, fract(57.0 * salt))
+        * (1.0 - smoothstep(0.0, 0.06 + 0.33 * salt * drift, abs(fleck.y)));
+
+    // The launch tube lights only the firing side. It is driven by real
+    // launches, including the shorter second salvo after the cloud break.
+    highp float blast = 0.0;
+    if (launch.x >= 0.0 && launch.x < 1.6) {
+        highp vec2 tube = vec2(launch.y < 0.0 ? -20.5 : 18.5, launch.y < 0.0 ? -1.5 : -0.5);
+        highp vec2 v = (p - tube) * vec2(launch.y, 1.0);
+        highp float mist = sericaTurbulence(vec2(v.x * 0.48 - launch.x * 6.0, v.y * 1.19 + launch.x));
+        highp float width = 0.58 + max(v.x, 0.0) * 0.53;
+        highp float cone = 1.0 - smoothstep(0.0, width, abs(v.y + (mist - 0.5) * width));
+        highp float flare = 1.0 - smoothstep(0.0, 5.0 + 7.0 * launch.x, length(v * vec2(0.96, 1.52)));
+        highp float plume = cone * smoothstep(-0.85, 0.45, v.x)
+            * (1.0 - smoothstep(0.0, 5.0, abs(v.x - 10.0 * launch.x)));
+        highp float dart = (1.0 - smoothstep(0.0, 0.25, abs(v.y)))
+            * (1.0 - smoothstep(0.0, 4.0, abs(v.x - 26.0 * launch.x)));
+        highp float ring = 1.0 - smoothstep(0.0, 0.51, abs(length(v) - 13.0 * launch.x));
+        blast = (flare * 0.49 + plume * (0.25 + mist * 1.7) + dart + ring * mist * 0.37)
+            * (1.0 - smoothstep(0.0, 1.6, launch.x));
+    }
+    if (t < 33.0) {
+        return vec4(0.58, 0.81, 1.0, min(1.0, ice * 0.84 + blast));
+    }
+
     highp float edge = smoothstep(33.0, 58.0, t);
     highp float flame = smoothstep(51.0, 67.0, t) * (1.0 - smoothstep(125.0, 158.0, t));
     highp float low = smoothstep(115.0, 160.0, t);
@@ -85,6 +114,15 @@ void fragment() {
     sky += (vec3(1.47, 1.08, 0.56) * core + vec3(0.47, 0.15, 0.024) * halo)
         * step(0.59, fract(seed * 121.0)) * (0.55 + jitter) * flame;
 
+    // A pair of turbulent compression bands curls down the flanks. Hot
+    // filaments turn white where the flow catches the forward shoulders.
+    highp float side = abs(p.x) + 0.006 * p.y * p.y - 0.21 * p.y;
+    highp float curl = side + 2.8 * shear + 0.85 * veins;
+    highp float curtain = (1.0 - smoothstep(0.0, 5.8, abs(curl - 24.0))) * flame;
+    highp float strand = (1.0 - smoothstep(0.0, 0.82, abs(curl - 24.0))) * curtain;
+    sky += vec3(0.70, 0.15, 0.028) * curtain * (0.34 + ember);
+    sky += vec3(0.88, 0.67, 0.34) * strand * (0.35 + veins);
+
     // At low altitude the glowing sheath thins. Light catches the edges of
     // deep rolling clouds and cools again behind each crest.
     highp vec2 uvCloud = p * vec2(0.084, 0.095) + vec2(t * 0.046, t * 0.36);
@@ -93,6 +131,29 @@ void fragment() {
     highp vec3 haze = mix(vec3(0.045, 0.065, 0.119), vec3(0.73, 0.47, 0.29), crest);
     haze += vec3(0.33, 0.28, 0.22) * smoothstep(0.64, 0.84, cloud);
     sky = mix(sky, haze, low * (0.82 + 0.18 * crest));
-    COLOR = vec4(sky, clamp(0.11 * edge + 0.57 * limb + 0.2 * rim + air * 0.76
-        + 0.18 * flame * ember + 0.1 * low, 0.0, 1.0));
+    // Break through the cloud layer. A cooler, more distant layer opens
+    // between the fast banks of condensation and catches the braking burn.
+    if (t > 137.0) {
+        highp float descent = smoothstep(137.0, 178.0, t);
+        highp vec2 below = p * (0.071 - 0.051 * descent) + vec2(0.0, t * 0.047);
+        highp float ridges = abs(sericaNoise(below) - 0.5) + 0.21 * sericaNoise(below * 3.3);
+        highp vec3 depth = mix(vec3(0.035, 0.060, 0.097), vec3(0.21, 0.30, 0.34), ridges * 1.65);
+        highp float rift = smoothstep(0.16, 0.59, descent - cloud + 0.29);
+        sky = mix(sky, depth, rift);
+        highp float wake = 1.0 - smoothstep(0.0, 1.0, abs(cloud - descent * 0.54) * 8.0);
+        highp float thrust = smoothstep(168.0, 178.0, t);
+        sky += vec3(0.36, 0.28, 0.18) * wake * descent;
+        sky += vec3(0.81, 0.33, 0.10) * thrust * (0.22 + fire + 0.18 * veins);
+    }
+    highp float alpha = clamp(0.11 * edge + 0.57 * limb + 0.2 * rim + air * 0.76
+        + 0.18 * flame * ember + 0.13 * low, 0.0, 1.0);
+    highp float glint = min(1.0, ice * 0.84 + blast);
+    return vec4(mix(sky, vec3(0.58, 0.81, 1.0), glint), alpha + glint * (1.0 - alpha));
+}
+
+void fragment() {
+    // World quads have UV (0, 0) at the bottom left. Keep the same sky in
+    // every window when walking, rotating the camera or changing decks.
+    highp vec2 p = floor((origin + UV * span) * 32.0) / 32.0;
+    COLOR = sericaSky(p, elapsed);
 }

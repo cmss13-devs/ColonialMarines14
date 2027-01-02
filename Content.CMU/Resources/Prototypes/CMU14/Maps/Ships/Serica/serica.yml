@@ -156,16 +156,10 @@
   kind: source
   path: /Textures/CMU14/Structures/Serica/reentry.swsl
 
-- type: entity
-  id: CMUSericaShadow
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    drawdepth: BelowMobs
-    sprite: _RMC14/Effects/effects.rsi
-    state: shadow_square
-    scale: 5,5
-    color: "#090E16AA"
+- type: shader
+  id: CMUSericaLanding
+  kind: source
+  path: /Textures/CMU14/Structures/Serica/landing.swsl
 
 - type: entity
   id: CMUSericaExhaust

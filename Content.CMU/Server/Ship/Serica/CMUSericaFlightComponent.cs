@@ -59,10 +59,11 @@ public sealed partial class CMUSericaFlightComponent : Component
     public TimeSpan NextLighting;
     public float TargetPower = 1f;
     public readonly List<EntityUid> Sentries = new();
+    public EntityUid? LandingField;
     public readonly List<EntityUid> Warnings = new();
     public IEnumerator<Vector2i>? Candidates;
     public readonly Dictionary<string, TimeSpan> SensorCooldowns = new();
-    public readonly Dictionary<EntityUid, (Color Color, float Energy, int Circuit, int Row)> CabinLights = new();
+    public readonly Dictionary<EntityUid, (Color Color, float Energy, int Circuit, int Row, int Column)> CabinLights = new();
     public bool DescentLighting;
     public float CabinPower = 1f;
     public EntityUid Surface;

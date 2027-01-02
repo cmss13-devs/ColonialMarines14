@@ -10,19 +10,29 @@ namespace Content.Client.CMU14.Ship.Serica;
 
 public sealed partial class CMUSericaReentrySystem : EntitySystem
 {
+    [Dependency] private IClyde _clyde = default!;
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IGameTiming _time = default!;
+
+    private CMUSericaLandingOverlay _ground = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         _overlays.AddOverlay(new ReentryOverlay(EntityManager, _prototypes, _time));
+        _ground = new CMUSericaLandingOverlay(EntityManager, _prototypes, _time, _clyde);
+        _overlays.AddOverlay(_ground);
+        SubscribeLocalEvent<CMUSericaLandingFieldComponent, ComponentShutdown>(OnFieldRemoved);
     }
+
+    private void OnFieldRemoved(Entity<CMUSericaLandingFieldComponent> field, ref ComponentShutdown args)
+        => _ground.Remove(field.Owner);
 
     public override void Shutdown()
     {
         _overlays.RemoveOverlay<ReentryOverlay>();
+        _overlays.RemoveOverlay<CMUSericaLandingOverlay>();
         base.Shutdown();
     }
 
@@ -30,6 +40,7 @@ public sealed partial class CMUSericaReentrySystem : EntitySystem
     // are drawn afterwards, so this can only color exposed sky.
     private sealed class ReentryOverlay : Overlay
     {
+        private static readonly ProtoId<ShaderPrototype> Reentry = "CMUSericaReentry";
         private readonly IEntityManager _entities;
         private readonly IPrototypeManager _prototypes;
         private readonly IGameTiming _time;
@@ -57,12 +68,14 @@ public sealed partial class CMUSericaReentrySystem : EntitySystem
                     continue;
 
                 var elapsed = (float)(_time.CurTime - deck.ApproachStarted).TotalSeconds;
-                if (elapsed <= 33 || elapsed > CMUSericaState.ApproachSeconds + 1)
+                if (elapsed <= 0 || elapsed > CMUSericaState.ApproachSeconds + 1)
                     return;
 
                 var box = args.WorldAABB;
-                _shader ??= _prototypes.Index<ShaderPrototype>("CMUSericaReentry").InstanceUnique();
+                _shader ??= _prototypes.Index(Reentry).InstanceUnique();
                 _shader.SetParameter("elapsed", elapsed);
+                _shader.SetParameter("launch", new System.Numerics.Vector2(
+                    deck.LastLaunch is { } launch ? elapsed - launch : -1f, deck.PortLaunch ? -1f : 1f));
                 _shader.SetParameter("origin", box.BottomLeft);
                 _shader.SetParameter("span", box.Size);
                 args.WorldHandle.UseShader(_shader);

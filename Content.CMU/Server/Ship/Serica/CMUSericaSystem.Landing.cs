@@ -348,7 +348,7 @@ public sealed partial class CMUSericaSystem
             return;
         }
 
-        ClearEffects(data);
+        ClearEffects(data, touchdown: true);
         // Recheck the keel, ramp lips and overhanging branches at contact.
         foreach (var (uid, _) in remaining)
             QueueDel(uid);

@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Shared._RMC14.CameraShake;
 using Content.Shared.CMU14.Atmos;
 using Content.Shared.CMU14.Ship.Serica;
+using static Content.Shared.CMU14.Ship.Serica.CMUSericaLandingFieldComponent;
 using Robust.Server.GameStates;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
@@ -184,7 +185,13 @@ public sealed partial class CMUSericaSystem
         // and its impact, while the crew hears the launch tube and a distant hit.
         var pitch = VolleyPitch(data);
         foreach (var deck in data.Decks)
+        {
+            var state = Comp<CMUSericaDeckComponent>(deck);
+            state.LastLaunch = CMUSericaState.ApproachSeconds - (float)(data.Deadline - now).TotalSeconds;
+            state.PortLaunch = side < 0;
+            Dirty(deck, state);
             TrackCue(data, final ? FinalLaunch : TubeLaunch, new EntityCoordinates(deck, Vector2.Zero), -2, pitch);
+        }
         // The ground gets the incoming projectile, never a copy of the tube mechanism.
         TrackCue(data, final ? FinalIncoming : Incoming, new EntityCoordinates(data.Surface, site), -2, pitch);
         ShakeApproach(data, site, 3, 1);

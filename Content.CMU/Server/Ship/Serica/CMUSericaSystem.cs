@@ -523,7 +523,11 @@ public sealed partial class CMUSericaSystem : EntitySystem
             var deck = Comp<CMUSericaDeckComponent>(grid);
             deck.Phase = phase;
             if (phase == Descending)
+            {
                 deck.ApproachStarted = _timing.CurTime;
+                deck.LastLaunch = null;
+                deck.PortLaunch = false;
+            }
             Dirty(grid, deck);
         }
         Announce(message);

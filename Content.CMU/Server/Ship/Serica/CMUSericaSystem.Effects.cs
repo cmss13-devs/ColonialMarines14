@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared.Buckle;
 using Content.Shared.CMU14.Ship.Serica;
+using static Content.Shared.CMU14.Ship.Serica.CMUSericaLandingFieldComponent;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Doors;
@@ -27,6 +28,8 @@ public sealed partial class CMUSericaSystem
 
     private static readonly Color EmergencyRed = Color.FromHex("#FF3820");
     private static readonly Color WarningAmber = Color.FromHex("#FFCC33");
+    private static readonly Color LaunchWhite = Color.FromHex("#B2DBFF");
+    private static readonly Color BrakeGlow = Color.FromHex("#FF9041");
 
     private void CacheCabinLights(CMUSericaFlightComponent data)
     {
@@ -39,25 +42,37 @@ public sealed partial class CMUSericaSystem
 
             var pos = xform.LocalPosition.Floored();
             var circuit = (pos.X * 7 + pos.Y * 13 + data.Decks.IndexOf(grid)) & 3;
-            data.CabinLights[uid] = (light.Color, light.Energy, circuit, Math.Clamp((pos.Y + 34) / 5, 0, 13));
+            data.CabinLights[uid] = (light.Color, light.Energy, circuit, Math.Clamp((pos.Y + 34) / 5, 0, 13), pos.X);
         }
     }
 
     // Drive real fixtures, grouped by wiring run. Step the warning lights at a slower
     // rate than the voltage transients so whole decks never strobe together.
-    internal static (Color Color, float Power) CabinCue(float t, int circuit, int row, float power, Color original)
+    internal static (Color Color, float Power) CabinCue(float t, int circuit, int row, float power, Color original,
+        float sinceLaunch = float.PositiveInfinity, int column = 0, bool port = false)
     {
         var color = Color.InterpolateBetween(original, EmergencyRed, Math.Clamp((1f - power) / 0.6f, 0f, 1f));
         var beacon = circuit == 0;
-        var tick = (int)(t * 10);
         var bank = (row + circuit) & 3;
+
+        // A launch kicks the nearest lighting bus first. The blue-white surge
+        // crosses the beam, leaving a short warm afterglow on the far side.
+        var pulseAge = sinceLaunch - Math.Abs(column - (port ? -21 : 18)) * 0.017f;
+        if (!beacon && pulseAge is >= 0 and < 1.05f)
+        {
+            var rise = Math.Clamp(pulseAge / 0.14f, 0, 1);
+            var decay = 1 - Math.Clamp((pulseAge - 0.14f) / 0.91f, 0, 1);
+            var surge = rise * decay * decay;
+            var tone = Color.InterpolateBetween(BrakeGlow, LaunchWhite, decay * decay);
+            return (Color.InterpolateBetween(color, tone, surge), power + surge * (1.08f - power));
+        }
 
         // Paired yellow warning banks and a directional chase as the ramps approach ground.
         if (beacon && (t < 12 || t is >= 51 and < 72 or >= 97 and < 111 or >= 132))
         {
-            var phase = t < 150 ? (tick + row % 2 * 12) % 24 : (tick - 1500 + row * 2) % 18;
-            var pulse = phase switch { < 2 => 0.55f, < 6 => 1.12f, < 8 => 0.7f, _ => 0.17f };
-            return (WarningAmber, pulse);
+            var phase = t < 150 ? (t + row % 2 * 1.2f) % 2.4f : (t - 150 + row * 0.2f) % 1.8f;
+            var flash = Math.Clamp(1 - Math.Abs(phase - 0.4f) / 0.4f, 0, 1);
+            return (WarningAmber, 0.17f + 0.95f * flash * flash * (3 - 2 * flash));
         }
 
         // Successive circuits drop under thrust, flicker once and recover. During the
@@ -88,8 +103,19 @@ public sealed partial class CMUSericaSystem
                 return beacon ? (WarningAmber, 0.77f) : (color, power * Math.Min(1, Math.Abs(sweep - 1.2f)));
         }
 
-        if (t >= 177 && t < 179.65f - 0.12f * row)
-            return (EmergencyRed, 0.09f);
+        // Reverse thrust builds from the stern. The emergency bank keeps
+        // running through the dim-out, then the rest of the ship comes back in rows.
+        if (t is >= 168 and < 173)
+        {
+            var front = t - 168 - row * 0.2f;
+            var brake = Math.Clamp(1 - Math.Abs(front - 1) / 1.25f, 0, 1);
+            return (Color.InterpolateBetween(color, BrakeGlow, brake), power + 0.41f * brake);
+        }
+        if (t >= 177)
+        {
+            var restore = Math.Clamp((t - 179.3f + 0.12f * row) / 0.45f, 0, 1);
+            return (Color.InterpolateBetween(EmergencyRed, color, restore), 0.09f + (power - 0.09f) * restore);
+        }
         return (color, power);
     }
 
@@ -98,12 +124,14 @@ public sealed partial class CMUSericaSystem
         if (data.CabinPower == 1f)
             CacheCabinLights(data);
         data.CabinPower = power;
+        var deck = data.DescentLighting ? Comp<CMUSericaDeckComponent>(data.Decks[0]) : null;
+        var sinceLaunch = deck?.LastLaunch is { } launch ? elapsed - launch : float.PositiveInfinity;
         foreach (var (uid, saved) in data.CabinLights)
         {
             if (!TryComp<PointLightComponent>(uid, out var light))
                 continue;
             var (color, strength) = data.DescentLighting
-                ? CabinCue(elapsed, saved.Circuit, saved.Row, power, saved.Color)
+                ? CabinCue(elapsed, saved.Circuit, saved.Row, power, saved.Color, sinceLaunch, saved.Column, deck!.PortLaunch)
                 : (Color.InterpolateBetween(saved.Color, EmergencyRed, Math.Clamp((1f - power) / 0.6f, 0f, 1f)), power);
             // Follow the actual voltage dip with the CM13 dark housing frame.
             // Disabled or shot-out tubes keep the state supplied by the light system.
@@ -125,36 +153,26 @@ public sealed partial class CMUSericaSystem
     private static readonly SoundPathSpecifier SurfaceContact = new("/Audio/CMU14/Serica/serica_contact_surface.ogg");
     private static readonly SoundPathSpecifier TouchdownSound = new("/Audio/CMU14/Serica/serica_gear_contact.ogg");
 
-    private static readonly Vector2i[] Nozzles =
-    [
-        new(-4, 14), new(4, 14),
-        new(-16, 6), new(16, 6),
-        new(-16, -9), new(16, -9),
-        new(-16, -20), new(16, -20),
-        new(-7, -27), new(7, -27),
-    ];
-
     private void StartEffects(CMUSericaFlightComponent data, Vector2i site)
     {
         data.DescentLighting = true;
         data.TargetPower = 0.4f;
         var center = new EntityCoordinates(data.Surface, site + new Vector2(0.5f));
+        // Only the actual well deck casts a shadow. The ramp access tiles
+        // added to the clearance survey are outside the hull.
+        var field = SpawnAttachedTo(null, new EntityCoordinates(data.Surface, site));
+        var projection = AddComp<CMUSericaLandingFieldComponent>(field);
+        projection.Hull = BuildClearanceRows(data.Footprint);
+        projection.Started = Comp<CMUSericaDeckComponent>(data.Decks[0]).ApproachStarted;
+        Dirty(field, projection);
+        data.LandingField = field;
+        _pvs.AddGlobalOverride(field);
+
         StartEngines(data, center);
         UpdateLighting(data, data.Deadline - Approach);
 
         foreach (var offset in Nozzles)
             data.Warnings.Add(SpawnAttachedTo("CMUSericaApproachBeacon", center.Offset(offset)));
-    }
-
-    private void CastHullShadow(CMUSericaFlightComponent data, Vector2i site)
-    {
-        var center = new EntityCoordinates(data.Surface, site + new Vector2(0.5f));
-        // Overlapping shadows are kept small enough to enter PVS at the bow and stern.
-        for (var x = -20; x <= 20; x += 5)
-        {
-            for (var y = -30; y <= 30; y += 5)
-                data.Warnings.Add(SpawnAttachedTo("CMUSericaShadow", center.Offset(new Vector2(x, y))));
-        }
     }
 
     private void ApproachEffects(Entity<CMUSericaFlightComponent> ship, TimeSpan remaining)
@@ -198,7 +216,6 @@ public sealed partial class CMUSericaSystem
                 return;
             }
             data.Armed = data.Obstacles > 0;
-            CastHullShadow(data, site);
             data.TargetPower = 0.25f;
             Announce(data.Armed ? "cmu-serica-final-salvo" : "cmu-serica-final");
         }
@@ -259,8 +276,24 @@ public sealed partial class CMUSericaSystem
         }
     }
 
-    private void ClearEffects(CMUSericaFlightComponent data)
+    private void ClearEffects(CMUSericaFlightComponent data, bool touchdown = false)
     {
+        if (data.LandingField is { } field && !TerminatingOrDeleted(field))
+        {
+            if (touchdown)
+            {
+                // A wave-off must never play the pressure wave. Only a confirmed
+                // landing starts this short tail, even if a server tick was late.
+                var projection = Comp<CMUSericaLandingFieldComponent>(field);
+                projection.Touchdown = true;
+                projection.Started = _timing.CurTime;
+                Dirty(field, projection);
+                EnsureComp<Robust.Shared.Spawners.TimedDespawnComponent>(field).Lifetime = DissipationSeconds;
+            }
+            else
+                QueueDel(field);
+        }
+        data.LandingField = null;
         data.DescentLighting = false;
         data.TargetPower = 1f;
         foreach (var sound in data.EngineSounds)
