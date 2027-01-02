@@ -31,6 +31,7 @@ namespace Content.IntegrationTests.CMU14.Performance;
 public sealed class CMUActorSpriteTest : GameTest
 {
     private static readonly ProtoId<StartingGearPrototype> Rifleman = "CMGearRiflemanEquipped";
+    // Bake mounts test-only limb and wound sheets that remain in the client's resource cache.
     public override PoolSettings PoolSettings => new() { Connected = true, Fresh = true, Destructive = true };
 
     [Test]

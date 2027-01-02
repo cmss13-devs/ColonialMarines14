@@ -22,6 +22,7 @@ namespace Content.IntegrationTests.CMU14.Performance;
 [TestFixture]
 public sealed class CMUWallSpriteTest : GameTest
 {
+    // The temporary wall sheet stays mounted and cached for the lifetime of this client.
     public override PoolSettings PoolSettings => new() { Connected = true, Fresh = true, Destructive = true };
 
     [Test]
