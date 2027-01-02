@@ -12,6 +12,21 @@ Commands:
 - `cmu_client_perf stop`: finish early and flush the report.
 - `cmu_client_perf open`: open the client user-data `/client-performance` folder.
 
+## Audio stalls
+
+Use `audio-peak` to find the most expensive combined audio update in each five-second window.
+`engineMs` covers the stock audio system, including listener setup, stream enumeration and its wait for workers.
+When a matching callback sample is available, `firstToLastMs` spans the first callback start through the
+last callback return. It includes gaps between jobs. `maxCallbackMs` measures the longest individual callback.
+`outsideCallbacksMs` includes other engine work and any waiting outside that span. It cannot isolate scheduling.
+`finishMs` includes CM14's source submissions and counters after the workers join.
+`combinedMs` adds that time to `engineMs`. The callback times are already part of `engineMs`.
+
+`visits`, `projected`, `inactive` and `submitted` describe this same update. Submitted streams came from
+workers. Immediate predicted sounds and small serial batches can update the device directly.
+The separate `audio-inventory` is a snapshot at report time. The maxima in `audio-workers-window`
+can come from different sound updates.
+
 ## Multi-Z graphics
 
 Open **Game Options → Graphics → Multi-Z graphics**. Choose a preset or adjust individual

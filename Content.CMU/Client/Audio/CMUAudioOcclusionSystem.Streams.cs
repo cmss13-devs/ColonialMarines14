@@ -21,6 +21,13 @@ public sealed partial class CMUAudioOcclusionSystem
     private readonly Dictionary<string, int> _files = new(StringComparer.Ordinal);
     private readonly Stack<StreamState> _freeStreams = new();
     private int _refreshFiles;
+    private int _mainThread;
+    private int _pending;
+
+    private readonly record struct Placement(Vector2 Position, Vector2 Delta, float Distance);
+    private readonly record struct Spatial(Placement Placement, float Occlusion, Vector2? Velocity);
+    private readonly record struct PendingSource(AudioComponent Audio, TransformComponent Transform,
+        MapCoordinates Listener, Spatial? Spatial);
 
     private sealed class StreamState
     {
@@ -41,10 +48,12 @@ public sealed partial class CMUAudioOcclusionSystem
         public long Begin;
         public long End;
         public StreamWork Work;
+        public PendingSource? Pending;
     }
 
     private void InitStreams()
     {
+        _mainThread = Environment.CurrentManagedThreadId;
         _bodyQuery = GetEntityQuery<PhysicsComponent>();
         // Stock AudioSystem owns startup, shutdown and auto-state handling.
         SubscribeLocalEvent<AudioComponent, ComponentInit>(OnStreamInit);
@@ -96,6 +105,7 @@ public sealed partial class CMUAudioOcclusionSystem
     {
         stream.Valid = stream.RangeKnown = stream.Quiet = stream.Muted = false;
         stream.Batch = -1;
+        stream.Pending = null;
         if (stream.File == file)
             return;
         if (stream.File.Length != 0 && --_files[stream.File] == 0)
@@ -127,20 +137,69 @@ public sealed partial class CMUAudioOcclusionSystem
             if (stream.File != audio.FileName)
                 Interlocked.Exchange(ref _refreshFiles, 1);
         }
-        if (!CaptureStreams || !_processing || stream == null)
+        // Immediate predicted sounds and the stock serial path (<= 4 sources)
+        // must finish here, including calls between the two frame systems.
+        if (!_processing || stream == null)
         {
             UpdateSource(stream, audio, transform, listener);
             return;
         }
 
-        stream.Begin = Stopwatch.GetTimestamp();
-        stream.Work = UpdateSource(stream, audio, transform, listener);
-        stream.End = Stopwatch.GetTimestamp();
-        stream.Batch = _batch;
+        if (CaptureStreams)
+            stream.Begin = Stopwatch.GetTimestamp();
+
+        if (Environment.CurrentManagedThreadId == _mainThread)
+        {
+            stream.Work = UpdateSource(stream, audio, transform, listener);
+        }
+        else
+        {
+            // Keep the spatial work parallel, but never have a crowd of workers
+            // entering the same OpenAL context. Each job owns one stream. The
+            // engine joins them before FinishStreams submits this tick's mix.
+            Spatial? spatial = null;
+            if (!stream.Quiet && !audio.Global && listener.MapId == transform.MapID)
+            {
+                var placement = Locate(audio, transform, listener);
+                // Only a hint for precomputation. The device range and actual
+                // playback state are authoritative in UpdateSource below.
+                if (placement.Distance <= audio.Params.MaxDistance)
+                    spatial = ResolveSpatial(audio, transform.ParentUid, listener, placement);
+            }
+            stream.Pending = new PendingSource(audio, transform, listener, spatial);
+            if (_pending == 0)
+                Interlocked.Exchange(ref _pending, 1);
+        }
+
+        if (CaptureStreams)
+        {
+            stream.End = Stopwatch.GetTimestamp();
+            stream.Batch = _batch;
+        }
+    }
+
+    private Placement Locate(AudioComponent audio, TransformComponent transform, MapCoordinates listener)
+    {
+        var position = (audio.Flags & AudioFlags.GridAudio) != 0
+            ? _maps.GetGridPosition(transform.ParentUid)
+            : _transforms.GetWorldPosition(transform);
+        var delta = position - listener.Position;
+        return new Placement(position, delta, delta.Length());
+    }
+
+    private Spatial ResolveSpatial(AudioComponent audio, EntityUid parent, MapCoordinates listener, Placement placement)
+    {
+        var occlusion = (audio.Flags & AudioFlags.NoOcclusion) != 0
+            ? 0f
+            : _audio.GetOcclusion(listener, placement.Delta, placement.Distance, parent);
+        Vector2? velocity = _bodyQuery.TryComp(parent, out var body)
+            ? _physics.GetMapLinearVelocity(parent, body)
+            : null;
+        return new Spatial(placement, occlusion, velocity);
     }
 
     private StreamWork UpdateSource(StreamState? stream, AudioComponent audio, TransformComponent transform,
-        MapCoordinates listener)
+        MapCoordinates listener, Spatial? prepared = null)
     {
         if (!audio.Started)
         {
@@ -169,12 +228,8 @@ public sealed partial class CMUAudioOcclusionSystem
             return StreamWork.Volume;
         }
 
-        var parent = transform.ParentUid;
-        var position = (audio.Flags & AudioFlags.GridAudio) != 0
-            ? _maps.GetGridPosition(parent)
-            : _transforms.GetWorldPosition(transform);
-        var delta = position - listener.Position;
-        var distance = delta.Length();
+        var placement = prepared?.Placement ?? Locate(audio, transform, listener);
+        var distance = placement.Distance;
         var work = StreamWork.None;
         var warm = stream is { Valid: true, Muted: false };
         var range = audio.Params.MaxDistance;
@@ -212,12 +267,8 @@ public sealed partial class CMUAudioOcclusionSystem
                 warm = false;
         }
 
-        if (distance > 0 && distance < 0.01f)
-        {
-            position = listener.Position;
-            delta = Vector2.Zero;
-            distance = 0;
-        }
+        var spatial = prepared ?? ResolveSpatial(audio, transform.ParentUid, listener, placement);
+        var position = distance > 0 && distance < 0.01f ? listener.Position : placement.Position;
 
         var volume = audio.Params.Volume;
         if (!warm || stream!.Volume != volume)
@@ -229,9 +280,7 @@ public sealed partial class CMUAudioOcclusionSystem
         // The stock OpenAL source stores Occlusion in managed memory. Reapply
         // it after any gain change, including a return from mute, for backends
         // which implement obstruction via gain instead of a low-pass filter.
-        var occlusion = (audio.Flags & AudioFlags.NoOcclusion) != 0
-            ? 0f
-            : _audio.GetOcclusion(listener, delta, distance, parent);
+        var occlusion = spatial.Occlusion;
         if ((work & StreamWork.Volume) != 0 || audio.Occlusion != occlusion)
         {
             audio.Occlusion = occlusion;
@@ -244,16 +293,10 @@ public sealed partial class CMUAudioOcclusionSystem
             work |= StreamWork.Position;
         }
 
-        Vector2? velocity = null;
-        if (_bodyQuery.TryComp(parent, out var body))
+        if (spatial.Velocity is { } velocity && (!warm || stream!.Velocity != velocity))
         {
-            var current = _physics.GetMapLinearVelocity(parent, body);
-            if (!warm || stream!.Velocity != current)
-            {
-                audio.Velocity = current;
-                work |= StreamWork.Velocity;
-            }
-            velocity = current;
+            audio.Velocity = velocity;
+            work |= StreamWork.Velocity;
         }
 
         if (stream != null)
@@ -262,7 +305,7 @@ public sealed partial class CMUAudioOcclusionSystem
             stream.Quiet = stream.Muted = false;
             stream.Volume = volume;
             stream.Position = position;
-            stream.Velocity = velocity;
+            stream.Velocity = spatial.Velocity;
         }
         return work;
     }

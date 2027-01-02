@@ -1,17 +1,22 @@
 using System.Diagnostics;
 using System.Numerics;
 using Content.Client.CMU14.Audio;
+using Content.Client.CMU14.Diagnostics.Performance;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Robust.Client.Audio;
 using Robust.Client.Graphics;
+using Robust.Shared;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Components;
+using Robust.Shared.Configuration;
 using Robust.Shared.Graphics;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Profiling;
+using IGameTiming = Robust.Shared.Timing.IGameTiming;
 
 namespace Content.IntegrationTests.CMU14.Diagnostics;
 
@@ -137,6 +142,87 @@ public sealed class CMUAudioStreamTest : GameTest
     }
 
     [Test]
+    public async Task WorkerResultsReachTheDeviceInTheSameFrameAndMatchTheProfiler()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var system = Client.System<CMUAudioOcclusionSystem>();
+            var engine = Client.System<AudioSystem>();
+            var eyes = Client.ResolveDependency<IEyeManager>();
+            var timing = Client.ResolveDependency<IGameTiming>();
+            var profiler = Client.ResolveDependency<ProfManager>();
+            var config = Client.ResolveDependency<IConfigurationManager>();
+            var original = eyes.CurrentEye;
+            var enabled = config.GetCVar(CVars.ProfEnabled);
+            var map = Client.System<SharedMapSystem>().CreateMap(out var id, runMapInit: true);
+            try
+            {
+                eyes.CurrentEye = new Eye { Position = new MapCoordinates(Vector2.Zero, id) };
+                var local = MakeStream(map, new Vector2(1, 0), false);
+                var projected = MakeStream(map, new Vector2(3, 0), true);
+                for (var i = 0; i < 6; i++)
+                    MakeStream(map, new Vector2(2, i), true);
+
+                config.SetCVar(CVars.ProfEnabled, true);
+                var reader = new CMUClientProfileReader(profiler.Buffer.IndexWriteOffset, system);
+                system.CaptureStreams = true;
+                system.TakeStreamCounts();
+                var frame = (long) timing.CurFrame;
+                var marker = profiler.WriteValue("Start Frame", frame);
+                using (profiler.Group("Frame"))
+                using (profiler.Group("Update"))
+                using (profiler.Group("Entity"))
+                {
+                    system.FrameUpdate(0.1f);
+                    // Mid-tick predicted calls still apply immediately.
+                    system.ProcessStream(local.Uid, local.Audio, local.Transform, eyes.CurrentEye.Position);
+                    Assert.That(local.Audio.Position, Is.EqualTo(local.Transform.LocalPosition));
+                    using (profiler.Value("AudioSystem"))
+                        engine.FrameUpdate(0.1f);
+                    Assert.That(projected.Audio.Position, Is.Not.EqualTo(projected.Transform.LocalPosition));
+                    system.FinishStreams();
+                    Assert.That(projected.Audio.Position, Is.EqualTo(projected.Transform.LocalPosition));
+                }
+                profiler.MarkIndex(marker, ProfIndexType.Frame);
+
+                reader.Read(profiler, -1);
+                Assert.That(reader.PeakAudioFrame, Is.EqualTo(frame));
+                Assert.That(reader.PeakAudioMs, Is.Positive);
+                Assert.That(reader.PeakPass.Frame, Is.EqualTo(frame));
+                Assert.That(reader.PeakPass.Submitted, Is.GreaterThanOrEqualTo(8));
+                Assert.That(reader.PeakPass.Projections, Is.GreaterThanOrEqualTo(7));
+                Assert.That(reader.PeakPass.FinishMs, Is.Positive);
+                Assert.That(reader.PeakPass.SpanMs, Is.GreaterThanOrEqualTo(reader.PeakPass.CallbackMs));
+                reader.ResetWindow();
+                Assert.That(reader.PeakAudioFrame, Is.EqualTo(-1));
+
+                // Removing a source between systems must discard its pending
+                // submission, including when the state is reused immediately.
+                system.CaptureStreams = false;
+                system.FrameUpdate(0.1f);
+                engine.FrameUpdate(0.1f);
+                var oldPosition = projected.Transform.LocalPosition;
+                CEntMan.DeleteEntity(projected.Uid);
+                var next = MakeStream(map, new Vector2(8, 0), true);
+                system.FinishStreams();
+                Assert.That(next.Audio.Position, Is.Not.EqualTo(oldPosition));
+                system.FrameUpdate(0.1f);
+                engine.FrameUpdate(0.1f);
+                system.FinishStreams();
+                Assert.That(next.Audio.Position, Is.EqualTo(next.Transform.LocalPosition));
+            }
+            finally
+            {
+                system.FinishStreams();
+                system.CaptureStreams = false;
+                config.SetCVar(CVars.ProfEnabled, enabled);
+                eyes.CurrentEye = original;
+                CEntMan.DeleteEntity(map);
+            }
+        });
+    }
+
+    [Test]
     public async Task StockWorkerPassKeepsTheSameSpatialOutputsForMovingListeners()
     {
         var report = new List<string>();
@@ -151,11 +237,17 @@ public sealed class CMUAudioStreamTest : GameTest
             var xforms = Client.System<SharedTransformSystem>();
             var sources = new (EntityUid Uid, AudioComponent Audio, TransformComponent Transform)[120];
             var outputs = new (float Volume, float Obstruction, Vector2 Position, Vector2 Velocity)[sources.Length];
+            var actors = new EntityUid[120];
             var stock = new long[31];
             var changed = new long[stock.Length];
             try
             {
                 eyes.CurrentEye = eye;
+                for (var i = 0; i < actors.Length; i++)
+                {
+                    actors[i] = CEntMan.SpawnAtPosition(i % 2 == 0 ? "CMMobHuman" : "CMXenoDrone",
+                        new EntityCoordinates(map, new Vector2(1 + i % 12, i / 12 - 2)));
+                }
                 for (var i = 0; i < sources.Length; i++)
                 {
                     var slot = i < 40 ? i : (i - 40) / 4;
@@ -169,6 +261,11 @@ public sealed class CMUAudioStreamTest : GameTest
                     for (var sample = -6; sample < stock.Length; sample++)
                     {
                         eye.Position = new MapCoordinates(new Vector2(sample * 0.02f, 0.1f), id);
+                        for (var i = 0; i < actors.Length; i++)
+                        {
+                            var shift = sample * (i % 2 == 0 ? 0.02f : -0.02f);
+                            xforms.SetLocalPosition(actors[i], new Vector2(1 + i % 12 + shift, i / 12 - 2));
+                        }
                         for (var i = 0; i < 40; i++)
                         {
                             var p = new Vector2(2 + i % 8 + 0.03f * sample, 1 + i / 8);
@@ -182,9 +279,13 @@ public sealed class CMUAudioStreamTest : GameTest
                                 engine.ProcessStreamOverride -= system.ProcessStream;
                             try
                             {
-                                system.FrameUpdate(0.1f);
+                                // Outside the batch the occlusion hook calls
+                                // stock physics directly, without any reuse.
+                                if (!baseline)
+                                    system.FrameUpdate(0.1f);
                                 var start = Stopwatch.GetTimestamp();
                                 engine.FrameUpdate(0.1f);
+                                system.FinishStreams();
                                 var elapsed = Stopwatch.GetTimestamp() - start;
                                 if (sample >= 0)
                                     (baseline ? stock : changed)[sample] = elapsed;
@@ -213,7 +314,7 @@ public sealed class CMUAudioStreamTest : GameTest
                     Array.Sort(stock);
                     Array.Sort(changed);
                     report.Add(FormattableString.Invariant(
-                        $"CMU client audio workers 120 streams inactive={inactive} stockMs={stock[15] * 1000d / Stopwatch.Frequency:F3} contentMs={changed[15] * 1000d / Stopwatch.Frequency:F3}"));
+                        $"CMU client audio workers 120 actors 120 streams inactive={inactive} stockMs={stock[15] * 1000d / Stopwatch.Frequency:F3} contentMs={changed[15] * 1000d / Stopwatch.Frequency:F3}"));
                 }
             }
             finally

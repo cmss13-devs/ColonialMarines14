@@ -50,6 +50,19 @@ public sealed partial class CMUClientPerformanceSystem
         text.AppendLine($"audio-occlusion-window: traced={_audioRays.Traced - previousRays.Traced} reused={_audioRays.Reused - previousRays.Reused}");
         text.AppendLine($"audio-stream-window: updates={streams.Updates} visits={streams.Visits} projected={streams.Projections} inactive={streams.Finished} muted={streams.Muted} rangeReads={streams.RangeReads} playbackReads={streams.PlaybackReads} volumeWrites={streams.Volume} filterWrites={streams.Occlusion} positionWrites={streams.Position} velocityWrites={streams.Velocity}");
         text.AppendLine($"audio-workers-window: maxCallbackMs={F(streams.MaxCallbackMs)} maxFirstToLastMs={F(streams.MaxSpanMs)}");
+        if (_reader is { PeakAudioFrame: >= 0 } reader)
+        {
+            var pass = reader.PeakPass;
+            text.Append($"audio-peak: frame={reader.PeakAudioFrame} engineMs={F(reader.PeakAudioMs)}");
+            if (pass.Visits > 0)
+            {
+                var outside = Math.Max(0, reader.PeakAudioMs - pass.SpanMs);
+                text.Append($" visits={pass.Visits} projected={pass.Projections} inactive={pass.Inactive} submitted={pass.Submitted}");
+                text.Append($" maxCallbackMs={F(pass.CallbackMs)} firstToLastMs={F(pass.SpanMs)} outsideCallbacksMs={F(outside)}");
+                text.Append($" finishMs={F(pass.FinishMs)} combinedMs={F(reader.PeakAudioMs + pass.FinishMs)}");
+            }
+            text.AppendLine();
+        }
         text.AppendLine($"occlusion-window: reused={_occlusion.Reused - previousAo.Reused} rebuilt={_occlusion.Rebuilt - previousAo.Rebuilt}");
         text.AppendLine($"ambient-window: reused={_ambient.Reused - last.Reused} rebuilt={_ambient.Rebuilt - last.Rebuilt} replaced={_ambient.Replaced - last.Replaced} roofTiles={_ambient.Tiles - last.Tiles} drawnRects={_ambient.Rects - last.Rects}");
         text.AppendLine($"actor-interpolation-latest: combinedMoves={EntityManager.System<CMUClientZLevelsSystem>().CombinedActorMoves}");

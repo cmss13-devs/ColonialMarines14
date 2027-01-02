@@ -129,7 +129,8 @@ public sealed partial class CMUClientPerformanceSystem : EntitySystem
             _config.SetCVar(CVars.ProfEnabled, true);
             _config.SetCVar(CMUZLevelsCVars.ClientDiagnosticsEnabled, true);
             _changingSettings = false;
-            _reader = new CMUClientProfileReader(_profiler.Buffer.IndexWriteOffset);
+            _reader = new CMUClientProfileReader(_profiler.Buffer.IndexWriteOffset,
+                EntityManager.System<CMUAudioOcclusionSystem>());
             _started = _lastReport = _timing.RealTime;
             _ends = _started + TimeSpan.FromSeconds(seconds);
             _nextInventory = _started + TimeSpan.FromSeconds(InventorySeconds);

@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Threading;
 using Robust.Client.Audio;
 using Robust.Shared;
 using Robust.Shared.Configuration;
@@ -24,6 +25,7 @@ public sealed partial class CMUAudioOcclusionSystem : EntitySystem
 
     private sealed class Slot
     {
+        public int Busy;
         public long Batch;
         public Path Path;
         public float Penetration;
@@ -31,19 +33,19 @@ public sealed partial class CMUAudioOcclusionSystem : EntitySystem
         public long Reused;
     }
 
-    // Workers can visit streams in any order. Unrelated paths do not need a
-    // global lock, and a hash collision only replaces a previous measurement.
+    // A busy worker never holds up the other streams in a blast. A collision
+    // or a simultaneous miss can cost one extra exact measurement.
     private readonly Slot[] _slots = new Slot[256];
     private long _batch;
     private bool _processing;
     private float _maxLength;
-    // Each slot is already locked during measurement. Sum after the worker
-    // pass on report frames instead of contending on two counters per ray.
+    private long _contended;
+    // Sum after the worker pass instead of contending on two counters per ray.
     internal (long Traced, long Reused) Counts
     {
         get
         {
-            long traced = 0, reused = 0;
+            long traced = _contended, reused = 0;
             foreach (var slot in _slots)
             {
                 traced += slot.Traced;
@@ -57,6 +59,7 @@ public sealed partial class CMUAudioOcclusionSystem : EntitySystem
     {
         base.Initialize();
         UpdatesBefore.Add(typeof(AudioSystem));
+        _broadphases = GetEntityQuery<BroadphaseComponent>();
         for (var i = 0; i < _slots.Length; i++)
             _slots[i] = new Slot();
         Subs.CVar(_config, CVars.AudioRaycastLength, length => _maxLength = length, true);
@@ -94,7 +97,13 @@ public sealed partial class CMUAudioOcclusionSystem : EntitySystem
 
         var key = new Path(listener.MapId, listener.Position, delta, distance, length, mask, parent);
         var slot = _slots[key.GetHashCode() & (_slots.Length - 1)];
-        lock (slot)
+        if (Interlocked.CompareExchange(ref slot.Busy, 1, 0) != 0)
+        {
+            Interlocked.Increment(ref _contended);
+            return Trace(key);
+        }
+
+        try
         {
             if (slot.Batch == _batch && slot.Path == key)
             {
@@ -102,13 +111,16 @@ public sealed partial class CMUAudioOcclusionSystem : EntitySystem
                 return slot.Penetration;
             }
 
-            var ray = new CollisionRay(listener.Position, delta / distance, mask);
-            var value = _physics.IntersectRayPenetration(listener.MapId, ray, length, parent);
+            var value = Trace(key);
             slot.Path = key;
             slot.Penetration = value;
             slot.Batch = _batch;
             slot.Traced++;
             return value;
+        }
+        finally
+        {
+            Interlocked.Exchange(ref slot.Busy, 0);
         }
     }
 }

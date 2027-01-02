@@ -19,6 +19,7 @@ public sealed partial class CMUClientAudioBudgetSystem : CMUSharedAudioBudgetSys
     {
         base.Initialize();
         UpdatesAfter.Add(typeof(Robust.Client.Audio.AudioSystem));
+        UpdatesBefore.Add(typeof(Content.Goobstation.Client.Audio.AreaEchoSystem));
     }
 
     public override void FrameUpdate(float frameTime)
