@@ -18,8 +18,10 @@ using Content.Shared.Stunnable;
 using Content.Shared.Tag;
 using Content.Shared.Timing;
 using Content.Shared.Traits.Assorted;
+using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio;
+using Robust.Shared.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -51,6 +53,8 @@ public abstract partial class SharedFlashSystem : EntitySystem
     // The status effect entity applied to flashed targets.
     public static readonly EntProtoId FlashedKey = "StatusEffectFlashed";
 
+    protected virtual bool ShouldSkipFlashDelay(EntityUid ent) => false;
+
     // Handle the flash visuals
     // TODO: Replace this with something like sprite flick once that exists to get rid of the update loop.
     public override void Update(float frameTime)
@@ -76,7 +80,9 @@ public abstract partial class SharedFlashSystem : EntitySystem
         Subs.SubscribeWithRelay<FlashImmunityComponent, FlashAttemptEvent>(OnFlashImmunityFlashAttempt, held: false);
     }
 
-    [SubscribeLocalEvent]
+    protected virtual void ApplyFlashMeleeScreechEffects(EntityUid target, EntityUid? user, EntityUid? used) { }
+
+    [SubscribeLocalEvent(after: [typeof(UseDelayOnMeleeHitSystem)])]
     private void OnFlashMeleeHit(Entity<FlashComponent> ent, ref MeleeHitEvent args)
     {
         if (!ent.Comp.FlashOnMelee ||
@@ -90,7 +96,47 @@ public abstract partial class SharedFlashSystem : EntitySystem
         args.Handled = true;
         foreach (var target in args.HitEntities)
         {
-            Flash(target, args.User, ent.Owner, ent.Comp.MeleeDuration, ent.Comp.SlowTo, melee: true, stunDuration: ent.Comp.MeleeStunDuration);
+            // A single melee flash blinds but does not stun; a second hit within
+            // the window stuns the target.
+            var now = _timing.CurTime;
+            var stun = false;
+            if (TryComp<FlashHitCounterComponent>(target, out var counter) && counter.ExpiresAt > now)
+            {
+                counter.Count++;
+                if (counter.Count >= 2)
+                {
+                    stun = true;
+                    counter.Count = 0;
+                }
+                Dirty(target, counter);
+            }
+            else
+            {
+                if (counter != null)
+                {
+                    counter.Count = 1;
+                    counter.ExpiresAt = now + TimeSpan.FromSeconds(8);
+                    Dirty(target, counter);
+                }
+                else
+                {
+                    var newCounter = AddComp<FlashHitCounterComponent>(target);
+                    newCounter.Count = 1;
+                    newCounter.ExpiresAt = now + TimeSpan.FromSeconds(8);
+                    Dirty(target, newCounter);
+                }
+            }
+
+            ApplyFlashMeleeScreechEffects(target, args.User, ent.Owner);
+
+            if (stun)
+                _stun.TryUpdateParalyzeDuration(target, ent.Comp.MeleeStunDuration);
+        }
+
+        // CMFlash has no cooldown: remove the inherited UseDelay so the next swing isn't blocked.
+        if (TryComp<MetaDataComponent>(ent, out var meta) && meta.EntityPrototype?.ID == "CMFlash")
+        {
+            RemComp<UseDelayComponent>(ent.Owner);
         }
 
         EntityUid? firstTarget = args.HitEntities.Count > 0 ? args.HitEntities[0] : null; // Just pick the first hit entity.
@@ -106,6 +152,19 @@ public abstract partial class SharedFlashSystem : EntitySystem
 
         args.Handled = true;
         FlashArea(ent.Owner, args.User, ent.Comp.Range, ent.Comp.AoeFlashDuration, ent.Comp.SlowTo, true, ent.Comp.Probability);
+
+        // CMFlash also applies a 25% slowdown for 8s on inhand use.
+        if (TryComp<MetaDataComponent>(ent, out var meta) && meta.EntityPrototype?.ID == "CMFlash")
+        {
+            var time = TimeSpan.FromSeconds(8);
+            _entSet.Clear();
+            _entityLookup.GetEntitiesInRange(Transform(ent.Owner).Coordinates, ent.Comp.Range, _entSet);
+            foreach (var entity in _entSet)
+            {
+                _movementMod.TryUpdateMovementSpeedModDuration(entity, MovementModStatusSystem.FlashSlowdown, time, 0.75f);
+            }
+        }
+
         var ev = new AfterFlashActivatedEvent(null, args.User); // No direct target.
         RaiseLocalEvent(ent, ref ev);
     }
@@ -175,7 +234,7 @@ public abstract partial class SharedFlashSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp))
             return false;
 
-        if (_useDelay.IsDelayed(ent.Owner))
+        if (!ShouldSkipFlashDelay(ent.Owner) && _useDelay.IsDelayed(ent.Owner))
             return false;
 
         if (TryComp<LimitedChargesComponent>(ent.Owner, out var charges)
