@@ -338,8 +338,6 @@ public sealed partial class YautjaAbilitySystem : EntitySystem
 
             var zPhysics = EnsureComp<CMUZPhysicsComponent>(uid);
             EnsureComp<CMUZFallingComponent>(uid);
-            if (args.ZOffset > 0 && zPhysics.LocalPosition < 0.1f)
-                _zLevels.SetZLocalPosition((uid, zPhysics), 0.1f);
             _zLevels.SetZVelocity((uid, zPhysics), args.ZOffset > 0 ? LeapRiseSpeed : 0f);
         }
         // CMU14: the throw compensates friction using the LAUNCH tile's friction, so the hunter stops wherever that
@@ -367,8 +365,8 @@ public sealed partial class YautjaAbilitySystem : EntitySystem
                           TryComp<YautjaLeapingComponent>(uid, out var pendingRise) &&
                           pendingRise.RiseBeforeThrow;
 
-        if (!risingFirst && !_throwing.TryThrow(uid, direction, settings.ThrowSpeed, null,
-                doSpin: false, playSound: false, recoil: false, animated: true, compensateFriction: true))
+        if (!risingFirst && !_throwing.TryThrow(uid, direction, settings.ThrowSpeed, uid,
+                animated: true, compensateFriction: true))
             FinishLeapWithoutThrow(uid);
 
         args.Handled = true;
@@ -418,7 +416,7 @@ public sealed partial class YautjaAbilitySystem : EntitySystem
                 }
 
                 leap.RiseBeforeThrow = false;
-                var travel = leap.Destination.Position - _transform.GetMapCoordinates(uid, xform).Position;
+                var travel = leap.Destination.Position - xform.Coordinates.Position;
                 // CMU14: the speed rides on the leap itself, so a non-yautja leaper (CMUZLeap) rises and travels too
                 if (travel.LengthSquared() > 0.0001f)
                 {
@@ -426,10 +424,7 @@ public sealed partial class YautjaAbilitySystem : EntitySystem
                         uid,
                         travel,
                         leap.ThrowSpeed,
-                        null,
-                        doSpin: false,
-                        playSound: false,
-                        recoil: false,
+                        uid,
                         animated: true,
                         compensateFriction: true);
                 }

@@ -168,10 +168,6 @@ public abstract partial class CMUSharedZLevelsSystem
         if (xform.MapUid is not { } map || !IsZPhysicsParent(xform) || xform.Anchored)
             return;
 
-        // Do not let horizontal movement snap an ascending jumper back down to the floor.
-        if (ent.Comp.Velocity > 0f && !_vehicleTraversalQuery.HasComp(ent.Owner))
-            return;
-
         var oldVelocity = ent.Comp.Velocity;
         var oldHeight = ent.Comp.LocalPosition;
         Entity<CMUZPhysicsComponent?> nullableEnt = (ent.Owner, ent.Comp);
@@ -210,25 +206,18 @@ public abstract partial class CMUSharedZLevelsSystem
 
     [Dependency] private MovementModStatusSystem _jumpMovement = default!;
 
-    private bool FinishZJump(EntityUid uid, out bool landedOnUpperDeck)
+    private bool FinishZJump(EntityUid uid)
     {
-        landedOnUpperDeck = false;
         if (!TryComp(uid, out CMUXenoZJumpComponent? jump) || jump.TakeoffMap is not { } origin)
             return false;
 
         jump.TakeoffMap = null;
         Dirty(uid, jump);
-        var currentMap = Transform(uid).MapUid;
-        if (currentMap == origin)
-        {
-            _jumpMovement.TryUpdateMovementSpeedModDuration(uid, "CMUZJumpLandingSlowdown", TimeSpan.FromSeconds(2), 0.8f);
-            return true;
-        }
+        if (Transform(uid).MapUid != origin)
+            return false;
 
-        if (TryMapUp(origin, out var upper) && upper.Value.Owner == currentMap)
-            landedOnUpperDeck = true;
-
-        return false;
+        _jumpMovement.TryUpdateMovementSpeedModDuration(uid, "CMUZJumpLandingSlowdown", TimeSpan.FromSeconds(2), 0.8f);
+        return true;
     }
 
     private void OnFallDamage(Entity<DamageableComponent> ent, ref CMUZLevelHitEvent args)
@@ -241,10 +230,6 @@ public abstract partial class CMUSharedZLevelsSystem
 
         // CMU14: a CMUZLeap leaper (the Early Warning Joe) lands a dropped level like a yautja
         if (TryComp(ent.Owner, out CMUZLeapComponent? zLeap) && zLeap.IgnoreFallDamage)
-            return;
-
-        // CMU14: a controlled Xenomorph Z-jump landing on the deck directly above should not hurt or knock down the jumper.
-        if (args.UpperDeckJump)
             return;
 
         var knockdownTime = MathF.Min(args.ImpactPower * 0.25f, 5f);
@@ -386,31 +371,22 @@ public abstract partial class CMUSharedZLevelsSystem
             var oldVelocity = zPhys.Velocity;
             var oldHeight = zPhys.LocalPosition;
 
-            // Gravity applies normally except during horizontal throws (and same-deck or post-rise Yautja leaps
-            // crossing a roof gap). Downward cross-level leaps and non-thrown InAir bodies must still fall.
-            var descendingLeap = TryComp<YautjaLeapingComponent>(uid, out var zLeap)
-                && !zLeap.SameDeck
-                && !zLeap.RiseBeforeThrow
-                && xform.MapID != zLeap.Destination.MapId;
-            var suppressGravity = physics.BodyStatus != BodyStatus.OnGround
-                && HasComp<ThrownItemComponent>(uid)
-                && !descendingLeap;
-            if (!suppressGravity || zPhys.Velocity > 0)
+            //Gravity force application
+            if (physics.BodyStatus == BodyStatus.OnGround || zPhys.Velocity > 0)
                 zPhys.Velocity -= ZGravityForce * frameTime;
 
             //Movement application
             zPhys.LocalPosition += zPhys.Velocity * frameTime;
 
-            var isVehicle = HasComp<CMUVehicleZTraversalComponent>(uid);
             var distanceToGround = DistanceToGround((uid, zPhys), out var stickyGround);
-            var hasGroundContact = (zPhys.Velocity <= 0f || isVehicle) &&
-                ShouldTreatAsGroundContact(distanceToGround, stickyGround);
+            var hasGroundContact = ShouldTreatAsGroundContact(distanceToGround, stickyGround);
             var fallingGroundContact = !hasGroundContact &&
                 ShouldTreatAsFallingGroundContact(distanceToGround, zPhys.Velocity);
             var groundSnapDistance = fallingGroundContact
                 ? distanceToGround
                 : GetGroundSnapDistance(distanceToGround, stickyGround);
             hasGroundContact |= fallingGroundContact;
+            var isVehicle = HasComp<CMUVehicleZTraversalComponent>(uid);
             if (_debugFalling)
                 DebugLogFalling(
                     uid,
@@ -443,8 +419,7 @@ public abstract partial class CMUSharedZLevelsSystem
             }
 
             var jumping = TryComp(uid, out CMUXenoZJumpComponent? jump) && jump.TakeoffMap != null;
-            var landedOnUpperDeck = false;
-            var sameLevelJump = jumping && hasGroundContact && zPhys.Velocity <= 0 && FinishZJump(uid, out landedOnUpperDeck);
+            var sameLevelJump = jumping && hasGroundContact && zPhys.Velocity <= 0 && FinishZJump(uid);
             if (hasGroundContact && ShouldBounceOnGroundContact(zPhys.Velocity)) //Theres a ground
             {
                 if (MathF.Abs(zPhys.Velocity) >= ImpactVelocityLimit)
@@ -454,7 +429,7 @@ public abstract partial class CMUSharedZLevelsSystem
 
                     if (_debugFalling)
                         DebugLogFalling(uid, "land-event", $"impact={MathF.Abs(zPhys.Velocity):F3}");
-                    RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity), jumping, sameLevelJump, landedOnUpperDeck));
+                    RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity), jumping, sameLevelJump));
                     var land = new LandEvent(null, true);
                     RaiseLocalEvent(uid, ref land);
                 }
@@ -892,15 +867,14 @@ public abstract partial class CMUSharedZLevelsSystem
             return;
         }
 
-        if (!CanProcessZLevelTransition(uid, 1) || !TryMoveUp(uid))
+        if (CanProcessZLevelTransition(uid, 1))
         {
-            zPhys.LocalPosition = 1;
-            if (zPhys.Velocity > 0f)
-                zPhys.Velocity = 0f;
+            if (TryMoveUp(uid))
+                zPhys.LocalPosition -= 1;
         }
         else
         {
-            zPhys.LocalPosition -= 1;
+            zPhys.LocalPosition = 1;
         }
     }
 
@@ -932,11 +906,10 @@ public abstract partial class CMUSharedZLevelsSystem
         }
 
         var jumping = TryComp(uid, out CMUXenoZJumpComponent? jump) && jump.TakeoffMap != null;
-        var landedOnUpperDeck = false;
-        var sameLevelJump = jumping && FinishZJump(uid, out landedOnUpperDeck);
+        var sameLevelJump = jumping && FinishZJump(uid);
         if (MathF.Abs(zPhys.Velocity) >= ImpactVelocityLimit)
         {
-            RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity), jumping, sameLevelJump, landedOnUpperDeck));
+            RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity), jumping, sameLevelJump));
             var land = new LandEvent(null, true);
             RaiseLocalEvent(uid, ref land);
         }
@@ -2295,11 +2268,10 @@ public sealed class CMUZLevelFallEvent : EntityEventArgs;
 /// It is called on an entity when it hits the floor or ceiling with force.
 /// </summary>
 /// <param name="impactPower">The speed at the moment of impact. Always positive</param>
-public sealed class CMUZLevelHitEvent(float impactPower, bool zJump = false, bool sameLevelJump = false, bool upperDeckJump = false) : EntityEventArgs
+public sealed class CMUZLevelHitEvent(float impactPower, bool zJump = false, bool sameLevelJump = false) : EntityEventArgs
 {
     public EntityUid? CeilingGrid { get; init; }
     public bool ZJump = zJump;
     public bool SameLevelJump = sameLevelJump;
-    public bool UpperDeckJump = upperDeckJump;
     public float ImpactPower = impactPower;
 }

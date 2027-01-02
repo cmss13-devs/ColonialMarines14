@@ -3,9 +3,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
-using Content.Server.CMU14.ZLevels.Core;
 using Content.Server.Explosion.EntitySystems;
-using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Communications;
@@ -14,22 +12,10 @@ using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.ManageHive;
 using Content.Shared._RMC14.Xenonids.ManageHive.Boons;
 using Content.Shared._RMC14.Xenonids.Weeds;
-using Content.Shared.Actions;
 using Content.Shared.Buckle;
-using Content.Shared.CMU14.Threats.Mobs.Xeno.ZJump;
 using Content.Shared.CMU14.Vehicle.Open;
-using Content.Shared.CMU14.ZLevels.Core.Components;
-using Content.Shared.Damage.Systems;
-using Content.Shared.Destructible;
-using Content.Shared.FixedPoint;
-using Content.Shared.Movement.Components;
-using Content.Shared.Movement.Systems;
-using Content.Shared.Stunnable;
-using Content.Shared.Throwing;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
-using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 
 namespace Content.IntegrationTests.CMU14.BugReports;
@@ -227,101 +213,6 @@ public sealed class CMUBugBatchJan2Test : GameTest
                 Server.CfgMan.SetCVar(RMCCVars.RMCBoonsLiveMarineRequirement, oldMarines);
                 Server.CfgMan.SetCVar(RMCCVars.RMCCommunicationTowerXenoTakeoverMinutes, oldTakeover);
             });
-        }
-    }
-
-    // Multi-Z leap: Xenomorph Z-jump must keep BodyStatus.OnGround so WASD movement works during flight,
-    // never shoot past the top-level clamp, and land on Z+1 without self-damage or knockdown.
-    [Test]
-    public async Task XenoZJumpKeepsMovementControlAndLandsCleanlyOnUpperDeck()
-    {
-        EntityUid lower = default, upper = default, network = default, xeno = default;
-        await Server.WaitAssertion(() =>
-        {
-            var maps = SEntMan.System<SharedMapSystem>();
-            var plating = new Tile(Server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId);
-            lower = maps.CreateMap(runMapInit: true);
-            upper = maps.CreateMap(runMapInit: true);
-            var lowerGrid = SEntMan.EnsureComponent<MapGridComponent>(lower);
-            var upperGrid = SEntMan.EnsureComponent<MapGridComponent>(upper);
-
-            for (var x = -2; x <= 12; x++)
-            for (var y = -2; y <= 2; y++)
-            {
-                maps.SetTile(lower, lowerGrid, new Vector2i(x, y), plating);
-                // Opening at x in [0, 1], solid landing floor at x >= 2.
-                if (x is >= 0 and <= 1 && y is >= -1 and <= 1)
-                    continue;
-
-                maps.SetTile(upper, upperGrid, new Vector2i(x, y), plating);
-            }
-
-            var z = SEntMan.System<CMUZLevelsSystem>();
-            var levels = z.CreateZNetwork();
-            network = levels.Owner;
-            Assert.That(z.TryAddMapsIntoZNetwork(levels, new() { [lower] = 0, [upper] = 1 }), Is.True);
-
-            xeno = SEntMan.SpawnAttachedTo("CMXenoRunner", new EntityCoordinates(lower, 0.5f, 0.5f));
-            var jumpComp = SComp<CMUXenoZJumpComponent>(xeno);
-            jumpComp.Windup = TimeSpan.FromSeconds(0.05);
-
-            var action = SEntMan.System<SharedRMCActionsSystem>()
-                .GetActionsWithEvent<CMUXenoZJumpActionEvent>(xeno).Single();
-            var ev = new CMUXenoZJumpActionEvent { Target = new EntityCoordinates(lower, 3.5f, 0.5f) };
-            SEntMan.System<SharedActionsSystem>().PerformAction(xeno, action, ev);
-            Assert.That(ev.Handled, Is.True);
-        });
-
-        try
-        {
-            // Right after windup finishes, xeno is mid-jump: must remain OnGround (not locked out of WASD) and not Thrown.
-            await Pair.RunSeconds(0.12f);
-            await Server.WaitAssertion(() =>
-            {
-                var phys = SComp<PhysicsComponent>(xeno);
-                var zPhys = SComp<CMUZPhysicsComponent>(xeno);
-                Assert.Multiple(() =>
-                {
-                    Assert.That(phys.BodyStatus, Is.EqualTo(BodyStatus.OnGround),
-                        "Xeno Z-jump must keep BodyStatus.OnGround so player movement input works mid-jump.");
-                    Assert.That(SEntMan.HasComponent<ThrownItemComponent>(xeno), Is.False,
-                        "Xeno Z-jump must not self-throw and lock out movement.");
-                    Assert.That(zPhys.LocalPosition, Is.LessThanOrEqualTo(1.01f),
-                        "LocalPosition must stay clamped within the top Z-level.");
-                });
-
-                // Hold Right mid-jump to steer across the 2-tile opening onto the upper ledge at x >= 2.
-                SEntMan.EnsureComponent<InputMoverComponent>(xeno).HeldMoveButtons = MoveButtons.Right;
-            });
-
-            await Pair.RunSeconds(0.35f);
-            await Server.WaitPost(() =>
-            {
-                SEntMan.EnsureComponent<InputMoverComponent>(xeno).HeldMoveButtons = MoveButtons.None;
-            });
-
-            await Pair.RunSeconds(0.95f);
-            await Server.WaitAssertion(() =>
-            {
-                var xform = Server.Transform(xeno);
-                var zPhys = SComp<CMUZPhysicsComponent>(xeno);
-                var totalDamage = SEntMan.System<DamageableSystem>().GetTotalDamage(xeno);
-                Assert.Multiple(() =>
-                {
-                    Assert.That(xform.MapUid, Is.EqualTo(upper), "Xeno should land on the upper deck.");
-                    Assert.That(zPhys.LocalPosition, Is.InRange(-0.05f, 1.0f));
-                    Assert.That(totalDamage, Is.EqualTo(FixedPoint2.Zero),
-                        "Landing a Z-jump onto the deck one level up must not inflict fall damage.");
-                    Assert.That(SEntMan.HasComponent<KnockedDownComponent>(xeno), Is.False,
-                        "Landing a Z-jump onto the deck one level up must not knock the xeno down.");
-                });
-            });
-        }
-        finally
-        {
-            await Pair.DeleteEntityTreeLeafFirst(upper);
-            await Pair.DeleteEntityTreeLeafFirst(lower);
-            await Pair.DeleteEntityTreeLeafFirst(network);
         }
     }
 
