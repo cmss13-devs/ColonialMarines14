@@ -3072,13 +3072,25 @@ public sealed class CMUSericaCameraSessionTest : CMUSericaMapTest
             });
             await Pair.RunTicksSync(10);
             Assert.That(messages, Has.Count.EqualTo(1));
-            Assert.That(messages[0], Does.Contain("USS Serica inbound").And.Not.Contain("2:48"));
-            Assert.That(cards.Single().Text, Is.EqualTo("Inbound · Clear the LZ"));
+            Assert.That(messages[0], Is.EqualTo("USS Serica has begun its descent. Secure loose equipment."));
+            Assert.That(cards.Single().Text, Is.EqualTo("Descent underway"));
             await Client.WaitAssertion(() =>
             {
                 var overlays = Client.System<CMUAnnouncementOverlaySystem>();
                 Assert.That(overlays.TryGetPreset(cards[0].Preset, out var preset), Is.True);
-                Assert.That(preset!.Position, Is.EqualTo(CMUAnnouncementPosition.MiddleCenter));
+                Assert.That(preset!.Position, Is.EqualTo(CMUAnnouncementPosition.TopCenter));
+                var pivot = CMUAnnouncementUIController.GetDefaultPivot(preset.Position);
+                Assert.That(pivot, Is.EqualTo(new Vector2(0.5f, 0)));
+                var bounds = UIBox2.FromDimensions(Vector2.Zero, new Vector2(1440, 900));
+                var size = new Vector2(400, 90);
+                var anchor = new Vector2((bounds.Width - size.X) * pivot.X, 50);
+                foreach (var width in new[] { 160, 700, 1300 })
+                {
+                    var actions = UIBox2.FromDimensions(new Vector2(10, 10), new Vector2(width, 64));
+                    var at = CMUAnnouncementArea.AvoidOverlap(anchor, size, actions, bounds, true);
+                    Assert.That(at.X + size.X / 2, Is.EqualTo(bounds.Width / 2));
+                    Assert.That(at.Y, Is.GreaterThan(actions.Bottom));
+                }
                 Assert.That(preset.Decal, Is.TypeOf<Robust.Shared.Utility.SpriteSpecifier.Rsi>());
                 var apollo = (Robust.Shared.Utility.SpriteSpecifier.Rsi) preset.Decal!;
                 Assert.That(apollo.RsiState, Is.EqualTo("hydra"));

@@ -178,7 +178,7 @@ public sealed class CMUAnnouncementArea : Control
                     position = PlaceOutsideBottomLeftHudArea(position, size, inventory, bounds);
 
                 if (actions.Width > 0 && actions.Height > 0)
-                    position = AvoidOverlap(position, size, actions, bounds);
+                    position = AvoidOverlap(position, size, actions, bounds, stack.Pivot == new Vector2(0.5f, 0));
             }
             else
             {
@@ -251,16 +251,22 @@ public sealed class CMUAnnouncementArea : Control
             Math.Clamp(position.Y, bounds.Top, Math.Max(bounds.Top, bounds.Bottom - size.Y)));
     }
 
-    private static Vector2 AvoidOverlap(Vector2 position, Vector2 size, UIBox2 obstacle, UIBox2 bounds)
+    internal static Vector2 AvoidOverlap(Vector2 position, Vector2 size, UIBox2 obstacle, UIBox2 bounds, bool topCenter)
     {
-        if (!UIBox2.FromDimensions(position, size).Intersects(obstacle))
+        var overlaps = UIBox2.FromDimensions(position, size).Intersects(obstacle);
+        var below = new Vector2(position.X, obstacle.Bottom + HudSeparation);
+        // Keep the banner centered below horizontal action rows, even when only
+        // a few slots are filled. A vertical sidebar can stay beside the banner.
+        if (topCenter && (overlaps || obstacle.Width >= obstacle.Height) && below.Y + size.Y <= bounds.Bottom)
+            return Vector2.Max(position, below);
+
+        if (!overlaps)
             return position;
 
         var right = new Vector2(obstacle.Right + HudSeparation, position.Y);
         if (right.X + size.X <= bounds.Right)
             return right;
 
-        var below = new Vector2(position.X, obstacle.Bottom + HudSeparation);
         if (below.Y + size.Y <= bounds.Bottom)
             return below;
 

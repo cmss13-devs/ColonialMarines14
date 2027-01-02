@@ -5,7 +5,7 @@
   components:
   - type: CMUAnnouncementPreset
     template: Banner
-    position: MiddleCenter
+    position: TopCenter
     standalone: true
     centerText: true
     title: cmu-serica-panel
@@ -19,7 +19,7 @@
     backgroundColor: "#0A1319E6"
     fontSize: 20
     titleFontSize: 18
-    maxWidth: 340
+    maxWidth: 360
     maxLines: 1
     cursor: false
     titleDecrypt: 0
