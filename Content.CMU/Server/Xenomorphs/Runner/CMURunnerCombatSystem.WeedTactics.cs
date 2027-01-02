@@ -59,13 +59,9 @@ public sealed partial class CMURunnerCombatSystem
             a.BestDistance = float.MaxValue;
             a.LastProgress = now;
         }
+        // Selecting shelter must not bypass the ordinary finish, escort
+        // and contact checks below, or discard the current threat report.
         if (a.Withdrawing) return;
-        EndStrike(a);
-        a.ReturnReport = brain.LastSeen ?? brain.SearchOrigin ?? a.ReturnReport;
-        a.Departed = a.LastMoved = a.LastProgress = now;
-        a.ExitWounds = wounds;
-        a.ExitCost = 0;
-        a.Withdrawing = true;
         a.NextSupport = now;
     }
 
@@ -214,8 +210,10 @@ public sealed partial class CMURunnerCombatSystem
         var crossing = CanPressScreen(uid, brain, a, here, now);
         var spent = a.PassContacts >= 2 ||
                     a.PassContacts > 0 && !crossing && (a.ShortPass || taken >= 0.08f || a.Strike?.Screen != null);
+        var fallback = wounds >= .35f && TryComp<CMUAdminXenoComponent>(uid, out var admin) &&
+            admin.Pack.Zone is {} zone && zone.Sources.Contains(node);
         var withdraw = a.Builder ? wounds >= 0.13f :
-            cooling || artillery && wounds >= 0.24f || spent || a.BreakApproach ||
+            fallback || cooling || artillery && wounds >= 0.24f || spent || a.BreakApproach ||
             !crossing && (wounds >= 0.45f || taken >= 0.24f || pressed && taken >= 0.12f);
         if (a.BreachTarget != null && wounds < .5f && !a.Withdrawing && !a.BreakApproach)
             return false;
