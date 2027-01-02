@@ -137,3 +137,16 @@
     https://freesound.org/people/Sheyvan/sounds/570003/
     https://freesound.org/people/hinchinbrook/sounds/496836/
   source: https://freesound.org/people/SamsterBirdies/sounds/881201/
+
+- files:
+  - serica_carrier_horn.ogg
+  - serica_breaker.ogg
+  - serica_interlock.ogg
+  - serica_panel.ogg
+  - serica_servo.ogg
+  - serica_telemetry.ogg
+  license: CC0-1.0
+  copyright: >-
+    Original USS Serica carrier horn and machinery effects created with OpenAI Sound.
+    Edited, filtered and layered for CM14 by HellFire.
+  source: https://github.com/cmss13-devs/ColonialMarines14/pull/2932

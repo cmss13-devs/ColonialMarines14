@@ -81,19 +81,35 @@ public sealed partial class CMUSericaSystem
             return (Color.InterpolateBetween(color, tone, surge), power + surge * (0.72f - power));
         }
 
-        // Successive circuits drop under thrust, flicker once and recover. During the
-        // main pressure fronts the emergency lamps stay on as the normal bus cuts out.
+        // Stagger the voltage dips by bank. At the three entry pressure fronts
+        // the ordinary tubes stutter below their current red level, never up to white.
         var since = t switch
         {
             >= 173 => t - 173,
             >= 137 => t - 137,
             >= 103 => t - 103,
-            >= 64 => t - 64,
+            >= CMUSericaState.AtmosphericEntry - 1 => t - (CMUSericaState.AtmosphericEntry - 1),
             _ => t - 8,
         };
         since -= bank * 0.28f;
         if (since is >= 0 and < 2.8f)
         {
+            if (t is >= CMUSericaState.AtmosphericEntry - 1 and < 150)
+            {
+                var voltage = since switch
+                {
+                    < 0.16f => 0f,
+                    < 0.36f => 0.75f,
+                    < 0.50f => 0.12f,
+                    < 0.94f => 1f,
+                    < 1.10f => 0f,
+                    < 1.30f => 0.68f,
+                    < 1.46f => 0.1f,
+                    _ => Math.Min(1f, 0.1f + (since - 1.46f) * 1.5f),
+                };
+                return (color, power * voltage);
+            }
+
             if (since < 0.28f || since is >= 0.56f and < 1.45f)
                 return (color, 0f);
             if (since < 0.56f)
@@ -125,7 +141,7 @@ public sealed partial class CMUSericaSystem
         return (color, power);
     }
 
-    private void SetCabinLights(CMUSericaFlightComponent data, float power, float elapsed)
+    private void SetCabinLights(CMUSericaFlightComponent data, float power, float elapsed, bool blackout)
     {
         if (data.CabinPower == 1f)
             CacheCabinLights(data);
@@ -144,7 +160,7 @@ public sealed partial class CMUSericaSystem
 
             // Follow the actual voltage dip with the CM13 dark housing frame.
             // Disabled or shot-out tubes keep the state supplied by the light system.
-            var energy = saved.Energy * strength;
+            var energy = blackout ? 0f : saved.Energy * strength;
             if (light.Enabled && (light.Energy == 0f) != (energy == 0f))
                 _appearance.SetData(uid, PoweredLightVisuals.BulbState,
                     energy == 0f ? PoweredLightState.Off : PoweredLightState.On);
@@ -304,6 +320,10 @@ public sealed partial class CMUSericaSystem
         }
         data.LandingField = null;
         data.DescentLighting = false;
+        data.CabinBlackouts.Clear();
+        data.BlackoutUntil = TimeSpan.Zero;
+        data.NextMachinery = TimeSpan.Zero;
+        data.LastMachinery = -1;
         data.TargetPower = 1f;
         foreach (var sound in data.EngineSounds)
         {

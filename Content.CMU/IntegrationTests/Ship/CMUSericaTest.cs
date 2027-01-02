@@ -588,7 +588,10 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             Assert.That(Flight.Order(ship, Designate, Target, start), Is.Null);
             Assert.That(data.Obstacles, Is.EqualTo(3));
             Assert.That(Flight.Order(ship, Descend, Target, start), Is.Null);
-            Assert.That(data.EngineSounds, Has.Count.EqualTo(6));
+            Assert.That(data.EngineSounds, Has.Count.EqualTo(6 + data.Decks.Count));
+            var horns = data.EngineSounds.Where(id => SEntMan.GetComponent<AudioComponent>(id).FileName ==
+                "/Audio/CMU14/Serica/serica_carrier_horn.ogg");
+            Assert.That(horns.Select(Map), Is.EquivalentTo(data.Decks.Select(Map)));
         });
         for (var i = 0; i < 3; i++)
         {
@@ -618,6 +621,7 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             Flight.Advance(ship, start + TimeSpan.FromMinutes(3));
             Assert.That(Phase(ship), Is.EqualTo(Landed));
             Assert.That(ship.Comp.EngineSounds, Is.Empty);
+            Assert.That(ship.Comp.CabinBlackouts, Is.Empty);
             Assert.That(SEntMan.EntityExists(outside), Is.True);
         });
     }
@@ -810,6 +814,9 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             Assert.That(ship.Comp.PendingHits, Is.Empty);
             Assert.That(ship.Comp.Warnings, Is.Empty);
             Assert.That(ship.Comp.LandingField, Is.Null);
+            Assert.That(ship.Comp.EngineSounds, Is.Empty);
+            Assert.That(ship.Comp.CabinBlackouts, Is.Empty);
+            Assert.That(ship.Comp.NextMachinery, Is.EqualTo(TimeSpan.Zero));
             Assert.That(SEntMan.IsQueuedForDeletion(field), Is.True);
             Assert.That(SEntMan.GetComponent<CMUSericaLandingFieldComponent>(field).Touchdown, Is.False);
             Assert.That(SEntMan.EntityExists(wall), Is.True);
@@ -1662,6 +1669,82 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             }
             Assert.That(outside.All(uid => SEntMan.EntityExists(uid)), Is.True);
         });
+    }
+
+    [Test]
+    public async Task CabinMachineryAndBlackoutsFollowTheFlightClock()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var ship = Load();
+            var data = ship.Comp;
+            var start = TimeSpan.FromMinutes(17);
+            Assert.That(Flight.Order(ship, Designate, Target, start), Is.Null);
+            Assert.That(Flight.Order(ship, Descend, Target, start), Is.Null);
+            var sounds = data.EngineSounds.Count;
+            Assert.That(data.NextMachinery - start, Is.InRange(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(12)));
+            Flight.UpdateLighting(data, start + TimeSpan.FromSeconds(9));
+            Assert.That(data.EngineSounds, Has.Count.EqualTo(sounds));
+
+            var machine = data.NextMachinery;
+            Flight.UpdateLighting(data, machine);
+            Assert.That(data.EngineSounds, Has.Count.EqualTo(sounds + data.Decks.Count));
+            Assert.That(data.EngineSounds.Skip(sounds).Select(Map), Is.EquivalentTo(data.Decks.Select(Map)));
+            var first = data.LastMachinery;
+            Assert.That(first, Is.Not.Negative);
+            Assert.That(data.NextMachinery - machine, Is.InRange(TimeSpan.FromSeconds(6), TimeSpan.FromSeconds(12)));
+
+            var cuts = data.CabinBlackouts.ToArray();
+            Assert.That(cuts, Has.Length.EqualTo(4));
+            Assert.That(cuts, Is.Ordered);
+            var lamps = data.CabinLights.Keys.Select(uid => SEntMan.GetComponent<PointLightComponent>(uid)).ToArray();
+            Assert.That(lamps, Is.Not.Empty);
+            foreach (var cut in cuts)
+            {
+                var before = data.EngineSounds.Count;
+                Flight.UpdateLighting(data, cut);
+                Assert.That(lamps.All(lamp => lamp.Energy == 0), Is.True);
+                var breakers = data.EngineSounds.Skip(before).ToArray();
+                Assert.That(breakers.Select(Map), Is.EquivalentTo(data.Decks.Select(Map)));
+                foreach (var id in breakers)
+                    Assert.That(SEntMan.GetComponent<AudioComponent>(id).FileName, Does.EndWith("/serica_breaker.ogg"));
+
+                Flight.UpdateLighting(data, cut + TimeSpan.FromMilliseconds(475));
+                Assert.That(lamps.All(lamp => lamp.Energy == 0), Is.True);
+                Flight.UpdateLighting(data, cut + TimeSpan.FromMilliseconds(500));
+                Assert.That(lamps.All(lamp => lamp.Energy > 0), Is.True);
+                Assert.That(data.EngineSounds, Has.Count.EqualTo(before + data.Decks.Count));
+            }
+            Flight.UpdateLighting(data, start + TimeSpan.FromSeconds(148));
+            Assert.That(data.LastMachinery, Is.Not.EqualTo(first));
+            Assert.That(data.CabinBlackouts, Is.Empty);
+            Flight.Advance(ship, start + TimeSpan.FromMinutes(3));
+            Assert.That(data.EngineSounds, Is.Empty);
+            Assert.That(data.BlackoutUntil, Is.EqualTo(TimeSpan.Zero));
+        });
+    }
+
+    [Test]
+    public void EntryFlickerDipsByBankWithoutFlashingWhite()
+    {
+        foreach (var front in new[] { 64, 103, 137 })
+        {
+            float Power(float time, int circuit = 2) =>
+                CMUSericaSystem.CabinCue(front + time, circuit, 2, 0.21f, Color.White).Power;
+
+            Assert.That(Power(0.05f), Is.Zero);
+            Assert.That(Power(0.05f, 3), Is.Positive);
+            Assert.That(Power(0.25f), Is.GreaterThan(Power(0.4f)));
+            Assert.That(Power(1f), Is.Zero);
+            Assert.That(Power(1.2f), Is.GreaterThan(Power(1.4f)));
+            Assert.That(Power(2.5f), Is.EqualTo(0.21f));
+            for (var sample = 0; sample < 28; sample++)
+            {
+                var cue = CMUSericaSystem.CabinCue(front + sample * 0.1f, 2, 2, 0.21f, Color.White);
+                Assert.That(cue.Power, Is.InRange(0f, 0.21f));
+                Assert.That(cue.Color, Is.EqualTo(Color.FromHex("#D1342E")));
+            }
+        }
     }
 
     [Test]

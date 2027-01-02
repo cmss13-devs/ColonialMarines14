@@ -61,6 +61,10 @@ public sealed partial class CMUSericaFlightComponent : Component
     public readonly List<EntityUid> Plumes = new();
     public readonly Dictionary<EntityUid, List<Vector2i>> Vents = new();
     public TimeSpan NextLighting;
+    public readonly Queue<TimeSpan> CabinBlackouts = new();
+    public TimeSpan BlackoutUntil;
+    public TimeSpan NextMachinery;
+    public int LastMachinery = -1;
     public float TargetPower = 1f;
     public readonly List<EntityUid> Sentries = new();
     public EntityUid? LandingField;

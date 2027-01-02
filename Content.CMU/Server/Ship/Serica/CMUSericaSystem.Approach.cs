@@ -18,6 +18,15 @@ public sealed partial class CMUSericaSystem
 
     private static readonly SoundPathSpecifier SiteLock = new("/Audio/CMU14/Serica/serica_site_lock.ogg");
     private static readonly SoundPathSpecifier CabinEngines = new("/Audio/CMU14/Serica/serica_descent_cabin.ogg");
+    private static readonly SoundPathSpecifier CarrierHorn = new("/Audio/CMU14/Serica/serica_carrier_horn.ogg");
+    private static readonly SoundPathSpecifier Breaker = new("/Audio/CMU14/Serica/serica_breaker.ogg");
+    private static readonly SoundPathSpecifier[] Machinery =
+    [
+        new("/Audio/CMU14/Serica/serica_interlock.ogg"),
+        new("/Audio/CMU14/Serica/serica_panel.ogg"),
+        new("/Audio/CMU14/Serica/serica_servo.ogg"),
+        new("/Audio/CMU14/Serica/serica_telemetry.ogg"),
+    ];
     private static readonly SoundPathSpecifier ClearanceImpact = new("/Audio/CMU14/Serica/serica_clearance_impact.ogg");
     private static readonly SoundPathSpecifier Incoming = new("/Audio/CMU14/Serica/serica_incoming.ogg");
     private static readonly SoundPathSpecifier TubeLaunch = new("/Audio/CMU14/Serica/serica_clearance_launch.ogg");
@@ -37,7 +46,20 @@ public sealed partial class CMUSericaSystem
     {
         TrackCue(data, ApproachSound, ground, 0, 1);
         foreach (var deck in data.Decks)
-            TrackCue(data, CabinEngines, new EntityCoordinates(deck, Vector2.Zero), 0, 1);
+        {
+            var center = new EntityCoordinates(deck, Vector2.Zero);
+            TrackCue(data, CabinEngines, center, 0, 1);
+            TrackCue(data, CarrierHorn, center, 0, 1);
+        }
+
+        // Keep the horn clear. Pick fresh times each flight, away from the salvos
+        // and timed pressure fronts. All decks lose lighting at the same instant.
+        var start = data.Deadline - Approach;
+        data.NextMachinery = start + TimeSpan.FromSeconds(_random.NextFloat(10, 12));
+        data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(15, 24)));
+        data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(70, 77)));
+        data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(92, 99)));
+        data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(129, 135)));
 
         // The confirmation is a physical sound from the landing computer. Only the
         // hull vibration and machinery reach people elsewhere aboard the ship.
@@ -61,7 +83,12 @@ public sealed partial class CMUSericaSystem
         if (data.DescentLighting || data.CabinPower != data.TargetPower)
         {
             var delta = Math.Clamp(data.TargetPower - data.CabinPower, -0.025f, 0.025f);
-            SetCabinLights(data, data.CabinPower + delta, CMUSericaState.ApproachSeconds - remaining);
+            if (data.DescentLighting)
+                UpdateCabinSounds(data, now);
+            var blackout = now < data.BlackoutUntil;
+            if (blackout && data.NextLighting > data.BlackoutUntil)
+                data.NextLighting = data.BlackoutUntil;
+            SetCabinLights(data, data.CabinPower + delta, CMUSericaState.ApproachSeconds - remaining, blackout);
         }
 
         var thrust = Math.Clamp(1 - remaining / 7f, 0f, 1f);
@@ -69,6 +96,44 @@ public sealed partial class CMUSericaSystem
         {
             if (!TerminatingOrDeleted(plume))
                 _lights.SetEnergy(plume, 1f + 4 * thrust + _random.NextFloat(0, 0.35f));
+        }
+    }
+
+    private void UpdateCabinSounds(CMUSericaFlightComponent data, TimeSpan now)
+    {
+        // Discard missed events after a stall instead of replaying a burst of sounds.
+        var duration = TimeSpan.FromMilliseconds(500);
+        while (data.CabinBlackouts.TryPeek(out var cut) && cut <= now)
+        {
+            data.CabinBlackouts.Dequeue();
+            if (now - cut >= duration)
+                continue;
+
+            data.BlackoutUntil = now + duration;
+            foreach (var deck in data.Decks)
+                TrackCue(data, Breaker, new EntityCoordinates(deck, Vector2.Zero), -4, 1);
+        }
+
+        if (now < data.NextMachinery || data.Deadline - now <= TimeSpan.FromSeconds(14))
+            return;
+
+        data.NextMachinery = now + TimeSpan.FromSeconds(_random.NextFloat(6, 12));
+        if (now < data.BlackoutUntil + TimeSpan.FromSeconds(1) || data.ImpactAt != null ||
+            data.CabinBlackouts.TryPeek(out var next) && next - now < TimeSpan.FromSeconds(2))
+            return;
+
+        // Vary the source along the service runs. Use the same cue across decks
+        // with slightly different pitch, and never repeat the previous one.
+        var index = data.LastMachinery < 0
+            ? _random.Next(Machinery.Length)
+            : (data.LastMachinery + _random.Next(1, Machinery.Length)) % Machinery.Length;
+        data.LastMachinery = index;
+        foreach (var deck in data.Decks)
+        {
+            var position = data.Vents.TryGetValue(deck, out var vents) && vents.Count > 0
+                ? vents[_random.Next(vents.Count)] + new Vector2(0.5f)
+                : Vector2.Zero;
+            TrackCue(data, Machinery[index], new EntityCoordinates(deck, position), -5, _random.NextFloat(0.93f, 1.07f));
         }
     }
 
