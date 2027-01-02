@@ -41,6 +41,8 @@
       entries:
       - cost: 400
         crate: RMCCrateFoodMRE
+      - cost: 50
+        crate: RMCCrateSuppliesCrayons
       - cost: 600
         crate: RMCCrateReplacementLights
       - cost: 5

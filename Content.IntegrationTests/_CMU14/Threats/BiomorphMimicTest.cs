@@ -17,6 +17,7 @@ using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC.Components;
 using Content.Shared.Radio.Components;
 using Content.Shared.Wagging;
 using Robust.Shared.GameObjects;
@@ -107,6 +108,7 @@ public sealed class BiomorphMimicTest : GameTest
             });
 
             profile = assimilate.BuildProfile(donor);
+            Assert.That(profile.Factions, Is.EquivalentTo(new[] { "Biomorph" }));
             Assert.That(profile.Appearance, Is.Not.Null);
             Assert.That(profile.Appearance!.OrganMarkings, Is.Not.Empty);
 
@@ -124,6 +126,9 @@ public sealed class BiomorphMimicTest : GameTest
                 ?? throw new AssertionException("Mimic failed to enter a humanoid disguise.");
 
             AssertHumanoidDisguise(disguised, profile);
+            Assert.That(
+                SEntMan.GetComponent<NpcFactionMemberComponent>(disguised).Factions.Select(faction => faction.Id),
+                Is.EquivalentTo(new[] { "Biomorph" }));
             var originalLanguages = SEntMan.GetComponent<LanguageComponent>(mimic);
             var disguisedLanguages = SEntMan.GetComponent<LanguageComponent>(disguised);
             Assert.That(disguisedLanguages.SpokenLanguages, Is.EquivalentTo(originalLanguages.SpokenLanguages));

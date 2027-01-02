@@ -37,6 +37,9 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 3.68
     baseSprintSpeed: 12.65
+  - type: Prying
+    speedModifier: 0.1667
+    pryPowered: true
   - type: Fixtures
     fixtures:
       fix1:
@@ -45,6 +48,7 @@
           radius: 0.2
         density: 100
         mask:
-        - SmallMobMask
+        - MobMask
         layer:
-        - SmallMobLayer
+        - MobLayer
+        - XenoProjectileImpassable

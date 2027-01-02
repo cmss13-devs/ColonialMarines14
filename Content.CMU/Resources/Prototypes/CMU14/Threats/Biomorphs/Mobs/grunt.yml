@@ -46,3 +46,6 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.07
     baseSprintSpeed: 4.6
+  - type: Prying
+    speedModifier: 0.1667
+    pryPowered: true
