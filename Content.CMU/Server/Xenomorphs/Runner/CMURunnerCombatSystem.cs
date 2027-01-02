@@ -64,6 +64,7 @@ public sealed partial class CMURunnerCombatSystem : EntitySystem
         SubscribeLocalEvent<CMURunnerCombatComponent, ComponentInit>(OnNpcInit);
         SubscribeLocalEvent<CMUCasteCombatComponent, MapInitEvent>(OnCasteMapInit);
         SubscribeLocalEvent<CMURunnerCombatComponent, DamageChangedEvent>(OnInjured);
+        SubscribeLocalEvent<CMURunnerCombatComponent, MobStateChangedEvent>(OnTraceState);
         SubscribeLocalEvent<MarineComponent, DamageChangedEvent>(OnMarineHurt);
         SubscribeLocalEvent<CMURunnerCombatComponent, PlayerAttachedEvent>(OnPossessed);
         SubscribeLocalEvent<CMUCasteCoordinationComponent, XenoAcidBallDoAfterEvent>(OnBallReleased,
@@ -105,10 +106,26 @@ public sealed partial class CMURunnerCombatSystem : EntitySystem
 
     private void OnInjured(Entity<CMURunnerCombatComponent> ent, ref DamageChangedEvent args)
     {
-        if (!args.DamageIncreased) return;
+        if (!args.DamageIncreased || HasComp<ActorComponent>(ent.Owner)) return;
         var amount = args.DamageDelta?.GetTotal().Float() ?? 0;
         ent.Comp.TraceIncoming += amount;
         if (args.Origin is not {} attacker || !HasComp<MarineComponent>(attacker)) return;
+        // Stop() resets exchange estimates. Keep the last actual shot for
+        // a burning or withdrawing xeno even after it has dropped its focus.
+        if (ent.Comp.UnansweredHits == 0 || _time.CurTime - ent.Comp.LastShotAt > TimeSpan.FromSeconds(1.5))
+        {
+            ent.Comp.UnansweredFrom = _time.CurTime;
+            ent.Comp.UnansweredHits = 0;
+        }
+        if (ent.Comp.LastShotAt != _time.CurTime || ent.Comp.UnansweredHits == 0)
+            ent.Comp.UnansweredHits++;
+        if (ent.Comp.UnansweredHits >= 3 && _time.CurTime - ent.Comp.UnansweredFrom >= TimeSpan.FromSeconds(.6))
+            ent.Comp.PendingIncidents |= XenoIncident.UnansweredFire;
+        if (_time.CurTime < ent.Comp.RollUntil)
+            ent.Comp.PendingIncidents |= XenoIncident.RollUnderFire;
+        ent.Comp.LastShotAt = _time.CurTime;
+        ent.Comp.LastShooter = _xform.GetMapCoordinates(attacker);
+        ent.Comp.LastShotDamage = amount;
         if (ent.Comp.Target == null && CanHunt(ent, attacker))
         {
             ent.Comp.Target = attacker;
@@ -156,7 +173,9 @@ public sealed partial class CMURunnerCombatSystem : EntitySystem
     {
         if (!args.DamageIncreased || args.Origin is not {} attacker || !TryComp<CMURunnerCombatComponent>(attacker, out var brain))
             return;
+        if (HasComp<ActorComponent>(attacker)) return;
         brain.DamageEvents++;
+        brain.UnansweredHits = 0;
         if (TryComp<CMUCasteCoordinationComponent>(attacker, out var raider) &&
             raider.Nest != null && !raider.Withdrawing && !raider.Builder)
             RecordContact(attacker, marine.Owner, raider);
@@ -187,6 +206,7 @@ public sealed partial class CMURunnerCombatSystem : EntitySystem
     public override void Update(float frameTime)
     {
         var now = _time.CurTime;
+        if (_incidentBuffer.Length > 0 && now >= _nextIncidentFlush) FlushIncidents();
         // Read everyone's intentions before any fighter splits off, spends
         // its opener or changes focus. Processing order must not split a push.
         var fronts = EntityQueryEnumerator<CMURunnerCombatComponent, CMUCasteCoordinationComponent>();
@@ -221,6 +241,10 @@ public sealed partial class CMURunnerCombatSystem : EntitySystem
                 }
                 continue;
             }
+            TryComp<CMUCasteCoordinationComponent>(uid, out var ally);
+            var exiting = ally?.Withdrawing == true || brain.Disengaging || brain.EscapePoint != null;
+            if (exiting || brain.BreakStallUntil > now)
+                SwipeInPassing(uid, brain, ally, now, retreat: true);
             if (RespondToFire(uid, brain, now)) continue;
             if (brain.SupportingMarine != null || brain.BrokePair)
             {
@@ -235,7 +259,7 @@ public sealed partial class CMURunnerCombatSystem : EntitySystem
                 AdvanceAdjustment(uid, brain, now);
             else if (brain.EscapePoint != null)
                 AdvanceManeuver(uid, brain, now);
-            if (TryComp<CMUCasteCoordinationComponent>(uid, out var ally))
+            if (ally != null)
             {
                 if (TryComp<Xenomorphs.Packs.CMUAdminXenoComponent>(uid, out var admin) && admin.Pack.Zone is {} zone)
                     ChooseZoneRecovery(uid, brain, ally, admin, zone, now);
@@ -262,7 +286,7 @@ public sealed partial class CMURunnerCombatSystem : EntitySystem
                 }
                 if (ally.OfferVolley) OfferAssault(uid, ally, now);
                 CoverBrokenAssault(uid, brain, ally, now);
-                SwipeInPassing(uid, brain, ally, now);
+                if (!exiting) SwipeInPassing(uid, brain, ally, now);
                 if (BreakFiringLane(uid, brain, ally, now) ||
                     RunWeedTactics(uid, brain, ally, now) ||
                     ally.Strike is { Assault: {} push } strike && ExploitVolley(uid, brain, ally, strike, push, now) ||
@@ -771,7 +795,8 @@ public sealed partial class CMURunnerCombatSystem : EntitySystem
         if (!retreat && TryComp<CMUCasteCoordinationComponent>(uid, out var member) &&
             member.Strike is {} strike && !SupportedLeap(uid, target, strike))
             return false;
-        if (ReadyLeap(uid) is not {} action || _actions.GetEvent(action) is not WorldTargetActionEvent ev ||
+        if (RetryLater(brain, brain.LeapAction.Id) ||
+            ReadyLeap(uid) is not {} action || _actions.GetEvent(action) is not WorldTargetActionEvent ev ||
             !HasPounceLane(uid, target))
             return false;
         if (!retreat && !CanReturnFromAttack(uid, brain, target)) return false;
@@ -779,7 +804,10 @@ public sealed partial class CMURunnerCombatSystem : EntitySystem
         var origin = _xform.GetMoverCoordinates(uid);
         _actions.PerformAction(uid, action, ev);
         if (!ev.Handled)
+        {
+            FailedCast(brain, brain.LeapAction.Id);
             return false;
+        }
         CountAbility(brain, brain.LeapAction);
         if (!retreat) CallPartner(uid, target, brain.LeapAction);
         StartAttackManeuver(uid, brain, retreat ? RunnerDecision.RetreatPounce : RunnerDecision.Leaping);

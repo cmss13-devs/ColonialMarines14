@@ -79,6 +79,7 @@ public sealed partial class CMURunnerCombatSystem
     private bool TryCasteAction(EntityUid uid, CMURunnerCombatComponent brain, EntityUid target, string id,
         EntityCoordinates? destination = null)
     {
+        if (RetryLater(brain, id)) return false;
         // A tail stab spends the melee cooldown on the nearest body in
         // its path. Use a targeted claw if a body would catch the tail.
         if (id is "ActionXenoTailStab" or "ActionXenoTailSlam" or "ActionXenoTailStabBoiler" or "ActionXenoTailStabCorrosive" &&
@@ -175,7 +176,12 @@ public sealed partial class CMURunnerCombatSystem
         {
             // The event is handled even on insufficient plasma. Only a real
             // channel starts a bombardment. Impact is observed separately.
-            if (busy || !HasComp<ActiveDoAfterComponent>(uid)) return false;
+            if (busy) return false;
+            if (!HasComp<ActiveDoAfterComponent>(uid))
+            {
+                FailedCast(brain, id);
+                return false;
+            }
             if (TryComp<CMUCasteCoordinationComponent>(uid, out var battery))
             {
                 battery.Bombarding = true;
@@ -215,11 +221,14 @@ public sealed partial class CMURunnerCombatSystem
                 ranged.Attacks.TryGetValue(id, out var range) && range > 3)
                 ranged.FiringUntil = _time.CurTime + TimeSpan.FromSeconds(2.5);
         }
+        else if (!busy)
+            FailedCast(brain, id);
         return cast;
     }
 
     private static void CountAbility(CMURunnerCombatComponent brain, string id)
     {
+        brain.CastFailures?.Remove(id.EndsWith("Started", StringComparison.Ordinal) ? id[..^7] : id);
         brain.AbilityUses[id] = brain.AbilityUses.GetValueOrDefault(id) + 1;
         brain.TraceAbility = id;
     }

@@ -58,24 +58,47 @@ public sealed partial class CMURunnerCombatSystem
     // A returning shooter can cover a teammate without stopping to
     // channel or turning back into the lane. Use only mobile attacks,
     // and leave all movement to the existing withdrawal planner.
+    private static bool ExitProjectile(string id) => id is "ActionXenoSpit" or "ActionXenoSpitPraetorian" or
+        "ActionXenoSlowingSpit" or "ActionXenoScatteredSpit" or "ActionXenoToxicSpit" or
+        "ActionXenoVenatorCorrosiveSpit" or "ActionXenoBoneChips" or "ActionXenoQueenSpit";
+
     private void FireWhileLeaving(EntityUid uid, CMURunnerCombatComponent brain,
         CMUCasteCoordinationComponent a, TimeSpan now)
     {
-        if (now < a.NextPeel || a.RecentRifles.Count == 0 || a.Guarding != null ||
-            a.Bombarding || !TryComp<CMUCasteCombatComponent>(uid, out var kit) || kit.FiringDistance <= 0 ||
-            WoundFraction(uid) > 0.42f || HasComp<XenoLeapingComponent>(uid) ||
-            HasComp<XenoRestingComponent>(uid) || HasComp<ActiveDoAfterComponent>(uid)) return;
+        if (now < a.NextPeel || a.RecentRifles.Count == 0 || a.Guarding != null || a.Bombarding ||
+            HasComp<XenoLeapingComponent>(uid) || HasComp<XenoRestingComponent>(uid) ||
+            HasComp<ActiveDoAfterComponent>(uid) || HasComp<Content.Shared.Stunnable.StunnedComponent>(uid)) return;
+        TryComp<CMUCasteCombatComponent>(uid, out var kit);
+        if (kit != null ? kit.FiringDistance <= 0 || now < kit.NextAbility : !IsRunner(uid)) return;
+        a.NextPeel = now + TimeSpan.FromSeconds(.2);
         for (var i = a.RecentRifles.Count - 1; i >= 0; i--)
         {
             var (gun, _, seen) = a.RecentRifles[i];
             if (now - seen > TimeSpan.FromSeconds(2)) break;
             if (TerminatingOrDeleted(gun) || !_mob.IsAlive(gun) ||
-                !CanHunt(uid, gun) || !_interaction.InRangeUnobstructed(uid, gun, 10)) continue;
+                !_interaction.InRangeUnobstructed(uid, gun, 10)) continue;
             var gap = Vector2.Distance(_xform.GetWorldPosition(uid), _xform.GetWorldPosition(gun));
-            var spit = RangedResponse(uid, gun, gap);
-            if (spit is not ("ActionXenoSpit" or "ActionXenoSpitPraetorian")) continue;
-            if (!TryCasteAction(uid, brain, gun, spit)) continue;
-            a.NextPeel = now + TimeSpan.FromSeconds(0.45);
+            // A spray or a charged ball can be the preferred opening shot
+            // but a poor choice while running. Check the other projectiles.
+            var fired = false;
+            if (kit == null)
+                fired = gap <= EffectiveReach(uid, "ActionXenoBoneChips", 7) &&
+                    TryCasteAction(uid, brain, gun, "ActionXenoBoneChips");
+            else
+            {
+                foreach (var (action, range) in kit.Attacks)
+                {
+                    if (!ExitProjectile(action.Id) || gap > EffectiveReach(uid, action.Id, range) ||
+                        !TryCasteAction(uid, brain, gun, action.Id)) continue;
+                    fired = true;
+                    kit.NextAbility = now + TimeSpan.FromSeconds(.45);
+                    break;
+                }
+            }
+            if (!fired) continue;
+            brain.TraceCounter = GetNetEntity(gun);
+            brain.ExitCounters++;
+            a.NextPeel = now + TimeSpan.FromSeconds(.45);
             a.ReturnReport = _xform.GetMoverCoordinates(gun);
             return;
         }
