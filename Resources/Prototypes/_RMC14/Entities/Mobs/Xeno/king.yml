@@ -62,6 +62,7 @@
   - type: StaticCommandSpeech # CMU14: RMC-14/RMC-14#10523, no toggle for xeno rulers
   - type: XenoClaws
     clawType: VerySharp
+    armorPiercing: 100 # CMU14
   - type: MeleeWeapon
     damage:
       groups:

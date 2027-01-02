@@ -142,7 +142,8 @@ public sealed partial class XenoAlchemistSystem : EntitySystem
 
         var doAfter = new DoAfterArgs(EntityManager, xeno.Owner, xeno.Comp.ProduceDelay, new XenoProduceChemicalDoAfterEvent(), xeno.Owner)
         {
-            BreakOnMove = true,
+            // BreakOnMove = true,
+            BreakOnMove = false, // CMU14: prepare chemicals while moving.
             DuplicateCondition = DuplicateConditions.SameEvent,
             CancelDuplicate = true,
         };
@@ -261,6 +262,10 @@ public sealed partial class XenoAlchemistSystem : EntitySystem
             if (time < temp.ExpiresAt)
                 continue;
 
+            // CMU14: refresh while the deferred component is still attached.
+            temp.Armor = 0;
+            temp.SpeedMultiplier = 1f;
+            temp.MeleeDamage = new DamageSpecifier();
             RemCompDeferred<XenoTemporaryStatModifierComponent>(uid);
             _speed.RefreshMovementSpeedModifiers(uid);
             _armor.UpdateArmorValue((uid, null));
@@ -357,7 +362,9 @@ public sealed partial class XenoAlchemistSystem : EntitySystem
         return accepted > FixedPoint2.Zero;
     }
 
-    private static string GetReagent(AlchemistMixture mixture)
+    // CMU14: use the same IDs when checking whether the injected chemical has cleared.
+    // private static string GetReagent(AlchemistMixture mixture)
+    public static string GetReagent(AlchemistMixture mixture)
     {
         return mixture switch
         {
@@ -412,6 +419,13 @@ public sealed partial class XenoAlchemistSystem : EntitySystem
     private void ApplyInjectedMixture(Entity<XenoAlchemistComponent> xeno, EntityUid target, AlchemistMixture mixture, int potency)
     {
         var multiplier = Math.Clamp((float) potency / xeno.Comp.MaxStockpile, 0.25f, 1f);
+
+        // CMU14: trigger secondary effects only after the patient's bloodstream accepted a dose.
+        if (_net.IsServer)
+        {
+            var ev = new CMUAlchemistInjectedEvent(mixture, multiplier);
+            RaiseLocalEvent(target, ref ev);
+        }
 
         switch (mixture)
         {

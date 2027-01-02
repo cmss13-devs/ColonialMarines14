@@ -343,7 +343,8 @@ public sealed partial class GunSystem : SharedGunSystem
         var toMap = TransformSystem.ToMapCoordinates(toCoordinates).Position;
         var mapDirection = toMap - fromMap.Position;
         var mapAngle = mapDirection.ToAngle();
-        var angle = GetRecoilAngle(gun, mapAngle);
+        // CMU14: var angle = GetRecoilAngle(gun, mapAngle);
+        var angle = GetRecoilAngle(gun, mapAngle, user);
 
         var fromEnt = Maps.TryFindGridAt(fromMap, out var gridUid, out _)
             ? TransformSystem.WithEntityId(fromCoordinates, gridUid)

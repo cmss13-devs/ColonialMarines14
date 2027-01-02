@@ -356,7 +356,8 @@
   id: ActionXenoSlowingSpit
   parent: ActionXenoBase
   name: Slowing Spit (20) # TODO RMC14 proper plasma costs
-  description: Launches a damageless projectile that will slow the first enemy that it hits, and paralyze them if they have no armor. It'll also drain helpful substances from their body.
+  # CMU14: description: Launches a damageless projectile that will slow the first enemy that it hits, and paralyze them if they have no armor. It'll also drain helpful substances from their body.
+  description: Slow the first enemy hit and drain beneficial chemicals. Targets without hard armor fall for 3.5 seconds. Against hard armor, land four hits within 8 seconds for a 1-second knockdown. Other Sentinels can help. Hits during the knockdown and for 6 seconds afterward do not count. Deals no damage.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -543,7 +544,8 @@
   id: ActionXenoChargeSpit
   parent: ActionXenoBase
   name: Charge Spit (50) # TODO RMC14 proper plasma costs
-  description: Charges up your next spit, making it deal more damage and coat the enemy in acid, but have less range. Increases your movement speed until the ability expires.
+  # CMU14: description: Charges up your next spit, making it deal more damage and coat the enemy in acid, but have less range. Increases your movement speed until the ability expires.
+  description: Move faster and empower your next spit. It travels up to 7 tiles, deals extra damage and coats the target in acid.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -2060,20 +2062,23 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 8
+    # useDelay: 8
+    useDelay: 5 # CMU14
   - type: Sprite
     layers:
     - sprite: _RMC14/Actions/xeno_actions.rsi
       state: tail_attack_acid
       map: ["enum.ActionVisuals.Icon"]
   - type: TargetAction
-    range: 2
+    # range: 2
+    range: 3 # CMU14
   - type: EntityTargetAction
     event: !type:Content.Shared._RMC14.Xenonids.Alchemist.XenoTailInjectionActionEvent
   - type: XenoOffensiveAction
   - type: ActionBlockIfResting
   - type: ActionInRangeUnobstructed
-    range: 2
+    # range: 2
+    range: 3 # CMU14
 
 - type: entity
   id: ActionXenoRapture

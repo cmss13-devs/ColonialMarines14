@@ -11,6 +11,8 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Map.Components;
@@ -135,8 +137,8 @@ public sealed class CMUXenoGunshipHullTest : GameTest
 
     [TestCase("CMXenoRunner", 1, false)]
     [TestCase("CMXenoRunner", 1, true)]
-    [TestCase("CMXenoWarrior", 2, false)]
-    [TestCase("RMCXenoCrusher", 3, false)]
+    [TestCase("CMXenoLurker", 2, false)]
+    [TestCase("CMXenoPraetorian", 3, false)]
     public async Task JumpHitsTheUndersideWithoutBoarding(string caste, int tier, bool onLadder)
     {
         await WithSky(async (ground, ship) =>
@@ -178,6 +180,44 @@ public sealed class CMUXenoGunshipHullTest : GameTest
             });
             await RunSeconds(2);
             await Server.WaitAssertion(() => Assert.That(hull.Integrity, Is.EqualTo(hull.MaxIntegrity)));
+        });
+    }
+
+    [Test]
+    public async Task CannotSteerUntilLanding()
+    {
+        await WithSky(async (ground, ship) =>
+        {
+            EntityUid xeno = default;
+            await Server.WaitAssertion(() =>
+            {
+                Server.System<SharedTransformSystem>().SetLocalPosition(ship, new Vector2(8, 0));
+                xeno = SEntMan.SpawnAttachedTo("CMXenoRunner", new EntityCoordinates(ground, 0.5f, 0.5f));
+                Server.PlayerMan.SetAttachedEntity(ServerSession!, xeno);
+                Assert.That(Jump(xeno, ground), Is.True);
+            });
+
+            await Pair.RunTicksSync((int) Math.Ceiling(SGameTiming.TickRate * 0.5));
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(CMUXenoZJumpSystem.IsAirborne(SComp<CMUXenoZJumpComponent>(xeno)), Is.True);
+                Server.System<SharedMoverController>().SetVelocityDirection(
+                    (xeno, SComp<InputMoverComponent>(xeno)), Direction.North, 0, true);
+            });
+            await Pair.RunTicksSync((int) Math.Ceiling(SGameTiming.TickRate * 0.2));
+            await Server.WaitAssertion(() =>
+            {
+                var position = Server.System<SharedTransformSystem>().GetWorldPosition(xeno);
+                Assert.That(position.X, Is.GreaterThan(0.5f));
+                Assert.That(position.Y, Is.EqualTo(0.5f).Within(0.05f));
+            });
+
+            await RunSeconds(2);
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(CMUXenoZJumpSystem.IsAirborne(SComp<CMUXenoZJumpComponent>(xeno)), Is.False);
+                Assert.That(Server.System<SharedTransformSystem>().GetWorldPosition(xeno).Y, Is.GreaterThan(0.5f));
+            });
         });
     }
 

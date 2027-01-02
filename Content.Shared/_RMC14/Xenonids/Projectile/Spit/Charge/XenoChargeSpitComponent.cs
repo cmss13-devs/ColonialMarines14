@@ -22,4 +22,8 @@ public sealed partial class XenoChargeSpitComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntProtoId Effect = "RMCEffectEmpowerGreen";
+
+    // CMU14: a caste can charge its own projectile without changing shared acid spit.
+    [DataField, AutoNetworkedField]
+    public EntProtoId? Projectile;
 }

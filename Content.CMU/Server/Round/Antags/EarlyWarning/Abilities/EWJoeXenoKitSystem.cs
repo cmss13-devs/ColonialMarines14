@@ -9,7 +9,7 @@ using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared._RMC14.Xenonids.Spray;
 using Content.Shared._RMC14.Xenonids.Sweep;
 using Content.Shared._RMC14.Xenonids.Weeds;
-using Content.Shared.CMU14.Dropship.Cas;
+using Content.Shared.CMU14.WeedKiller;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning.Abilities;
 using Content.Shared.Damage;
@@ -234,8 +234,8 @@ public sealed class EWJoeXenoKitSystem : EntitySystem
     #region 4A Purge Ground
 
     /// <summary>
-    /// After a landed Consecrate: xeno weeds within the radius are burnt away and a weedkiller zone (the
-    /// CAS weedkiller fallout, <see cref="CMUCasFalloutSystem.IsWeedKilled"/>) keeps them from spreading
+    /// After a landed Consecrate: xeno weeds within the radius are burnt away and a weedkiller zone
+    /// (<see cref="CMUWeedBlockingSystem.IsWeedKilled"/>) keeps them from spreading
     /// or being planted there for the block duration. Returns how many weeds were cleared, or -1 when the
     /// Joe has no Purge Ground.
     /// </summary>
@@ -253,7 +253,7 @@ public sealed class EWJoeXenoKitSystem : EntitySystem
         }
 
         var blocker = Spawn(null, _transform.ToMapCoordinates(coordinates));
-        AddComp(blocker, new CMUCasFalloutComponent { Type = CMUCasFalloutType.WeedKiller, Radius = purge.Radius });
+        AddComp(blocker, new CMUWeedBlockingZoneComponent { Radius = purge.Radius });
         AddComp(blocker, new TimedDespawnComponent { Lifetime = (float) purge.BlockDuration.TotalSeconds });
 
         _adminLogger.Add(LogType.Action, LogImpact.Low,

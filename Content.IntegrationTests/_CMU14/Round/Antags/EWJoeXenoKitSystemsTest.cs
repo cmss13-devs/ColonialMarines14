@@ -8,7 +8,7 @@ using Content.Shared._RMC14.Xenonids.Leap;
 using Content.Shared._RMC14.Xenonids.Lunge;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared._RMC14.Xenonids.Sweep;
-using Content.Shared.CMU14.Dropship.Cas;
+using Content.Shared.CMU14.WeedKiller;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning.Abilities;
 using Content.Shared.Damage;
@@ -362,7 +362,7 @@ public sealed class EWJoeXenoKitSystemsTest
             Assert.Multiple(() =>
             {
                 Assert.That(entities.Deleted(weeds), "the weeds are gone");
-                Assert.That(entities.System<CMUCasFalloutSystem>().IsWeedKilled(xforms.GetMapCoordinates(joe)),
+                Assert.That(entities.System<CMUWeedBlockingSystem>().IsWeedKilled(xforms.GetMapCoordinates(joe)),
                     "and cannot grow back for now");
             });
         });

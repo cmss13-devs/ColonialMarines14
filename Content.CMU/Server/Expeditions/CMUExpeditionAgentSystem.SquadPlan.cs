@@ -216,6 +216,9 @@ public sealed partial class CMUExpeditionAgentSystem
             agent.Duty = duty;
             agent.DutyUntil = now + TimeSpan.FromSeconds(6);
             var fallingBack = memberPhase == "withdraw";
+            // A retreat reserves its destination as soon as the first squadmate starts moving.
+            // Leave that much room when assigning points, regardless of who moves first.
+            var spacing = fallingBack ? DestinationReservationRadius : 1.3f;
             var origin = fallingBack && plan.Rally is { } rally && Exists(rally.EntityId) ? rally : anchor;
             var offset = fallingBack
                 ? side * ((index % 3 - 1) * 1.6f) - direction * (index / 3 * 1.6f)
@@ -234,7 +237,7 @@ public sealed partial class CMUExpeditionAgentSystem
                     KnownDangerCost(agent, usable) > 5 || Reserved(member, usable) ||
                     fallingBack && (GrenadeDanger(usable) || !KnownDangerPassage(member, agent, Transform(member).Coordinates, usable)) ||
                     local.Any(other => other != member && Comp<CMUExpeditionAgentComponent>(other).DutyPoint is { } assigned &&
-                        _transform.InRange(assigned, usable, 1.3f)))
+                        _transform.InRange(assigned, usable, spacing)))
                     continue;
                 agent.DutyPoint = usable;
                 break;

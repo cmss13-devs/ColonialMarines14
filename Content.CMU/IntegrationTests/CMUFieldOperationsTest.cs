@@ -161,14 +161,15 @@ public sealed class CMUFieldOperationsTest : GameTest
         });
     }
 
-    [TestCase("CMMobHuman")]
-    [TestCase("CMXenoDrone")]
-    public async Task CriticalAndLethalHitsTakeEffectImmediately(string prototype)
+    [TestCase("CMMobHuman", false)]
+    [TestCase("CMXenoDrone", true)]
+    public async Task OnlyXenosHaveBaseCriticalGraceAndLethalHitsStillKill(string prototype, bool grace)
     {
         var map = await Pair.CreateTestMap();
+        EntityUid mob = default;
         await Server.WaitAssertion(() =>
         {
-            var mob = SSpawnAtPosition(prototype, map.GridCoords);
+            mob = SSpawnAtPosition(prototype, map.GridCoords);
             var lethal = SSpawnAtPosition(prototype, map.GridCoords);
             var threshold = Server.System<MobThresholdSystem>();
             var damage = Server.System<DamageableSystem>();
@@ -178,11 +179,17 @@ public sealed class CMUFieldOperationsTest : GameTest
             var hit = new DamageSpecifier();
             hit.DamageDict["Blunt"] = crit!.Value + 5;
             damage.TryChangeDamage(mob, hit, ignoreResistances: true);
-            Assert.That(state.IsCritical(mob), Is.True);
-            Assert.That(SEntMan.HasComponent<InCriticalGraceComponent>(mob), Is.False);
+            Assert.That(state.IsCritical(mob), Is.EqualTo(!grace));
+            Assert.That(SEntMan.HasComponent<InCriticalGraceComponent>(mob), Is.EqualTo(grace));
             hit.DamageDict["Blunt"] = dead!.Value + 5;
             damage.TryChangeDamage(lethal, hit, ignoreResistances: true);
             Assert.That(state.IsDead(lethal), Is.True);
+        });
+        await Pair.RunTicksSync(40);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<InCriticalGraceComponent>(mob), Is.False);
+            Assert.That(Server.System<MobStateSystem>().IsCritical(mob), Is.True);
         });
     }
 

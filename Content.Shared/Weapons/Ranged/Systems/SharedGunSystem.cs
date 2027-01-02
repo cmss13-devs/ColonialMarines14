@@ -409,6 +409,8 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (gun.Comp.SelectedMode == SelectiveFire.Burst || gun.Comp.BurstActivated)
             fireRate = TimeSpan.FromSeconds(1f / gun.Comp.BurstFireRate);
 
+        fireRate = CMUShotInterval(user, fireRate); // CMU14
+
         // First shot
         // Previously we checked shotcounter but in some cases all the bullets got dumped at once
         // curTime - fireRate is insufficient because if you time it just right you can get a 3rd shot out slightly quicker.
@@ -626,7 +628,9 @@ public abstract partial class SharedGunSystem : EntitySystem
             userSession);
     }
 
-    protected Angle GetRecoilAngle(Entity<GunComponent> gun, Angle direction)
+    // CMU14: the handling penalty belongs to the shooter, never the gun.
+    // protected Angle GetRecoilAngle(Entity<GunComponent> gun, Angle direction)
+    protected Angle GetRecoilAngle(Entity<GunComponent> gun, Angle direction, EntityUid? user)
     {
         var timeSinceLastFire = (Timing.CurTime - gun.Comp.LastFire).TotalSeconds;
         var newTheta = MathHelper.Clamp(
@@ -644,6 +648,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         var random = new Xoroshiro64S(seed).NextFloat(-0.5f, 0.5f);
         var spread = gun.Comp.CurrentAngle.Theta * random;
         DebugTools.Assert(spread <= gun.Comp.MaxAngleModified.Theta);
+        spread += CMUExtraSpread(user, gun.Comp.ShotCounter, random); // CMU14
         return new Angle(direction.Theta + spread);
     }
 

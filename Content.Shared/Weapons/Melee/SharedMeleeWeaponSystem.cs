@@ -357,12 +357,15 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         return DamageSpecifier.ApplyModifierSets(ev.Damage, ev.Modifiers);
     }
 
-    public float GetAttackRate(EntityUid uid, EntityUid user, MeleeWeaponComponent? component = null)
+    // CMU14: public float GetAttackRate(EntityUid uid, EntityUid user, MeleeWeaponComponent? component = null)
+    public float GetAttackRate(EntityUid uid, EntityUid user, MeleeWeaponComponent? component = null, bool lightAttack = false)
     {
         if (!Resolve(uid, ref component))
             return 0;
 
-        var ev = new GetMeleeAttackRateEvent(uid, component.AttackRate, 1, user);
+        // CMU14: var ev = new GetMeleeAttackRateEvent(uid, component.AttackRate, 1, user);
+        var rate = lightAttack ? component.LightAttackRate ?? component.AttackRate : component.AttackRate;
+        var ev = new GetMeleeAttackRateEvent(uid, rate, 1, user);
         RaiseLocalEvent(uid, ref ev);
 
         return ev.Rate * ev.Multipliers;
@@ -553,7 +556,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         }
 
         // Windup time checked elsewhere.
-        var fireRate = TimeSpan.FromSeconds(1f / GetAttackRate(weaponUid, user, weapon));
+        // CMU14: var fireRate = TimeSpan.FromSeconds(1f / GetAttackRate(weaponUid, user, weapon));
+        var fireRate = TimeSpan.FromSeconds(1f / GetAttackRate(weaponUid, user, weapon, attack is LightAttackEvent));
         var swings = 0;
 
         // TODO: If we get autoattacks then probably need a shotcounter like guns so we can do timing properly.

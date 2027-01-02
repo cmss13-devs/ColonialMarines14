@@ -9,8 +9,7 @@ namespace Content.Shared._RMC14.Weapons.Ranged;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 // CMU14
-[Access(typeof(CMGunSystem), typeof(XenoProjectileSystem), typeof(CMUXenoWarlockSystem),
-    typeof(Content.Shared.CMU14.Dropship.DirectFire.GunshipDirectFireSystem))]
+[Access(typeof(CMGunSystem), typeof(XenoProjectileSystem), typeof(CMUXenoWarlockSystem))]
 // CMU14
 public sealed partial class ProjectileFixedDistanceComponent : Component
 {

@@ -165,6 +165,7 @@
         Heat: 5
     acid: XenoAcidSprayAcidStacks
     plasmaCost: 80
+  - type: CMUXenoZJump # CMU14
   - type: XenoLeap
     plasmaCost: 40
     delay: 0
@@ -260,7 +261,6 @@
   - type: AcidTrap
   - type: RMCActionOrder
     id: RMCXenoPraetorianValkyrie
-  - type: CMUXenoZJump
 
 - type: entity
   parent: CMXenoPraetorianBase
@@ -304,7 +304,6 @@
   - type: XenoHidden
   - type: RMCActionOrder
     id: RMCXenoPraetorianDancer
-  - type: CMUXenoZJump
 
 - type: entity
   parent: CMXenoPraetorianBase
@@ -347,6 +346,7 @@
         Blunt: 15
         Slash: 15
         Piercing: 15
+  - type: CMUXenoZJump # CMU14
   - type: XenoLeap
     plasmaCost: 50
     delay: 0

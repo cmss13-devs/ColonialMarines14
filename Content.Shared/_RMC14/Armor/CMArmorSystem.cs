@@ -128,6 +128,7 @@ public sealed partial class CMArmorSystem : EntitySystem
         RaiseLocalEvent(armored, ref ev);
         var armorMessage = ev.FrontalArmor == 0 &&
                            ev.SideArmor == 0 &&
+                           ev.RearArmor == 0 && // CMU14
                            armored.Comp.FrontalArmor == 0 &&
                            armored.Comp.SideArmor == 0
             ? $"{FixedPoint2.New(ev.XenoArmor * ev.ArmorModifier)} / {armored.Comp.XenoArmor}"
@@ -138,6 +139,11 @@ public sealed partial class CMArmorSystem : EntitySystem
 
         if (armored.Comp.SideArmor != 0 || ev.SideArmor != 0)
             armorMessage = $"{armorMessage}\nSide: {FixedPoint2.New((ev.XenoArmor + ev.SideArmor) * ev.ArmorModifier)} / {armored.Comp.XenoArmor + armored.Comp.SideArmor}";
+
+        // CMU14: show the total for a rear hit alongside frontal and side protection.
+        if (ev.RearArmor != 0)
+            armorMessage += "\n" + Loc.GetString("cmu-xeno-armor-rear-alert",
+                ("current", FixedPoint2.New((ev.XenoArmor + ev.RearArmor) * ev.ArmorModifier)));
 
         var max = _alerts.GetMaxSeverity(xeno.ArmorAlert);
 
@@ -437,6 +443,9 @@ public sealed partial class CMArmorSystem : EntitySystem
                     var perpendiculars = diff.GetPerpendiculars();
                     if (dir == perpendiculars.First || dir == perpendiculars.Second)
                         ev.XenoArmor += ev.SideArmor;
+                    // CMU14: the fourth cardinal is the rear. A same-tile hit has no direction.
+                    else if (originCoords.Position != armorCoords.Position)
+                        ev.XenoArmor += ev.RearArmor;
                 }
             }
         }

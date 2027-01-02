@@ -2,6 +2,7 @@ using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared.CMU14.Threats.Mobs.Xeno.Caste.Bull;
 
@@ -12,9 +13,21 @@ public enum CMUXenoBullChargeMode : byte
     Gore
 }
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, Access(typeof(CMUXenoBullChargeSystem))]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause, Access(typeof(CMUXenoBullChargeSystem))]
 public sealed partial class CMUXenoBullChargeComponent : Component
 {
+    [DataField]
+    public int MaxImpactArmor = 20;
+
+    [DataField]
+    public TimeSpan ImpactArmorDuration = TimeSpan.FromSeconds(4);
+
+    [DataField, AutoNetworkedField]
+    public int ImpactArmor;
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan ImpactArmorUntil;
+
     [DataField, AutoNetworkedField]
     public DamageSpecifier GoreDamage = new()
     {

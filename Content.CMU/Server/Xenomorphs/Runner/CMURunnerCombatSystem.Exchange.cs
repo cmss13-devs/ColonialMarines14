@@ -129,7 +129,7 @@ public sealed partial class CMURunnerCombatSystem
             now - claw.Time <= DamageWindow && claw.Damage > 0)
             hit = MathF.Max(1, MathF.Min(claw.Damage, baseHit * 1.25f));
         var measured = brain.OutgoingHits.TryGetValue(target, out var hits) ? RecentRate(hits, now) : 0;
-        var meleeDps = hit * MathF.Max(0.1f, _melee.GetAttackRate(weaponId, uid, weapon));
+        var meleeDps = hit * MathF.Max(0.1f, _melee.GetAttackRate(weaponId, uid, weapon, lightAttack: true));
         var finish = clawTime + MathF.Max(0, enemy - hit) / MathF.Max(meleeDps, measured);
         var contact = clawTime;
         TryComp<CMUCasteCombatComponent>(uid, out var kit);

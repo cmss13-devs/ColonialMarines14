@@ -8,4 +8,8 @@ public sealed partial class MeleeWeaponComponent
     // covers unarmed attacks
     [DataField]
     public bool HeldAltDisarm;
+
+    /// <summary>Optional base rate for light swings. Disarms keep the ordinary attack rate.</summary>
+    [DataField]
+    public float? LightAttackRate;
 }

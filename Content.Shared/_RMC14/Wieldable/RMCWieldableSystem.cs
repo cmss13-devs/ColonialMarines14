@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Armor;
+using Content.Shared._RMC14.Xenonids.Alchemist; // CMU14
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Wieldable.Components;
 using Content.Shared._RMC14.Wieldable.Events;
@@ -186,6 +187,10 @@ public sealed partial class RMCWieldableSystem : EntitySystem
 
         if (_container.TryGetContainingContainer((wieldable, null), out var container))
             skillModifiedDelay -= TimeSpan.FromSeconds(0.2) * _skills.GetSkill(container.Owner, WieldSkill);
+
+        // CMU14: cold hands delay this wield, without changing the weapon's base delay.
+        if (TryComp(args.User, out CMUAlchemistEffectsComponent? effects) && effects.CrynineUntil > _timing.CurTime)
+            skillModifiedDelay = TimeSpan.FromSeconds(Math.Max(0, skillModifiedDelay.TotalSeconds) + 0.5);
 
         _useDelaySystem.SetLength(wieldable.Owner, skillModifiedDelay, WieldUseDelayId);
         _useDelaySystem.TryResetDelay(wieldable.Owner, id: WieldUseDelayId);

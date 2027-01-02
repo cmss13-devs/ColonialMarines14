@@ -444,7 +444,7 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
         DirtyHealth(partUid, health, deduction != FixedPoint2.Zero, severanceDeduction > FixedPoint2.Zero);
 
         var organs = CollectOrgans(partUid);
-        var trauma = Trauma.CreateContactResult(partType, modified, organs.Count > 0, origin, tool, impact, mechanism, targetZone);
+        var trauma = Trauma.CreateContactResult(partType, modified, organs.Count > 0, origin, tool, impact, mechanism, targetZone, body);
         var damaged = new BodyPartDamagedEvent(body, partUid, partType, modified, health.Current, organs, tool, impact, trauma, targetZone);
         RaiseLocalEvent(partUid, ref damaged, broadcast: true);
 

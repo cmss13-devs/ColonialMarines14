@@ -1,0 +1,21 @@
+- type: entity
+  parent: XenoSpitProjectile
+  id: CMUSpitterAcid
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Heat: 23
+
+- type: entity
+  parent: XenoChargedSpitProjectile
+  id: CMUSpitterChargedAcid
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Heat: 35
+  - type: ProjectileMaxRange
+    max: 7

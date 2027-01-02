@@ -261,6 +261,13 @@ public sealed class CMUSquadRecoveryTest : GameTest
         {
             Assert.That(Agent(0).SquadPhase, Is.EqualTo("withdraw"));
             Assert.That(Agent(0).DutyPoint?.X, Is.LessThan(7.5f));
+            // None of the four survivors should reserve another's assigned rally point.
+            for (var i = 0; i < 4; i++)
+            for (var j = i + 1; j < 4; j++)
+            {
+                if (Agent(i).DutyPoint is { } first && Agent(j).DutyPoint is { } second)
+                    Assert.That(Vector2.Distance(first.Position, second.Position), Is.GreaterThan(1.5f));
+            }
             Assert.That(Agent(0).OrderedDestination?.X, Is.EqualTo(17.5f));
         });
         await Pair.RunSeconds(0.8f);

@@ -6,7 +6,6 @@ using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Dropship.Weapon;
 using Content.Shared._RMC14.Rules;
-using Content.Shared.CMU14.Dropship.Cas;
 using Content.Shared.CMU14.Radio;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.Components;
@@ -73,128 +72,6 @@ public sealed class CMURtoRadioTest : GameTest
                 Assert.That(skills.GetSkill(user, "RMCSkillFirearms"), Is.EqualTo(1));
                 Assert.That(SEntMan.HasComponent<ANPRCRadioUserComponent>(user), Is.True);
             }
-        });
-    }
-
-    [TestCase("govfor", "radioGovforJTAC")]
-    public async Task PositionRelayBroadcastsExactGpsWithoutCreatingCasRequest(string faction, string channel)
-    {
-        var map = await Pair.CreateTestMap();
-        await Server.WaitAssertion(() =>
-        {
-            SEntMan.EnsureComponent<RMCPlanetComponent>(map.Grid).Offset = new Vector2i(500, 500);
-            var rto = SEntMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(-12.75f, 15.75f)));
-            var pack = SEntMan.SpawnEntity("ANPRC117GRadio", map.GridCoords);
-            SEntMan.EnsureComponent<MarineComponent>(rto).Faction = faction;
-            SEntMan.AddComponent<WearingANPRCComponent>(rto).Radio = pack;
-            var requests = Server.System<CMUCasRequestSystem>();
-            Assert.That(requests.TryCreatePositionRequest(rto, 0, 0, CMUCasMunition.Any,
-                CMUCasEffect.Any, "", out var id), Is.True);
-            Assert.That(requests.TryAbort(rto, id), Is.True);
-            var existingRequests = requests.GetRequests(null).ToArray();
-            _ = Server.System<PositionRadioProbeSystem>();
-            var probe = SEntMan.AddComponent<PositionRadioProbeComponent>(rto);
-            var transform = Server.System<SharedTransformSystem>();
-            var marks = SEntMan.QueryEntities<DropshipTargetComponent>().Count();
-            void Relay()
-            {
-                var position = transform.GetMapCoordinates(rto).Position;
-                SEntMan.EventBus.RaiseLocalEvent(pack, new CMUCasRelayPositionMsg()
-                    { Actor = rto, UiKey = CMUCasCallUi.Key });
-                Assert.That(probe.Channels.Last(), Is.EqualTo(channel));
-                Assert.That(probe.Messages.Last(), Does.Contain($"GPS X {(int) position.X}, Y {(int) position.Y},"));
-            }
-            Relay();
-            transform.SetCoordinates(rto, map.GridCoords.Offset(new Vector2(4.8f, -7.9f)));
-            Relay();
-            Assert.That(probe.Messages.Count, Is.EqualTo(2));
-            Assert.That(requests.GetRequests(null), Is.EqualTo(existingRequests),
-                "Relaying must neither create requests nor change existing request history.");
-            Assert.That(SEntMan.QueryEntities<DropshipTargetComponent>().Count(), Is.EqualTo(marks));
-        });
-    }
-
-    [TestCase("broken")]
-    [TestCase("off")]
-    [TestCase("not-worn")]
-    [TestCase("wrong-pack")]
-    [TestCase("no-faction")]
-    public async Task PositionRelayRequiresWorkingWornPackAndJtacFaction(string failure)
-    {
-        var map = await Pair.CreateTestMap();
-        await Server.WaitAssertion(() =>
-        {
-            var rto = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var pack = SEntMan.SpawnEntity("ANPRC117GRadio", map.GridCoords);
-            if (failure != "no-faction")
-                SEntMan.EnsureComponent<MarineComponent>(rto).Faction = "govfor";
-            if (failure != "not-worn")
-                SEntMan.AddComponent<WearingANPRCComponent>(rto).Radio = failure == "wrong-pack"
-                    ? SEntMan.SpawnEntity("ANPRC117GRadio", map.GridCoords) : pack;
-            var radio = SEntMan.GetComponent<ANPRCRadioComponent>(pack);
-            radio.WiresRipped = failure == "broken";
-            radio.Enabled = failure != "off";
-            _ = Server.System<PositionRadioProbeSystem>();
-            var probe = SEntMan.AddComponent<PositionRadioProbeComponent>(rto);
-            var requests = Server.System<CMUCasRequestSystem>();
-            var existingRequests = requests.GetRequests(null).ToArray();
-            SEntMan.EventBus.RaiseLocalEvent(pack, new CMUCasRelayPositionMsg()
-                { Actor = rto, UiKey = CMUCasCallUi.Key });
-            Assert.That(probe.Messages, Is.Empty);
-            Assert.That(requests.GetRequests(null), Is.EqualTo(existingRequests));
-        });
-    }
-
-    [TestCase(0, 0)]
-    [TestCase(15, 15)]
-    [TestCase(-15, -15)]
-    public async Task PositionCallsNeedNoHostileAndStayWithinDeviation(int x, int y)
-    {
-        var map = await Pair.CreateTestMap();
-        await Server.WaitAssertion(() =>
-        {
-            var rto = SEntMan.SpawnEntity(null, map.GridCoords);
-            var pack = SEntMan.SpawnEntity("ANPRC117GRadio", map.GridCoords);
-            SEntMan.AddComponent<WearingANPRCComponent>(rto).Radio = pack;
-            SEntMan.AddComponent<MarineComponent>(rto).Faction = "govfor";
-            var requests = Server.System<CMUCasRequestSystem>();
-            var transform = Server.System<SharedTransformSystem>();
-            var origin = transform.GetMapCoordinates(rto);
-            var positions = new HashSet<Vector2>();
-            for (var i = 0; i < 20; i++)
-            {
-                Assert.That(requests.TryCreatePositionRequest(rto, x, y, CMUCasMunition.Any,
-                    CMUCasEffect.Any, "", out var id), Is.True);
-                Assert.That(requests.TryGetRequest(id, out var request), Is.True);
-                var mark = SEntMan.GetEntity(request.Target);
-                var coordinates = transform.GetMapCoordinates(mark);
-                Assert.That(coordinates.MapId, Is.EqualTo(origin.MapId));
-                Assert.That((coordinates.Position - origin.Position - new Vector2(x, y)).Length(),
-                    Is.LessThanOrEqualTo(CMUCasRequestSystem.PositionDeviation + 0.001f));
-                positions.Add(coordinates.Position);
-                Assert.That(request.RadioMark, Is.True);
-                Assert.That(request.Status, Is.EqualTo(CMUCasRequestStatus.Pending));
-                Assert.That(requests.TryAbort(rto, id), Is.True);
-            }
-
-            Assert.That(positions.Count, Is.GreaterThan(1), "position calls must actually deviate");
-        });
-    }
-
-    [TestCase(16, 0)]
-    [TestCase(0, -16)]
-    [TestCase(int.MinValue, int.MaxValue)]
-    public async Task InvalidPositionOffsetsAreRejected(int x, int y)
-    {
-        var map = await Pair.CreateTestMap();
-        await Server.WaitAssertion(() =>
-        {
-            var rto = SEntMan.SpawnEntity(null, map.GridCoords);
-            var pack = SEntMan.SpawnEntity("ANPRC117GRadio", map.GridCoords);
-            SEntMan.AddComponent<WearingANPRCComponent>(rto).Radio = pack;
-            SEntMan.AddComponent<MarineComponent>(rto).Faction = "govfor";
-            Assert.That(Server.System<CMUCasRequestSystem>().TryCreatePositionRequest(rto, x, y,
-                CMUCasMunition.Any, CMUCasEffect.Any, "", out _), Is.False);
         });
     }
 
@@ -313,42 +190,5 @@ public sealed class CMURtoRadioTest : GameTest
             else
                 Assert.That(SEntMan.GetComponent<StackComponent>(cable).Count, Is.EqualTo(amount - 5));
         });
-    }
-
-    [Test]
-    public async Task BrokenPackCannotCreateCasCalls()
-    {
-        var map = await Pair.CreateTestMap();
-        await Server.WaitAssertion(() =>
-        {
-            var user = SEntMan.SpawnEntity(null, map.GridCoords);
-            var pack = SEntMan.SpawnEntity("ANPRC117GRadio", map.GridCoords);
-            SEntMan.AddComponent<WearingANPRCComponent>(user).Radio = pack;
-            SEntMan.AddComponent<MarineComponent>(user).Faction = "govfor";
-            SEntMan.GetComponent<ANPRCRadioComponent>(pack).WiresRipped = true;
-            Assert.That(Server.System<CMUCasRequestSystem>().TryCreatePositionRequest(user, 0, 0,
-                CMUCasMunition.Any, CMUCasEffect.Any, "", out _), Is.False);
-            Assert.That(Server.System<CMUCasRequestSystem>().TryCreateGpsRequest(user, 1, CMUCasMunition.Any,
-                CMUCasEffect.Any, "", out _), Is.False);
-        });
-    }
-}
-
-[RegisterComponent]
-public sealed partial class PositionRadioProbeComponent : Component
-{
-    public readonly List<string> Messages = new();
-    public readonly List<string> Channels = new();
-}
-
-public sealed class PositionRadioProbeSystem : EntitySystem
-{
-    public override void Initialize() =>
-        SubscribeLocalEvent<PositionRadioProbeComponent, RadioSendAttemptEvent>(OnTransmission);
-
-    private static void OnTransmission(Entity<PositionRadioProbeComponent> ent, ref RadioSendAttemptEvent args)
-    {
-        ent.Comp.Messages.Add(args.Message);
-        ent.Comp.Channels.Add(args.Channel.ID);
     }
 }

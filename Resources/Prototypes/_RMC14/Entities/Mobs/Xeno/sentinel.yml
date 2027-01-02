@@ -107,7 +107,6 @@
     item: RMCOrganXenoHeartT1
   - type: VentCrawler
     ventCrawlIcon: sentinel
-  - type: CMUXenoZJump
 
 - type: entity
   parent:
@@ -140,6 +139,7 @@
   - type: XenoAcid
   - type: XenoParalyzingSlash
   - type: XenoSlowingSpit
+  - type: CMUSentinelSpit # CMU14
   - type: XenoScatteredSpit
   - type: XenoTailStab
     tailDamage:
@@ -176,6 +176,7 @@
     explosionArmor: 10
   - type: XenoAcid
   - type: XenoToxicSpit
+  - type: CMUSpitPenetration # CMU14
   - type: XenoToxicSlash
   - type: XenoDrainSting
   - type: MeleeWeapon

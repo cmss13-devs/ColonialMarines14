@@ -211,8 +211,7 @@ public sealed partial class CMUDeployableZLevelLadderSystem : EntitySystem
         EntityCoordinates coordinates,
         out LadderDeployment deployment,
         out string? popup,
-        EntityUid? ignoredLadder = null,
-        bool requireVerticalBuilding = false)
+        EntityUid? ignoredLadder = null)
     {
         deployment = default;
         popup = null;
@@ -231,12 +230,6 @@ public sealed partial class CMUDeployableZLevelLadderSystem : EntitySystem
             !TryComp<MapGridComponent>(upperMap.Value, out var upperGrid))
         {
             popup = Loc.GetString("cmu-zlevel-ladder-deploy-no-level");
-            return false;
-        }
-
-        if (requireVerticalBuilding && (!_building.IsEnabledOn(map) || !_building.IsEnabledOn(upperMap.Value)))
-        {
-            popup = Loc.GetString("construction-step-condition-au14-zbuild-allowed");
             return false;
         }
 

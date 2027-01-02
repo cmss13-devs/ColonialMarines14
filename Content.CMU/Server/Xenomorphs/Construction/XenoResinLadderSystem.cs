@@ -33,7 +33,7 @@ public sealed partial class XenoResinLadderSystem : EntitySystem
     private bool TryGetPlacement(EntityUid builder, EntityCoordinates coords, EntityUid? ignore,
         out CMUDeployableZLevelLadderSystem.LadderDeployment deployment, out string? refusal)
     {
-        if (!_ladders.TryGetDeployment(coords, out deployment, out refusal, ignore, requireVerticalBuilding: true))
+        if (!_ladders.TryGetDeployment(coords, out deployment, out refusal, ignore))
             return false;
 
         var upper = deployment.UpperGrid;

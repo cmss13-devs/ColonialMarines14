@@ -29,8 +29,6 @@
   requiresGovforVote: true
   strandedYautjaEnabled: true
   thirdPartyForceShuttle: true
-  # CMU14: dropshipFabricatorStartingPoints: 18000
-  dropshipFabricatorStartingPoints: 12000
   supportedPlanets:
   - CMUDistressPlanetPool
   rules:
@@ -55,7 +53,6 @@
   thirdPartyInterval: 3600
   thirdPartyRatio: 0.15
   maxThirdParties: 3
-  dropshipFabricatorStartingPoints: 7500
   # a cell lives or dies on not being found; radio DF made every transmission a giveaway
   anprcDirectionFinding: false
   supportedPlanets:
@@ -87,7 +84,6 @@
   thirdPartyInterval: 1800
   thirdPartyRatio: 0.10
   maxThirdParties: 4
-  dropshipFabricatorStartingPoints: 18000
   supportedPlanets:
   - ForceOnForcePlanetPool
   rules:

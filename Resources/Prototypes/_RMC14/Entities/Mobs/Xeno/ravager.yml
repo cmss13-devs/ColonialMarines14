@@ -173,6 +173,7 @@
   id: CMXenoRavager
   components:
   - type: XenoShield
+  - type: CMUXenoZJump # CMU14
   - type: XenoLeap
     delay: 0
     knockdownTime: 0
@@ -333,7 +334,8 @@
       650: Critical
       750: Dead
   - type: CMArmor
-    xenoArmor: 25
+    # CMU14: xenoArmor: 25
+    xenoArmor: 30
     explosionArmor: 100
   - type: XenoStrain
     name: rmc-xeno-hedgehog-name
@@ -382,6 +384,7 @@
   - type: XenoClaws
     clawType: VerySharp
   - type: XenoSpikeShield
+    shieldDuration: 3 # CMU14
     spikeDamage:
       types:
         Blunt: 5

@@ -1,6 +1,5 @@
 using System.Numerics;
 using Content.Shared.CMU14.Fighter;
-using Content.Shared.CMU14.Guidance;
 using Content.Shared.Database;
 using Robust.Shared.Spawners;
 using Robust.Shared.Map;
@@ -15,15 +14,6 @@ public abstract partial class SharedDropshipWeaponSystem
         EntityCoordinates coordinates, EntityUid actor, TimeSpan? strikeTravelTime = null,
         FighterWeaponKind kind = FighterWeaponKind.Missile, Vector2 aircraftPosition = default, EntityUid? designation = null)
     {
-        var guidance = EntityManager.System<CMUGuidanceSystem>();
-        if (guidance.UsesGps(ammo))
-        {
-            if (!guidance.TryGetGps(ammo, out coordinates))
-                return false;
-        }
-        else if (point.Comp.Aircraft is { } aircraft && !guidance.CanDetect(aircraft, coordinates.EntityId))
-            return false;
-
         if (_net.IsClient || !coordinates.IsValid(EntityManager) || !_area.CMUCanCASTarget(coordinates) ||
             point.Comp.Ammo != ammo.Owner || ammo.Comp.RoundsPerShot <= 0 || ammo.Comp.Rounds < ammo.Comp.RoundsPerShot)
             return false;
@@ -32,23 +22,18 @@ public abstract partial class SharedDropshipWeaponSystem
         var payload = ammo.Comp;
         var target = payload.TargetSpread > 0
             ? coordinates.Offset(_random.NextVector2(-payload.TargetSpread, payload.TargetSpread + 1)) : coordinates;
-        if (!CMUUtilityRound(payload) && (point.Comp.Aircraft is not { } ship ||
-            !CMUCommitPass(ship, guidance.UsesGps(ammo) ? ammo.Owner : designation, actor)))
-            return false;
+        if (payload.Explosion != null && HasNonDeletableWallOnTile(target))
+            target = FindAlternateLandingTile(target, 3);
         // Every fighter strike reserves the same visible warning window, including
         // cannon and rockets. Preserve longer missile travel times.
-        var travel = strikeTravelTime ?? payload.TravelTime + TimeSpan.FromSeconds(DefaultMarkerDuration);
-        var warning = TimeSpan.FromSeconds(Math.Max(payload.BreachRadius > 0 ? 8 : 4, payload.MarkerDuration.TotalSeconds));
-        if (travel < warning) travel = warning;
+        var travel = strikeTravelTime ?? AdjustTravelTime(payload, payload.TravelTime) + TimeSpan.FromSeconds(DefaultMarkerDuration);
+        if (travel < FighterEffects.LaserLead) travel = FighterEffects.LaserLead;
         var flight = new AmmoInFlightComponent
         {
             Target = target,
-            MarkerAt = time + travel - warning,
-            CMUClusterPattern = MetaData(ammo).EntityPrototype?.ID == "AU14DropshipAttachmentAmmoCBU250",
-            BreachRadius = payload.BreachRadius,
+            MarkerAt = time + travel,
             ShotsLeft = payload.RoundsPerShot,
             ShotsPerVolley = payload.ShotsPerVolley,
-            ImpactsPerVolley = payload.ImpactsPerVolley,
             Damage = payload.Damage,
             ArmorPiercing = payload.ArmorPiercing,
             BulletSpread = payload.BulletSpread,
@@ -62,13 +47,13 @@ public abstract partial class SharedDropshipWeaponSystem
             MarkerWarning = false,
             // The fighter's strike entity owns both cues. Suppress the legacy
             // dropship marker so it cannot reveal the strike early.
-            SpawnedMarker = false,
+            SpawnedMarker = true,
             ImpactEffects = new(payload.ImpactEffects),
             Explosion = payload.Explosion,
             Implosion = payload.Implosion,
             Fire = payload.Fire,
             SoundEveryShots = payload.SoundEveryShots,
-            MarkerDuration = warning,
+            MarkerDuration = TimeSpan.Zero,
         };
         var flightUid = Spawn(null, MapCoordinates.Nullspace);
         AddComp(flightUid, flight);

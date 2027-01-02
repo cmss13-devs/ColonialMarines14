@@ -137,7 +137,8 @@ public static class CMUTraumaContactModel
         FixedPoint2 bruteDamage,
         bool hasOrgans,
         float roll,
-        CMUTraumaContactSettings settings)
+        CMUTraumaContactSettings settings,
+        float internalBleedChanceMultiplier = 1f)
     {
         roll = Math.Clamp(roll, 0f, 1f);
 
@@ -172,7 +173,7 @@ public static class CMUTraumaContactModel
 
         var bone = roll < Chance(GetBoneChance(mechanism, impact, partType, settings));
         var organ = hasOrgans && roll < Chance(GetOrganChance(mechanism, impact, partType, settings));
-        var vascular = roll < Chance(GetVascularChance(mechanism, impact, settings));
+        var vascular = roll < Chance(GetVascularChance(mechanism, impact, settings)) * internalBleedChanceMultiplier;
 
         var depth = CMUTraumaDepth.SoftTissue;
         if (bone)

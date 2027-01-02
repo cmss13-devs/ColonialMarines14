@@ -81,7 +81,8 @@ public sealed partial class SharedCMUTraumaSystem : EntitySystem
         EntityUid? tool,
         DamageImpact impact = default,
         CMUTraumaMechanism? explicitMechanism = null,
-        TargetBodyZone? targetZone = null)
+        TargetBodyZone? targetZone = null,
+        EntityUid? patient = null)
     {
         var mechanism = explicitMechanism ?? InferMechanism(damage, tool);
         impact = ResolveImpact(damage, mechanism, origin, tool, impact);
@@ -97,7 +98,15 @@ public sealed partial class SharedCMUTraumaSystem : EntitySystem
             brute,
             hasOrgans,
             _random.NextFloat(),
-            settings);
+            settings,
+            patient is { } body ? InternalBleedChanceMultiplier(body) : 1f);
+    }
+
+    public float InternalBleedChanceMultiplier(EntityUid patient)
+    {
+        var ev = new CMUInternalBleedChanceEvent(1f);
+        RaiseLocalEvent(patient, ref ev);
+        return ev.Multiplier;
     }
 
     private CMUTraumaContactSettings GetContactSettings(
@@ -299,3 +308,7 @@ public sealed partial class SharedCMUTraumaSystem : EntitySystem
             ? amount
             : FixedPoint2.Zero;
 }
+
+/// <summary>Applies only to the chance of a new bleed, never the rate or guaranteed injuries.</summary>
+[ByRefEvent]
+public record struct CMUInternalBleedChanceEvent(float Multiplier);

@@ -1,9 +1,8 @@
-using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using Content.Shared._RMC14.Emplacements;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Targeting;
+using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Foldable;
@@ -11,10 +10,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
-using Content.Shared.CMU14.ZLevels.Core.Components;
-using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.Weapons.Ranged.Components;
-using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
@@ -25,8 +21,8 @@ using Robust.Shared.Timing;
 namespace Content.Shared.CMU14.Weapons.ATGM;
 
 /// <summary>
-///     A.T.G.M. crew interactions: loading a missile and optionally wiring a finder to the launcher for target
-///     locks. Gunship launchers are guided by their shooter; ground launchers retain their trained spotter and finder.
+///     A.T.G.M. crew interactions: loading a missile, wiring the spotter's finder to the launcher, and the
+///     two-man fire interlock. Missile flight and guidance are server-only (see the server guidance system).
 /// </summary>
 /// <remarks>
 ///     Loading is handled on the tripod because <see cref="SharedWeaponMountSystem"/> only reloads through a
@@ -35,6 +31,7 @@ namespace Content.Shared.CMU14.Weapons.ATGM;
 /// </remarks>
 public sealed partial class CMUATGMSystem : EntitySystem
 {
+    [Dependency] private CMUSharedZLevelsSystem _zLevels = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
@@ -45,11 +42,10 @@ public sealed partial class CMUATGMSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedRMCTargetingSystem _targeting = default!;
     [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private SharedRMCTargetingSystem _targeting = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private CMUSharedZLevelsSystem _zLevels = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
 
     public override void Initialize()
@@ -134,8 +130,7 @@ public sealed partial class CMUATGMSystem : EntitySystem
             reason = "cmu-atgm-not-deployed";
         else if (mount.Comp2.User == user)
             reason = "cmu-atgm-gunner-cannot-load";
-        else if (RequiresFinderGuidance((launcher.Owner, launcher.Comp1)) &&
-                 !_skills.HasSkill(user, launcher.Comp1.Skill, 1))
+        else if (!_skills.HasSkill(user, launcher.Comp1.Skill, 1))
             reason = "cmu-atgm-unskilled";
         else if (_gun.IsFull((launcher, launcher.Comp2)))
             reason = "cmu-atgm-already-loaded";
@@ -198,7 +193,7 @@ public sealed partial class CMUATGMSystem : EntitySystem
 
         if (!IsDeployed(mount))
             reason = "cmu-atgm-not-deployed";
-        else if (RequiresFinderGuidance(launcher) && !_skills.HasSkill(user, launcher.Comp.Skill, 1))
+        else if (!_skills.HasSkill(user, launcher.Comp.Skill, 1))
             reason = "cmu-atgm-unskilled";
 
         if (reason == null)
@@ -249,6 +244,18 @@ public sealed partial class CMUATGMSystem : EntitySystem
         args.PushMarkup(Loc.GetString(linked ? "cmu-atgm-finder-examine-linked" : "cmu-atgm-finder-examine-unlinked"));
         if (ent.Comp.LockedTarget is { } target && !TerminatingOrDeleted(target))
             args.PushMarkup(Loc.GetString("cmu-atgm-finder-examine-locked", ("target", target)));
+    }
+
+    private void OnLauncherAttemptShoot(Entity<CMUATGMLauncherComponent> ent, ref AttemptShootEvent args)
+    {
+        if (args.Cancelled)
+            return;
+
+        if (TryGetSpotter(ent, args.User, out _, out _, out var reason))
+            return;
+
+        args.Cancelled = true;
+        _popup.PopupEntity(Loc.GetString(reason), args.User, args.User, PopupType.SmallCaution);
     }
 
     private void OnLauncherShutdown(Entity<CMUATGMLauncherComponent> ent, ref ComponentShutdown args)
@@ -338,90 +345,30 @@ public sealed partial class CMUATGMSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Whether the tripod is unfolded and anchored, or, when <see cref="CMUATGMMountComponent.RequireAnchored"/>
-    ///     is off, unfolded and out of storage.
+    ///     Whether the tripod is anchored and unfolded.
     /// </summary>
     public bool IsDeployed(EntityUid mount)
     {
-        if (TryComp(mount, out FoldableComponent? foldable) && _foldable.IsFolded(mount, foldable))
-            return false;
-
-        if (Transform(mount).Anchored)
-            return true;
-
-        return TryComp(mount, out CMUATGMMountComponent? atgm) &&
-               !atgm.RequireAnchored &&
-               !_container.IsEntityInContainer(mount);
+        return Transform(mount).Anchored && !_foldable.IsFolded(mount);
     }
 
     /// <summary>
-    ///     Whether <paramref name="guider"/> can currently steer: alive and conscious.
+    ///     Whether <paramref name="guider"/> can currently steer with <paramref name="finder"/>: alive, conscious
+    ///     and holding it.
     /// </summary>
-    public bool CanGuide(EntityUid guider, EntityUid? finder = null)
+    public bool CanGuide(EntityUid guider, EntityUid finder)
     {
         return !TerminatingOrDeleted(guider) &&
+               !TerminatingOrDeleted(finder) &&
                _mobState.IsAlive(guider) &&
                !_mobState.IsIncapacitated(guider) &&
-               (finder == null || (!TerminatingOrDeleted(finder.Value) && _hands.IsHolding(guider, finder.Value)));
+               _hands.IsHolding(guider, finder);
     }
 
     /// <summary>
-    ///     Whether a launcher belongs to an unanchored gunship hardpoint.
+    ///     The two-man interlock: finds the spotter who would guide a missile fired by <paramref name="gunner"/>.
     /// </summary>
-    public bool IsGunshipLauncher(Entity<CMUATGMLauncherComponent> launcher)
-    {
-        return TryComp(launcher, out MountableWeaponComponent? mountable) &&
-               GetEntity(mountable.MountedTo) is { } mount &&
-               TryComp(mount, out CMUATGMMountComponent? atgm) &&
-               !atgm.RequireAnchored;
-    }
-
-    private bool RequiresFinderGuidance(Entity<CMUATGMLauncherComponent> launcher)
-    {
-        return !IsGunshipLauncher(launcher);
-    }
-
-    private void OnLauncherAttemptShoot(Entity<CMUATGMLauncherComponent> ent, ref AttemptShootEvent args)
-    {
-        if (args.Cancelled)
-            return;
-
-        // Gunship launchers require marked targets
-        if (IsGunshipLauncher(ent))
-        {
-            if (ent.Comp.RequireMarkedTargetToFire)
-            {
-                var validTargets = ent.Comp.GetValidMarkedTargets(_timing.CurTime);
-                if (validTargets.Count == 0)
-                {
-                    args.Cancelled = true;
-                    _popup.PopupEntity(Loc.GetString("cmu-atgm-no-marked-target", ("launcher", ent.Owner)),
-                        args.User, args.User, PopupType.SmallCaution);
-                    return;
-                }
-            }
-            return;
-        }
-
-        // Ground launchers require spotter
-        if (!_skills.HasSkill(args.User, ent.Comp.Skill, 1))
-        {
-            args.Cancelled = true;
-            _popup.PopupEntity(Loc.GetString("cmu-atgm-unskilled", ("launcher", ent.Owner)),
-                args.User, args.User, PopupType.SmallCaution);
-            return;
-        }
-
-        if (TryGetSpotter(ent, args.User, out _, out _, out var reason))
-            return;
-
-        args.Cancelled = true;
-        _popup.PopupEntity(Loc.GetString(reason), args.User, args.User, PopupType.SmallCaution);
-    }
-
-    /// <summary>
-    ///     Finds the trained spotter required by a ground tripod.
-    /// </summary>
+    /// <param name="reason">Locale id explaining why no spotter is available.</param>
     public bool TryGetSpotter(
         Entity<CMUATGMLauncherComponent> launcher,
         EntityUid gunner,
@@ -450,7 +397,7 @@ public sealed partial class CMUATGMSystem : EntitySystem
             return false;
         }
 
-        if (!CanGuide(holder.Value))
+        if (!CanGuide(holder.Value, linked))
         {
             reason = "cmu-atgm-spotter-incapacitated";
             return false;
@@ -476,49 +423,5 @@ public sealed partial class CMUATGMSystem : EntitySystem
         finder = linked;
         reason = null;
         return true;
-    }
-
-    /// <summary>
-    ///     Marks a target for the gunship ATGM launcher.
-    /// </summary>
-    public bool TryMarkTarget(Entity<CMUATGMLauncherComponent> launcher, EntityUid target)
-    {
-        if (!IsGunshipLauncher(launcher))
-            return false;
-
-        var currentTime = _timing.CurTime;
-        var validTargets = launcher.Comp.GetValidMarkedTargets(currentTime);
-
-        // Check if already marked
-        if (launcher.Comp.MarkedTargets.ContainsKey(target))
-            return true;
-
-        // Check if we can add more marks
-        if (validTargets.Count >= launcher.Comp.MaxMarkedTargets)
-            return false;
-
-        launcher.Comp.MarkedTargets.Add(target, currentTime);
-        Dirty(launcher);
-        return true;
-    }
-
-    /// <summary>
-    ///     Unmarks a specific target or all targets from the gunship ATGM launcher.
-    /// </summary>
-    public void UnmarkTarget(Entity<CMUATGMLauncherComponent> launcher, EntityUid? target = null)
-    {
-        if (!IsGunshipLauncher(launcher))
-            return;
-
-        if (target == null)
-        {
-            launcher.Comp.MarkedTargets.Clear();
-        }
-        else
-        {
-            launcher.Comp.MarkedTargets.Remove(target.Value);
-        }
-
-        Dirty(launcher);
     }
 }

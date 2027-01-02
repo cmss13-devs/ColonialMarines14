@@ -181,9 +181,6 @@
     bodyType: KinematicController
   - type: CMUZPhysics
   - type: CMUWalkingLedgeGuard # CMU14: SHIFT-walking stops at the edge of a standable tile
-  # CMU14
-  #- type: CMUXenoZJump
-  # CMU14
   - type: Fixtures
     fixtures:
       fix1:
@@ -406,7 +403,6 @@
   - type: RMCCanBeFultoned
   - type: CMArmor
   - type: CriticalGraceTime
-    graceDuration: 0 # CMU14: only Warding adds grace.
   - type: RMCObstacleSlamming
   - type: Buckle
     buckleDelay: 0

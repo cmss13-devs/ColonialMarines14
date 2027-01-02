@@ -72,9 +72,8 @@ public sealed partial class CMU3DLiveSceneSystem
             if (Occupied(weapon.WeaponContainerSlotId) ||
                 _mountAppearance.TryGetData(uid,DropshipWeaponVisuals.Sprite,out string? weaponArt) && !string.IsNullOrEmpty(weaponArt))
                 return false;
-            foreach (var slot in weapon.GetAmmoSlots())
-                if (Occupied(slot))
-                    return false;
+            if (Occupied(weapon.AmmoContainerSlotId))
+                return false;
         }
         // CMU14 - empty dropship engine socket.
         else if (model.ReferencePrototype == "RMCEngineAttachmentPoint")

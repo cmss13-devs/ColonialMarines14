@@ -1,3 +1,4 @@
+using Content.Shared.CMU14.Threats.Mobs.Xeno.ZJump; // CMU14
 using System.Linq;
 using System.Numerics;
 using Content.Shared._RMC14.Barricade;
@@ -145,6 +146,10 @@ public sealed partial class XenoLeapSystem : EntitySystem
         if (args.Handled)
             return;
 
+        // CMU14: a leap cannot redirect a Z-jump, even if its windup started before takeoff.
+        if (TryComp(xeno, out CMUXenoZJumpComponent? jump) && CMUXenoZJumpSystem.IsAirborne(jump))
+            return;
+
         var attempt = new XenoLeapAttemptEvent();
         RaiseLocalEvent(xeno, ref attempt);
 
@@ -174,6 +179,10 @@ public sealed partial class XenoLeapSystem : EntitySystem
     private void OnXenoLeapDoAfter(Entity<XenoLeapComponent> xeno, ref XenoLeapDoAfterEvent args)
     {
         if (args.Handled)
+            return;
+
+        // CMU14: a leap cannot redirect a Z-jump, even if its windup started before takeoff.
+        if (TryComp(xeno, out CMUXenoZJumpComponent? jump) && CMUXenoZJumpSystem.IsAirborne(jump))
             return;
 
         if (args.Cancelled)

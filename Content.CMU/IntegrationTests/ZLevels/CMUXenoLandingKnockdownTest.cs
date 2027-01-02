@@ -11,10 +11,35 @@ namespace Content.IntegrationTests.CMU14.ZLevels;
 [TestFixture]
 public sealed class CMUXenoLandingKnockdownTest : GameTest
 {
-    [TestCase("CMXenoWarrior", 20)]
-    [TestCase("RMCXenoRavagerBerserker", 20)]
-    [TestCase("RMCXenoCrusher", 10)]
-    [TestCase("CMXenoSpitter", 10)]
+    [TestCase("CMXenoDrone")]
+    [TestCase("CMXenoSentinel")]
+    [TestCase("CMXenoWarrior")]
+    [TestCase("RMCXenoRunnerAcider")]
+    [TestCase("RMCXenoRavagerBerserker")]
+    [TestCase("RMCXenoCrusher")]
+    [TestCase("CMXenoSpitter")]
+    [TestCase("RMCXenoPraetorianDancer")]
+    [TestCase("RMCXenoPraetorianValkyrie")]
+    [TestCase("CMXenoWarlock")]
+    [TestCase("RMCXenoKing")]
+    public async Task CastesWithoutDashCannotJump(string caste)
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var xeno = SSpawnAtPosition(caste, map.GridCoords);
+            Assert.That(SEntMan.GetComponent<ActionsComponent>(xeno).Actions.Any(uid =>
+                SEntMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == "CMUActionXenoZJump"), Is.False);
+        });
+    }
+
+    [TestCase("CMXenoRunner", 10)]
+    [TestCase("CMXenoLurker", 10)]
+    [TestCase("RMCXenoLurkerVampire", 20)]
+    [TestCase("CMXenoRavager", 10)]
+    [TestCase("CMXenoPraetorian", 10)]
+    [TestCase("RMCXenoPraetorianVanguard", 10)]
+    [TestCase("CMXenoBull", 10)]
     public async Task JumpCooldownDependsOnPlasmaCapacity(string caste, int seconds)
     {
         var map = await Pair.CreateTestMap();
@@ -34,7 +59,7 @@ public sealed class CMUXenoLandingKnockdownTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var victim = SSpawnAtPosition("CMMobHuman", map.GridCoords);
-            var jumper = SSpawnAtPosition("CMXenoWarrior", map.GridCoords);
+            var jumper = SSpawnAtPosition("CMXenoLurker", map.GridCoords);
             SEntMan.EventBus.RaiseLocalEvent(jumper, new CMUZLevelHitEvent(6, zJump: true, sameLevelJump: true));
             var status = SEntMan.System<StatusEffectsSystem>();
             Assert.That(status.HasStatusEffect(jumper, SharedStunSystem.ParalyzeId), Is.False);

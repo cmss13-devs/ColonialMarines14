@@ -164,7 +164,8 @@ public sealed partial class RMCSizeStunSystem : EntitySystem
                 }
 
                 if (stun.SlowsEffectBigXenos || size.Size < RMCSizes.Big)
-                    ApplyEffects(args.Target, stunTime, slow, superSlow);
+                    // ApplyEffects(args.Target, stunTime, slow, superSlow);
+                    ApplyEffects(args.Target, stunTime, slow, superSlow, bullet.Owner); // CMU14
 
                 _popup.PopupEntity(Loc.GetString("rmc-xeno-stun-shaken"), args.Target, args.Target, PopupType.MediumCaution);
             }
@@ -176,7 +177,8 @@ public sealed partial class RMCSizeStunSystem : EntitySystem
     /// <summary>
     ///     Applies the effects from the component
     /// </summary>
-    private void ApplyEffects(EntityUid uid, TimeSpan stun, TimeSpan slow, TimeSpan superSlow)
+    // private void ApplyEffects(EntityUid uid, TimeSpan stun, TimeSpan slow, TimeSpan superSlow)
+    private void ApplyEffects(EntityUid uid, TimeSpan stun, TimeSpan slow, TimeSpan superSlow, EntityUid? projectile = null) // CMU14
     {
         _slow.TrySlowdown(uid, slow);
         _slow.TrySuperSlowdown(uid, superSlow);
@@ -185,7 +187,8 @@ public sealed partial class RMCSizeStunSystem : EntitySystem
         if (!TryComp<RMCSizeComponent>(uid, out var size) || size.Size >= RMCSizes.Big)
             return;
 
-        _stun.TryParalyze(uid, stun, true);
+        // _stun.TryParalyze(uid, stun, true);
+        ApplyProjectileStun(uid, stun, projectile); // CMU14
     }
 
     /// <summary>

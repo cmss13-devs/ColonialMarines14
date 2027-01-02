@@ -99,7 +99,8 @@
     baseSprintSpeed: 5
   - type: SlowOnPull
     slowdowns:
-    - multiplier: 0.53
+    # CMU14: - multiplier: 0.53
+    - multiplier: 0.60
       whitelist:
         components:
         - Marine
@@ -148,6 +149,11 @@
     leapSound: /Audio/_RMC14/Xeno/alien_pounce.ogg
     knockdownRequiresInvisibility: true
     unrootOnMelee: true
+  # CMU14: the faster slashes are specific to base Lurker.
+  - type: CMArmor
+    xenoArmor: 10
+  - type: MeleeWeapon
+    lightAttackRate: 0.85
   - type: XenoTurnInvisible
   - type: XenoCripplingStrike
     removeOnHit: true
@@ -195,8 +201,10 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      390: Critical
-      490: Dead
+      # CMU14: 390: Critical
+      # 490: Dead
+      450: Critical
+      550: Dead
   - type: XenoLeap
     delay: 0
     range: 4
@@ -222,6 +230,7 @@
         Slash: 16.67
         Piercing: 16.67
   - type: XenoFlurry
+    healAmount: 40 # CMU14
     damage:
       types:
         Blunt: 11.66
@@ -237,9 +246,12 @@
     attackRate: 0.93
     damage:
       types:
-        Blunt: 10
-        Slash: 10
-        Piercing: 10
+        # CMU14: Blunt: 10
+        # Slash: 10
+        # Piercing: 10
+        Blunt: 12
+        Slash: 12
+        Piercing: 12
   - type: MovementSpeedModifier
     baseWalkSpeed: 3
     baseSprintSpeed: 6
