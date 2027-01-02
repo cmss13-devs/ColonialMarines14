@@ -1,0 +1,15 @@
+cmu-cia-vendor = CIA portable supply terminal
+cmu-cia-points = Case balance: { $current } / { $limit }
+cmu-cia-change = CIA supply token ({ $count })
+cmu-cia-vended = The case dispenses { $item }.
+cmu-cia-carbon = Tear off a copy
+cmu-cia-book = USCM authentication codes. Challenge on the left, response on the right.
+cmu-cia-left = Uses remaining: { $count }.
+cmu-cia-grab = { $user } presses a cloth against { $target }'s face!
+cmu-cia-behind = Approach the target from behind.
+cmu-cia-tuning = { $user } connects the tuner to { $target }.
+cmu-cia-restore = Remove disguise
+cmu-cia-durability = Plate integrity: { $count } / 100.
+cmu-cia-shatter = The ceramic plate shatters!
+cmu-cia-label = Label listening device
+cmu-cia-label-prompt = Hold the device and enter a radio label of up to 24 characters. Leave blank to reset.

@@ -1,0 +1,48 @@
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconCIALieutenant
+  icon:
+    sprite: CMU14/Clothing/CIA/jobs.rsi
+    state: cialo
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconCIACaptain
+  icon:
+    sprite: CMU14/Clothing/CIA/jobs.rsi
+    state: captain
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconCIAAdministrator
+  icon:
+    sprite: CMU14/Clothing/CIA/jobs.rsi
+    state: uacqs
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconCIACommissioner
+  icon:
+    sprite: CMU14/Clothing/CIA/jobs.rsi
+    state: uacqs_com
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconCIASecurity
+  icon:
+    sprite: CMU14/Clothing/CIA/jobs.rsi
+    state: uacqs_sec
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconCIASADMember
+  icon:
+    sprite: CMU14/Clothing/CIA/jobs.rsi
+    state: sad
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconCIASADOfficer
+  icon:
+    sprite: CMU14/Clothing/CIA/jobs.rsi
+    state: sadlead

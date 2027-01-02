@@ -1,0 +1,18 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-4.0",
+    "copyright": "CIA SAD artwork prepared for CMU (ColonialMarines14), 2026, with OpenAI assistance. Item icon adapted from artwork by SharkSnake98 on GitHub (platecarrier_black.rsi); icon source license CC-BY-SA-4.0. Source credit is recorded at https://github.com/cmss13-devs/ColonialMarines14/blob/c9e4464920181ef4030909c958112293a332dc2f/Resources/Textures/_RMC14/Objects/Clothing/OuterClothing/Mercenary/platecarrier_black.rsi/meta.json.",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "icon"
+        },
+        {
+            "name": "equipped-OUTERCLOTHING",
+            "directions": 4
+        }
+    ]
+}

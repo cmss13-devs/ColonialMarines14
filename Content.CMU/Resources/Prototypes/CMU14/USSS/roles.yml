@@ -1,0 +1,779 @@
+- type: npcFaction
+  id: CMUUSSS
+  name: USSS
+  hostile: [ RMCXeno ]
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUUSSSIDAgent
+  name: USSS credentials — special agent
+  description: Official credentials with an electronic pass.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/id.rsi
+    state: agent
+  - type: Clothing
+    sprite: CMU14/USSS/id.rsi
+  - type: PresetIdCard
+    job: CMUUSSSAgent
+  - type: GrantMarineIcons
+    slots: IDCARD
+    factions: [ CMUUSSS ]
+
+- type: startingGear
+  id: CMUUSSSGearAgent
+  equipment:
+    jumpsuit: CMUUSSSClassic
+    outerClothing: CMUUSSSDetail
+    belt: CMUUSSSBadge
+    ears: CMUUSSSCoil
+    id: CMUUSSSIDAgent
+    shoes: RMCShoesLaceup
+    pocket1: RMCPouchFirstAidSplintsGauzeOintment
+    pocket2: RMCUniversalRecorder
+  storage:
+    belt:
+    - CMWeaponPistolM1984
+    - CMMagazinePistolM1984
+    - CMMagazinePistolM1984
+    - RMCFlashlight
+    - RMCHandcuffs
+    - RMCTelescopicBaton
+
+- type: playTimeTracker
+  id: CMUUSSSTimeAgent
+
+- type: rank
+  id: CMUUSSSAgent
+  name: special agent
+  prefix: USSS
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUUSSSIconAgent
+  icon:
+    sprite: CMU14/USSS/jobs.rsi
+    state: agent
+
+- type: job
+  parent: CMJobBase
+  id: CMUUSSSAgent
+  name: cmu-usss-agent
+  description: cmu-usss-agent-desc
+  spawnMenuRoleName: cmu-usss-agent
+  playTimeTracker: CMUUSSSTimeAgent
+  ranks:
+    CMUUSSSAgent: []
+  startingGear: CMUUSSSGearAgent
+  icon: CMUUSSSIconAgent
+  hidden: true
+  setPreference: false
+  joinNotifyCrew: false
+  access: [ CMAccessColonyPublic, CMAccessColonyBrig ]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [ CMUUSSS ]
+    - type: CMUUSSSRadio
+    - type: Marine
+    # The admin spawn path clears the default marine icon on PlayerSpawnComplete.
+    - type: RMCVendorRoleOverride
+      giveIcon:
+        sprite: CMU14/USSS/jobs.rsi
+        state: agent
+    - type: Language
+      spokenLanguages: [ English, SignLanguage ]
+      understoodLanguages: [ English, SignLanguage ]
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      skills:
+        RMCSkillPolice: 2
+        RMCSkillCqc: 2
+        RMCSkillFirearms: 2
+        RMCSkillMeleeWeapons: 1
+        RMCSkillEndurance: 2
+        RMCSkillMedical: 1
+        RMCSkillLeadership: 1
+        RMCSkillVehicles: 1
+    - type: RMCAllowSuitStorage
+    - type: RMCPointing
+    - type: JobPrefix
+      prefix: cmu-usss-agent-prefix
+
+- type: entity
+  id: CMUUSSSSpawnAgent
+  name: USSS special agent ghost role
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/detail.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUUSSSGhostAgent
+
+- type: randomHumanoidSettings
+  id: CMUUSSSGhostAgent
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-usss-agent
+    description: cmu-usss-agent-desc
+    rules: cmu-usss-rules
+    reregister: false
+    job: CMUUSSSAgent
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUUSSSIDAdvance
+  name: USSS credentials — advance agent
+  description: Official credentials with an electronic pass.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/id.rsi
+    state: advance
+  - type: Clothing
+    sprite: CMU14/USSS/id.rsi
+  - type: PresetIdCard
+    job: CMUUSSSAdvance
+  - type: GrantMarineIcons
+    slots: IDCARD
+    factions: [ CMUUSSS ]
+
+- type: startingGear
+  id: CMUUSSSGearAdvance
+  equipment:
+    jumpsuit: CMUUSSSOfficer
+    outerClothing: CMUUSSSCommand
+    belt: CMUUSSSDuty
+    ears: CMUUSSSBoom
+    head: CMUUSSSCap
+    id: CMUUSSSIDAdvance
+    shoes: RMCBootsPMC
+    gloves: CMHandsBlackMarine
+    suitstorage: RMCWeaponSMGM63ExtendedFilled
+    pocket1: RMCPouchFirstAidSplintsGauzeOintment
+    pocket2: RMCPouchMagazine
+  storage:
+    belt:
+    - CMWeaponPistolM1984
+    - CMMagazinePistolM1984
+    - CMMagazinePistolM1984
+    - RMCFlashlight
+    - RMCHandcuffs
+    - RMCBinoculars
+    pocket2:
+    - CMMagazineSMGM63Ext
+    - CMMagazineSMGM63Ext
+    - CMMagazineSMGM63Ext
+
+- type: playTimeTracker
+  id: CMUUSSSTimeAdvance
+
+- type: rank
+  id: CMUUSSSAdvance
+  name: advance agent
+  prefix: USSS
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUUSSSIconAdvance
+  icon:
+    sprite: CMU14/USSS/jobs.rsi
+    state: advance
+
+- type: job
+  parent: CMJobBase
+  id: CMUUSSSAdvance
+  name: cmu-usss-advance
+  description: cmu-usss-advance-desc
+  spawnMenuRoleName: cmu-usss-advance
+  playTimeTracker: CMUUSSSTimeAdvance
+  ranks:
+    CMUUSSSAdvance: []
+  startingGear: CMUUSSSGearAdvance
+  icon: CMUUSSSIconAdvance
+  hidden: true
+  setPreference: false
+  joinNotifyCrew: false
+  access: [ CMAccessColonyPublic, CMAccessColonyBrig ]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [ CMUUSSS ]
+    - type: CMUUSSSRadio
+    - type: Marine
+    # The admin spawn path clears the default marine icon on PlayerSpawnComplete.
+    - type: RMCVendorRoleOverride
+      giveIcon:
+        sprite: CMU14/USSS/jobs.rsi
+        state: advance
+    - type: Language
+      spokenLanguages: [ English, SignLanguage ]
+      understoodLanguages: [ English, SignLanguage ]
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      skills:
+        RMCSkillPolice: 2
+        RMCSkillCqc: 2
+        RMCSkillFirearms: 2
+        RMCSkillMeleeWeapons: 1
+        RMCSkillEndurance: 2
+        RMCSkillMedical: 1
+        RMCSkillLeadership: 1
+        RMCSkillVehicles: 1
+    - type: RMCAllowSuitStorage
+    - type: RMCPointing
+    - type: JobPrefix
+      prefix: cmu-usss-advance-prefix
+
+- type: entity
+  id: CMUUSSSSpawnAdvance
+  name: USSS advance agent ghost role
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/command.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUUSSSGhostAdvance
+
+- type: randomHumanoidSettings
+  id: CMUUSSSGhostAdvance
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-usss-advance
+    description: cmu-usss-advance-desc
+    rules: cmu-usss-rules
+    reregister: false
+    job: CMUUSSSAdvance
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUUSSSIDCATLead
+  name: USSS credentials — CAT leader
+  description: Official credentials with an electronic pass.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/id.rsi
+    state: catlead
+  - type: Clothing
+    sprite: CMU14/USSS/id.rsi
+  - type: PresetIdCard
+    job: CMUUSSSCATLead
+  - type: GrantMarineIcons
+    slots: IDCARD
+    factions: [ CMUUSSS ]
+
+- type: startingGear
+  id: CMUUSSSGearCATLead
+  equipment:
+    jumpsuit: CMUUSSSCombat
+    outerClothing: CMUUSSSAssault
+    belt: CMUUSSSRig
+    ears: CMUUSSSActive
+    head: CMUUSSSHelmet
+    id: CMUUSSSIDCATLead
+    shoes: CMBootsBlackFilled
+    gloves: CMHandsBlackMarine
+    suitstorage: RMCWeaponRifleM54CFilled
+    pocket1: RMCPouchFirstAidERTFill
+    pocket2: RMCPouchMagazineLarge
+  storage:
+    belt:
+    - CMWeaponPistolM1984
+    - CMMagazinePistolM1984
+    - CMMagazinePistolM1984
+    - RMCFlashlight
+    - RMCHandcuffs
+    - RMCBinoculars
+    pocket2:
+    - CMMagazineRifleM54C
+    - CMMagazineRifleM54C
+    - CMMagazineRifleM54C
+    - CMMagazineRifleM54C
+
+- type: playTimeTracker
+  id: CMUUSSSTimeCATLead
+
+- type: rank
+  id: CMUUSSSCATLead
+  name: CAT leader
+  prefix: CAT
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUUSSSIconCATLead
+  icon:
+    sprite: CMU14/USSS/jobs.rsi
+    state: catlead
+
+- type: job
+  parent: CMJobBase
+  id: CMUUSSSCATLead
+  name: cmu-usss-catlead
+  description: cmu-usss-catlead-desc
+  spawnMenuRoleName: cmu-usss-catlead
+  playTimeTracker: CMUUSSSTimeCATLead
+  ranks:
+    CMUUSSSCATLead: []
+  startingGear: CMUUSSSGearCATLead
+  icon: CMUUSSSIconCATLead
+  hidden: true
+  setPreference: false
+  joinNotifyCrew: false
+  access: [ CMAccessColonyPublic, CMAccessColonyBrig ]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [ CMUUSSS ]
+    - type: CMUUSSSRadio
+    - type: Marine
+    # The admin spawn path clears the default marine icon on PlayerSpawnComplete.
+    - type: RMCVendorRoleOverride
+      giveIcon:
+        sprite: CMU14/USSS/jobs.rsi
+        state: catlead
+    - type: Language
+      spokenLanguages: [ English, SignLanguage ]
+      understoodLanguages: [ English, SignLanguage ]
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      skills:
+        RMCSkillPolice: 2
+        RMCSkillCqc: 3
+        RMCSkillFirearms: 2
+        RMCSkillMeleeWeapons: 1
+        RMCSkillEndurance: 3
+        RMCSkillMedical: 1
+        RMCSkillLeadership: 3
+        RMCSkillVehicles: 1
+    - type: RMCAllowSuitStorage
+    - type: RMCPointing
+    - type: JobPrefix
+      prefix: cmu-usss-catlead-prefix
+
+- type: entity
+  id: CMUUSSSSpawnCATLead
+  name: USSS CAT leader ghost role
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/assault.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUUSSSGhostCATLead
+
+- type: randomHumanoidSettings
+  id: CMUUSSSGhostCATLead
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-usss-catlead
+    description: cmu-usss-catlead-desc
+    rules: cmu-usss-rules
+    reregister: false
+    job: CMUUSSSCATLead
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUUSSSIDOfficer
+  name: USSS credentials — uniformed officer
+  description: Official credentials with an electronic pass.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/id.rsi
+    state: officer
+  - type: Clothing
+    sprite: CMU14/USSS/id.rsi
+  - type: PresetIdCard
+    job: CMUUSSSOfficer
+  - type: GrantMarineIcons
+    slots: IDCARD
+    factions: [ CMUUSSS ]
+
+- type: startingGear
+  id: CMUUSSSGearOfficer
+  equipment:
+    jumpsuit: CMUUSSSClassic
+    outerClothing: CMUUSSSConcealed
+    belt: CMUUSSSBadge
+    ears: CMUUSSSCoil
+    head: CMUUSSSPeaked
+    id: CMUUSSSIDOfficer
+    shoes: RMCShoesLaceup
+    pocket1: RMCPouchFirstAidSplintsGauzeOintment
+    pocket2: RMCUniversalRecorder
+  storage:
+    belt:
+    - CMWeaponPistolM1984
+    - CMMagazinePistolM1984
+    - CMMagazinePistolM1984
+    - RMCFlashlight
+    - RMCHandcuffs
+    - CMStunbaton
+
+- type: playTimeTracker
+  id: CMUUSSSTimeOfficer
+
+- type: rank
+  id: CMUUSSSOfficer
+  name: uniformed officer
+  prefix: USSS
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUUSSSIconOfficer
+  icon:
+    sprite: CMU14/USSS/jobs.rsi
+    state: officer
+
+- type: job
+  parent: CMJobBase
+  id: CMUUSSSOfficer
+  name: cmu-usss-officer
+  description: cmu-usss-officer-desc
+  spawnMenuRoleName: cmu-usss-officer
+  playTimeTracker: CMUUSSSTimeOfficer
+  ranks:
+    CMUUSSSOfficer: []
+  startingGear: CMUUSSSGearOfficer
+  icon: CMUUSSSIconOfficer
+  hidden: true
+  setPreference: false
+  joinNotifyCrew: false
+  access: [ CMAccessColonyPublic, CMAccessColonyBrig ]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [ CMUUSSS ]
+    - type: CMUUSSSRadio
+    - type: Marine
+    # The admin spawn path clears the default marine icon on PlayerSpawnComplete.
+    - type: RMCVendorRoleOverride
+      giveIcon:
+        sprite: CMU14/USSS/jobs.rsi
+        state: officer
+    - type: Language
+      spokenLanguages: [ English, SignLanguage ]
+      understoodLanguages: [ English, SignLanguage ]
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      skills:
+        RMCSkillPolice: 2
+        RMCSkillCqc: 2
+        RMCSkillFirearms: 2
+        RMCSkillMeleeWeapons: 1
+        RMCSkillEndurance: 2
+        RMCSkillMedical: 1
+        RMCSkillLeadership: 1
+        RMCSkillVehicles: 1
+    - type: RMCAllowSuitStorage
+    - type: RMCPointing
+    - type: JobPrefix
+      prefix: cmu-usss-officer-prefix
+
+- type: entity
+  id: CMUUSSSSpawnOfficer
+  name: USSS uniformed officer ghost role
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/concealed.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUUSSSGhostOfficer
+
+- type: randomHumanoidSettings
+  id: CMUUSSSGhostOfficer
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-usss-officer
+    description: cmu-usss-officer-desc
+    rules: cmu-usss-rules
+    reregister: false
+    job: CMUUSSSOfficer
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUUSSSIDPatrol
+  name: USSS credentials — patrol officer
+  description: Official credentials with an electronic pass.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/id.rsi
+    state: patrol
+  - type: Clothing
+    sprite: CMU14/USSS/id.rsi
+  - type: PresetIdCard
+    job: CMUUSSSPatrol
+  - type: GrantMarineIcons
+    slots: IDCARD
+    factions: [ CMUUSSS ]
+
+- type: startingGear
+  id: CMUUSSSGearPatrol
+  equipment:
+    jumpsuit: CMUUSSSOfficer
+    outerClothing: CMUUSSSPatrol
+    belt: CMUUSSSDuty
+    ears: CMUUSSSBoom
+    head: CMUUSSSCap
+    id: CMUUSSSIDPatrol
+    shoes: RMCBootsPMC
+    gloves: CMHandsBlackMarine
+    suitstorage: RMCWeaponSMGM63ExtendedFilled
+    pocket1: RMCPouchFirstAidSplintsGauzeOintment
+    pocket2: RMCPouchMagazine
+  storage:
+    belt:
+    - CMWeaponPistolM1984
+    - CMMagazinePistolM1984
+    - CMMagazinePistolM1984
+    - RMCFlashlight
+    - RMCHandcuffs
+    - CMStunbaton
+    pocket2:
+    - CMMagazineSMGM63Ext
+    - CMMagazineSMGM63Ext
+    - CMMagazineSMGM63Ext
+
+- type: playTimeTracker
+  id: CMUUSSSTimePatrol
+
+- type: rank
+  id: CMUUSSSPatrol
+  name: patrol officer
+  prefix: USSS
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUUSSSIconPatrol
+  icon:
+    sprite: CMU14/USSS/jobs.rsi
+    state: patrol
+
+- type: job
+  parent: CMJobBase
+  id: CMUUSSSPatrol
+  name: cmu-usss-patrol
+  description: cmu-usss-patrol-desc
+  spawnMenuRoleName: cmu-usss-patrol
+  playTimeTracker: CMUUSSSTimePatrol
+  ranks:
+    CMUUSSSPatrol: []
+  startingGear: CMUUSSSGearPatrol
+  icon: CMUUSSSIconPatrol
+  hidden: true
+  setPreference: false
+  joinNotifyCrew: false
+  access: [ CMAccessColonyPublic, CMAccessColonyBrig ]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [ CMUUSSS ]
+    - type: CMUUSSSRadio
+    - type: Marine
+    # The admin spawn path clears the default marine icon on PlayerSpawnComplete.
+    - type: RMCVendorRoleOverride
+      giveIcon:
+        sprite: CMU14/USSS/jobs.rsi
+        state: patrol
+    - type: Language
+      spokenLanguages: [ English, SignLanguage ]
+      understoodLanguages: [ English, SignLanguage ]
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      skills:
+        RMCSkillPolice: 2
+        RMCSkillCqc: 2
+        RMCSkillFirearms: 2
+        RMCSkillMeleeWeapons: 1
+        RMCSkillEndurance: 2
+        RMCSkillMedical: 1
+        RMCSkillLeadership: 1
+        RMCSkillVehicles: 1
+    - type: RMCAllowSuitStorage
+    - type: RMCPointing
+    - type: JobPrefix
+      prefix: cmu-usss-patrol-prefix
+
+- type: entity
+  id: CMUUSSSSpawnPatrol
+  name: USSS patrol officer ghost role
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/patrol.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUUSSSGhostPatrol
+
+- type: randomHumanoidSettings
+  id: CMUUSSSGhostPatrol
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-usss-patrol
+    description: cmu-usss-patrol-desc
+    rules: cmu-usss-rules
+    reregister: false
+    job: CMUUSSSPatrol
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUUSSSIDCAT
+  name: USSS credentials — CAT operator
+  description: Official credentials with an electronic pass.
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/id.rsi
+    state: cat
+  - type: Clothing
+    sprite: CMU14/USSS/id.rsi
+  - type: PresetIdCard
+    job: CMUUSSSCAT
+  - type: GrantMarineIcons
+    slots: IDCARD
+    factions: [ CMUUSSS ]
+
+- type: startingGear
+  id: CMUUSSSGearCAT
+  equipment:
+    jumpsuit: CMUUSSSCombat
+    outerClothing: CMUUSSSAssault
+    belt: CMUUSSSRig
+    ears: CMUUSSSActive
+    head: CMUUSSSHelmet
+    id: CMUUSSSIDCAT
+    shoes: CMBootsBlackFilled
+    gloves: CMHandsBlackMarine
+    suitstorage: RMCWeaponRifleM54CFilled
+    pocket1: RMCPouchFirstAidERTFill
+    pocket2: RMCPouchMagazineLarge
+  storage:
+    belt:
+    - CMWeaponPistolM1984
+    - CMMagazinePistolM1984
+    - CMMagazinePistolM1984
+    - RMCFlashlight
+    - RMCHandcuffs
+    - RMCGrenadeFlashBang
+    pocket2:
+    - CMMagazineRifleM54C
+    - CMMagazineRifleM54C
+    - CMMagazineRifleM54C
+    - CMMagazineRifleM54C
+
+- type: playTimeTracker
+  id: CMUUSSSTimeCAT
+
+- type: rank
+  id: CMUUSSSCAT
+  name: CAT operator
+  prefix: CAT
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUUSSSIconCAT
+  icon:
+    sprite: CMU14/USSS/jobs.rsi
+    state: cat
+
+- type: job
+  parent: CMJobBase
+  id: CMUUSSSCAT
+  name: cmu-usss-cat
+  description: cmu-usss-cat-desc
+  spawnMenuRoleName: cmu-usss-cat
+  playTimeTracker: CMUUSSSTimeCAT
+  ranks:
+    CMUUSSSCAT: []
+  startingGear: CMUUSSSGearCAT
+  icon: CMUUSSSIconCAT
+  hidden: true
+  setPreference: false
+  joinNotifyCrew: false
+  access: [ CMAccessColonyPublic, CMAccessColonyBrig ]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [ CMUUSSS ]
+    - type: CMUUSSSRadio
+    - type: Marine
+    # The admin spawn path clears the default marine icon on PlayerSpawnComplete.
+    - type: RMCVendorRoleOverride
+      giveIcon:
+        sprite: CMU14/USSS/jobs.rsi
+        state: cat
+    - type: Language
+      spokenLanguages: [ English, SignLanguage ]
+      understoodLanguages: [ English, SignLanguage ]
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      skills:
+        RMCSkillPolice: 2
+        RMCSkillCqc: 3
+        RMCSkillFirearms: 2
+        RMCSkillMeleeWeapons: 1
+        RMCSkillEndurance: 3
+        RMCSkillMedical: 2
+        RMCSkillLeadership: 1
+        RMCSkillVehicles: 1
+    - type: RMCAllowSuitStorage
+    - type: RMCPointing
+    - type: JobPrefix
+      prefix: cmu-usss-cat-prefix
+
+- type: entity
+  id: CMUUSSSSpawnCAT
+  name: USSS CAT operator ghost role
+  components:
+  - type: Sprite
+    sprite: CMU14/USSS/assault.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUUSSSGhostCAT
+
+- type: randomHumanoidSettings
+  id: CMUUSSSGhostCAT
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-usss-cat
+    description: cmu-usss-cat-desc
+    rules: cmu-usss-rules
+    reregister: false
+    job: CMUUSSSCAT
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial

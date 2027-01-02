@@ -1,0 +1,993 @@
+- type: Tag
+  id: CMUCIADartMagazine
+
+- type: Tag
+  id: CMUCIADartCartridge
+
+- type: entity
+  parent: RMCWeaponRifleM16A5
+  id: CMUCIAM16A5Tactical
+  suffix: CIA
+  components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: CMUMagazineRifleM16AP
+        priority: 2
+        whitelist:
+          tags:
+          - CMUMagazineRifleM16AP
+          - RMCMagazineRifleM16
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_m16_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_m16_unload.ogg
+  - type: AttachableHolder
+    randomAttachmentChance: 1
+    slots:
+      rmc-aslot-barrel:
+        random:
+        - RMCAttachmentSuppressor
+        whitelist:
+          tags:
+          - RMCAttachmentSuppressor
+      rmc-aslot-rail:
+        random:
+        - RMCAttachmentS5RedDotSight
+        - RMCAttachmentS6ReflexSight
+        whitelist:
+          tags:
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+      rmc-aslot-underbarrel:
+        random:
+        - RMCAttachmentAngledGrip
+        - RMCAttachmentVerticalGrip
+        - RMCAttachmentLaserSight
+        whitelist:
+          tags:
+          - RMCAttachmentAngledGrip
+          - RMCAttachmentVerticalGrip
+          - RMCAttachmentLaserSight
+
+- type: entity
+  parent: CMWebbingHolster
+  id: CMUCIAHolster
+  suffix: CIA
+  components:
+  - type: StorageFill
+    contents:
+    - id: AU14WeaponPistolM48A4Tactical
+      amount: 1
+
+- type: entity
+  parent: RMCWebbingBlackSmall
+  id: CMUCIAWebbingAP
+  suffix: CIA
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMagazineRifleM16AP
+      amount: 3
+
+- type: entity
+  parent: AU14BeltHolsterPistolBlack
+  id: CMUCIABlackBelt
+  suffix: CIA
+  components:
+  - type: StorageFill
+    contents:
+    - id: AU14WeaponPistolM48A4Tactical
+      amount: 1
+    - id: AU14MagazinePistolM48A4
+      amount: 6
+
+- type: entity
+  parent: CMWebbing
+  id: CMUCIAWebbingType71
+  suffix: CIA
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleType71AP
+      amount: 3
+
+- type: entity
+  parent: CMJumpsuitLiaisonBlack
+  id: CMUCIACivilBlack
+  suffix: CIA
+  components:
+  - type: WebbingClothing
+    startingWebbing: CMUCIAHolster
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUCIAPlate
+
+- type: entity
+  parent: CMJumpsuitLiaisonBrown
+  id: CMUCIACivilBrown
+  suffix: CIA
+  components:
+  - type: WebbingClothing
+    startingWebbing: CMUCIAHolster
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUCIAPlate
+
+- type: entity
+  parent: CMJumpsuitLiaisonField
+  id: CMUCIACivilField
+  suffix: CIA
+  components:
+  - type: WebbingClothing
+    startingWebbing: CMUCIAHolster
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUCIAPlate
+
+- type: entity
+  parent: CMJumpsuitLiaisonOuting
+  id: CMUCIACivilOuting
+  suffix: CIA
+  components:
+  - type: WebbingClothing
+    startingWebbing: CMUCIAHolster
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUCIAPlate
+
+- type: entity
+  parent: RMCJumpsuitLiaisonExpensiveSuitJacket
+  id: CMUCIASuit
+  suffix: CIA
+  components:
+  - type: WebbingClothing
+    startingWebbing: CMUCIAWebbingAP
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUCIAPlate
+
+- type: entity
+  parent: CMJumpsuitSPPOfficer
+  id: CMUCIAUPPUniform
+  suffix: CIA
+  components:
+  - type: WebbingClothing
+    startingWebbing: CMWebbing
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - AU14PatchUPP
+    - AU14PatchUPPNavalInfantry
+
+- type: entity
+  parent: RMCArmorFreelancerVestBlack
+  id: CMUCIAArmor
+  name: "woodland SAD plate carrier"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/carrier_woodland.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/carrier_woodland.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/carrier_woodland.rsi
+        state: equipped-OUTERCLOTHING
+
+- type: entity
+  parent: RMCArmorFreelancerVestBlack
+  id: CMUCIAUrbanArmor
+  name: "urban SAD plate carrier"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/carrier_urban.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/carrier_urban.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/carrier_urban.rsi
+        state: equipped-OUTERCLOTHING
+
+- type: entity
+  parent: RMCArmorFreelancerVestBlack
+  id: CMUCIADesertArmor
+  name: "desert SAD plate carrier"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/carrier_desert.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/carrier_desert.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/carrier_desert.rsi
+        state: equipped-OUTERCLOTHING
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUCIAWoodlandUniform
+  name: "woodland SAD fatigues"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/woodland_uniform.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/woodland_uniform.rsi
+
+- type: entity
+  parent: RMCHelmetBase
+  id: CMUCIAHelmet
+  name: "olive SAD helmet"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/helmet.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/helmet.rsi
+    clothingVisuals:
+      head:
+      - sprite: CMU14/Clothing/CIA/helmet.rsi
+        state: equipped-HEAD
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+  - type: CMArmor
+    melee: 20
+    bullet: 20
+    bio: 5
+    explosionArmor: 10
+
+- type: entity
+  parent: ClothingMaskBase
+  id: CMUCIADesertScarf
+  name: "SAD field scarf"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/woodland_scarf.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/woodland_scarf.rsi
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUCIAUrbanUniform
+  name: "urban SAD fatigues"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/urban_uniform.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/urban_uniform.rsi
+
+- type: entity
+  parent: RMCHelmetBase
+  id: CMUCIAUrbanHelmet
+  name: "urban SAD helmet"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/urban_helmet.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/urban_helmet.rsi
+    clothingVisuals:
+      head:
+      - sprite: CMU14/Clothing/CIA/urban_helmet.rsi
+        state: equipped-HEAD
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+  - type: CMArmor
+    melee: 20
+    bullet: 20
+    bio: 5
+    explosionArmor: 10
+
+- type: entity
+  parent: RMCMaskBalaclava
+  id: CMUCIAUrbanNeckWrap
+  name: "black SAD balaclava"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/urban_scarf.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/urban_scarf.rsi
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUCIADesertUniform
+  name: "desert SAD fatigues"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/desert_uniform.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/desert_uniform.rsi
+
+- type: entity
+  parent: RMCHelmetBase
+  id: CMUCIADesertHelmet
+  name: "desert SAD helmet"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/desert_helmet.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/desert_helmet.rsi
+    clothingVisuals:
+      head:
+      - sprite: CMU14/Clothing/CIA/desert_helmet.rsi
+        state: equipped-HEAD
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+  - type: CMArmor
+    melee: 20
+    bullet: 20
+    bio: 5
+    explosionArmor: 10
+
+- type: entity
+  parent: ClothingMaskBase
+  id: CMUCIADesertNeckWrap
+  name: "tan SAD scarf"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/desert_scarf.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/desert_scarf.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIACap
+  name: "SAD commander's field cap"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/cap.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/cap.rsi
+    clothingVisuals:
+      head:
+      - sprite: CMU14/Clothing/CIA/cap.rsi
+        state: equipped-HEAD
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUCIAFieldUniform
+  name: "SAD commander's field uniform"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/field_uniform.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/field_uniform.rsi
+
+- type: entity
+  parent: RMCArmorFreelancerVestBlack
+  id: CMUCIAChestRig
+  name: "SAD commander's chest rig"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/chest_rig.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/chest_rig.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/chest_rig.rsi
+        state: equipped-OUTERCLOTHING
+  - type: Item
+    size: Huge
+
+- type: entity
+  parent: ClothingMaskBase
+  id: CMUCIAShemagh
+  name: "checkered SAD shemagh"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/shemagh.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/shemagh.rsi
+
+- type: entity
+  parent: CMUEncryptionKeyIntelSection
+  id: CMUCIAKeyCIA
+  name: "CIA encryption key"
+  components:
+  - type: EncryptionKey
+    channels:
+    - CMUIntelSection
+    - MarineCommand
+    - MarineMilitaryPolice
+    - MarineEngineer
+    - MarineMedical
+    - MarineRequisition
+    - MarineIntel
+    defaultChannel: CMUIntelSection
+
+- type: entity
+  parent: CMUEncryptionKeyIntelSection
+  id: CMUCIAKeyCMB
+  name: "Colonial Marshal encryption key"
+  components:
+  - type: EncryptionKey
+    channels:
+    - radioCMB
+    - MarineCommand
+    - MarineMedical
+    - MarineIntel
+    - MarineCommon
+    defaultChannel: radioCMB
+
+- type: entity
+  parent: CMUEncryptionKeyIntelSection
+  id: CMUCIAKeyCLF
+  name: "CLF encryption key"
+  components:
+  - type: EncryptionKey
+    channels:
+    - radioCLF
+    defaultChannel: radioCLF
+
+- type: entity
+  parent: CMUEncryptionKeyIntelSection
+  id: CMUCIAKeyUPP
+  name: "UPP encryption key"
+  components:
+  - type: EncryptionKey
+    channels:
+    - UPPSOF
+    defaultChannel: UPPSOF
+
+- type: entity
+  parent: CMUEncryptionKeyIntelSection
+  id: CMUCIAKeySpecial
+  name: "special operations encryption key"
+  components:
+  - type: EncryptionKey
+    channels:
+    - UASOF
+    - MarineCommon
+    - Colony
+    defaultChannel: UASOF
+
+- type: entity
+  parent: CMUIntelSectionHeadset
+  id: CMUCIAHeadset
+  name: "CIA headset"
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - CMUCIAKeyCIA
+      - CMUCIAKeySpecial
+
+- type: entity
+  parent: CMHeadset
+  id: CMUCIAFieldHeadset
+  name: "compact SAD headset"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/headsets.rsi
+    state: generic_headset
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Ears/headset_onmob.rsi
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - CMUCIAKeyCIA
+      - CMUCIAKeySpecial
+
+- type: entity
+  parent: RMCSunglasses
+  id: CMUCIAGlasses
+  name: "UACQS protective glasses"
+  components:
+  - type: EyeProtection
+  - type: Armor
+    modifiers:
+      coefficients:
+        Heat: 0.85
+        Shock: 0.85
+
+- type: entity
+  parent: CMPaper
+  id: CMUCIANotice
+  name: "UACQS commissioner's authorization"
+  components:
+  - type: Paper
+    content: cmu-cia-notice
+
+- type: entity
+  parent: RMCBaseUniformAccessory
+  id: CMUCIAPlate
+  name: "ceramic plate"
+  description: "A removable uniform insert that absorbs bullets until it breaks."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/plate.rsi
+    state: icon
+  - type: UniformAccessory
+    category: Utility
+    limit: 1
+    hidden: true
+    playerSprite:
+      sprite: CMU14/Clothing/CIA/plate.rsi
+      state: icon
+  - type: CMUCIAPlate
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: CMUCIARebelUniform
+  name: "CLF field uniform"
+  components:
+  - type: WebbingClothing
+    startingWebbing: CMWebbing
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - RMCPatchCLF
+
+- type: entity
+  parent: CMJumpsuitSPP
+  id: CMUCIANavalUniform
+  name: "UPP naval infantry uniform"
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - AU14PatchUPP
+    - AU14PatchUPPNavalInfantry
+
+- type: entity
+  parent: RMCWeaponPistolNPZ92
+  id: CMUCIADartGun
+  name: "PK-9R tranquilizer pistol"
+  description: "A suppressed pistol that holds five darts. A hit puts a living organic humanoid to sleep briefly."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/pk9r.rsi
+  - type: Item
+    sprite: _RMC14/Objects/Weapons/Guns/Pistols/npz92.rsi
+  - type: Tag
+    tags:
+    - Sidearm
+  - type: Gun
+    availableModes:
+    - SemiAuto
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    baseFireRate: 1.666667
+    scatterWielded: 1
+    scatterUnwielded: 1
+  - type: GunDamageModifier
+    multiplier: 0
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: CMUCIADartMagazine
+        priority: 2
+        whitelist:
+          tags:
+          - CMUCIADartMagazine
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_88m4_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_88m4_unload.ogg
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1.35
+    accuracyMultiplierUnwielded: 1.5
+
+- type: entity
+  parent: CMBaseMagazinePistol
+  id: CMUCIADartMagazine
+  name: "PK-9R magazine (5 darts)"
+  components:
+  - type: Tag
+    tags:
+    - CMMagazinePistol
+    - CMUCIADartMagazine
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - CMUCIADartCartridge
+    proto: CMUCIADartCartridge
+    capacity: 5
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/pk9r_mag.rsi
+    layers:
+    - state: base
+      map:
+      - enum.GunVisualLayers.Base
+    - state: mag-1
+      map:
+      - enum.GunVisualLayers.Mag
+
+- type: entity
+  parent: CMCartridgePistolBase
+  id: CMUCIADartCartridge
+  name: "PK-9R dart cartridge"
+  components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - CMUCIADartCartridge
+  - type: CartridgeAmmo
+    proto: CMUCIADart
+
+- type: entity
+  parent: RMCBulletPistolNP92
+  id: CMUCIADart
+  name: "tranquilizer dart"
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 0
+  - type: CMUCIATranquilizer
+    duration: 8
+
+- type: entity
+  parent: CMStunbaton
+  id: CMUCIABaton
+  name: "modified stun baton"
+  components:
+  - type: RMCStaminaDamageOnHit
+    damage: 40
+  - type: Battery
+    maxCharge: 1000
+    startingCharge: 1000
+
+- type: entity
+  parent: Hypopen
+  id: CMUCIAPen
+  name: "black pen"
+  description: "The barrel is engraved with “Waffle Co.”"
+  components:
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: ChloralHydrate
+        Quantity: 15
+  - type: Injector
+    currentTransferAmount: null
+
+- type: entity
+  parent: CMPaper
+  id: CMUCIACarbon
+  name: "carbon paper"
+  components:
+  - type: CMUCIACarbon
+
+- type: entity
+  parent: CMPaper
+  id: CMUCIABook
+  name: "USCM codebook"
+  components:
+  - type: CMUCIABook
+
+- type: entity
+  parent: BaseItem
+  id: CMUCIACloth
+  name: "chloroform-soaked cloth"
+  components:
+  - type: Sprite
+    sprite: Objects/Materials/materials.rsi
+    state: cloth
+  - type: Item
+    size: Small
+  - type: CMUCIACloth
+
+- type: entity
+  parent: CMMultitool
+  id: CMUCIATuner
+  name: "multitool"
+  components:
+  - type: CMUCIATuner
+
+- type: entity
+  parent: CMUListeningBugWeYu
+  id: CMUCIABug
+  name: "CIA listening device"
+  description: "Records or transmits speech within two tiles on 123.5. Select a mode from the context menu. Turn it off to print a transcript. Use it on an item to disguise it."
+  components:
+  - type: RadioMicrophone
+    broadcastChannel: CMUIntelSection
+    listenRange: 2
+    enabled: false
+    toggleOnInteract: false
+  - type: AccessReader
+    access:
+    - - CMUAccessIntelligenceSection
+  - type: CMUCIABug
+
+- type: entity
+  parent: BaseItem
+  id: CMUCIACoin
+  name: "CIA challenge coin"
+  description: "A silver coin bearing an eagle."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+
+- type: entity
+  parent: BaseItem
+  id: CMUCIAToken1
+  name: "CIA supply token (1 point)"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: CMUCIAToken
+    points: 1
+
+- type: entity
+  parent: BaseItem
+  id: CMUCIAToken5
+  name: "CIA supply token (5 points)"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: CMUCIAToken
+    points: 5
+
+- type: entity
+  parent: BaseItem
+  id: CMUCIAToken20
+  name: "CIA supply token (20 points)"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: CMUCIAToken
+    points: 20
+
+- type: entity
+  parent: CMU14MagazineRifleM4SPRRubber
+  id: CMUCIAL42ARubber
+  name: "L42A rubber bullet magazine"
+  components:
+  - type: Tag
+    tags:
+    - CMMagazineRifle
+    - RMCMagazineRifleL42A
+
+- type: entity
+  parent: BaseItem
+  id: CMUCIACase
+  name: "CIA automated supply case"
+  description: "A portable terminal that accepts supply tokens and exchanges full standard magazines for rubber ammunition."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/Briefcases/secure.rsi
+    state: secure
+  - type: Item
+    size: Normal
+  - type: UserInterface
+    interfaces:
+      enum.CMUCIACaseUi.Key:
+        type: CMUCIACaseBui
+  - type: ActivatableUI
+    key: enum.CMUCIACaseUi.Key
+  - type: CMUCIACase
+    goods:
+      CMPenClicky: 1
+      CMPaper: 1
+      CMUCIACarbon: 1
+      CMClipboard: 1
+      CMUCIABaton: 25
+      CMUCIADartGun: 25
+      CMUCIACloth: 18
+      CMUCIAPen: 15
+      RMCHandcuffs: 2
+      AU14MagazinePistolM48A4: 5
+      CMUCIADartMagazine: 5
+      CMUCIATuner: 25
+      CMUCIABug: 20
+      CMUCIABook: 20
+      RMCToolboxMechanicalFilled: 15
+      CMUCIACoin: 15
+      ArmorHelmetM10: 5
+      JumpsuitMarine: 8
+      CMArmorM3Medium: 20
+      CMArmorM3Light: 15
+      CMArmorM3VLBallistics: 12
+      CMUCIAKeyCIA: 10
+      CMUCIAKeyCMB: 20
+      CMUCIAKeyCLF: 20
+      CMUCIAKeyUPP: 20
+      CMUCIAToken1: 1
+      CMUCIAToken5: 5
+      CMUCIAToken20: 20
+    exchange:
+      CMMagazineSMGM63: CMU14MagazineSMGM63Rubber
+      CMMagazineRifleM54C: CMU14MagazineRifleM54CRubber
+      CMMagazineRifleM4SPR: CMU14MagazineRifleM4SPRRubber
+      CMMagazinePistolM1984: CMU14MagazinePistolM1984Rubber
+      RMCMagazineRifleL42A: CMUCIAL42ARubber
+
+- type: entity
+  parent: CMUCIACase
+  id: CMUCIACaseCovert
+  name: "briefcase"
+  description: "An ordinary faux leather briefcase."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/Briefcases/brown.rsi
+    state: icon
+  - type: CMUCIACase
+    covert: true
+
+- type: entity
+  parent: CMUIDCardIntelCover
+  id: CMUCIAIDCivilian
+  categories:
+  - HideSpawnMenu
+  name: "holographic ID card"
+  components:
+  - type: PresetIdCard
+    job: AU14JobCivilianColonist
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUCIAIDLieutenant
+  name: "holographic ID card"
+  components:
+  - type: PresetIdCard
+    job: CMUCIALieutenant
+    cmuJobTitle: cmu-cia-liaison
+  - type: AgentIDCard
+    iconGroups:
+    - CommandIconGroup
+    - SecurityIconGroup
+    - CivilianIconGroup
+    - BlankIconGroup
+  - type: ActivatableUI
+    key: enum.AgentIDCardUiKey.Key
+    verbText: agent-id-open-ui-verb
+  - type: UserInterface
+    interfaces:
+      enum.AgentIDCardUiKey.Key:
+        type: AgentIDCardBoundUserInterface
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUCIAIDCaptain
+  name: "holographic ID card"
+  components:
+  - type: PresetIdCard
+    job: CMUCIACaptain
+    cmuJobTitle: cmu-cia-liaison
+  - type: AgentIDCard
+    iconGroups:
+    - CommandIconGroup
+    - SecurityIconGroup
+    - CivilianIconGroup
+    - BlankIconGroup
+  - type: ActivatableUI
+    key: enum.AgentIDCardUiKey.Key
+    verbText: agent-id-open-ui-verb
+  - type: UserInterface
+    interfaces:
+      enum.AgentIDCardUiKey.Key:
+        type: AgentIDCardBoundUserInterface
+
+- type: entity
+  parent: CMUIDCardCLFEngineer
+  id: CMUCIAIDCLFEngineer
+  categories:
+  - HideSpawnMenu
+  name: "CLF engineer ID card"
+  components:
+  - type: PresetIdCard
+    job: CMUJobCLFEngineer
+
+- type: entity
+  parent: CMUIDCardUPPLineRifleman
+  id: CMUCIAIDUPPSoldier
+  categories:
+  - HideSpawnMenu
+  name: "UPP soldier ID card"
+  components:
+  - type: PresetIdCard
+    job: CMUJobUPPLineRifleman
+
+- type: entity
+  parent: CMUIDCardUPPLineLeader
+  id: CMUCIAIDUPPOfficer
+  categories:
+  - HideSpawnMenu
+  name: "UPP senior officer ID card"
+  components:
+  - type: PresetIdCard
+    job: RMCSPPSO
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUCIAIDAdministrator
+  name: "holographic ID card"
+  components:
+  - type: PresetIdCard
+    job: CMUCIAAdministrator
+  - type: AgentIDCard
+    iconGroups:
+    - CommandIconGroup
+    - SecurityIconGroup
+    - CivilianIconGroup
+    - BlankIconGroup
+  - type: ActivatableUI
+    key: enum.AgentIDCardUiKey.Key
+    verbText: agent-id-open-ui-verb
+  - type: UserInterface
+    interfaces:
+      enum.AgentIDCardUiKey.Key:
+        type: AgentIDCardBoundUserInterface
+
+- type: entity
+  parent: CMIDCardSilver
+  id: CMUCIAIDCommissioner
+  name: "silver holographic ID card"
+  components:
+  - type: PresetIdCard
+    job: CMUCIACommissioner
+  - type: AgentIDCard
+    iconGroups:
+    - CommandIconGroup
+    - SecurityIconGroup
+    - CivilianIconGroup
+    - BlankIconGroup
+  - type: ActivatableUI
+    key: enum.AgentIDCardUiKey.Key
+    verbText: agent-id-open-ui-verb
+  - type: UserInterface
+    interfaces:
+      enum.AgentIDCardUiKey.Key:
+        type: AgentIDCardBoundUserInterface
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUCIAIDSecurity
+  name: "holographic ID card"
+  components:
+  - type: PresetIdCard
+    job: CMUCIASecurity
+  - type: AgentIDCard
+    iconGroups:
+    - CommandIconGroup
+    - SecurityIconGroup
+    - CivilianIconGroup
+    - BlankIconGroup
+  - type: ActivatableUI
+    key: enum.AgentIDCardUiKey.Key
+    verbText: agent-id-open-ui-verb
+  - type: UserInterface
+    interfaces:
+      enum.AgentIDCardUiKey.Key:
+        type: AgentIDCardBoundUserInterface

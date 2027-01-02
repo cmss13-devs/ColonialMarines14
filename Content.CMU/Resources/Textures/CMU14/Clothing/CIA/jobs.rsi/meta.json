@@ -1,0 +1,32 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "CM-SS13 contributors, https://github.com/cmss13-devs/cmss13/blob/d48354349c1d64997086953744f04a842f0a09ee/icons/mob/hud/factions/marine.dmi. SAD insignia adapted from the matching CIA HUD frames.",
+    "size": {
+        "x": 16,
+        "y": 16
+    },
+    "states": [
+        {
+            "name": "cialo"
+        },
+        {
+            "name": "uacqs"
+        },
+        {
+            "name": "uacqs_com"
+        },
+        {
+            "name": "uacqs_sec"
+        },
+        {
+            "name": "sad"
+        },
+        {
+            "name": "captain"
+        },
+        {
+            "name": "sadlead"
+        }
+    ]
+}

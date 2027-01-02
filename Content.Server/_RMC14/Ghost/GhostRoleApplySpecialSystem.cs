@@ -88,7 +88,12 @@ public sealed partial class GhostRoleApplySpecialSystem : EntitySystem
                 {
                     card.FullName = metaData.EntityName;
                     _idCard.TryChangeOriginalOwner(item, ent.Owner, card);
-                    _meta.SetEntityName(item, $"{metaData.EntityName} ({job.LocalizedName})");
+                    // CMU14: A cover card must display its own profession, including in the inventory tooltip.
+                    // _meta.SetEntityName(item, $"{metaData.EntityName} ({job.LocalizedName})");
+                    var cover = job.ID is "CMUCIACivilian" or "CMUCIACLFEngineer" or "CMUCIAUPPSoldier"
+                        or "CMUCIAUPPOfficer" or "CMUCIALieutenant" or "CMUCIACaptain";
+                    var title = cover ? card.LocalizedJobTitle : job.LocalizedName;
+                    _meta.SetEntityName(item, string.IsNullOrEmpty(title) ? metaData.EntityName : $"{metaData.EntityName} ({title})");
                 }
             }
         }

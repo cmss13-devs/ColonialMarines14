@@ -253,6 +253,16 @@ public sealed partial class ChatSystem
 
         var speakerMessage = _language.ObfuscateMessageForSpeaker(source, message, language);
 
+        // CMU14: the private link does not emit a local whisper or feed nearby microphones.
+        if (channel?.ID == Content.Shared.CMU14.Radio.CMUUSSSRadioComponent.Channel)
+        {
+            if (!hideLog)
+                CMUCheckSpeech(source, originalMessage);
+            EntityManager.System<Content.Server.Radio.EntitySystems.RadioSystem>()
+                .SendRadioMessage(source, speakerMessage, channel, source, language);
+            return;
+        }
+
         // CMU14: var transformedIdentityName = nameOverride ?? Identity.Name(source, EntityManager).Name;
         var transformedIdentityName = nameOverride ?? _maskedVoice.GetMaskedName(source) ?? Identity.Name(source, EntityManager).Name;
         string name;

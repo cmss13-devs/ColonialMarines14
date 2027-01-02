@@ -1,4 +1,5 @@
 using Content.Shared.Chat;
+using Content.Shared.CMU14.CIA; // CMU14
 using Content.Shared.Speech.Components;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Mentor.ImaginaryFriend; // CMU14
@@ -24,8 +25,10 @@ public sealed partial class ListeningSystem : EntitySystem
     public void PingListeners(EntityUid source, string message, string? obfuscatedMessage)
     {
         // CMU14: microphones rebroadcast as the receiver, losing the private recipient filter.
-        if (HasComp<XenoComponent>(source) || HasComp<ImaginaryFriendComponent>(source))
+        // CMU14: if (HasComp<XenoComponent>(source) || HasComp<ImaginaryFriendComponent>(source))
+        if (HasComp<ImaginaryFriendComponent>(source))
             return;
+        var xeno = HasComp<XenoComponent>(source); // CMU14
 
         // TODO whispering / audio volume? Microphone sensitivity?
         // for now, whispering just arbitrarily reduces the listener's max range.
@@ -40,7 +43,8 @@ public sealed partial class ListeningSystem : EntitySystem
 
         while(query.MoveNext(out var listenerUid, out var listener, out var xform))
         {
-            if (xform.MapID != sourceXform.MapID)
+            // CMU14: if (xform.MapID != sourceXform.MapID)
+            if (xform.MapID != sourceXform.MapID || (xeno && !HasComp<CMUCIABugComponent>(listenerUid))) // CMU14
                 continue;
 
             // range checks
@@ -56,7 +60,10 @@ public sealed partial class ListeningSystem : EntitySystem
                 continue;
             }
 
-            if (obfuscatedEv != null && distance > SharedChatSystem.WhisperClearRange)
+            // CMU14 The listening device uses the squared whisper radius.
+            // if (obfuscatedEv != null && distance > SharedChatSystem.WhisperClearRange)
+            var clear = SharedChatSystem.WhisperClearRange;
+            if (obfuscatedEv != null && distance > (HasComp<CMUCIABugComponent>(listenerUid) ? clear * clear : clear))
                 RaiseLocalEvent(listenerUid, obfuscatedEv);
             else
                 RaiseLocalEvent(listenerUid, ev);

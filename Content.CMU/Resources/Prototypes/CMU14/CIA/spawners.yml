@@ -1,0 +1,343 @@
+- type: entity
+  id: CMUCIASpawnCivilian
+  name: "Plainclothes CIA agent (ghost role)"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUCIAGhostCivilian
+
+- type: randomHumanoidSettings
+  id: CMUCIAGhostCivilian
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-cia-civilian
+    description: cmu-cia-civilian-desc
+    rules: cmu-cia-rules
+    reregister: false
+    job: CMUCIACivilian
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  id: CMUCIASpawnLieutenant
+  name: "CIA Liaison Officer — First Lieutenant (ghost role)"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUCIAGhostLieutenant
+
+- type: randomHumanoidSettings
+  id: CMUCIAGhostLieutenant
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-cia-lieutenant
+    description: cmu-cia-lieutenant-desc
+    rules: cmu-cia-rules
+    reregister: false
+    job: CMUCIALieutenant
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  id: CMUCIASpawnCaptain
+  name: "CIA Liaison Officer — Captain (ghost role)"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUCIAGhostCaptain
+
+- type: randomHumanoidSettings
+  id: CMUCIAGhostCaptain
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-cia-captain
+    description: cmu-cia-captain-desc
+    rules: cmu-cia-rules
+    reregister: false
+    job: CMUCIACaptain
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  id: CMUCIASpawnCLFEngineer
+  name: "Undercover CLF engineer (ghost role)"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUCIAGhostCLFEngineer
+
+- type: randomHumanoidSettings
+  id: CMUCIAGhostCLFEngineer
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-cia-clfengineer
+    description: cmu-cia-clfengineer-desc
+    rules: cmu-cia-rules
+    reregister: false
+    job: CMUCIACLFEngineer
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  id: CMUCIASpawnUPPSoldier
+  name: "Undercover UPP soldier (ghost role)"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUCIAGhostUPPSoldier
+
+- type: randomHumanoidSettings
+  id: CMUCIAGhostUPPSoldier
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-cia-uppsoldier
+    description: cmu-cia-uppsoldier-desc
+    rules: cmu-cia-rules
+    reregister: false
+    job: CMUCIAUPPSoldier
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  id: CMUCIASpawnUPPOfficer
+  name: "Undercover UPP senior officer (ghost role)"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUCIAGhostUPPOfficer
+
+- type: randomHumanoidSettings
+  id: CMUCIAGhostUPPOfficer
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-cia-uppofficer
+    description: cmu-cia-uppofficer-desc
+    rules: cmu-cia-rules
+    reregister: false
+    job: CMUCIAUPPOfficer
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  id: CMUCIASpawnAdministrator
+  name: "UACQS administrator (ghost role)"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUCIAGhostAdministrator
+
+- type: randomHumanoidSettings
+  id: CMUCIAGhostAdministrator
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-cia-administrator
+    description: cmu-cia-administrator-desc
+    rules: cmu-cia-rules
+    reregister: false
+    job: CMUCIAAdministrator
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  id: CMUCIASpawnCommissioner
+  name: "UACQS commissioner (ghost role)"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUCIAGhostCommissioner
+
+- type: randomHumanoidSettings
+  id: CMUCIAGhostCommissioner
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-cia-commissioner
+    description: cmu-cia-commissioner-desc
+    rules: cmu-cia-rules
+    reregister: false
+    job: CMUCIACommissioner
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  id: CMUCIASpawnSecurity
+  name: "UACQS security officer (ghost role)"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUCIAGhostSecurity
+
+- type: randomHumanoidSettings
+  id: CMUCIAGhostSecurity
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-cia-security
+    description: cmu-cia-security-desc
+    rules: cmu-cia-rules
+    reregister: false
+    job: CMUCIASecurity
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  id: CMUCIASpawnSADOfficer
+  name: "SAD commander (ghost role)"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/coin.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUCIAGhostSADOfficer
+
+- type: randomHumanoidSettings
+  id: CMUCIAGhostSADOfficer
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-cia-sadofficer
+    description: cmu-cia-sadofficer-desc
+    rules: cmu-cia-rules
+    reregister: false
+    job: CMUCIASADOfficer
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  id: CMUCIASpawnSADMember
+  name: "SAD operator (ghost role, woodland)"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/carrier_woodland.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUCIAGhostSADMember
+
+- type: randomHumanoidSettings
+  id: CMUCIAGhostSADMember
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-cia-sadmember
+    description: cmu-cia-sadmember-desc
+    rules: cmu-cia-rules
+    reregister: false
+    job: CMUCIASADMember
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+
+- type: entity
+  id: CMUCIASpawnSADMemberUrban
+  name: "SAD operator (ghost role, urban)"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/carrier_urban.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUCIAGhostSADMemberUrban
+
+- type: randomHumanoidSettings
+  id: CMUCIAGhostSADMemberUrban
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-cia-sadmember
+    description: cmu-cia-sadmember-desc
+    rules: cmu-cia-rules
+    reregister: false
+    job: CMUCIASADMember
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+  - type: CMUGearVariant
+    baseGear: CMUCIAGearSADMember
+    variant: CMUCIAGearSADMemberUrban
+
+- type: entity
+  id: CMUCIASpawnSADMemberDesert
+  name: "SAD operator (ghost role, desert)"
+  suffix: CIA
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/carrier_desert.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: CMUCIAGhostSADMemberDesert
+
+- type: randomHumanoidSettings
+  id: CMUCIAGhostSADMemberDesert
+  species: Human
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    name: cmu-cia-sadmember
+    description: cmu-cia-sadmember-desc
+    rules: cmu-cia-rules
+    reregister: false
+    job: CMUCIASADMember
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+  - type: CMUGearVariant
+    baseGear: CMUCIAGearSADMember
+    variant: CMUCIAGearSADMemberDesert

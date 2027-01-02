@@ -1,0 +1,17 @@
+cmu-cia-nvg-charge = SAD night vision · { $charge }% charge
+ent-CMUCIAActionNVG = SAD night vision goggles
+    .desc = Raise or lower the eyepieces on your helmet.
+cmu-cia-section-1 = Stationery
+cmu-cia-section-2 = Special equipment
+cmu-cia-section-3 = Ammunition
+cmu-cia-section-4 = Intelligence and tools
+cmu-cia-section-5 = Gear
+cmu-cia-section-6 = Encryption keys
+cmu-cia-section-7 = Supply tokens
+cmu-cia-bug-on = Listening device on. Mode: { $mode }.
+cmu-cia-bug-off = Listening device off.
+cmu-cia-mode = Mode: { $mode }
+cmu-cia-radio = Broadcast on 123.5
+cmu-cia-record = Record
+cmu-cia-both = Broadcast on 123.5 and record
+cmu-cia-transcript = Transcript · { $name } · page { $page }

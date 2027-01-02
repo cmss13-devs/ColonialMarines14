@@ -1,0 +1,29 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "USSS collection artwork prepared for CMU (ColonialMarines14), 2026, with OpenAI assistance.",
+    "size": {
+        "x": 16,
+        "y": 16
+    },
+    "states": [
+        {
+            "name": "agent"
+        },
+        {
+            "name": "advance"
+        },
+        {
+            "name": "catlead"
+        },
+        {
+            "name": "officer"
+        },
+        {
+            "name": "patrol"
+        },
+        {
+            "name": "cat"
+        }
+    ]
+}

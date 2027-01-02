@@ -132,6 +132,11 @@ public abstract partial class SharedStationSpawningSystem : EntitySystem
         if (startingGear == null)
             return;
 
+        // CMU14 start: roll a complete kit once for both station and ghost spawns.
+        if (startingGear is StartingGearPrototype gear)
+            startingGear = CMUSelectStartingGear(entity, gear);
+        // CMU14 end
+
         var xform = _xformQuery.GetComponent(entity);
 
         if (InventorySystem.TryGetSlots(entity, out var slotDefinitions))
@@ -215,6 +220,7 @@ public abstract partial class SharedStationSpawningSystem : EntitySystem
             }
         }
 
+        CMUFillSpareAmmo(entity, startingGear); // CMU14: fill remaining space after required items.
         if (raiseEvent)
         {
             var ev = new StartingGearEquippedEvent(entity);

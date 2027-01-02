@@ -1,0 +1,18 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-4.0",
+    "copyright": "CIA SAD artwork prepared for CMU (ColonialMarines14), 2026, with OpenAI assistance. Item icon adapted from CM-SS13 at https://github.com/cmss13-devs/cmss13/tree/master/icons/mob/humans/onmob/clothing/masks/balaclava.dmi, equipped-MASK species variants edited by noctyrnal, feroxi variants by Sigma Draconis (keffiyeh.rsi); icon source license CC-BY-SA-3.0.",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "icon"
+        },
+        {
+            "name": "equipped-MASK",
+            "directions": 4
+        }
+    ]
+}

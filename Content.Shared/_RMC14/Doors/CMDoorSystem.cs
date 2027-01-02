@@ -141,6 +141,13 @@ public sealed partial class CMDoorSystem : EntitySystem
 
     private void OnButtonActivateInWorld(Entity<RMCDoorButtonComponent> button, ref ActivateInWorldEvent args)
     {
+        // CMU14 start: the agent tool still respects power, round locks and cooldowns.
+        CMUActivateDoorButton(button, args);
+    }
+
+    public void CMUActivateDoorButton(Entity<RMCDoorButtonComponent> button, ActivateInWorldEvent args, bool tuned = false)
+    {
+        // CMU14 end
         var user = args.User;
         if (HasComp<XenoComponent>(user))
             return;
@@ -174,7 +181,8 @@ public sealed partial class CMDoorSystem : EntitySystem
             return;
         }
 
-        if (!_accessReader.IsAllowed(user, button))
+        // CMU14: if (!_accessReader.IsAllowed(user, button))
+        if (!tuned && !_accessReader.IsAllowed(user, button)) // CMU14: agent tool
         {
             _popup.PopupEntity(Loc.GetString("cm-vending-machine-access-denied"), button, user, PopupType.SmallCaution);
             DoPodDoorButtonAnimation(button, button.Comp.DeniedState);

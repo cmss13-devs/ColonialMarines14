@@ -1,0 +1,712 @@
+- type: entity
+  parent: RMCUniformBase
+  id: CMUCIADarkSuit
+  name: "dark service uniform"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/darksuit.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/darksuit.rsi
+    clothingVisuals:
+      jumpsuit:
+      - sprite: CMU14/Clothing/CIA/darksuit.rsi
+        state: equipped-INNERCLOTHING
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUCIABlueSuit
+  name: "blue dress uniform"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/bluesuit.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/bluesuit.rsi
+    clothingVisuals:
+      jumpsuit:
+      - sprite: CMU14/Clothing/CIA/bluesuit.rsi
+        state: equipped-INNERCLOTHING
+
+- type: entity
+  parent: CMSatchelLiaisonSecure
+  id: CMUCIADarkSatchel
+  name: "charcoal service satchel"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Back/Satchels/Civilians/black.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Back/Satchels/Civilians/black.rsi
+    clothingVisuals:
+      back:
+      - sprite: _RMC14/Objects/Clothing/Back/Satchels/Civilians/black.rsi
+        state: equipped-BACKPACK
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUCIAWinterSuit
+  name: "charcoal winter uniform"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/wintersuit.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/wintersuit.rsi
+    clothingVisuals:
+      jumpsuit:
+      - sprite: CMU14/Clothing/CIA/wintersuit.rsi
+        state: equipped-INNERCLOTHING
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUCIATravelSuit
+  name: "field travel uniform"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/travelsuit.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/travelsuit.rsi
+    clothingVisuals:
+      jumpsuit:
+      - sprite: CMU14/Clothing/CIA/travelsuit.rsi
+        state: equipped-INNERCLOTHING
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIABLHat
+  name: "lieutenant's black beret"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_tis.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_tis.rsi
+    clothingVisuals:
+      head:
+      - sprite: _RMC14/Objects/Clothing/Head/Hats/beret_tis.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: CMCoatOfficer
+  id: CMUCIABLCoat
+  name: "lieutenant's steel gray tunic"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/blcoat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/blcoat.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/blcoat.rsi
+        state: equipped-OUTERCLOTHING
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIABCHat
+  name: "captain's service cap"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_peaked_service.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_peaked_service.rsi
+    clothingVisuals:
+      head:
+      - sprite: _RMC14/Objects/Clothing/Head/Hats/cap_peaked_service.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: CMCoatOfficer
+  id: CMUCIABCCoat
+  name: "captain's charcoal overcoat"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/bccoat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/bccoat.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/bccoat.rsi
+        state: equipped-OUTERCLOTHING
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIACLHat
+  name: "lieutenant's blue peaked cap"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/clhat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/clhat.rsi
+    clothingVisuals:
+      head:
+      - sprite: CMU14/Clothing/CIA/clhat.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: RMCBaseJacket
+  id: CMUCIACLCoat
+  name: "lieutenant's blue dress tunic"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/clcoat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/clcoat.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/clcoat.rsi
+        state: equipped-OUTERCLOTHING
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIACCHat
+  name: "captain's white peaked cap"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_peaked_formal.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_peaked_formal.rsi
+    clothingVisuals:
+      head:
+      - sprite: _RMC14/Objects/Clothing/Head/Hats/cap_peaked_formal.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: RMCBaseJacket
+  id: CMUCIACCCoat
+  name: "captain's light dress tunic"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/cccoat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/cccoat.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/cccoat.rsi
+        state: equipped-OUTERCLOTHING
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIADLHat
+  name: "lieutenant's brown fedora"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/dlhat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/dlhat.rsi
+    clothingVisuals:
+      head:
+      - sprite: CMU14/Clothing/CIA/dlhat.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: RMCBaseJacket
+  id: CMUCIADLCoat
+  name: "lieutenant's long brown coat"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/dlcoat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/dlcoat.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/dlcoat.rsi
+        state: equipped-OUTERCLOTHING
+  - type: CMUConcealsHolsters
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUCIADLSuit
+  name: "lieutenant's shirt and tie"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/corporate_black.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/corporate_black.rsi
+    clothingVisuals:
+      jumpsuit:
+      - sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/corporate_black.rsi
+        state: equipped-INNERCLOTHING
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingHolsterBlack
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIADCHat
+  name: "captain's charcoal fedora"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/dchat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/dchat.rsi
+    clothingVisuals:
+      head:
+      - sprite: CMU14/Clothing/CIA/dchat.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: RMCBaseJacket
+  id: CMUCIADCCoat
+  name: "captain's long charcoal coat"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/dccoat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/dccoat.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/dccoat.rsi
+        state: equipped-OUTERCLOTHING
+  - type: CMUConcealsHolsters
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUCIADCSuit
+  name: "captain's shirt and tie"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/corporate_black.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/corporate_black.rsi
+    clothingVisuals:
+      jumpsuit:
+      - sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/corporate_black.rsi
+        state: equipped-INNERCLOTHING
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingHolsterBlack
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIAELHat
+  name: "lieutenant's wool hat"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/elhat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/elhat.rsi
+    clothingVisuals:
+      head:
+      - sprite: CMU14/Clothing/CIA/elhat.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: RMCCoatSnowSurvivorNavy
+  id: CMUCIAELCoat
+  name: "lieutenant's light winter parka"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/elcoat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/elcoat.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/elcoat.rsi
+        state: equipped-OUTERCLOTHING
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIAECHat
+  name: "captain's winter cap"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/echat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/echat.rsi
+    clothingVisuals:
+      head:
+      - sprite: CMU14/Clothing/CIA/echat.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: RMCCoatSnowLiaison
+  id: CMUCIAECCoat
+  name: "captain's winter greatcoat"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/eccoat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/eccoat.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/eccoat.rsi
+        state: equipped-OUTERCLOTHING
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIAFLHat
+  name: "lieutenant's tan boonie hat"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/boonie_tan/classic.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/boonie_tan/classic.rsi
+    clothingVisuals:
+      head:
+      - sprite: _RMC14/Objects/Clothing/Head/Hats/boonie_tan/classic.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUCIAFLSuit
+  name: "lieutenant's summer uniform"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/flsuit.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/flsuit.rsi
+    clothingVisuals:
+      jumpsuit:
+      - sprite: CMU14/Clothing/CIA/flsuit.rsi
+        state: equipped-INNERCLOTHING
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingHolsterBlack
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIAFCHat
+  name: "captain's summer cap"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_peaked_formal.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_peaked_formal.rsi
+    clothingVisuals:
+      head:
+      - sprite: _RMC14/Objects/Clothing/Head/Hats/cap_peaked_formal.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUCIAFCSuit
+  name: "captain's summer uniform"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/fcsuit.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/fcsuit.rsi
+    clothingVisuals:
+      jumpsuit:
+      - sprite: CMU14/Clothing/CIA/fcsuit.rsi
+        state: equipped-INNERCLOTHING
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIAGLHat
+  name: "lieutenant's olive cap"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/glhat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/glhat.rsi
+    clothingVisuals:
+      head:
+      - sprite: CMU14/Clothing/CIA/glhat.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: RMCArmorBulletproof
+  id: CMUCIAGLCoat
+  name: "lieutenant's olive windbreaker and vest"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/glcoat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/glcoat.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/glcoat.rsi
+        state: equipped-OUTERCLOTHING
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIAGCHat
+  name: "captain's charcoal cap"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/gchat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/gchat.rsi
+    clothingVisuals:
+      head:
+      - sprite: CMU14/Clothing/CIA/gchat.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent: RMCArmorBulletproof
+  id: CMUCIAGCCoat
+  name: "captain's charcoal windbreaker and vest"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/gccoat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/gccoat.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: CMU14/Clothing/CIA/gccoat.rsi
+        state: equipped-OUTERCLOTHING
+
+- type: entity
+  parent: RMCUniformBase
+  id: CMUCIAClassicSuit
+  name: "USCM officer uniform (CM13)"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/Command/bo.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Uniforms/Command/bo.rsi
+    clothingVisuals:
+      jumpsuit:
+      - sprite: _RMC14/Objects/Clothing/Uniforms/Command/bo.rsi
+        state: equipped-INNERCLOTHING
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIAClassicJungleHat
+  name: "USCM officer cap (jungle)"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer.rsi
+    clothingVisuals:
+      head:
+      - sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent:
+  - CMCoatOfficer
+  - RMCBaseJacketButtonable
+  id: CMUCIAClassicJungleCoat
+  name: "USCM officer jacket (jungle)"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/service/jungle.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/service/jungle.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIAClassicUrbanHat
+  name: "USCM officer cap (urban)"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer/urban.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer/urban.rsi
+    clothingVisuals:
+      head:
+      - sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer/urban.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent:
+  - CMCoatOfficer
+  - RMCBaseJacketButtonable
+  id: CMUCIAClassicUrbanCoat
+  name: "USCM officer jacket (urban)"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CIA/classicurbancoat.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CIA/classicurbancoat.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIAClassicDesertHat
+  name: "USCM officer cap (desert)"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer/desert.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer/desert.rsi
+    clothingVisuals:
+      head:
+      - sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer/desert.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent:
+  - CMCoatOfficer
+  - RMCBaseJacketButtonable
+  id: CMUCIAClassicDesertCoat
+  name: "USCM officer jacket (desert)"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/service/desert.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/service/desert.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIAClassicSnowHat
+  name: "USCM officer cap (snow)"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer/snow.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer/snow.rsi
+    clothingVisuals:
+      head:
+      - sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer/snow.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent:
+  - CMCoatOfficer
+  - RMCBaseJacketButtonable
+  id: CMUCIAClassicSnowCoat
+  name: "USCM officer jacket (snow)"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/service/snow.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/service/snow.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUCIAClassicClassicHat
+  name: "USCM officer cap (classic)"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer/desert.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer/desert.rsi
+    clothingVisuals:
+      head:
+      - sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer/desert.rsi
+        state: equipped-HELMET
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  parent:
+  - CMCoatOfficer
+  - RMCBaseJacketButtonable
+  id: CMUCIAClassicClassicCoat
+  name: "USCM officer jacket (classic)"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/service/classic.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/service/classic.rsi

@@ -5,6 +5,7 @@ using Content.Server.Chat.Systems;
 using Content.Server.CMU14.Radio; // cmu edit
 using Content.Server.Power.Components;
 using Content.Shared.CMU14.Intel; // CMU14
+using Content.Shared.CMU14.Radio; // CMU14
 using Content.Shared.CMU14.Yautja;
 using Content.Server._RMC14.Language.Systems;
 using Content.Shared._RMC14.Chat;
@@ -67,6 +68,8 @@ public sealed partial class RadioSystem : SharedRadioSystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<CMUUSSSRadioComponent, ComponentStartup>(OnUSSSStartup); // CMU14
+        SubscribeLocalEvent<CMUUSSSRadioComponent, ComponentShutdown>(OnUSSSShutdown); // CMU14
         SubscribeLocalEvent<IntrinsicRadioReceiverComponent, RadioReceiveEvent>(OnIntrinsicReceive);
         SubscribeLocalEvent<IntrinsicRadioTransmitterComponent, EntitySpokeEvent>(OnIntrinsicSpeak);
     }
@@ -134,6 +137,11 @@ public sealed partial class RadioSystem : SharedRadioSystem
         ProtoId<LanguagePrototype>? language,
         bool escapeMarkup = true)
     {
+        // CMU14: the detail's private link has no external transmitter or radio-frequency signal.
+        var usss = channel.ID == CMUUSSSRadioComponent.Channel;
+        if (usss && (messageSource != radioSource || !HasComp<CMUUSSSRadioComponent>(messageSource)))
+            return;
+
         // TODO if radios ever garble / modify messages, feedback-prevention needs to be handled better than this.
         if (!_messages.Add(message))
             return;
@@ -213,8 +221,11 @@ public sealed partial class RadioSystem : SharedRadioSystem
             display: CreateRadioDisplay(channel, name, verb));
         var sendAttemptChatMsg = new MsgChatMessage { Message = sendAttemptChat };
         var sendAttemptEv = new RadioSendAttemptEvent(channel, radioSource, messageSource, message, sendAttemptChatMsg);
-        RaiseLocalEvent(ref sendAttemptEv);
-        RaiseLocalEvent(radioSource, ref sendAttemptEv);
+        if (!usss) // CMU14 The USSS link is independent of radio infrastructure.
+        {
+            RaiseLocalEvent(ref sendAttemptEv);
+            RaiseLocalEvent(radioSource, ref sendAttemptEv);
+        }
         var canSend = !sendAttemptEv.Cancelled;
 
         var sourceMapId = Transform(radioSource).MapID;
@@ -239,12 +250,20 @@ public sealed partial class RadioSystem : SharedRadioSystem
             if (needServer && !hasActiveServer)
                 continue;
 
-            // check if message can be sent to specific receiver
-            var attemptEv = new RadioReceiveAttemptEvent(channel, radioSource, receiver);
-            RaiseLocalEvent(ref attemptEv);
-            RaiseLocalEvent(receiver, ref attemptEv);
-            if (attemptEv.Cancelled)
-                continue;
+            // CMU14: even a receive-all radio must not hear the private link.
+            if (usss)
+            {
+                if (!CanHearUSSS(receiver))
+                    continue;
+            }
+            else
+            {
+                var attemptEv = new RadioReceiveAttemptEvent(channel, radioSource, receiver);
+                RaiseLocalEvent(ref attemptEv);
+                RaiseLocalEvent(receiver, ref attemptEv);
+                if (attemptEv.Cancelled)
+                    continue;
+            }
 
             // send the message
             // RMC14
