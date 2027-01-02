@@ -14,6 +14,8 @@ public sealed partial class CMUZLevelProjectedLightingSystem
     private readonly Dictionary<MapId, int> _selectedPerMap = new();
     private readonly Dictionary<MapId, int> _livePerMap = new();
     private List<Entity<MapGridComponent>> _transmissionGrids = new();
+    private readonly List<MapId> _transmissionPath = new();
+    private readonly Dictionary<Vector2, bool> _openColumns = new();
 
     internal int TotalCreated { get; private set; }
     internal int TotalDeleted { get; private set; }
@@ -267,10 +269,16 @@ public sealed partial class CMUZLevelProjectedLightingSystem
     /// <summary>Checks every crossed upper floor at this aperture's actual world point, including child grids.</summary>
     internal bool CanTransmitThroughMaps(EntityUid receivingMap, EntityUid sourceMap, int depthOffset, Vector2 point)
     {
-        if (_diagnosticsEnabled)
-            LastProjectedLightingDebugStats.TransmissionChecks++;
+        // Grace-period lights are checked outside candidate collection. Always
+        // revalidate their own route, independent of the last light batch.
+        return PrepareTransmissionPath(receivingMap, sourceMap, depthOffset) && IsOpenColumn(point);
+    }
+
+    private bool PrepareTransmissionPath(EntityUid receivingMap, EntityUid sourceMap, int depthOffset)
+    {
+        _transmissionPath.Clear();
         if (depthOffset == 0 ||
-            !_zLevels.TryMapOffset(receivingMap, depthOffset, out var actualSource, out _) ||
+            !_zLevels.TryMapOffset(receivingMap, depthOffset, out var actualSource, out var source) ||
             actualSource?.Owner != sourceMap)
         {
             return false;
@@ -281,21 +289,53 @@ public sealed partial class CMUZLevelProjectedLightingSystem
         var step = depthOffset > 0 ? 1 : -1;
         for (var offset = first; ; offset += step)
         {
-            var floorMap = receivingMap;
-            if (offset != 0)
+            if (offset == depthOffset)
+                _transmissionPath.Add(source.MapId);
+            else if (offset == 0)
             {
-                if (!_zLevels.TryMapOffset(receivingMap, offset, out var floor, out _))
+                if (!_mapQuery.TryComp(receivingMap, out var receiver))
                     return false;
-
-                floorMap = floor.Value.Owner;
+                _transmissionPath.Add(receiver.MapId);
             }
-
-            if (!_mapQuery.TryComp(floorMap, out var mapComponent) || !IsOpenOnAllGrids(mapComponent.MapId, point))
-                return false;
+            else
+            {
+                if (!_zLevels.TryMapOffset(receivingMap, offset, out _, out var floor))
+                    return false;
+                _transmissionPath.Add(floor.MapId);
+            }
 
             if (offset == last)
                 return true;
         }
+    }
+
+    private bool CanTransmitInPass(Vector2 point)
+    {
+        // Floor transmission is shared at the exact same world point. The ray
+        // from each lamp to that point still has to be evaluated separately.
+        if (_openColumns.TryGetValue(point, out var open))
+        {
+            if (_diagnosticsEnabled)
+                LastProjectedLightingDebugStats.TransmissionChecksReused++;
+            return open;
+        }
+
+        open = IsOpenColumn(point);
+        if (_openColumns.Count < 2048)
+            _openColumns.Add(point, open);
+        return open;
+    }
+
+    private bool IsOpenColumn(Vector2 point)
+    {
+        if (_diagnosticsEnabled)
+            LastProjectedLightingDebugStats.TransmissionChecks++;
+        foreach (var map in _transmissionPath)
+        {
+            if (!IsOpenOnAllGrids(map, point))
+                return false;
+        }
+        return true;
     }
 
     private bool IsOpenOnAllGrids(MapId mapId, Vector2 point)
@@ -332,6 +372,9 @@ public sealed partial class CMUZLevelProjectedLightingSystem
     {
         _lastProjectionEye = null;
         _lastLightView = null;
+        ClearOpeningSelections();
+        _openColumns.Clear();
+        _transmissionPath.Clear();
         _idleUntil = TimeSpan.Zero;
         var removed = 0;
         foreach (var uid in _projectedLights.Values)

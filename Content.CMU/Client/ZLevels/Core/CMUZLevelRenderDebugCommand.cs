@@ -158,7 +158,7 @@ public sealed partial class CMUZLevelRenderDebugCommand : IConsoleCommand
             $"lightsScanned={stats.LightsScanned}, lightsAccepted={stats.LightsAccepted}, " +
             $"lightsRejectedByCap={stats.LightsRejectedBySourceCap}, " +
             $"lightsRejectedByOpenings={stats.LightsRejectedByOpeningBounds}, " +
-            $"openingSearches={stats.OpeningSearches}, openingsFound={stats.OpeningsFound}, " +
+            $"openingSearches={stats.OpeningSearches}, searchesReused={stats.OpeningSearchesReused}, openingsFound={stats.OpeningsFound}, " +
             $"openingsRejected={stats.OpeningsRejectedByCurrentView}, " +
             $"openingsRejectedByCap={stats.OpeningsRejectedBySourceCap}");
         shell.WriteLine(
@@ -168,7 +168,7 @@ public sealed partial class CMUZLevelRenderDebugCommand : IConsoleCommand
             $"openingSearchesSkipped={stats.OpeningSearchesSkippedByPortal}, " +
             $"portalOpeningCandidates={stats.PortalOpeningCandidates}");
         shell.WriteLine(
-            $"  projected work: transmissionChecks={stats.TransmissionChecks}, raycasts={stats.Raycasts}, candidates={stats.Candidates}, " +
+            $"  projected work: transmissionChecks={stats.TransmissionChecks}, checksReused={stats.TransmissionChecksReused}, raycasts={stats.Raycasts}, candidates={stats.Candidates}, " +
             $"applied={stats.ProjectedLightsApplied}, active={stats.ActiveProjectedLights}, " +
             $"heldByGrace={stats.ProjectedLightsHeldByVisibilityGrace}, " +
             $"cleanup={stats.CleanupCount}, grace={stats.VisibilityGraceSeconds:F2}s");

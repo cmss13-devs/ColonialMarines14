@@ -121,6 +121,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         _mapQuery = GetEntityQuery<MapComponent>();
         _xformQuery = GetEntityQuery<TransformComponent>();
         _zMapQuery = GetEntityQuery<CMUZLevelMapComponent>();
+        SubscribeLocalEvent<GridRemovalEvent>(OnProjectionGridRemoved);
         Subs.CVar(_config, CMUZLevelsCVars.ClientDiagnosticsEnabled, OnDiagnosticsChanged, true);
     }
 
@@ -234,7 +235,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         if (_diagnosticsEnabled)
             stats.VisibilityGraceSeconds = visibilityGraceSeconds;
         _activeThisFrame.Clear();
-        _candidates.Clear();
+        BeginCandidateCollection();
 
         // A ghost/eye switch can precede the viewport's eye update. Use its actual
         // four projected corners instead of unrotating with a different CurrentEye.
@@ -937,6 +938,8 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         }
     }
 
+    internal void BeginCandidateCollection() => _candidates.Clear();
+
     internal void CollectCandidates(
         List<SourceLight> sourceLights,
         Entity<CMUZLevelMapComponent> adjacentMap,
@@ -963,6 +966,12 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         var openingMapIsCurrentView =
             openingMap == currentViewOpeningMapUid &&
             openingMapComp.MapId == currentViewOpeningMapId;
+        // One floor path for the whole set of lights. World geometry can change
+        // before the next pass, even when the render frame is still the same.
+        if (!PrepareTransmissionPath(playerMapUid, adjacentMap.Owner, depthOffset))
+            return;
+        _openColumns.Clear();
+        var view = OpeningViewVersion(openingMapIsCurrentView);
         foreach (var sourceLight in sourceLights)
         {
             if (openingMapIsCurrentView &&
@@ -973,33 +982,12 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
                 continue;
             }
 
-            _tempOpenings.Clear();
-            // Bounds (including merged broad-phase bounds) are never transmission geometry.
-            if (_diagnosticsEnabled)
-                LastProjectedLightingDebugStats.OpeningSearches++;
-            FindOpeningsNearPosition(
-                openingMapComp.MapId,
-                sourceLight.WorldPosition,
-                sourceLight.Radius,
-                _tempOpenings);
-            if (_diagnosticsEnabled)
-                LastProjectedLightingDebugStats.OpeningsFound += _tempOpenings.Count;
-
-            if (openingMapIsCurrentView)
-            {
-                var beforeFilter = _tempOpenings.Count;
-                FilterTempOpeningsToCurrentView();
-                if (_diagnosticsEnabled)
-                    LastProjectedLightingDebugStats.OpeningsRejectedByCurrentView += beforeFilter - _tempOpenings.Count;
-            }
-
-            CapTempOpeningsPerSource(maxOpeningsPerSource);
-
-            if (_tempOpenings.Count == 0)
+            var openings = SelectLightOpenings(openingMapComp.MapId, sourceLight, view, maxOpeningsPerSource);
+            if (openings.Count == 0)
                 continue;
 
             _sourceCandidates.Clear();
-            foreach (var portal in _tempOpenings)
+            foreach (var portal in openings)
             {
                 var openingCenter = portal.Center;
                 var sourceToOpeningDistance = portal.Distance;
@@ -1027,7 +1015,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
                     continue;
 
                 // Reject contributions with no usable energy or radius before querying world geometry.
-                if (!CanTransmitThroughMaps(playerMapUid, adjacentMap.Owner, depthOffset, openingCenter))
+                if (!CanTransmitInPass(openingCenter))
                     continue;
 
                 if (IsSourceRayBlocked(sourceLight, adjacentMapId, openingCenter))
@@ -1495,9 +1483,10 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         if (!_combinedCurrentViewOpeningBounds.Contains(openingCenter))
             return false;
 
-        foreach (var openingBounds in _currentViewOpeningBounds)
+        var candidates = _viewOpeningIndex.Query(new Box2(openingCenter, openingCenter));
+        while (candidates.MoveNext(out var i))
         {
-            if (openingBounds.Contains(openingCenter))
+            if (_currentViewOpeningBounds[i].Contains(openingCenter))
                 return true;
         }
 
@@ -1606,6 +1595,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         public int LightsRejectedBySourceCap;
         public int LightsRejectedByOpeningBounds;
         public int OpeningSearches;
+        public int OpeningSearchesReused;
         public int OpeningSearchesSkippedByPortal;
         public int OpeningsFound;
         public int PortalOpeningCandidates;
@@ -1613,6 +1603,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         public int OpeningsRejectedBySourceCap;
         public int Raycasts;
         public int TransmissionChecks;
+        public int TransmissionChecksReused;
         public int Candidates;
         public int LowerSourcePassesSkippedByRenderVisibility;
         public int LowerReceiverPassesSkippedByRenderVisibility;
@@ -1660,6 +1651,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             LightsRejectedBySourceCap = 0;
             LightsRejectedByOpeningBounds = 0;
             OpeningSearches = 0;
+            OpeningSearchesReused = 0;
             OpeningSearchesSkippedByPortal = 0;
             OpeningsFound = 0;
             PortalOpeningCandidates = 0;
@@ -1667,6 +1659,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             OpeningsRejectedBySourceCap = 0;
             Raycasts = 0;
             TransmissionChecks = 0;
+            TransmissionChecksReused = 0;
             Candidates = 0;
             LowerSourcePassesSkippedByRenderVisibility = 0;
             LowerReceiverPassesSkippedByRenderVisibility = 0;

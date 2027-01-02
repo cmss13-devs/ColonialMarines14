@@ -106,6 +106,9 @@ rendering console text is real UI work, and the report also goes to the `cmu.cli
   bounds before visibility checks. They can include actors behind walls.
 - Multi-Z opening/LOS work, pass timings, culling, stair previews, projected-light candidates,
   raycasts, portal queries, cleanup, grace and relevant rendering settings.
+  In `projected-lighting-latest`, `openingSearches` counts fresh tile searches and `searchesReused`
+  counts matching light and grid geometry. `checks` counts floor transmission tests and
+  `checksReused` counts repeated points on the same path during a single lighting pass.
 - Loaded entity/component/prototype/map inventories and changes, at startup, every 15 seconds,
   on manual reports and at the end. Inventories include paused entities. They are not visible draw counts.
 - Profiler data loss, truncation, capture-reader cost and report-generation cost.
