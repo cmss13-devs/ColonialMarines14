@@ -230,17 +230,22 @@ public abstract partial class SharedApeDestroySystem : EntitySystem
 
         if (_transform.GetGrid(ape.Owner) is not { } gridId
             || !TryComp(gridId, out MapGridComponent? grid))
+        {
+            SetCooldown(ape);
             return;
+        }
 
         if (_net.IsServer)
             _audio.PlayPvs(ape.Comp.Sound, ape);
 
-        foreach (TileRef tile in _map.GetTilesIntersecting(gridId, grid,
+        foreach (TileRef tile in _map.GetLocalTilesIntersecting(gridId, grid,
             Box2.CenteredAround(_transform.GetMoverCoordinates(ape).Position, new(2, 2))))
         {
             // Gib mobs, knockback items, also kill structures
-            foreach (EntityUid ent in _entityLookup.GetEntitiesInTile(tile, LookupFlags.All))
+            foreach (EntityUid ent in _entityLookup.GetEntitiesInTile(tile, LookupFlags.Uncontained))
             {
+                if (TerminatingOrDeleted(ent))
+                    continue;
                 if (CanGib(ape, ent))
                 {
                     if (!ape.Comp.Gibs || !TryComp(ent, out BodyComponent? body))

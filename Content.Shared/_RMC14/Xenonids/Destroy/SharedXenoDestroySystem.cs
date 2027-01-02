@@ -207,16 +207,22 @@ public abstract partial class SharedXenoDestroySystem : EntitySystem
         RemCompDeferred<XenoDestroyLeapingComponent>(xeno);
 
         if (_transform.GetGrid(xeno.Owner) is not { } gridId || !TryComp<MapGridComponent>(gridId, out var grid))
+        {
+            SetCooldown(xeno); // CMU14
             return;
+        }
 
         if (_net.IsServer)
             _audio.PlayPvs(xeno.Comp.Sound, xeno);
 
-        foreach (var tile in _map.GetTilesIntersecting(gridId, grid, Box2.CenteredAround(_transform.GetMoverCoordinates(xeno).Position, new Vector2(2, 2))))
+        // CMU14: GetMoverCoordinates is grid-local; GetTilesIntersecting expects world bounds and misses offset/rotated grids.
+        foreach (var tile in _map.GetLocalTilesIntersecting(gridId, grid, Box2.CenteredAround(_transform.GetMoverCoordinates(xeno).Position, new Vector2(2, 2))))
         {
             //Gib mobs, knockback items, also kill structures
-            foreach (var ent in _entityLookup.GetEntitiesInTile(tile, LookupFlags.All))
+            foreach (var ent in _entityLookup.GetEntitiesInTile(tile, LookupFlags.Uncontained)) // CMU14: avoid throwing/gibbing contained entities
             {
+                if (TerminatingOrDeleted(ent)) // CMU14
+                    continue;
                 if (CanGib(xeno, ent))
                 {
                     if (!xeno.Comp.Gibs || !TryComp<BodyComponent>(ent, out var body))
