@@ -47,14 +47,8 @@ public sealed partial class CMUClientAudioBudgetSystem : CMUSharedAudioBudgetSys
         var file = Audio.GetAudioPath(resolved);
         var limit = Math.Max(0, Math.Min(Configuration.GetCVar(CCVars.CMUTransientAudioPerFile),
             Configuration.GetCVar(Robust.Shared.CVars.AudioDefaultConcurrent)));
-        var count = 0;
-        // Include paused/detached and engine-rejected entities conservatively. Their
-        // lifetime, not the engine's private counter, controls admission here.
-        var query = AllEntityQuery<AudioComponent>();
-        while (query.MoveNext(out _, out var audio))
-            if (!audio.Deleted && audio.FileName == file)
-                count++;
-        if (count >= limit)
+        // Include paused, detached and engine-rejected streams until removal.
+        if (_occlusion.FileCount(file) >= limit)
             return null;
 
         return Audio.PlayEntity(resolved, Filter.Local(), source, false, audioParams);

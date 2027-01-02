@@ -43,10 +43,13 @@ public sealed partial class CMUClientPerformanceSystem
         var last = _ambient;
         var previousAo = _occlusion;
         var previousRays = _audioRays;
+        var streams = EntityManager.System<CMUAudioOcclusionSystem>().TakeStreamCounts();
         var previousChat = _chatBodies;
         ResetAmbientCounters();
         text.AppendLine($"chat-text-window: reused={_chatBodies.Reused - previousChat.Reused} built={_chatBodies.Built - previousChat.Built}");
         text.AppendLine($"audio-occlusion-window: traced={_audioRays.Traced - previousRays.Traced} reused={_audioRays.Reused - previousRays.Reused}");
+        text.AppendLine($"audio-stream-window: updates={streams.Updates} visits={streams.Visits} projected={streams.Projections} inactive={streams.Finished} muted={streams.Muted} rangeReads={streams.RangeReads} playbackReads={streams.PlaybackReads} volumeWrites={streams.Volume} filterWrites={streams.Occlusion} positionWrites={streams.Position} velocityWrites={streams.Velocity}");
+        text.AppendLine($"audio-workers-window: maxCallbackMs={F(streams.MaxCallbackMs)} maxFirstToLastMs={F(streams.MaxSpanMs)}");
         text.AppendLine($"occlusion-window: reused={_occlusion.Reused - previousAo.Reused} rebuilt={_occlusion.Rebuilt - previousAo.Rebuilt}");
         text.AppendLine($"ambient-window: reused={_ambient.Reused - last.Reused} rebuilt={_ambient.Rebuilt - last.Rebuilt} replaced={_ambient.Replaced - last.Replaced} roofTiles={_ambient.Tiles - last.Tiles} drawnRects={_ambient.Rects - last.Rects}");
         text.AppendLine($"actor-interpolation-latest: combinedMoves={EntityManager.System<CMUClientZLevelsSystem>().CombinedActorMoves}");

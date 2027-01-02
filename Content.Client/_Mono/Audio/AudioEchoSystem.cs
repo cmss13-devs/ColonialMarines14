@@ -133,6 +133,10 @@ public sealed partial class AreaEchoSystem : EntitySystem
 
         while (audioEnumerator.MoveNext(out var uid, out var audioComponent))
         {
+            // CMU14: skip the native playing query for sounds handled by the deck echo pass.
+            if (HasComp<Content.Shared.CMU14.ZLevels.Core.Components.CMUZAudioProjectionComponent>(uid))
+                continue;
+
             if (!CanAudioEcho(audioComponent) ||
                 !audioComponent.Playing)
                 continue;

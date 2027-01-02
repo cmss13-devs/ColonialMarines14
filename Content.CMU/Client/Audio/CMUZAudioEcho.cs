@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.CMU14.Audio;
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Robust.Client.Graphics;
 using Robust.Shared.Audio.Components;
@@ -8,6 +9,7 @@ namespace Content.Goobstation.Client.Audio;
 public sealed partial class AreaEchoSystem
 {
     [Dependency] private IEyeManager _echoEye = default!;
+    [Dependency] private CMUAudioOcclusionSystem _echoStreams = default!;
 
     // Networked one-shots can finish well before the next area scan. Process
     // only opening projections, after state application, without room raycasts.
@@ -21,6 +23,11 @@ public sealed partial class AreaEchoSystem
         var query = EntityQueryEnumerator<CMUZAudioProjectionComponent, AudioComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var route, out var audio, out var transform))
         {
+            // A finished one-shot can remain replicated for another second.
+            // Stream updates test for resumption at the normal audio rate.
+            if (_echoStreams.Quiet(uid))
+                continue;
+
             var band = -1;
             if (listener.MapId == transform.MapID && CanAudioEcho(audio) && audio.State == AudioState.Playing)
             {

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Content.Client.CMU14.Audio;
 using Content.Shared.CMU14.ZLevels;
 using Robust.Client.Console;
 using Robust.Client.GameStates;
@@ -157,6 +158,9 @@ public sealed partial class CMUClientPerformanceSystem : EntitySystem
             text.AppendLine($"limits: eventsPerFrame={CMUClientProfileReader.MaxEventsPerFrame} scopePaths={CMUClientProfileReader.MaxScopes} wallSamples=4096 profileLogEntries={_profiler.Buffer.LogBuffer.Length}; data loss/truncation is reported explicitly.");
             AppendSettings(text);
             AppendContext(text, "start");
+            var streams = EntityManager.System<CMUAudioOcclusionSystem>();
+            streams.TakeStreamCounts();
+            streams.CaptureStreams = true;
             ResetAmbientCounters();
             AppendInventory(text);
             Write(text.ToString());
@@ -362,6 +366,7 @@ public sealed partial class CMUClientPerformanceSystem : EntitySystem
 
     private void FinishCapture()
     {
+        EntityManager.System<CMUAudioOcclusionSystem>().CaptureStreams = false;
         EntityManager.EntityInitialized -= OnEntityCreated;
         EntityManager.EntityDeleted -= OnEntityDeleted;
         EntityManager.ComponentAdded -= OnComponentAdded;

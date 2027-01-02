@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Threading;
 using Robust.Client.Audio;
 using Robust.Shared;
 using Robust.Shared.Configuration;
@@ -28,6 +27,8 @@ public sealed partial class CMUAudioOcclusionSystem : EntitySystem
         public long Batch;
         public Path Path;
         public float Penetration;
+        public long Traced;
+        public long Reused;
     }
 
     // Workers can visit streams in any order. Unrelated paths do not need a
@@ -36,10 +37,21 @@ public sealed partial class CMUAudioOcclusionSystem : EntitySystem
     private long _batch;
     private bool _processing;
     private float _maxLength;
-    private long _traced;
-    private long _reused;
-
-    internal (long Traced, long Reused) Counts => (_traced, _reused);
+    // Each slot is already locked during measurement. Sum after the worker
+    // pass on report frames instead of contending on two counters per ray.
+    internal (long Traced, long Reused) Counts
+    {
+        get
+        {
+            long traced = 0, reused = 0;
+            foreach (var slot in _slots)
+            {
+                traced += slot.Traced;
+                reused += slot.Reused;
+            }
+            return (traced, reused);
+        }
+    }
 
     public override void Initialize()
     {
@@ -49,10 +61,12 @@ public sealed partial class CMUAudioOcclusionSystem : EntitySystem
             _slots[i] = new Slot();
         Subs.CVar(_config, CVars.AudioRaycastLength, length => _maxLength = length, true);
         _audio.GetOcclusionOverride += Measure;
+        InitStreams();
     }
 
     public override void Shutdown()
     {
+        ShutdownStreams();
         _audio.GetOcclusionOverride -= Measure;
         base.Shutdown();
     }
@@ -62,8 +76,6 @@ public sealed partial class CMUAudioOcclusionSystem : EntitySystem
         _batch++;
         _processing = true;
     }
-
-    internal void FinishStreams() => _processing = false;
 
     private float Measure(MapCoordinates listener, Vector2 delta, float distance, EntityUid? ignored)
     {
@@ -86,7 +98,7 @@ public sealed partial class CMUAudioOcclusionSystem : EntitySystem
         {
             if (slot.Batch == _batch && slot.Path == key)
             {
-                Interlocked.Increment(ref _reused);
+                slot.Reused++;
                 return slot.Penetration;
             }
 
@@ -95,7 +107,7 @@ public sealed partial class CMUAudioOcclusionSystem : EntitySystem
             slot.Path = key;
             slot.Penetration = value;
             slot.Batch = _batch;
-            Interlocked.Increment(ref _traced);
+            slot.Traced++;
             return value;
         }
     }
