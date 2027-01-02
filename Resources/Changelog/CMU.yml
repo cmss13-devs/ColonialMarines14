@@ -23006,5 +23006,175 @@
   id: 1271
   time: '2027-01-01T16:53:11.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2931
+- author: TheHellFireo
+  changes:
+  - message: Fixed water ripples turning sideways when marines fell or stood up.
+    type: Fix
+  id: 1272
+  time: '2027-01-01T22:20:13.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2933
+- author: humumy
+  changes:
+  - message: Fixed the Xenomorph King's (and Ape's) Destroy leap failing to break
+      barricades and gib targets on offset/rotated grids. (BUG-1900)
+    type: Fix
+  - message: Fixed Xenomorph hives being able to hatch the King with only one active
+      pylon or exceed their pylon cap on maps with 3+ comms towers. (BUG-1899)
+    type: Fix
+  - message: Fixed riding a rowboat into an M19 anti-tank mine deleting the rider
+      and all of their equipment along with the boat. (BUG-1887)
+    type: Fix
+  id: 1273
+  time: '2027-01-02T14:02:49.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2935
+- author: TheHellFireo
+  changes:
+  - message: Xenos get one second to retreat after entering critical health again.
+      Warding can extend that window.
+    type: Fix
+  - message: King claws regain 100 armor penetration. King speed and durability are
+      unchanged.
+    type: Tweak
+  - message: Shotgun stuns give xenos 0.5, 0.75, 1, then 1.25 seconds of protection
+      after each stun ends. The first stun still works normally. Ten seconds without
+      a shotgun stun resets the count.
+    type: Tweak
+  - message: Follow-up shotgun hits still deal damage, slow and knock back. Firing
+      again during recovery cannot extend the protection.
+    type: Tweak
+  - message: Alchemist walks and sprints 20% faster than Spitter. Walking speed increases
+      from 2 to 2.4 tiles per second and sprint speed from 3.5 to 4.2.
+    type: Tweak
+  - message: Alchemists can prepare chemicals while moving. Preparation takes one
+      second, costs 25 plasma and has a 1.5-second cooldown.
+    type: Tweak
+  - message: Alchemists gain 8 units per preparation and 4 per slash, up to 20. Tail
+      injections reach three tiles and have a five-second base cooldown.
+    type: Tweak
+  - message: Alchemist mixtures hit harder and remove twice as much of the medication
+      they counter. Noctine and Pyrinine daze longer, and Crynine slows longer.
+    type: Tweak
+  - message: Sagunine makes your aim shake, Cholinine slows your trigger finger and
+      Pyrinine makes sustained fire less accurate. Vapinine blurs your vision and
+      Crynine adds half a second to wielding.
+    type: Add
+  - message: Noctine makes objects look like xenos and sends phantom xenos pouncing
+      at you after 4 seconds. Mixing all three chemicals starts the visions after
+      3 seconds and makes pounces more frequent.
+    type: Add
+  - message: Only the injected player sees and hears these harmless attacks. A handheld
+      analyzer shows an unknown substance without identifying the drug or the hallucinations.
+    type: Tweak
+  - message: Lurker gains 10 armor and slashes 0.85 times per second, up from 0.75.
+      Tackle speed, chances and stun duration stay the same.
+    type: Tweak
+  - message: Both Lurker strains drag marines at 57% of their normal speed, up from
+      about 50%.
+    type: Tweak
+  - message: Vampire Lurker enters critical at 450 damage and dies at 550, up from
+      390 and 490. Its claws deal 36 damage instead of 30, and Flurry heals 40 per
+      target instead of 30.
+    type: Tweak
+  - message: Hedgehog starts at 30 armor and reaches 45 with full shards. Spike Shield
+      lasts up to 3 seconds, up from 2, and still costs 150 shards.
+    type: Tweak
+  - message: Spitter acid deals 23 damage, up from 20. Charged spit deals 35 instead
+      of 30 and reaches 7 tiles instead of 5. Both get 15 armor penetration, up from
+      10.
+    type: Tweak
+  - message: Toxic Sentinel spit gains 5 armor penetration.
+    type: Tweak
+  - message: Four normal Sentinel Slowing Spit hits on the same hard-armored target
+      within 8 seconds knock them down for 1 second. Sentinels can combine hits. Shots
+      during knockdown and for 6 seconds afterward do not count. Without hard armor,
+      one hit still knocks the target down for 3.5 seconds.
+    type: Tweak
+  - message: "Landing Headbutt or Gore gives Bull 4 seconds of extra rear armor. A\
+      \ half charge raises it from 15 to 25. A full charge gives 35, matching Crusher\u2019\
+      s front. Plow gives no bonus."
+    type: Tweak
+  - message: Only Runner, both Lurkers, base Ravager, Bull, base Praetorian and Vanguard
+      keep the xeno Z-jump. Acid Runner loses it.
+    type: Tweak
+  - message: Xenos commit to their jump direction at takeoff. Movement and pounces
+      cannot steer them until they land.
+    type: Tweak
+  - message: Xenos can build resin ladders on maps that disable ordinary Z-level construction
+      if the upper landing is open and supported.
+    type: Fix
+  - message: Flamer drones firing pure blue Napalm X take 20 heat damage and cool
+      for five seconds per shot. Blends scale with the amount of Napalm X.
+    type: Tweak
+  - message: In Distress Signal, a hit that normally has a 20% chance of internal
+      bleeding drops to 10% with no GOVFOR corpsmen. If the round offers 2 slots,
+      it rises to 15% with one corpsman and 20% with both.
+    type: Tweak
+  - message: Each corpsman counts once, including late joins. Deaths and disconnects
+      never lower the chance again. Fill all the starting slots and the odds stay
+      normal for the rest of the round.
+    type: Tweak
+  - message: Lesser xenos guarding a point finish spreading out around it instead
+      of stacking on the same tile.
+    type: Fix
+  - message: "Expedition squads spread out at rally points so a teammate moving first\
+      \ no longer blocks another soldier\u2019s retreat."
+    type: Fix
+  - message: Dropship crews have their earlier weapons console and fabricator back.
+      Linked decks share points, with separate accounts for each faction.
+    type: Tweak
+  - message: Dropship fabricators start with 10,000 points by default and earn a point
+      every half second. Game modes no longer set separate starting budgets.
+    type: Tweak
+  - message: Retired the gunship-for-Mohawk exchange, weapon startup checks, landing
+      faults, random jams and the RTO strike request uplink.
+    type: Remove
+  - message: Retired the 40 mm BOFORS, 105 mm howitzer, separate JDAM clamp, mixed
+      ammunition belts and extra GAU-21 loads.
+    type: Remove
+  - message: Lexington loses interchangeable hardpoints, the Mk86 grenade launcher,
+      airborne ATGM, Mini-Minny pods and launched Bangalore charges. Its original
+      door guns and utility mounts remain.
+    type: Remove
+  - message: Retired the extra guidance, roof breach and penetration controls and
+      multi-level CAS blasts. Roof protection and cross-level warnings remain.
+    type: Remove
+  - message: Standard dropship strikes land 0.2 seconds sooner than their original
+      timings. The Midway twin M90 takes one extra second.
+    type: Tweak
+  - message: Midway keeps a fixed twin M90 with one ammunition type. A PGU-420 crate
+      supplies ten 40-round bursts. It only fires on flybys from the gunnery seat.
+    type: Tweak
+  - message: Midway gunners can click a tile near a flare or laser in the target camera,
+      then click again as the indicator crosses the green band.
+    type: Add
+  - message: Missing the timing or letting the timer run out fires the full M90 burst
+      with wider scatter. First impact is four seconds after release, or three with
+      the targeting computer.
+    type: Tweak
+  id: 1274
+  time: '2027-01-02T14:03:05.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2922
+- author: TheHellFireo
+  changes:
+  - message: AI xenos fight back during withdrawals, reconsider blocked routes and
+      choose safer moments to put out fires.
+    type: Fix
+  - message: Added automatic xeno combat incident traces and the xenotrace incidents
+      command.
+    type: Admin
+  id: 1275
+  time: '2027-01-02T14:42:39.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2937
+- author: TheHellFireo
+  changes:
+  - message: AI xenos fight back during withdrawals, reconsider blocked routes and
+      choose safer moments to put out fires.
+    type: Fix
+  - message: Added automatic xeno combat incident traces and the xenotrace incidents
+      command.
+    type: Admin
+  id: 1276
+  time: '2027-01-02T14:50:22.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2938
 Name: CMU
 Order: -1
