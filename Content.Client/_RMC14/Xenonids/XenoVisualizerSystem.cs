@@ -40,6 +40,7 @@ public sealed partial class XenoVisualizerSystem : VisualizerSystem<XenoComponen
         SubscribeLocalEvent<XenoComponent, GetDrawDepthEvent>(OnXenoGetDrawDepth);
 
         _animateQuery = GetEntityQuery<XenoAnimateMovementComponent>();
+        InitializePoses(); // CMU14
     }
 
     private void OnXenoKnockedDown(Entity<XenoComponent> xeno, ref KnockedDownEvent args)

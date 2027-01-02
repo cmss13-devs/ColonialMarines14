@@ -65,7 +65,9 @@ public sealed class CMUActorSpriteTest : GameTest
             var body = CComp<SpriteComponent>(marine);
             var creature = CComp<SpriteComponent>(xeno);
             var location = CComp<TransformComponent>(marine).Coordinates;
-            var limbs = new[] { HumanoidVisualLayers.RArm, HumanoidVisualLayers.LArm, HumanoidVisualLayers.RLeg,
+            var limbs = new[] { HumanoidVisualLayers.Chest, HumanoidVisualLayers.Head,
+                HumanoidVisualLayers.LLeg, HumanoidVisualLayers.LFoot,
+                HumanoidVisualLayers.RArm, HumanoidVisualLayers.LArm, HumanoidVisualLayers.RLeg,
                 HumanoidVisualLayers.RFoot, HumanoidVisualLayers.LHand, HumanoidVisualLayers.RHand };
             foreach (var limb in limbs)
             {
@@ -130,13 +132,13 @@ public sealed class CMUActorSpriteTest : GameTest
             var after = people.Sum(p => Count(p.Comp)) + xenos.Sum(p => Count(p.Comp));
             Assert.That(Draw(), Is.EqualTo(after));
             TestContext.Out.WriteLine($"60 riflemen and 60 wounded runners, {(before + injured) * 60} -> {after} texture quads");
-            Assert.That(Count(body), Is.EqualTo(before - 4));
+            Assert.That(Count(body), Is.EqualTo(before - 7));
             Assert.That(Count(creature), Is.EqualTo(injured - 1));
-            Assert.That(after, Is.EqualTo((before + injured - 5) * 60));
+            Assert.That(after, Is.EqualTo((before + injured - 8) * 60));
             Assert.That(uniform.State, Is.EqualTo(suit));
             Assert.That(sprites.GetLocalBounds((marine, body)), Is.EqualTo(bounds));
             Assert.That(sprites.GetLocalBounds((xeno, creature)), Is.EqualTo(xenoBounds));
-            Assert.That(damage.State.Name, Is.EqualTo("CMUinjured_runner_walk_1"));
+            Assert.That(damage.State.Name, Is.EqualTo("CMUinjured_alive_runner_walk_1"));
 
             // Only compare CPU work up to the drawing handle. No graphics driver or GPU
             // runs here. Keep timing informational so slower CI workers don't fail.
@@ -183,6 +185,14 @@ public sealed class CMUActorSpriteTest : GameTest
             Assert.That(Draw(), Is.EqualTo(after));
             Restore();
             Refresh();
+            var originalColor = body.Color;
+            sprites.SetColor((marine, body), originalColor.WithAlpha(0.5f));
+            actors.FrameUpdate(0);
+            Assert.That(Count(body), Is.EqualTo(before - 4), "only disjoint limbs during a fade");
+            Assert.That(body[HumanoidVisualLayers.Head].Visible && body[HumanoidVisualLayers.LLeg].Visible, Is.True);
+            sprites.SetColor((marine, body), originalColor);
+            actors.FrameUpdate(0);
+            Assert.That(Count(body), Is.EqualTo(before - 7));
             var bruise = body.LayerData.First(l => l.State.Name == "RArm_Brute_10");
             void BodyChanged()
             {
@@ -195,16 +205,16 @@ public sealed class CMUActorSpriteTest : GameTest
             Assert.That(bruise.Visible, Is.True);
             sprites.LayerSetVisible(bruise, false);
             BodyChanged();
-            Assert.That(Count(body), Is.EqualTo(before - 4));
+            Assert.That(Count(body), Is.EqualTo(before - 7));
             var arm = (SpriteComponent.Layer) body[HumanoidVisualLayers.LArm];
             var color = arm.Color;
             sprites.LayerSetColor(arm, Color.Red);
             BodyChanged();
             Assert.That(arm.Visible, Is.True);
-            Assert.That(Count(body), Is.EqualTo(before - 2));
+            Assert.That(Count(body), Is.EqualTo(before - 4));
             sprites.LayerSetColor(arm, color);
             BodyChanged();
-            Assert.That(Count(body), Is.EqualTo(before - 4));
+            Assert.That(Count(body), Is.EqualTo(before - 7));
             actors.RestoreBody(marine);
             sprites.LayerSetRsiState(arm, RSI.StateId.Invalid);
             actors.FrameUpdate(0);
@@ -247,6 +257,18 @@ public sealed class CMUActorSpriteTest : GameTest
             Assert.That(pose.Visible && damage.Visible, Is.True);
             Assert.That(pose.State.Name, Is.EqualTo("sleeping"));
             Assert.That(damage.State.Name, Is.EqualTo("runner_walk_1"));
+            sprites.LayerSetRsiState(damage, "runner_rest_1");
+            wounds.UpdateWound((xeno, creature));
+            Assert.That(damage.State.Name, Is.EqualTo("CMUinjured_sleeping_runner_rest_1"));
+            Assert.That(pose.Visible, Is.False);
+            sprites.LayerSetRsiState(pose, "crit");
+            wounds.UpdateWound((xeno, creature));
+            Assert.That(pose.Visible, Is.True, "stale resting damage cannot replace a critical pose");
+            sprites.LayerSetRsiState(damage, "runner_downed_1");
+            wounds.UpdateWound((xeno, creature));
+            Assert.That(damage.State.Name, Is.EqualTo("CMUinjured_crit_runner_downed_1"));
+            sprites.LayerSetRsiState(pose, "sleeping");
+            wounds.UpdateWound((xeno, creature));
             var visuals = Client.System<XenoVisualizerSystem>();
             for (var i = 0; i < 9; i++)
                 visuals.Update(0);

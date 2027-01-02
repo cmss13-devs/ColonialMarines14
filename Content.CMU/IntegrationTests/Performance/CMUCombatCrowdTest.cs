@@ -1,13 +1,21 @@
+using System.Diagnostics;
 using System.Numerics;
 using System.Text;
+using Content.Client._RMC14.Xenonids;
+using ClientWounds = Content.Client._RMC14.Xenonids.Damage.RMCXenoDamageVisualsSystem;
 using Content.Client.CMU14.Diagnostics.Performance;
 using Content.Client.Movement.Systems;
 using Content.IntegrationTests.Fixtures;
+using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Damage;
+using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Movement.Systems;
+using Robust.Client.GameObjects;
+using Robust.Server.GameStates;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -20,6 +28,108 @@ namespace Content.IntegrationTests.CMU14.Performance;
 public sealed class CMUCombatCrowdTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
+
+    [Test]
+    public async Task CrowdReusesStablePosesAndOnlyTracksActiveWounds()
+    {
+        var map = await Pair.CreateTestMap();
+        var crowd = new NetEntity[120];
+        await Server.WaitAssertion(() =>
+        {
+            var pvs = Server.System<PvsOverrideSystem>();
+            for (var i = 0; i < crowd.Length; i++)
+            {
+                var pos = map.GridCoords.Offset(new Vector2(i % 12, i / 12));
+                var uid = SSpawnAtPosition(i == 0 ? "CMXenoLarva" : "CMXenoRunner", pos);
+                pvs.AddSessionOverride(uid, ServerSession!);
+                crowd[i] = SEntMan.GetNetEntity(uid);
+            }
+        });
+        await Pair.RunTicksSync(10);
+        await Pair.RunUntilSynced();
+        await Client.WaitAssertion(() =>
+        {
+            var visuals = Client.System<XenoVisualizerSystem>();
+            var wounds = Client.System<ClientWounds>();
+            var appearance = Client.System<AppearanceSystem>();
+            var larva = CEntMan.GetEntity(crowd[0]);
+            var runner = CEntMan.GetEntity(crowd[1]);
+            var mover = CEntMan.EnsureComponent<InputMoverComponent>(larva);
+            var body = CComp<SpriteComponent>(larva);
+            var sprite = CComp<SpriteComponent>(runner);
+            var pose = body[XenoVisualLayers.Base];
+            var injury = sprite[RMCDamageVisualLayers.Base];
+
+            // Reference the previous frame pass on the same network entities. No
+            // elapsed-time assertion. Only the amount of repeated work is invariant.
+            int All()
+            {
+                var count = 0;
+                var query = CEntMan.EntityQueryEnumerator<XenoComponent, SpriteComponent, AppearanceComponent>();
+                while (query.MoveNext(out var uid, out _, out var drawn, out var data))
+                {
+                    visuals.UpdateSprite((uid, drawn, null, data, null, null));
+                    count++;
+                }
+                return count;
+            }
+
+            int Changed()
+            {
+                visuals.Update(0);
+                return visuals.RefreshPredictedPoses();
+            }
+
+            Assert.That(All(), Is.GreaterThanOrEqualTo(crowd.Length));
+            Changed();
+            Assert.That(Changed(), Is.Zero);
+            double TimePass(Func<int> pass)
+            {
+                var start = Stopwatch.GetTimestamp();
+                for (var i = 0; i < 80; i++)
+                    pass();
+                return Stopwatch.GetElapsedTime(start).TotalMicroseconds / 80;
+            }
+
+            var original = new double[7];
+            var cached = new double[7];
+            for (var i = 0; i < original.Length; i++)
+            {
+                original[i] = TimePass(All);
+                cached[i] = TimePass(Changed);
+            }
+            TestContext.Out.WriteLine($"120 stable xenos, pose pass median CPU us {original.Order().ElementAt(3):F1} -> " +
+                $"{cached.Order().ElementAt(3):F1}");
+
+            mover.HeldMoveButtons = MoveButtons.Up;
+            Assert.That(Changed(), Is.EqualTo(1));
+            Assert.That(pose.RsiState.Name, Is.EqualTo("running"));
+            mover.HeldMoveButtons = MoveButtons.Down;
+            Assert.That(Changed(), Is.Zero, "direction changes use the same running state");
+            mover.HeldMoveButtons = MoveButtons.None;
+            Assert.That(Changed(), Is.EqualTo(1));
+            Assert.That(pose.RsiState.Name, Is.EqualTo("alive"));
+
+            var baseline = wounds.ActiveWounds;
+            appearance.SetData(runner, RMCDamageVisuals.State, 1);
+            appearance.FrameUpdate(0);
+            wounds.FrameUpdate(0);
+            Assert.That(wounds.ActiveWounds, Is.EqualTo(baseline + 1));
+            Assert.That(injury.Visible, Is.True);
+            appearance.SetData(runner, XenoVisualLayers.Base, XenoRestState.Resting);
+            appearance.SetData(runner, RMCXenoStateVisuals.Resting, true);
+            appearance.FrameUpdate(0);
+            Changed();
+            wounds.FrameUpdate(0);
+            Assert.That(sprite[XenoVisualLayers.Base].RsiState.Name, Is.EqualTo("sleeping"));
+            Assert.That(injury.RsiState.Name, Does.Contain("_rest_"));
+            appearance.SetData(runner, RMCDamageVisuals.State, 0);
+            appearance.FrameUpdate(0);
+            wounds.FrameUpdate(0);
+            Assert.That(wounds.ActiveWounds, Is.EqualTo(baseline));
+            Assert.That(injury.Visible, Is.False);
+        });
+    }
 
     [Test]
     public async Task PullingARemoteHumanRestoresWeedContactUntilRelease()

@@ -22,19 +22,35 @@ public sealed partial class CMUActorSpriteSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprites = default!;
 
-    private static readonly Triplet Arms = new(HumanoidVisualLayers.RArm, HumanoidVisualLayers.LArm,
-        HumanoidVisualLayers.RLeg, "r_arm", "l_arm", "r_leg", "CMUlimbs_arms");
-    private static readonly Triplet Hands = new(HumanoidVisualLayers.RFoot, HumanoidVisualLayers.LHand,
-        HumanoidVisualLayers.RHand, "r_foot", "l_hand", "r_hand", "CMUlimbs_hands");
-    private sealed record Triplet(Enum First, Enum Second, Enum Third, string A, string B, string C, string Packed);
+    // Box each key once. A group is a contiguous run of drawable layers, with any
+    // number of empty reservation slots between them. Never cross live artwork.
+    private readonly record struct Part(Enum Key, string State);
+    private sealed record Group(string Packed, params Part[] Parts);
+    private static readonly Group TorsoM = new("CMUbody_m",
+        new(HumanoidVisualLayers.Chest, "torso_m"), new(HumanoidVisualLayers.Head, "head_m"));
+    private static readonly Group TorsoF = new("CMUbody_f",
+        new(HumanoidVisualLayers.Chest, "torso_f"), new(HumanoidVisualLayers.Head, "head_f"));
+    private static readonly Group Limbs = new("CMUbody_limbs",
+        new(HumanoidVisualLayers.RArm, "r_arm"), new(HumanoidVisualLayers.LArm, "l_arm"),
+        new(HumanoidVisualLayers.RLeg, "r_leg"), new(HumanoidVisualLayers.LLeg, "l_leg"));
+    private static readonly Group Extremities = new("CMUbody_ends",
+        new(HumanoidVisualLayers.LFoot, "l_foot"), new(HumanoidVisualLayers.RFoot, "r_foot"),
+        new(HumanoidVisualLayers.LHand, "l_hand"), new(HumanoidVisualLayers.RHand, "r_hand"));
+    private static readonly Group Arms = new("CMUlimbs_arms", Limbs.Parts[..3]);
+    private static readonly Group Hands = new("CMUlimbs_hands", Extremities.Parts[1..]);
+
+    private readonly record struct Body(SpriteComponent Sprite, bool Opaque, Group? Torso, Group? Arms, Group? Hands);
 
     private static readonly Enum Damage = RMCDamageVisualLayers.Base;
     private static readonly Enum Ovipositor = XenoVisualLayers.Ovipositor;
     private const string Injured = "CMUinjured_";
-    private readonly Dictionary<RSI.StateId, RSI.StateId> _injuredIds = new();
-    private readonly HashSet<EntityUid> _groupedBodies = new();
+    private readonly Dictionary<(RSI.StateId, RSI.StateId), RSI.StateId> _injuredIds = new();
+    private readonly Dictionary<EntityUid, Body> _groupedBodies = new();
+    // A group has at most four parts. Validation runs on the client thread.
+    private readonly int[] _indices = new int[4];
     private readonly HashSet<EntityUid> _pendingBodies = new();
-    private readonly record struct WoundPair(int Index, Layer Pose, Layer Wound, RSI.StateId Original, RSI.StateId Combined);
+    private readonly record struct WoundPair(int Index, Layer Pose, Layer Wound, RSI.StateId Base,
+        RSI.StateId Original, RSI.StateId Combined);
     private readonly Dictionary<EntityUid, WoundPair> _wounds = new();
 
     public override void Initialize()
@@ -43,9 +59,10 @@ public sealed partial class CMUActorSpriteSystem : EntitySystem
         UpdatesAfter.Add(typeof(AppearanceSystem));
         UpdatesAfter.Add(typeof(VisualBodySystem));
         UpdatesAfter.Add(typeof(DamageVisualsSystem));
+        UpdatesAfter.Add(typeof(Content.Client._RMC14.Sprite.RMCSpriteFadeSystem));
+        UpdatesAfter.Add(typeof(Content.Client.Sprite.SpriteFadeSystem));
         SubscribeLocalEvent<VisualBodyComponent, ComponentInit>(OnBodyInit);
         SubscribeLocalEvent<VisualBodyComponent, ComponentShutdown>(OnBodyShutdown);
-        SubscribeLocalEvent<RMCXenoDamageVisualsComponent, ComponentShutdown>(OnWoundShutdown);
     }
 
     private void OnBodyInit(Entity<VisualBodyComponent> entity, ref ComponentInit args)
@@ -57,15 +74,19 @@ public sealed partial class CMUActorSpriteSystem : EntitySystem
         _pendingBodies.Remove(entity.Owner);
     }
 
-    private void OnWoundShutdown(Entity<RMCXenoDamageVisualsComponent> entity, ref ComponentShutdown args)
-        => RestoreWound(entity.Owner);
-
     // Body art is static between clothing, organ, damage and appearance edits.
     // Coalesce all edits, including repeated predicted updates, into one validation.
     internal void QueueBody(EntityUid uid) => _pendingBodies.Add(uid);
 
     public override void FrameUpdate(float frameTime)
     {
+        // Fades change the whole sprite directly. Only the transition across full
+        // opacity changes whether overlapping opaque pixels can share one draw.
+        foreach (var (uid, body) in _groupedBodies)
+        {
+            if (body.Sprite.Deleted || body.Opaque != (body.Sprite.Color.A == 1f))
+                QueueBody(uid);
+        }
         if (_pendingBodies.Count == 0)
             return;
 
@@ -73,12 +94,14 @@ public sealed partial class CMUActorSpriteSystem : EntitySystem
         {
             if (HasComp<VisualBodyComponent>(uid) && TryComp<SpriteComponent>(uid, out var sprite))
                 RefreshBody((uid, sprite));
+            else
+                _groupedBodies.Remove(uid);
         }
         _pendingBodies.Clear();
     }
 
     private static bool Plain(Layer layer, RSI rsi) =>
-        layer.ActualRsi == rsi && layer.ActualState is { IsAnimated: false, RsiDirections: RsiDirectionType.Dir4 }
+        layer.ActualRsi == rsi && layer.ActualState is { IsAnimated: false, RsiDirections: RsiDirectionType.Dir4 or RsiDirectionType.Dir1 }
         && layer.Shader == null && layer.ShaderPrototype == null && layer.CopyToShaderParameters == null
         && layer.Scale == Vector2.One && layer.Offset == Vector2.Zero && layer.Rotation == Angle.Zero
         && layer.DirOffset == DirectionOffset.None;
@@ -86,7 +109,7 @@ public sealed partial class CMUActorSpriteSystem : EntitySystem
     // Copies can have their own opacity or shaders applied after they leave the actor systems.
     internal void RestoreForCopy(EntityUid uid)
     {
-        if (_groupedBodies.Contains(uid))
+        if (_groupedBodies.ContainsKey(uid))
             RestoreBody(uid);
         RestoreWound(uid);
     }
@@ -94,72 +117,104 @@ public sealed partial class CMUActorSpriteSystem : EntitySystem
     internal void RestoreBody(EntityUid uid)
     {
         QueueBody(uid);
-        if (!_groupedBodies.Remove(uid) || !TryComp<SpriteComponent>(uid, out var sprite))
+        if (!_groupedBodies.Remove(uid, out var body) || body.Sprite.Deleted)
             return;
-        RestoreTriplet((uid, sprite), Arms);
-        RestoreTriplet((uid, sprite), Hands);
+        RestoreGroup((uid, body.Sprite), body.Torso);
+        RestoreGroup((uid, body.Sprite), body.Arms);
+        RestoreGroup((uid, body.Sprite), body.Hands);
     }
 
-    private void RestoreTriplet(Entity<SpriteComponent?> sprite, Triplet group)
+    private void RestoreGroup(Entity<SpriteComponent?> sprite, Group? group)
     {
-        if (!_sprites.TryGetLayer(sprite, group.First, out var first, false) || first.State.Name != group.Packed)
+        if (group == null || !_sprites.TryGetLayer(sprite, group.Parts[0].Key, out var first, false) ||
+            first.State.Name != group.Packed)
             return;
 
-        _sprites.LayerSetRsiState(first, group.A);
-        if (_sprites.TryGetLayer(sprite, group.Second, out var second, false))
-            _sprites.LayerSetVisible(second, true);
-        if (_sprites.TryGetLayer(sprite, group.Third, out var third, false))
-            _sprites.LayerSetVisible(third, true);
+        _sprites.LayerSetRsiState(first, group.Parts[0].State);
+        for (var i = 1; i < group.Parts.Length; i++)
+        {
+            if (_sprites.TryGetLayer(sprite, group.Parts[i].Key, out var layer, false))
+                _sprites.LayerSetVisible(layer, true);
+        }
     }
 
     private void RefreshBody(Entity<SpriteComponent> body)
     {
+        _groupedBodies.TryGetValue(body.Owner, out var previous);
         if (body.Comp.GranularLayersRendering || HasComp<CMUSurrenderComponent>(body))
         {
             if (_groupedBodies.Remove(body.Owner))
             {
-                RestoreTriplet(body.AsNullable(), Arms);
-                RestoreTriplet(body.AsNullable(), Hands);
+                RestoreGroup(body.AsNullable(), previous.Torso);
+                RestoreGroup(body.AsNullable(), previous.Arms);
+                RestoreGroup(body.AsNullable(), previous.Hands);
             }
             return;
         }
 
-        // Evaluate both sides independently. A tattoo or a missing arm doesn't affect hands.
-        if (TryGroup(body, Arms) | TryGroup(body, Hands))
-            _groupedBodies.Add(body.Owner);
+        var opaque = body.Comp.Color.A == 1f;
+        var torso = SelectGroup(body, previous.Torso, opaque, TorsoM, TorsoF, null);
+        var arms = SelectGroup(body, previous.Arms, opaque, Limbs, null, Arms);
+        var hands = SelectGroup(body, previous.Hands, opaque, Extremities, null, Hands);
+        if (!opaque || torso != null || arms != null || hands != null)
+            _groupedBodies[body.Owner] = new Body(body.Comp, opaque, torso, arms, hands);
         else
             _groupedBodies.Remove(body.Owner);
     }
 
-    private bool TryGroup(Entity<SpriteComponent> body, Triplet group)
+    private Group? SelectGroup(Entity<SpriteComponent> body, Group? current, bool opaque, Group full,
+        Group? variant, Group? disjoint)
+    {
+        // Validate an existing group in place. Only touch the sprite when its
+        // composition changes. Reconsider a partial group when an injury heals.
+        if (current != null)
+        {
+            if ((opaque ? current != disjoint : current == disjoint) &&
+                TryGroup(body, current, true, current != disjoint))
+                return current;
+            RestoreGroup(body.AsNullable(), current);
+        }
+
+        if (opaque && TryGroup(body, full, false, true))
+            return full;
+        if (opaque && variant != null && TryGroup(body, variant, false, true))
+            return variant;
+        return disjoint != null && TryGroup(body, disjoint, false, false) ? disjoint : null;
+    }
+
+    private bool TryGroup(Entity<SpriteComponent> body, Group group, bool grouped, bool requireOpaque)
     {
         var sprite = body.AsNullable();
-        if (!_sprites.LayerMapTryGet(sprite, group.First, out var index, false))
-            return false;
         var layers = body.Comp.LayerData;
-        var first = layers[index];
-        var grouped = first.State.Name == group.Packed;
-        if ((grouped || first.State.Name == group.A) && first.Visible && first.ActualRsi is { } rsi &&
-            rsi.TryGetState(group.Packed, out _) &&
-            _sprites.LayerMapTryGet(sprite, group.Second, out var second, false) && second > index &&
-            _sprites.LayerMapTryGet(sprite, group.Third, out var third, false) && third > second &&
-            NoDrawBetween(layers, index, second) && NoDrawBetween(layers, second, third) &&
-            layers[second].State.Name == group.B && layers[third].State.Name == group.C &&
-            layers[second].Visible == !grouped && layers[third].Visible == !grouped &&
-            first.Color == layers[second].Color && first.Color == layers[third].Color &&
-            Plain(first, rsi) && Plain(layers[second], rsi) && Plain(layers[third], rsi))
+        var parts = group.Parts;
+        if (!_sprites.LayerMapTryGet(sprite, parts[0].Key, out var start, false))
+            return false;
+        var first = layers[start];
+        if (!first.Visible || first.State.Name != (grouped ? group.Packed : parts[0].State) ||
+            requireOpaque && first.Color.A != 1f || first.ActualRsi is not { } rsi ||
+            !Plain(first, rsi) || !rsi.TryGetState(group.Packed, out _))
+            return false;
+
+        _indices[0] = start;
+        for (var i = 1; i < parts.Length; i++)
         {
-            if (!grouped)
-            {
-                _sprites.LayerSetRsiState(first, group.Packed);
-                _sprites.LayerSetVisible(layers[second], false);
-                _sprites.LayerSetVisible(layers[third], false);
-            }
-            return true;
+            if (!_sprites.LayerMapTryGet(sprite, parts[i].Key, out var index, false) ||
+                index <= _indices[i - 1] || !NoDrawBetween(layers, _indices[i - 1], index))
+                return false;
+            var layer = layers[index];
+            if (layer.State.Name != parts[i].State || layer.Visible == grouped ||
+                layer.Color != first.Color || !Plain(layer, rsi))
+                return false;
+            _indices[i] = index;
         }
-        if (grouped)
-            RestoreTriplet(sprite, group);
-        return false;
+
+        if (!grouped)
+        {
+            _sprites.LayerSetRsiState(first, group.Packed);
+            for (var i = 1; i < parts.Length; i++)
+                _sprites.LayerSetVisible(layers[_indices[i]], false);
+        }
+        return true;
     }
 
     // The standard body reserves hidden damage slots between limbs. Treat a newly
@@ -190,7 +245,7 @@ public sealed partial class CMUActorSpriteSystem : EntitySystem
 
     private static bool Compatible(SpriteComponent sprite, Layer pose, Layer wound) =>
         sprite.Color.A == 1f && !sprite.GranularLayersRendering && wound.Visible &&
-        pose.State.Name == "alive" && pose.Color == wound.Color && wound.Color.A == 1f &&
+        pose.Color == wound.Color && wound.Color.A == 1f && pose.ActualState?.RsiDirections == wound.ActualState?.RsiDirections &&
         wound.ActualRsi is { } rsi && Plain(pose, rsi) && Plain(wound, rsi);
 
     // Recheck the cheap draw properties, including fades, every frame. A layer
@@ -201,7 +256,8 @@ public sealed partial class CMUActorSpriteSystem : EntitySystem
             return false;
         var layers = entity.Comp.LayerData;
         if (pair.Index < layers.Count && layers[pair.Index] == pair.Wound && layers[pair.Index - 1] == pair.Pose &&
-            !pair.Pose.Visible && pair.Wound.State == pair.Combined && Compatible(entity.Comp, pair.Pose, pair.Wound))
+            !pair.Pose.Visible && pair.Pose.State == pair.Base && pair.Wound.State == pair.Combined &&
+            Compatible(entity.Comp, pair.Pose, pair.Wound))
             return true;
 
         RestoreWound(entity.Owner);
@@ -220,8 +276,8 @@ public sealed partial class CMUActorSpriteSystem : EntitySystem
             return;
 
         var key = wound.State;
-        if (!_injuredIds.TryGetValue(key, out var combined))
-            _injuredIds[key] = combined = Injured + key.Name;
+        if (!_injuredIds.TryGetValue((pose.State, key), out var combined))
+            _injuredIds[(pose.State, key)] = combined = Injured + pose.State.Name + "_" + key.Name;
 
         var sprite = entity.AsNullable();
         if (!wound.ActualRsi!.TryGetState(combined, out _) ||
@@ -229,7 +285,7 @@ public sealed partial class CMUActorSpriteSystem : EntitySystem
             poseIndex + 1 != index || _sprites.LayerMapTryGet(sprite, Ovipositor, out _, false))
             return;
 
-        _wounds[entity.Owner] = new WoundPair(index, pose, wound, key, combined);
+        _wounds[entity.Owner] = new WoundPair(index, pose, wound, pose.State, key, combined);
         _sprites.LayerSetRsiState(wound, combined);
         _sprites.LayerSetVisible(pose, false);
     }

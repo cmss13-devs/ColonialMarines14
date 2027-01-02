@@ -240,6 +240,7 @@ public partial class CMUYautjaEffectsOverlay : Overlay
                 continue;
             var position = _transform.GetWorldPosition(uid);
             var color = sprite.Color;
+            _entities.System<CMU14.Sprite.CMUActorSpriteSystem>().RestoreForCopy(uid);
             try
             {
                 for (var i = 3; i > 0; i--)

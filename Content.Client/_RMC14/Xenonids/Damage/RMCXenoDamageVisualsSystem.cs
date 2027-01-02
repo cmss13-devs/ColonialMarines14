@@ -10,6 +10,10 @@ public sealed partial class RMCXenoDamageVisualsSystem : VisualizerSystem<RMCXen
     // CMU14: reuse the existing wound traversal after pose and opacity changes.
     private static readonly Enum DamageKey = RMCDamageVisualLayers.Base;
     [Dependency] private CMU14.Sprite.CMUActorSpriteSystem _actors = default!;
+    // CMU14. Only the visualizer writes the damage slot. Track its active lifetime
+    // separately from sprite visibility so container exits and fades stay correct.
+    private readonly Dictionary<EntityUid, (MetaDataComponent Meta, SpriteComponent Sprite)> _active = new();
+    internal int ActiveWounds => _active.Count;
 
     public override void Initialize()
     {
@@ -18,9 +22,16 @@ public sealed partial class RMCXenoDamageVisualsSystem : VisualizerSystem<RMCXen
         UpdatesAfter.Add(typeof(XenoVisualizerSystem));
         UpdatesAfter.Add(typeof(Content.Client._RMC14.Sprite.RMCSpriteFadeSystem));
         UpdatesAfter.Add(typeof(Content.Client.Sprite.SpriteFadeSystem));
+        SubscribeLocalEvent<RMCXenoDamageVisualsComponent, ComponentShutdown>(OnWoundRemoved); // CMU14
     }
 
     // CMU14
+    private void OnWoundRemoved(Entity<RMCXenoDamageVisualsComponent> entity, ref ComponentShutdown args)
+    {
+        _active.Remove(entity.Owner);
+        _actors.RestoreWound(entity.Owner);
+    }
+
     public static int GetDamageVisualState(int states, int level)
     {
         if (states <= 0)
@@ -32,9 +43,13 @@ public sealed partial class RMCXenoDamageVisualsSystem : VisualizerSystem<RMCXen
 
     public override void FrameUpdate(float frameTime)
     {
-        var query = EntityQueryEnumerator<RMCXenoDamageVisualsComponent, SpriteComponent>();
-        while (query.MoveNext(out var uid, out _, out var sprite))
+        // CMU14. Skip healthy xenos, including the layer map lookup and animation check.
+        // var query = EntityQueryEnumerator<RMCXenoDamageVisualsComponent, SpriteComponent>();
+        // while (query.MoveNext(out var uid, out _, out var sprite))
+        foreach (var (uid, (meta, sprite)) in _active)
         {
+            if (meta.EntityPaused || sprite.Deleted)
+                continue;
             // CMU14: if (!_sprite.LayerMapTryGet((uid, sprite), RMCDamageVisualLayers.Base, out var layer, false))
             //     continue;
             // SyncDamageAnimation((uid, sprite), layer);
@@ -67,6 +82,7 @@ public sealed partial class RMCXenoDamageVisualsSystem : VisualizerSystem<RMCXen
 
         if (level == 0)
         {
+            _active.Remove(uid); // CMU14
             _actors.RestoreWound(uid); // CMU14
             _sprite.LayerSetVisible((uid, sprite), layer, false);
             return;
@@ -96,11 +112,13 @@ public sealed partial class RMCXenoDamageVisualsSystem : VisualizerSystem<RMCXen
         }
 
         // CMU14
+        _active[uid] = (MetaData(uid), sprite);
         if (_actors.HasCombinedWound(uid, rsiState))
             return;
         _actors.RestoreWound(uid);
         if (!HasDamageVisualState(sprite, layer, rsiState))
         {
+            _active.Remove(uid);
             _sprite.LayerSetVisible((uid, sprite), layer, false);
             return;
         }

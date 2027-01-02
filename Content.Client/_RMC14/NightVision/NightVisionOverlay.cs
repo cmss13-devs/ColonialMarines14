@@ -163,8 +163,8 @@ public sealed partial class NightVisionOverlay : Overlay
         if (transparency != null)
         {
             // CMU14: a translucent redraw must blend the original wound and skin separately.
-            if (transparency != 1f && _xenoQuery.HasComp(uid))
-                _entity.System<CMU14.Sprite.CMUActorSpriteSystem>().RestoreWound(uid);
+            if (transparency != 1f)
+                _entity.System<CMU14.Sprite.CMUActorSpriteSystem>().RestoreForCopy(uid);
             var color = sprite.Color * Color.White.WithAlpha(transparency.Value);
             _sprite.SetColor((uid, sprite), color);
         }

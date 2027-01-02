@@ -42,7 +42,7 @@ public sealed partial class CMUClientPerformanceSystem
         if (!view.UsedZRender || view.BaseMapId == MapId.Nullspace || view.ViewportWorldArea <= 0f)
             return;
         var scene = CountScene(view.BaseMapId, view.ViewportWorldAabb);
-        text.AppendLine($"actor-sprite-candidates: humanoids={scene.Humanoids} humanoidLayers={scene.HumanoidLayers} limbGroups={scene.LimbGroups} xenos={scene.Xenos} xenoLayers={scene.XenoLayers} combinedWounds={scene.CombinedWounds} layersSaved={scene.LimbGroups * 2 + scene.CombinedWounds}");
+        text.AppendLine($"actor-sprite-candidates: humanoids={scene.Humanoids} humanoidLayers={scene.HumanoidLayers} limbGroups={scene.LimbGroups} xenos={scene.Xenos} xenoLayers={scene.XenoLayers} combinedWounds={scene.CombinedWounds} layersSaved={scene.BodySavings + scene.CombinedWounds}");
         text.AppendLine($"sprite-layer-candidates: layers={scene.Layers} drawable={scene.Drawable} shaderLayers={scene.ShaderLayers} combinedWalls={scene.CombinedWalls} emptySprites={scene.EmptySprites}");
         text.AppendLine($"viewport-candidates: map={view.BaseMapId} sprites={scene.Sprites} anchored={scene.Anchored} mobs={scene.Mobs} spent={scene.Spent} live={scene.Live} playing={scene.Playing} truncated={scene.Truncated}");
     }
@@ -62,7 +62,7 @@ public sealed partial class CMUClientPerformanceSystem
     {
         public int Sprites, Anchored, Mobs, Spent, Live, Playing;
         public int Layers, Drawable, ShaderLayers, CombinedWalls, EmptySprites;
-        public int Humanoids, HumanoidLayers, LimbGroups, Xenos, XenoLayers, CombinedWounds;
+        public int Humanoids, HumanoidLayers, LimbGroups, BodySavings, Xenos, XenoLayers, CombinedWounds;
         public bool Truncated;
 
         public bool Visit(in ComponentTreeEntry<SpriteComponent> entry)
@@ -88,8 +88,17 @@ public sealed partial class CMUClientPerformanceSystem
                     ShaderLayers++;
                 if (layer.State.Name?.StartsWith("CMUwall_", StringComparison.Ordinal) == true)
                     CombinedWalls++;
-                else if (humanoid && layer.State.Name is "CMUlimbs_arms" or "CMUlimbs_hands")
+                else if (humanoid && layer.State.Name is "CMUlimbs_arms" or "CMUlimbs_hands"
+                         or "CMUbody_limbs" or "CMUbody_ends" or "CMUbody_m" or "CMUbody_f")
+                {
                     LimbGroups++;
+                    BodySavings += layer.State.Name switch
+                    {
+                        "CMUbody_limbs" or "CMUbody_ends" => 3,
+                        "CMUbody_m" or "CMUbody_f" => 1,
+                        _ => 2,
+                    };
+                }
                 else if (xeno && layer.State.Name?.StartsWith("CMUinjured_", StringComparison.Ordinal) == true)
                     CombinedWounds++;
             }
