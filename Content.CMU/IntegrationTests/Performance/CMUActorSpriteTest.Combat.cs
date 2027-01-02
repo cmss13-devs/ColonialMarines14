@@ -6,8 +6,11 @@ using Content.Client.Animations;
 using Content.Client.CMU14.Particles;
 using Content.Client.CMU14.Sprite;
 using Content.Client.CMU14.Weapons.Ranged;
+using Content.Client.CMU14.ZLevels.Core;
 using Content.Client.Effects;
 using Content.Client.Weapons.Melee;
+using Content.Server.CMU14.ZLevels.Core;
+using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared._RMC14.Xenonids.Damage;
 using Content.Shared.CMU14.Particles;
 using Content.Shared.Effects;
@@ -18,8 +21,10 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.Station;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Client.GameObjects;
+using Robust.Client.Timing;
 using Robust.Server.GameStates;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Wounds = Content.Client._RMC14.Xenonids.Damage.RMCXenoDamageVisualsSystem;
 
 namespace Content.IntegrationTests.CMU14.Performance;
@@ -30,12 +35,18 @@ public sealed partial class CMUActorSpriteTest
     public async Task MovingRiflemenAndAttackingXenos()
     {
         const int count = 60;
-        var map = await Pair.CreateTestMap();
         var crowd = new NetEntity[count * 2];
         var guns = new NetEntity[count];
         await Server.WaitAssertion(() =>
         {
             var maps = Server.System<SharedMapSystem>();
+            var terrain = maps.CreateMap(runMapInit: true);
+            var below = maps.CreateMap(runMapInit: true);
+            Entity<MapGridComponent> grid = (terrain, SEntMan.EnsureComponent<MapGridComponent>(terrain));
+            SEntMan.EnsureComponent<MapGridComponent>(below);
+            var levels = Server.System<CMUZLevelsSystem>();
+            Assert.That(levels.TryAddMapsIntoZNetwork(levels.CreateZNetwork(),
+                new Dictionary<EntityUid, int> { [terrain] = 0, [below] = -1 }), Is.True);
             var floor = new Tile(Server.ResolveDependency<ITileDefinitionManager>()["CMFloorSteel"].TileId);
             var equipment = Server.System<SharedStationSpawningSystem>();
             var hands = Server.System<SharedHandsSystem>();
@@ -43,8 +54,8 @@ public sealed partial class CMUActorSpriteTest
             for (var i = 0; i < crowd.Length; i++)
             {
                 var tile = new Vector2i(i % 12 - 6, i / 12 - 5);
-                maps.SetTile(map.Grid, map.Grid.Comp, tile, floor);
-                var coords = maps.GridTileToLocal(map.Grid, map.Grid, tile);
+                maps.SetTile(grid.Owner, grid.Comp, tile, floor);
+                var coords = maps.GridTileToLocal(grid.Owner, grid.Comp, tile);
                 var uid = SSpawnAtPosition(i < count ? "CMMobHuman" : i % 2 == 0 ? "CMXenoRunner" : "RMCXenoCrusher", coords);
                 pvs.AddSessionOverride(uid, ServerSession!);
                 crowd[i] = SEntMan.GetNetEntity(uid);
@@ -64,7 +75,7 @@ public sealed partial class CMUActorSpriteTest
         var crushers = await Bake("Textures/CMU14/Mobs/Xenos/Crusher/crusher.rsi/", "ActiveCrusher");
         await Client.WaitAssertion(() =>
         {
-            var moves = Client.System<SharedTransformSystem>();
+            var moves = Client.System<TransformSystem>();
             var water = Client.System<RMCWaterVisualsSystem>();
             var visuals = Client.System<XenoVisualizerSystem>();
             var effects = Client.System<CMUCombatEffectSystem>();
@@ -100,7 +111,53 @@ public sealed partial class CMUActorSpriteTest
                 actors.QueueBody(actor.Uid);
             }
             using var counter = new SpriteCounter();
+            // Stage real stock interpolation endpoints, then replay the same fraction with
+            // and without the content pass. Exclude setup and reference work from combat timing.
+            var timing = Client.ResolveDependency<IClientGameTiming>();
+            var levels = Client.System<CMUClientZLevelsSystem>();
             const float dt = 1 / 60f;
+            var first = new (Vector2 Position, Angle Angle)[members.Length];
+            var baseline = new long[64];
+            long stockBytes = 0, combinedBytes = 0;
+            var stockMoves = 0;
+            var combinedMoves = 0;
+            var events = 0;
+            void CountMove(ref MoveEvent args) => events++;
+
+            (long Ticks, long Bytes, int Moves) MeasureMovement(bool combine)
+            {
+                using (timing.StartStateApplicationArea())
+                {
+                    foreach (var actor in members)
+                    {
+                        var xform = actor.Xform;
+                        moves.SetCoordinates(actor.Uid, xform,
+                            new EntityCoordinates(xform.ParentUid, xform.PrevPosition), xform.PrevRotation);
+                    }
+                }
+
+                events = 0;
+                moves.OnGlobalMoveEvent += CountMove;
+                try
+                {
+                    var bytes = GC.GetAllocatedBytesForCurrentThread();
+                    var started = Stopwatch.GetTimestamp();
+                    if (combine)
+                        levels.FrameUpdate(dt);
+                    moves.FrameUpdate(dt);
+                    return (Stopwatch.GetTimestamp() - started, GC.GetAllocatedBytesForCurrentThread() - bytes, events);
+                }
+                finally
+                {
+                    moves.OnGlobalMoveEvent -= CountMove;
+                }
+            }
+
+            var remainder = timing.TickRemainder;
+            timing.TickRemainder = timing.TickPeriod * 0.5;
+            // This fixture uses a fresh, disposable client. Use the launcher default
+            // so per-move profiler samples don't dominate either measurement.
+            Client.CfgMan.SetCVar(Robust.Shared.CVars.ProfEnabled, false);
             var elapsed = Enumerable.Range(0, 6).Select(_ => new long[64]).ToArray();
             var expired = new List<EntityUid>();
             var shots = 0;
@@ -111,17 +168,32 @@ public sealed partial class CMUActorSpriteTest
             // Eight staggered volleys and thirty melee phases keep the load continuous.
             for (var frame = 0; frame < 96; frame++)
             {
-                var started = Stopwatch.GetTimestamp();
-                var memory = GC.GetAllocatedBytesForCurrentThread();
+                moves.Reset();
+                using (timing.StartStateApplicationArea())
+                {
+                    for (var i = 0; i < members.Length; i++)
+                    {
+                        var member = members[i];
+                        var angle = new Angle((frame + i) * 0.17);
+                        var step = angle.ToVec() * 0.32f;
+                        member.Input.HeldMoveButtons = step.X > 0 ? MoveButtons.Right : MoveButtons.Left;
+                        moves.SetLocalPositionRotation(member.Uid, member.Start + step, angle, member.Xform);
+                    }
+                }
+                // Alternate the order so both paths run first equally often.
+                var combinedFirst = frame % 2 == 0;
+                var firstRun = MeasureMovement(combinedFirst);
+                for (var i = 0; i < members.Length; i++)
+                    first[i] = (members[i].Xform.LocalPosition, members[i].Xform.LocalRotation);
+                var secondRun = MeasureMovement(!combinedFirst);
+                var (combined, stock) = combinedFirst ? (firstRun, secondRun) : (secondRun, firstRun);
                 for (var i = 0; i < members.Length; i++)
                 {
-                    var member = members[i];
-                    var angle = new Angle((frame + i) * 0.17);
-                    var step = angle.ToVec() * 0.32f;
-                    member.Input.HeldMoveButtons = step.X > 0 ? MoveButtons.Right : MoveButtons.Left;
-                    moves.SetLocalPositionNoLerp(member.Uid, member.Start + step, member.Xform);
-                    moves.SetLocalRotationNoLerp(member.Uid, angle, member.Xform);
+                    var xform = members[i].Xform;
+                    Assert.That(xform.LocalPosition, Is.EqualTo(first[i].Position));
+                    Assert.That(xform.LocalRotation.Theta, Is.EqualTo(first[i].Angle.Theta));
                 }
+                var memory = GC.GetAllocatedBytesForCurrentThread();
                 var moved = Stopwatch.GetTimestamp();
                 water.FrameUpdate(dt);
                 var sampled = Stopwatch.GetTimestamp();
@@ -175,15 +247,20 @@ public sealed partial class CMUActorSpriteTest
                 var drawn = Stopwatch.GetTimestamp();
                 if (frame >= 32)
                 {
-                    allocated += GC.GetAllocatedBytesForCurrentThread() - memory;
+                    allocated += GC.GetAllocatedBytesForCurrentThread() - memory + combined.Bytes;
                     var slot = frame - 32;
-                    elapsed[0][slot] = moved - started;
+                    baseline[slot] = stock.Ticks;
+                    elapsed[0][slot] = combined.Ticks;
                     elapsed[1][slot] = sampled - moved;
                     elapsed[2][slot] = fired - sampled;
                     elapsed[3][slot] = updated - fired;
                     elapsed[4][slot] = drawn - updated;
-                    elapsed[5][slot] = drawn - started;
+                    elapsed[5][slot] = drawn - moved + combined.Ticks;
                     total += counter.Quads;
+                    stockMoves += stock.Moves;
+                    combinedMoves += combined.Moves;
+                    stockBytes += stock.Bytes;
+                    combinedBytes += combined.Bytes;
                 }
                 Assert.That(counter.Quads, Is.GreaterThan(drewActors));
                 Assert.That(drewActors, Is.GreaterThanOrEqualTo(crowd.Length));
@@ -210,6 +287,11 @@ public sealed partial class CMUActorSpriteTest
                     CEntMan.DeleteEntity(uid);
                 expired.Clear();
             }
+            timing.TickRemainder = remainder;
+            TestContext.Out.WriteLine($"Movement events {stockMoves} => {combinedMoves}, bytes/frame {stockBytes / 64} => {combinedBytes / 64}, " +
+                $"median stock us/frame {baseline.Order().ElementAt(32) * 1e6 / Stopwatch.Frequency:F1}");
+            Assert.That(combinedMoves, Is.EqualTo(64 * members.Length));
+            Assert.That(stockMoves, Is.EqualTo(2 * combinedMoves));
             Assert.That(shots, Is.EqualTo(720));
             Assert.That(lunges, Is.EqualTo(192));
             Assert.That(particles.LiveParticleCount, Is.Positive);

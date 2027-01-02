@@ -1,6 +1,7 @@
 using System.Text;
 using Content.Client.CMU14.Particles;
 using Content.Client.CMU14.Weapons.Ranged;
+using Content.Client.CMU14.ZLevels.Core;
 using Content.Client.Light;
 using Content.Client.Viewport;
 using Content.Shared._RMC14.Xenonids;
@@ -38,6 +39,7 @@ public sealed partial class CMUClientPerformanceSystem
         ResetAmbientCounters();
         text.AppendLine($"occlusion-window: reused={_occlusion.Reused - previousAo.Reused} rebuilt={_occlusion.Rebuilt - previousAo.Rebuilt}");
         text.AppendLine($"ambient-window: reused={_ambient.Reused - last.Reused} rebuilt={_ambient.Rebuilt - last.Rebuilt} replaced={_ambient.Replaced - last.Replaced} roofTiles={_ambient.Tiles - last.Tiles} drawnRects={_ambient.Rects - last.Rects}");
+        text.AppendLine($"actor-interpolation-latest: combinedMoves={EntityManager.System<CMUClientZLevelsSystem>().CombinedActorMoves}");
 
         // One bounded spatial query per report, never in the regular frame path.
         // The sprite tree is the same source as Clyde's gather. This is a count
