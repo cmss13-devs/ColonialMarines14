@@ -298,7 +298,12 @@ public sealed partial class XenoVisualizerSystem : VisualizerSystem<XenoComponen
         var animateQuery = EntityQueryEnumerator<XenoAnimateMovementComponent>();
         while (animateQuery.MoveNext(out var uid, out _))
         {
-            UpdateSprite(uid);
+            // CMU14. Poll the final movement state even between prediction ticks.
+            // UpdateSprite(uid);
+            if (_poses.TryGetValue(uid, out var pose))
+                RefreshPose(uid, pose);
+            else
+                UpdateSprite(uid);
         }
     }
 }

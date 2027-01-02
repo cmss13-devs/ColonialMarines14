@@ -124,7 +124,9 @@ public sealed partial class CMUParticleEffectEventSystem : EntitySystem
 
     private void PlayImpact(CMUImpactParticles impact)
     {
-        var back = impact.Direction + Math.PI;
+        // All effects of this hit use the same screen-space direction. Pass the
+        // two varying inputs directly instead of cloning a full set of overrides.
+        var back = _particles.WorldToEmitAngle(impact.Direction + Math.PI);
         if (impact.Projectile is { } projectile)
         {
             PlayProjectileImpact(impact, projectile, back);
@@ -133,20 +135,18 @@ public sealed partial class CMUParticleEffectEventSystem : EntitySystem
 
         if (impact.Blood is { } blood)
         {
-            var bloodOverrides = new ParticleRuntimeOverrides { Intensity = impact.Intensity };
-            _particles.CreateParticle(BloodSpray, impact.Coords, back, blood, bloodOverrides);
+            _particles.SpawnImpact(BloodSpray, impact.Coords, back, blood, impact.Intensity);
             return;
         }
 
-        var impactOverrides = new ParticleRuntimeOverrides { Intensity = impact.Intensity };
         if (!impact.NoSmoke)
         {
-            _particles.CreateParticle(ImpactSmoke, impact.Coords, back, overrides: impactOverrides);
-            _particles.CreateParticle(ImpactFlash, impact.Coords, back, overrides: impactOverrides);
+            _particles.SpawnImpact(ImpactSmoke, impact.Coords, back, intensity: impact.Intensity);
+            _particles.SpawnImpact(ImpactFlash, impact.Coords, back, intensity: impact.Intensity);
         }
 
         if (impact.Debris is { } debris)
-            _particles.CreateParticle(debris, impact.Coords, back, overrides: impactOverrides);
+            _particles.SpawnImpact(debris, impact.Coords, back, intensity: impact.Intensity);
     }
 
     private void PlayProjectileImpact(CMUImpactParticles impact, EntProtoId projectile, Angle back)
@@ -159,7 +159,7 @@ public sealed partial class CMUParticleEffectEventSystem : EntitySystem
 
         foreach (var effect in comp.Effects)
         {
-            _particles.CreateParticle(effect, impact.Coords, back, comp.Color);
+            _particles.SpawnImpact(effect, impact.Coords, back, comp.Color);
         }
 
         if (impact.HitMob)
@@ -167,7 +167,7 @@ public sealed partial class CMUParticleEffectEventSystem : EntitySystem
 
         foreach (var effect in comp.SurfaceEffects)
         {
-            _particles.CreateParticle(effect, impact.Coords, back, comp.Color);
+            _particles.SpawnImpact(effect, impact.Coords, back, comp.Color);
         }
     }
 }

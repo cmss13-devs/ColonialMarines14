@@ -1,9 +1,13 @@
 using System.Text;
+using Content.Client.CMU14.Particles;
+using Content.Client.CMU14.Weapons.Ranged;
 using Content.Client.Light;
 using Content.Client.Viewport;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Body;
+using Content.Shared.Effects;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Movement.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Client.ComponentTrees;
 using Robust.Client.GameObjects;
@@ -42,6 +46,7 @@ public sealed partial class CMUClientPerformanceSystem
         if (!view.UsedZRender || view.BaseMapId == MapId.Nullspace || view.ViewportWorldArea <= 0f)
             return;
         var scene = CountScene(view.BaseMapId, view.ViewportWorldAabb);
+        text.AppendLine($"combat-candidates: directionalInput={scene.DirectionalInput} hitFlashes={scene.Hits} muzzleFlashes={scene.Flashes} impactFlicks={scene.Flicks} globalLiveParticles={EntityManager.System<ParticleSystem>().LiveParticleCount}");
         text.AppendLine($"actor-sprite-candidates: humanoids={scene.Humanoids} humanoidLayers={scene.HumanoidLayers} limbGroups={scene.LimbGroups} xenos={scene.Xenos} xenoLayers={scene.XenoLayers} combinedWounds={scene.CombinedWounds} layersSaved={scene.BodySavings + scene.CombinedWounds}");
         text.AppendLine($"sprite-layer-candidates: layers={scene.Layers} drawable={scene.Drawable} shaderLayers={scene.ShaderLayers} combinedWalls={scene.CombinedWalls} emptySprites={scene.EmptySprites}");
         text.AppendLine($"viewport-candidates: map={view.BaseMapId} sprites={scene.Sprites} anchored={scene.Anchored} mobs={scene.Mobs} spent={scene.Spent} live={scene.Live} playing={scene.Playing} truncated={scene.Truncated}");
@@ -50,7 +55,8 @@ public sealed partial class CMUClientPerformanceSystem
     internal SceneCounts CountScene(MapId map, Box2 bounds)
     {
         var scene = new SceneCounts(GetEntityQuery<MobStateComponent>(), GetEntityQuery<CartridgeAmmoComponent>(),
-            GetEntityQuery<AnimationPlayerComponent>(), GetEntityQuery<VisualBodyComponent>(), GetEntityQuery<XenoComponent>());
+            GetEntityQuery<AnimationPlayerComponent>(), GetEntityQuery<VisualBodyComponent>(), GetEntityQuery<XenoComponent>(),
+            GetEntityQuery<InputMoverComponent>(), GetEntityQuery<ColorFlashEffectComponent>(), GetEntityQuery<CMUCombatEffectComponent>());
         EntityManager.System<SpriteTreeSystem>().QueryAabb(ref scene,
             static (ref SceneCounts state, in ComponentTreeEntry<SpriteComponent> entry) => state.Visit(entry),
             map, bounds, approx: true);
@@ -58,9 +64,11 @@ public sealed partial class CMUClientPerformanceSystem
     }
 
     internal struct SceneCounts(EntityQuery<MobStateComponent> mobs, EntityQuery<CartridgeAmmoComponent> ammo,
-        EntityQuery<AnimationPlayerComponent> players, EntityQuery<VisualBodyComponent> bodies, EntityQuery<XenoComponent> xenos)
+        EntityQuery<AnimationPlayerComponent> players, EntityQuery<VisualBodyComponent> bodies, EntityQuery<XenoComponent> xenos,
+        EntityQuery<InputMoverComponent> movers, EntityQuery<ColorFlashEffectComponent> hits, EntityQuery<CMUCombatEffectComponent> effects)
     {
         public int Sprites, Anchored, Mobs, Spent, Live, Playing;
+        public int DirectionalInput, Hits, Flashes, Flicks;
         public int Layers, Drawable, ShaderLayers, CombinedWalls, EmptySprites;
         public int Humanoids, HumanoidLayers, LimbGroups, BodySavings, Xenos, XenoLayers, CombinedWounds;
         public bool Truncated;
@@ -117,7 +125,20 @@ public sealed partial class CMUClientPerformanceSystem
             if (entry.Transform.Anchored)
                 Anchored++;
             if (mobs.HasComp(entry.Uid))
+            {
                 Mobs++;
+                if (movers.TryComp(entry.Uid, out var mover) && mover.HasDirectionalMovement)
+                    DirectionalInput++;
+            }
+            if (hits.HasComp(entry.Uid))
+                Hits++;
+            if (effects.TryComp(entry.Uid, out var effect))
+            {
+                if (effect.MuzzleFlash)
+                    Flashes++;
+                else
+                    Flicks++;
+            }
             if (ammo.TryComp(entry.Uid, out var cartridge))
             {
                 if (cartridge.Spent)

@@ -130,7 +130,9 @@ public sealed partial class NightVisionOverlay : Overlay
         return x.Priority.CompareTo(y.Priority);
     }
 
-    private void Render(Entity<SpriteComponent, TransformComponent> ent,
+    // CMU14. Keep the thermal regression test bound to the render signature at compile time.
+    // private void Render(Entity<SpriteComponent, TransformComponent> ent,
+    internal void Render(Entity<SpriteComponent, TransformComponent> ent,
         MapId? map,
         DrawingHandleWorld handle,
         Angle eyeRot,

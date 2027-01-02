@@ -35,6 +35,7 @@ public sealed class ActiveEmitter
     public EntityUid? TargetEntity;
     public Vector2? TargetPosition;
     public float EffectiveEmitAngle;
+    internal Angle? ImpactAngle;
 
     public readonly List<bool> FiredBursts = new();
 

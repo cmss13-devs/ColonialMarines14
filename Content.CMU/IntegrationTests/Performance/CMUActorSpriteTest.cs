@@ -28,7 +28,7 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests.CMU14.Performance;
 
 [TestFixture]
-public sealed class CMUActorSpriteTest : GameTest
+public sealed partial class CMUActorSpriteTest : GameTest
 {
     private static readonly ProtoId<StartingGearPrototype> Rifleman = "CMGearRiflemanEquipped";
     // Bake mounts test-only limb and wound sheets that remain in the client's resource cache.

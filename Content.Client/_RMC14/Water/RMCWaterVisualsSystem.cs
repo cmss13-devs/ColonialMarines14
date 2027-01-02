@@ -28,6 +28,7 @@ namespace Content.Client._RMC14.Water;
 public sealed partial class RMCWaterVisualsSystem : EntitySystem
 {
     [Dependency] private RMCWaterSystem _water = default!;
+    [Dependency] private Content.Shared._RMC14.Map.RMCMapSystem _rmcMap = default!; // CMU14
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private StandingStateSystem _standing = default!;
@@ -124,8 +125,21 @@ public sealed partial class RMCWaterVisualsSystem : EntitySystem
         }
         _newWater.Clear();
 
+        // CMU14. With no entity water in the client world, only tile water can
+        // start immersion. Avoid the anchor and physics contact walks on dry floors.
+        // Keep full reconciliation for existing wakes and any entity water,
+        // including unanchored water, catwalks, boats and mixed tile depths.
+        // foreach (var uid in _pending)
+        //     UpdateSurface(uid);
+        var tilesOnly = Count<RMCWaterComponent>() == 0;
         foreach (var uid in _pending)
+        {
+            if (tilesOnly && !HasComp<RMCWaterVisualsComponent>(uid) &&
+                (!TryComp(uid, out TransformComponent? xform) ||
+                 !_rmcMap.TryGetTileDef(xform.Coordinates, out var tile) || tile.RMCWaterDepth <= 0))
+                continue;
             UpdateSurface(uid);
+        }
         _pending.Clear();
 
         var time = _timing.CurTime;

@@ -21,6 +21,7 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
     private const float AnimationLength = 0.30f;
     private const string AnimationKey = "color-flash-effect";
     private ValueList<EntityUid> _toRemove = new();
+    private readonly Dictionary<(Color From, Color To), Animation> _hitAnimations = new(); // CMU14
 
     public override void Initialize()
     {
@@ -52,6 +53,9 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        // CMU14. Replaying an old input does not advance or finish a color animation.
+        if (!_timing.IsFirstTimePredicted)
+            return;
 
         var query = AllEntityQuery<ColorFlashEffectComponent>();
         _toRemove.Clear();
@@ -76,6 +80,7 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
         if (!Resolve(uid, ref sprite, false))
             return null;
 
+        /* CMU14. Use typed color interpolation and reuse identical timelines.
         // 90% of them are going to be this so why allocate a new class.
         return new Animation
         {
@@ -95,6 +100,21 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
                 }
             }
         };
+        */
+        var key = (color, sprite.Color);
+        if (_hitAnimations.TryGetValue(key, out var cached))
+            return cached;
+
+        var animation = new Animation
+        {
+            Length = TimeSpan.FromSeconds(AnimationLength),
+            AnimationTracks = { new CMU14.Animations.CMUHitTrack(_sprite, color, sprite.Color, AnimationLength) },
+        };
+        // Animations hold no per-target state. Keep common pairs without retaining
+        // arbitrarily many distinct colors from fades, tint effects or disguises.
+        if (_hitAnimations.Count < 32)
+            _hitAnimations.Add(key, animation);
+        return animation;
     }
 
     private void OnColorFlashEffect(ColorFlashEffectEvent ev)

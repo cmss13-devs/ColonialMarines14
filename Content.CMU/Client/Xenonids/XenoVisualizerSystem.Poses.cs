@@ -133,26 +133,35 @@ public sealed partial class XenoVisualizerSystem
         {
             if (pose.Meta.EntityPaused)
                 continue;
-            if (pose.Dirty || pose.Sprite is not { Deleted: false } || pose.Appearance is not { Deleted: false })
+            if (pose.Dirty)
                 Bind(uid, pose);
-            if (pose.Animate || pose.Sprite is not { } sprite || pose.Appearance == null)
-                continue;
-
-            var inputs = pose.Read();
-            if (pose.Layer != null && pose.Sheet == sprite.BaseRSI && pose.Index < sprite.LayerData.Count &&
-                sprite.LayerData[pose.Index] == pose.Layer && pose.Layer.State == pose.State && pose.Last == inputs)
-                continue;
-
-            UpdateSprite((uid, sprite, pose.Mob, pose.Appearance, pose.Mover, null));
-            resolved++;
-            pose.Sheet = sprite.BaseRSI;
-            pose.HasRunningArt = pose.Sheet?.TryGetState("running", out _) == true;
-            pose.Last = pose.Read();
-            pose.Layer = SpriteSystem.LayerMapTryGet((uid, sprite), BaseKey, out pose.Index, false)
-                ? sprite.LayerData[pose.Index] : null;
-            if (pose.Layer != null)
-                pose.State = pose.Layer.State;
+            if (!pose.Animate && RefreshPose(uid, pose))
+                resolved++;
         }
         return resolved;
+    }
+
+    private bool RefreshPose(EntityUid uid, Pose pose)
+    {
+        if (pose.Dirty || pose.Sprite is not { Deleted: false } || pose.Appearance is not { Deleted: false })
+            Bind(uid, pose);
+        if (pose.Sprite is not { } sprite || pose.Appearance == null)
+            return false;
+
+        // The engine advances the RSI animation and direction independently. A turn
+        // does not restart a run cycle or require reapplying the same base state.
+        if (pose.Layer != null && pose.Sheet == sprite.BaseRSI && pose.Index < sprite.LayerData.Count &&
+            sprite.LayerData[pose.Index] == pose.Layer && pose.Layer.State == pose.State && pose.Last == pose.Read())
+            return false;
+
+        UpdateSprite((uid, sprite, pose.Mob, pose.Appearance, pose.Mover, null));
+        pose.Sheet = sprite.BaseRSI;
+        pose.HasRunningArt = pose.Sheet?.TryGetState("running", out _) == true;
+        pose.Last = pose.Read();
+        pose.Layer = SpriteSystem.LayerMapTryGet((uid, sprite), BaseKey, out pose.Index, false)
+            ? sprite.LayerData[pose.Index] : null;
+        if (pose.Layer != null)
+            pose.State = pose.Layer.State;
+        return true;
     }
 }

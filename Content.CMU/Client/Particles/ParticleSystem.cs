@@ -29,6 +29,10 @@ public sealed partial class ParticleSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
 
     private readonly List<ActiveEmitter> _emitters = new();
+    // Once a burst expires, its local free list can no longer serve another shot.
+    // Only reuse detached particle records. Emitter identities and handles never recycle.
+    private readonly Stack<ParticleData> _retired = new();
+    private const int RetainedParticles = 2048;
     private readonly List<(ProtoId<ParticleEffectPrototype> Id, MapCoordinates Coords, int Depth)> _pendingSubEmitters = new();
 
     public const int MaxSubEmitterDepth = 3;
@@ -74,6 +78,7 @@ public sealed partial class ParticleSystem : EntitySystem
         base.Shutdown();
         _overlayManager.RemoveOverlay(_overlay);
         _emitters.Clear();
+        _retired.Clear();
         _liveParticleCount = 0;
     }
 
@@ -118,6 +123,7 @@ public sealed partial class ParticleSystem : EntitySystem
     {
         var count = _emitters.Count;
         _emitters.Clear();
+        _retired.Clear();
         _liveParticleCount = 0;
         if (_quality > 0)
             _resetPending = true;
@@ -128,7 +134,14 @@ public sealed partial class ParticleSystem : EntitySystem
     public ActiveEmitter? SpawnEffect(ProtoId<ParticleEffectPrototype> effectId, MapCoordinates coords, EntityUid? attachedEntity = null, Color? colorOverride = null, ParticleRuntimeOverrides? overrides = null, Vector2? initialVelocity = null)
         => SpawnEffect(effectId, coords, depth: 0, attachedEntity: attachedEntity, colorOverride: colorOverride, overrides: overrides, initialVelocity: initialVelocity);
 
-    private ActiveEmitter? SpawnEffect(ProtoId<ParticleEffectPrototype> effectId, MapCoordinates coords, int depth, EntityUid? attachedEntity = null, Color? colorOverride = null, ParticleRuntimeOverrides? overrides = null, Vector2? initialVelocity = null, EntityUid? targetEntity = null, Vector2? targetPosition = null)
+    internal void SpawnImpact(ProtoId<ParticleEffectPrototype> effect, MapCoordinates coords, Angle emitAngle,
+        Color? color = null, float intensity = 1f)
+        => SpawnEffect(effect, coords, 0, colorOverride: color, impactAngle: emitAngle, intensity: intensity);
+
+    private ActiveEmitter? SpawnEffect(ProtoId<ParticleEffectPrototype> effectId, MapCoordinates coords, int depth,
+        EntityUid? attachedEntity = null, Color? colorOverride = null, ParticleRuntimeOverrides? overrides = null,
+        Vector2? initialVelocity = null, EntityUid? targetEntity = null, Vector2? targetPosition = null,
+        Angle? impactAngle = null, float intensity = 1f)
     {
         if (depth > MaxSubEmitterDepth)
         {
@@ -157,6 +170,12 @@ public sealed partial class ParticleSystem : EntitySystem
         var emitter = CreateEmitter(proto, coords, attachedEntity);
         emitter.ColorOverride = colorOverride;
         emitter.SubEmitterDepth = depth;
+        emitter.Intensity = intensity;
+        if (impactAngle is { } angle)
+        {
+            emitter.ImpactAngle = angle;
+            emitter.EffectiveEmitAngle = (float)angle.Theta;
+        }
 
         if (overrides != null)
             ApplyOverrides(emitter, overrides);
@@ -395,7 +414,7 @@ public sealed partial class ParticleSystem : EntitySystem
         }
         else
         {
-            var baseAngle = emitter.Overrides?.EmitAngle ?? emitter.Proto.EmitAngle;
+            var baseAngle = emitter.Overrides?.EmitAngle ?? emitter.ImpactAngle ?? emitter.Proto.EmitAngle;
             emitter.EffectiveEmitAngle = (float)baseAngle.Theta;
         }
     }
@@ -466,7 +485,8 @@ public sealed partial class ParticleSystem : EntitySystem
                 p.Alive = false;
                 _liveParticleCount--;
                 emitter.LiveCount--;
-                emitter.FreePool.Enqueue(p);
+                if (!emitter.Exhausted && (!proto.Burst || proto.Bursts.Count > 0))
+                    emitter.FreePool.Enqueue(p);
                 continue;
             }
 
@@ -552,7 +572,13 @@ public sealed partial class ParticleSystem : EntitySystem
         }
         else
         {
-            p = new ParticleData();
+            if (_retired.TryPop(out var retired))
+            {
+                p = retired;
+                p.Reset();
+            }
+            else
+                p = new ParticleData();
             recycled = false;
         }
 
@@ -697,13 +723,26 @@ public sealed partial class ParticleSystem : EntitySystem
                 p.Alive = false;
                 _liveParticleCount--;
                 emitter.LiveCount--;
-                emitter.FreePool.Enqueue(p);
+                if (!emitter.Exhausted)
+                    emitter.FreePool.Enqueue(p);
             }
         }
     }
 
     private void RemoveEmitterAt(int index)
     {
+        var emitter = _emitters[index];
+        if (emitter.LiveCount == 0)
+        {
+            foreach (var particle in emitter.Particles)
+            {
+                if (_retired.Count >= RetainedParticles)
+                    break;
+                _retired.Push(particle);
+            }
+            emitter.Particles.Clear();
+            emitter.FreePool.Clear();
+        }
         var last = _emitters.Count - 1;
         _emitters[index] = _emitters[last];
         _emitters.RemoveAt(last);
