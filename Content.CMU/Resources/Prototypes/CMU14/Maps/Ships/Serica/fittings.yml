@@ -58,6 +58,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0,0.421875
 
 - type: entity
   parent: AlwaysPoweredWallLight
@@ -93,6 +94,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0,-0.421875
 
 - type: tile
   parent: CMFloorPlate
@@ -138,6 +140,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: -0.34375,0
 
 - type: entity
   parent: CMUSericaLightBulb8ColorFF3B3B
@@ -258,6 +261,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: -0.421875,0
 
 - type: entity
   parent: CMUSericaDeckMarking
@@ -334,6 +338,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: -0.421875,0
 
 - type: entity
   parent: AlwaysPoweredWallLight
@@ -369,6 +374,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0,-0.34375
 
 - type: entity
   parent: CMUSericaLightBulb2ColorFF3B3B
@@ -507,6 +513,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0.421875,0
 
 - type: entity
   parent: CMUSericaDeckMarking
@@ -598,6 +605,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0.421875,0
 
 - type: entity
   parent: CMUSericaDeckMarking
@@ -657,6 +665,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0,0.421875
 
 - type: entity
   parent: AlwaysPoweredWallLight
@@ -692,6 +701,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0,-0.421875
 
 - type: tile
   parent: CMFloorPlate
@@ -818,6 +828,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0.34375,0
 
 - type: entity
   parent: CMUSericaLightBulb4ColorFF3B3B
@@ -1536,6 +1547,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0,0.34375
 
 - type: entity
   parent: CMAirlockGovforGlassLocked
@@ -2266,6 +2278,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: -0.421875,0
 
 - type: entity
   parent: CMUSericaPublication
@@ -2668,6 +2681,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: -0.34375,0
 
 - type: entity
   parent: RMCBoxCardboard
@@ -2725,6 +2739,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0,0.34375
 
 - type: entity
   parent: CMAirlockSecurityGovforLocked
@@ -3022,6 +3037,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0.34375,0
 
 - type: tile
   parent: CMFloorPlate
@@ -3661,6 +3677,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0,-0.34375
 
 - type: tile
   parent: CMFloorPlate
@@ -3909,6 +3926,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0,0.34375
 
 - type: tile
   parent: CMFloorPlate
@@ -4013,6 +4031,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: -0.34375,0
 
 - type: entity
   parent: CMUSericaDeckMarking
@@ -4342,6 +4361,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0.421875,0
 
 - type: tile
   parent: CMFloorPlate
@@ -4582,6 +4602,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0,0.421875
 
 - type: entity
   parent: CMUSignBase
@@ -4763,6 +4784,7 @@
   - type: RMCBreakLightOnAttack
   - type: Appearance
   - type: CMUSericaLight
+    lens: 0,-0.421875
 
 - type: entity
   parent: CMUSericaPersonalEffect

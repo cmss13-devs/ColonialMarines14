@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Numerics;
 using Content.Client.Paper;
+using Content.Client.CMU14.Ship.Serica;
 using Content.Client.Storage.Visualizers;
 using SpriteComponent = Robust.Client.GameObjects.SpriteComponent;
 using SpriteSystem = Robust.Client.GameObjects.SpriteSystem;
@@ -1665,6 +1666,51 @@ public sealed class CMUSericaTest : CMUSericaMapTest
     }
 
     [Test]
+    public void CabinRattleFollowsPressureAndActualLaunchSide()
+    {
+        var port = new Vector2(-20.5f, 0f);
+        var starboard = new Vector2(18.5f, 0f);
+        Assert.That(CMUSericaCabinOverlay.RattleAge(30.2f, port, null, true), Is.Negative);
+        foreach (var (shot, left) in new[] { (30f, true), (158f, false) })
+        {
+            Assert.That(CMUSericaCabinOverlay.RattleAge(shot + 0.2f, left ? port : starboard, shot, left),
+                Is.EqualTo(0.2f).Within(0.001f));
+            Assert.That(CMUSericaCabinOverlay.RattleAge(shot + 0.2f, left ? starboard : port, shot, left), Is.Negative);
+        }
+        foreach (var front in new[] { 65, 104, 138, 175 })
+        {
+            Assert.That(CMUSericaCabinOverlay.RattleAge(front, new Vector2(0, -19), 44, true), Is.EqualTo(1f));
+            Assert.That(CMUSericaCabinOverlay.RattleAge(front, new Vector2(0, 19), 44, true), Is.EqualTo(-1f));
+        }
+    }
+
+    [Test]
+    public void PrepReceivesAmberOnBothCircuitsAndTheCabinRecoversInRows()
+    {
+        static (Color Color, float Power) Cue(float time, int circuit, int row = 2) =>
+            CMUSericaSystem.CabinCue(time, circuit, row, 0.4f, Color.White);
+
+        // Port and starboard fixtures beside the loadout vendor have no
+        // circuit-zero beacon. Check the handoff without a full-room flash.
+        foreach (var (time, active, other) in new[] { (18.89f, 2, 3), (20.84f, 3, 2) })
+        {
+            var light = Cue(time, active);
+            Assert.That(light.Color.G, Is.GreaterThan(0.77f));
+            Assert.That(light.Power, Is.GreaterThan(0.9f));
+            Assert.That(Cue(time, other).Power, Is.EqualTo(0.4f).Within(0.001f));
+        }
+        Assert.That(Cue(176.8f, 3).Power, Is.LessThan(0.15f));
+        Assert.That(Cue(177.73f, 3, 13).Color.B, Is.GreaterThan(0.6f));
+        Assert.That(Cue(177.73f, 3, 0).Power, Is.LessThan(0.15f));
+        Assert.That(Cue(179.99f, 3, 0).Power, Is.EqualTo(0.4f).Within(0.001f));
+
+        // The real shot takes priority over the traveling warning lamps.
+        var launch = CMUSericaSystem.CabinCue(20.84f, 3, 2, 0.4f, Color.White, 0.14f, -21, true);
+        Assert.That(launch.Color.B, Is.GreaterThan(0.9f));
+        Assert.That(launch.Power, Is.GreaterThan(1f));
+    }
+
+    [Test]
     public void CabinLightingStaggersWarningBanksAndRecoversAfterOutages()
     {
         static (Color Color, float Power) Cue(float time, int circuit, int row) =>
@@ -1819,7 +1865,12 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             var coords = new EntityCoordinates(map, Vector2.Zero);
 
             EntityUid Place(string id) => CEntMan.SpawnEntity(id, coords);
-            Assert.That(CEntMan.GetComponent<SpriteComponent>(Place("CMUSericaLightBtube1")).Offset, Is.EqualTo(Vector2.Zero));
+            var tube = Place("CMUSericaLightBtube1");
+            Assert.That(CEntMan.GetComponent<SpriteComponent>(tube).Offset, Is.EqualTo(Vector2.Zero));
+            Assert.That(CEntMan.GetComponent<CMUSericaLightComponent>(tube).Lens, Is.EqualTo(new Vector2(0, 0.421875f)));
+            Assert.That(CEntMan.HasComponent<CMUSericaViewportComponent>(Place("CMUSericaHullWindow")), Is.True);
+            Assert.That(CEntMan.HasComponent<CMUSericaViewportComponent>(Place("CMUSericaHullWindowHijackBustable")), Is.False);
+            Assert.That(CEntMan.HasComponent<CMUSericaViewportComponent>(Place("CMWindowReinforcedAlmayer")), Is.False);
             foreach (var squad in new[] { "Delta", "Echo", "Alpha", "Charlie", "Bravo" })
             {
                 var pad = Place("CMUSericaSupplyDropPad" + squad);
@@ -1871,6 +1922,8 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             ground.SetParameter("span", new Vector2(76, 98));
             shader.SetParameter("launch", new Vector2(0.25f, -1));
             shader.SetParameter("elapsed", 65f);
+            shader.SetParameter("cabin", 1f);
+            shader.SetParameter("cabin", 2f);
             shader.SetParameter("span", new Vector2(64f));
             shader.SetParameter("origin", new Vector2(-32f));
 
@@ -2051,7 +2104,14 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             Assert.That(control.GridUid, Is.EqualTo(decks[2]));
             // DMM (24, 63, 3) relative to the original (23, 34) docking origin.
             Assert.That(control.LocalPosition, Is.EqualTo(new Vector2(1.5f, 29.5f)));
-            var lights = SEntMan.QueryEntities<CMUSericaLightComponent>()
+            var fixtures = SEntMan.QueryEntities<CMUSericaLightComponent>().ToArray();
+            foreach (var fixture in fixtures)
+            {
+                var lens = fixture.Comp.Lens;
+                Assert.That(lens.Length(), Is.InRange(0.30f, 0.49f));
+                Assert.That(lens.X * lens.Y, Is.Zero);
+            }
+            var lights = fixtures
                 .GroupBy(l => SEntMan.GetComponent<PointLightComponent>(l.Owner).Color)
                 .ToDictionary(g => g.Key, g => g.Count());
             Assert.That(lights, Is.EquivalentTo(new Dictionary<Color, int>
@@ -2061,6 +2121,23 @@ public sealed class CMUSericaTest : CMUSericaMapTest
                 [Color.FromHex("#A7DBC7")] = 2,
             }));
             Assert.That(ship.Comp.Footprint.Count, Is.EqualTo(953));
+
+            // Exposed glass, including armor-backed windows, must project toward the cabin.
+            var tiles = Server.ResolveDependency<ITileDefinitionManager>();
+            var panes = SEntMan.QueryEntities<CMUSericaViewportComponent>().ToArray();
+            Assert.That(panes.Length, Is.EqualTo(80));
+            foreach (var pane in panes)
+            {
+                var transform = SEntMan.GetComponent<TransformComponent>(pane.Owner);
+                var grid = transform.ParentUid;
+                var mapGrid = SEntMan.GetComponent<MapGridComponent>(grid);
+                var tile = transform.LocalPosition.Floored();
+                var dir = CMUSericaCabinOverlay.Inward(Maps, tiles, grid, mapGrid, tile);
+                Assert.That(dir, Is.Not.EqualTo(Vector2i.Zero), $"Deck {decks.IndexOf(grid) + 1} at {tile}");
+                Assert.That(Maps.GetTileRef(grid, mapGrid, tile + dir).Tile.IsEmpty, Is.False);
+                if (tile.Y == 32)
+                    Assert.That(dir, Is.EqualTo(new Vector2i(0, -1)));
+            }
 
             // CMSS13 uses NORTHEAST for full-tile windows. Only edge panes have a facing.
             var windows = new Dictionary<string, int>();

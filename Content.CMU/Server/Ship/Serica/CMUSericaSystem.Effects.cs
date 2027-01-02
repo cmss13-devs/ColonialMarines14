@@ -111,10 +111,42 @@ public sealed partial class CMUSericaSystem
             var brake = Math.Clamp(1 - Math.Abs(front - 1) / 1.25f, 0, 1);
             return (Color.InterpolateBetween(color, BrakeGlow, brake), power + 0.41f * brake);
         }
-        if (t >= 177)
+        // The emergency bus stays on as the tubes dip. Normal circuits
+        // recover one circuit at a time after braking, with a short cool strike.
+        if (t >= 175)
         {
-            var restore = Math.Clamp((t - 179.3f + 0.12f * row) / 0.45f, 0, 1);
-            return (Color.InterpolateBetween(EmergencyRed, color, restore), 0.09f + (power - 0.09f) * restore);
+            var restore = Math.Clamp((t - 179.16f + 0.135f * row) / 0.65f, 0, 1);
+            var strike = 4 * restore * (1 - restore);
+            var baseColor = Color.InterpolateBetween(EmergencyRed, color, restore);
+            return (Color.InterpolateBetween(baseColor, LaunchWhite, strike * 0.74f),
+                0.09f + (power - 0.09f) * restore + 0.42f * strike);
+        }
+
+        // Small compartments can have no dedicated beacon. Relay its amber
+        // sweep through each ordinary lighting circuit in turn. Only the
+        // currently passing bank changes energy on the network.
+        (int Start, int End) run = t switch
+        {
+            >= 12 and < 63 => (12, 63),
+            >= 70 and < 102 => (70, 102),
+            >= 109 and < 136 => (109, 136),
+            >= 143 and < 168 => (143, 168),
+            _ => (0, 0),
+        };
+        if (run.End != 0)
+        {
+            var local = t - run.Start - (13 - row) * 0.21f - circuit * 1.95f;
+            if (local >= 0)
+            {
+                var phase = local % 7.8f;
+                if (phase < 1.85f)
+                {
+                    var glow = Math.Clamp(Math.Min(phase / 0.68f, (1.85f - phase) / 1.17f), 0, 1);
+                    glow *= Math.Min(1, run.End - t);
+                    glow = glow * glow * (3 - 2 * glow);
+                    return (Color.InterpolateBetween(color, WarningAmber, glow), power + (0.96f - power) * glow);
+                }
+            }
         }
         return (color, power);
     }

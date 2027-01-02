@@ -219,6 +219,7 @@
   id: CMUSericaHullWindow
   suffix: USS Serica
   components:
+  - type: CMUSericaViewport
   - type: IconSmooth
     key: windows
     additionalKeys: [doors, walls]

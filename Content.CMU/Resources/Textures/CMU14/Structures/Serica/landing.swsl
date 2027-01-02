@@ -54,6 +54,22 @@ void fragment() {
             highp float shade = (1.0 - smoothstep(-feather, feather, d)) * 0.72 * smoothstep(0.0, 0.72, close);
             light += vec3(0.008, 0.013, 0.029) * shade;
             opacity += shade * (1.0 - opacity);
+
+            // Two searchlights fan across the site before the exhaust
+            // arrives. Their pools contract and steady as the ship sinks.
+            highp float sweep = smoothstep(0.02, 0.51, close) * (1.0 - smoothstep(0.64, 1.0, burn));
+            highp vec2 pool = vec2(abs(p.x), p.y);
+            highp float cant = (1.0 - burn) * sin(remaining * 0.71) * 0.41;
+            highp vec2 focus = vec2(12.0 + 7.0 * altitude + 3.0 * cant,
+                -4.0 + 23.0 * sin(remaining * 0.42) * (1.0 - burn));
+            highp vec2 beamDelta = pool - focus;
+            highp float cone = length(vec2(beamDelta.x + cant * beamDelta.y, beamDelta.y * 0.61))
+                / (3.5 + altitude * 6.4);
+            highp float spot = 0.17 * band(cone, 1.7) + 0.34 * band(cone, 0.91)
+                + 0.062 * band(cone - 0.85, 0.052);
+            highp float spill = sweep * spot;
+            light += vec3(0.52, 0.76, 0.94) * spill;
+            opacity += spill * (1.0 - opacity);
         }
     }
 
@@ -69,6 +85,14 @@ void fragment() {
         highp float core = band(radius, 2.4) * plume * (0.63 + 0.4 * grit);
         light += mix(dust, amber, band(radius, 6.0)) * wash + vec3(1.0, 0.90, 0.63) * core;
         opacity += (wash + core) * (1.0 - opacity);
+
+        // A slower outward roll along the whole footprint carries mixed
+        // dust from adjacent nozzles past the lamps, ahead of touchdown.
+        highp float front = fract((edge + 1.7 * grit) * 0.21 - t * 0.63);
+        highp float drift = band(front - 0.5, 0.39) * (1.0 - smoothstep(5.0, 11.5, jet))
+            * smoothstep(-2.0, 0.0, edge) * smoothstep(0.26, 0.81, grit) * plume;
+        light += vec3(0.75, 0.54, 0.32) * drift * 0.41;
+        opacity += drift * 0.41 * (1.0 - opacity);
     }
 
     // The pressure wave only exists after the server confirms contact.

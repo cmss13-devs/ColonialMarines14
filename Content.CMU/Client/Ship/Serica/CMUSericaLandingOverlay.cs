@@ -118,7 +118,7 @@ internal sealed class CMUSericaLandingOverlay(
         }
     }
 
-    // Follow the same three pressure fronts as the parallax pass, using
+    // Follow the three entry fronts and final braking load, using
     // real vent positions on the visible deck. No gas is added to the room.
     private void DrawCondensation(in OverlayDrawArgs args)
     {
@@ -128,8 +128,7 @@ internal sealed class CMUSericaLandingOverlay(
             if (xform.MapID != args.MapId || deck.Phase != CMUSericaPhase.Descending)
                 continue;
             var elapsed = (float)(time.CurTime - deck.ApproachStarted).TotalSeconds;
-            var front = elapsed < 90 ? CMUSericaState.AtmosphericEntry : elapsed < 120 ? 104 : 138;
-            var pulse = elapsed - front;
+            var pulse = CMUSericaCabinOverlay.PressureAge(elapsed, Vector2.Zero);
             if (pulse is < -2 or > 4)
                 continue;
 
@@ -140,20 +139,25 @@ internal sealed class CMUSericaLandingOverlay(
                 if (vent.GridUid != grid)
                     continue;
                 var p = vent.LocalPosition;
-                var age = (pulse - (p.Y + 0.007f * p.X * p.X) / 19) / 1.8f;
+                var age = CMUSericaCabinOverlay.PressureAge(elapsed, p) / 1.8f;
                 if (age is <= 0 or >= 1)
                     continue;
                 var origin = _transform.GetWorldPosition(vent);
                 if (!view.Contains(origin))
                     continue;
                 _mist ??= new FighterParticleBatch();
-                for (var i = 0; i < 6; i++)
+                var braking = elapsed > 170;
+                for (var i = 0; i < (braking ? 10 : 6); i++)
                 {
                     var angle = p.X + i * 2.4f;
                     var drift = new Vector2(MathF.Cos(angle), MathF.Sin(angle) - 0.65f);
                     var size = (0.26f + age) * (0.56f + i * 0.09f);
+                    var alpha = age * (1 - age);
+                    var tint = braking
+                        ? new Color(1f, 0.79f, 0.51f, alpha * 0.93f)
+                        : new Color(0.76f, 0.89f, 1f, alpha * 0.84f);
                     _mist.Mote(origin + drift * (age * 0.95f), new Vector2(size, size * 0.68f),
-                        new Color(0.76f, 0.89f, 1f, age * (1 - age) * 0.84f), angle, true, p.Y + i);
+                        tint, angle, true, p.Y + i);
                 }
             }
         }

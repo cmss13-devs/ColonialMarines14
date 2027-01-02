@@ -1,3 +1,4 @@
+using System.Numerics;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
@@ -24,6 +25,16 @@ public sealed partial class CMUSericaDeckComponent : Component
 
     public bool Grounded => Phase is CMUSericaPhase.Landed or CMUSericaPhase.Charging or CMUSericaPhase.Liftoff;
 }
+
+// Static sprite anchors. The ship's existing PointLight carries the actual color and power.
+[RegisterComponent]
+public sealed partial class CMUSericaLightComponent : Component
+{
+    [DataField(required: true)] public Vector2 Lens;
+}
+
+[RegisterComponent]
+public sealed partial class CMUSericaViewportComponent : Component;
 
 // One world-space projection per incoming ship. The surface may be visible
 // from outside the PVS of its center, or to a player joining mid-descent.

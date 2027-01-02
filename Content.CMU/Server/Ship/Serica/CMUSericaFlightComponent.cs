@@ -9,9 +9,6 @@ public sealed partial class CMUSericaRampComponent : Component;
 public sealed partial class CMUSericaReactorComponent : Component;
 
 [RegisterComponent]
-public sealed partial class CMUSericaLightComponent : Component;
-
-[RegisterComponent]
 public sealed partial class CMUSericaSensorComponent : Component
 {
     [DataField]
