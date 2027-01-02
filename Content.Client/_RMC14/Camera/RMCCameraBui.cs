@@ -36,6 +36,10 @@ public sealed class RMCCameraBui : RMCPopOutBui<RMCCameraWindow>
     protected override void Open()
     {
         base.Open();
+        // CMU14: A reconnect can queue the same camera interface twice during startup.
+        if (Window != null)
+            return;
+
         Window = this.CreatePopOutableWindow<RMCCameraWindow>();
         Window.SearchBar.OnTextChanged += _ => RefreshSearch();
         Window.PreviousCameraButton.Text = "<";
