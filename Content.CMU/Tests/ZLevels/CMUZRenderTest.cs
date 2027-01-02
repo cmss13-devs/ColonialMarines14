@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Client.CMU14.ZLevels.Core;
+using Content.Client.CMU14.ZLevels.Culling;
 using Content.Client.Viewport;
 using Content.Shared.CMU14.ZLevels.Core;
 using NUnit.Framework;
@@ -16,6 +17,47 @@ namespace Content.Tests.CMU.ZLevels;
 [TestFixture]
 public sealed class CMUZRenderTest
 {
+    [Test]
+    public void RotatedViewportDropsOnlyFullyOffscreenOpenings()
+    {
+        var size = new Vector2i(640, 480);
+        var matrix = Matrix3x2.CreateRotation(MathF.PI / 4) *
+                     Matrix3x2.CreateScale(32f) * Matrix3x2.CreateTranslation(size / 2f);
+        var corner = new Box2(9, 9, 10, 10);
+        var sliver = new Box2(5, 5, 6, 6);
+        var center = new Box2(-1, -1, 1, 1);
+        var openings = new List<Box2> { corner, sliver, center };
+        CMUZOpeningVisibility.RemoveOffscreen(openings, matrix, size);
+        Assert.That(openings, Is.EqualTo(new[] { sliver, center }));
+
+        // Keep the filter fringe and fail open if the viewport has no projection.
+        openings = [new Box2(-1.9f, 0, -1.5f, 1), new Box2(642.1f, 0, 644, 1)];
+        CMUZOpeningVisibility.RemoveOffscreen(openings, default, size);
+        Assert.That(openings, Has.Count.EqualTo(2));
+        CMUZOpeningVisibility.RemoveOffscreen(openings, Matrix3x2.Identity, size);
+        Assert.That(openings, Has.Count.EqualTo(1));
+    }
+
+    [TestCase(0)]
+    [TestCase(45)]
+    [TestCase(90)]
+    [TestCase(180)]
+    public void WholeOpeningMustBeBehindTheSameWallFace(int degrees)
+    {
+        var turn = Matrix3x2.CreateRotation(degrees * MathF.PI / 180f);
+        var eye = new Vector2(50f, -35f);
+        var a = Vector2.Transform(new Vector2(2f, 1f), turn);
+        var b = Vector2.Transform(new Vector2(2f, -1f), turn);
+        bool Hidden(float x, float y, float size) => CMUZOpeningVisibility.BehindEdge(
+            Box2.CenteredAround(eye + Vector2.Transform(new Vector2(x, y), turn), new Vector2(size)), eye, a, b);
+        Assert.That(Hidden(6, 0, 1), Is.True);
+        Assert.That(Hidden(6, 2.9f, 1), Is.False, "An edge peeks past the wall.");
+        Assert.That(Hidden(6, -3f, 1), Is.False);
+        Assert.That(Hidden(1, 0, 0.25f), Is.False, "The opening is in front of the wall.");
+        Assert.That(Hidden(2, 0, 1), Is.False, "The opening straddles the wall.");
+        Assert.That(Hidden(-6, 0, 1), Is.False);
+    }
+
     [Test]
     public void DefaultAndBalancedKeepMainViewportResolution()
     {

@@ -33,7 +33,8 @@ public sealed partial class RMCSpriteFadeSystem : EntitySystem
     [Dependency] private IInputManager _inputManager = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SpriteSystem _sprite = default!;
-    [Dependency] private IEyeManager _eyeManager = default!;
+    // CMU14: [Dependency] private IEyeManager _eyeManager = default!;
+    private readonly List<EntityUid> _fadeTargets = new();
 
     private List<(MapCoordinates Point, bool ExcludeBoundingBox)> _points = new();
     private readonly HashSet<RMCFadingSpriteComponent> _comps = new();
@@ -78,6 +79,10 @@ public sealed partial class RMCSpriteFadeSystem : EntitySystem
     /// </summary>
     private void FadeIn(float frameTime)
     {
+        // CMU14: keep restoring previous fades even when the map has no current candidates.
+        if (Count<RMCSpriteFadeComponent>() == 0)
+            return;
+
         var player = _playerManager.LocalEntity;
         // ExcludeBoundingBox is set if we don't want to fade this sprite within the collision bounding boxes for the given POI
         _points.Clear();
@@ -99,9 +104,13 @@ public sealed partial class RMCSpriteFadeSystem : EntitySystem
 
             foreach (var (mapPos, excludeBB) in _points)
             {
-                foreach (var ent in state.GetClickableEntities(mapPos, _eyeManager.CurrentEye, excludeFaded: false, ignoreInteractionTransparency: true))
+                // CMU14: foreach (var ent in state.GetClickableEntities(mapPos, _eyeManager.CurrentEye, excludeFaded: false, ignoreInteractionTransparency: true))
+                state.CMUCollectFadeTargets(mapPos, _fadeQuery, _fadeTargets, ignoreTransparency: true, findBottom: false);
+                foreach (var ent in _fadeTargets)
                 {
-                    if (ent == player || !_fadeQuery.HasComponent(ent) || !_spriteQuery.TryGetComponent(ent, out var sprite))
+                    // CMU14: if (ent == player || !_fadeQuery.HasComponent(ent) || !_spriteQuery.TryGetComponent(ent, out var sprite))
+                    if (ent == player || !_fadeQuery.TryComp(ent, out var fadeComponent) ||
+                        excludeBB && !fadeComponent.ReactToMouse || !_spriteQuery.TryGetComponent(ent, out var sprite))
                         continue;
 
                     if (!playerIsGhost && sprite.DrawDepth < playerSprite.DrawDepth)
@@ -123,10 +132,10 @@ public sealed partial class RMCSpriteFadeSystem : EntitySystem
                         if (collided) continue;
                     }
 
-                    var fadeComponent = _fadeQuery.GetComponent(ent);
+                    // CMU14: var fadeComponent = _fadeQuery.GetComponent(ent);
                     // If reactToMouse == false and this is a mouse hover - skip fade
-                    if (excludeBB && fadeComponent.ReactToMouse == false)
-                        continue;
+                    // CMU14: if (excludeBB && fadeComponent.ReactToMouse == false)
+                    //     continue;
 
                     TryApplyFade(ent, sprite, fadeComponent, frameTime);
                 }
@@ -135,10 +144,14 @@ public sealed partial class RMCSpriteFadeSystem : EntitySystem
             // Fade shared-grid sprites on the grid currently being viewed, not just the player's physical grid.
             if (TryGetViewedGrid(player, playerXform, out var viewedGrid, out var viewedMap))
             {
-                var gridQuery = AllEntityQuery<RMCSpriteFadeComponent, TransformComponent>();
-                while (gridQuery.MoveNext(out var uid, out var fade, out var xform))
+                // CMU14: avoid fetching transforms for every tree and roof on every frame.
+                // var gridQuery = AllEntityQuery<RMCSpriteFadeComponent, TransformComponent>();
+                // while (gridQuery.MoveNext(out var uid, out var fade, out var xform))
+                var gridQuery = AllEntityQuery<RMCSpriteFadeComponent>();
+                while (gridQuery.MoveNext(out var uid, out var fade))
                 {
-                    if (!fade.FadeOnSharedGrid)
+                    // CMU14: if (!fade.FadeOnSharedGrid)
+                    if (!fade.FadeOnSharedGrid || !TryComp(uid, out TransformComponent? xform))
                         continue;
                     if (xform.GridUid != viewedGrid && xform.MapID != viewedMap)
                         continue;

@@ -1,4 +1,4 @@
-using System.Linq;
+// CMU14: using System.Linq;
 using Content.Client.Gameplay;
 using Content.Shared.Sprite;
 using Robust.Client.GameObjects;
@@ -36,6 +36,7 @@ public sealed partial class SpriteFadeSystem : EntitySystem
     private List<(MapCoordinates Point, bool ExcludeBoundingBox)> _points = new();
 
     private readonly HashSet<FadingSpriteComponent> _comps = new();
+    private readonly List<EntityUid> _fadeTargets = new(); // CMU14
 
     private const float TargetAlpha = 0.4f;
     private const float ChangeRate = 1f;
@@ -61,6 +62,10 @@ public sealed partial class SpriteFadeSystem : EntitySystem
     /// </summary>
     private void FadeIn(float change)
     {
+        // CMU14: FadeOut still runs when the last fadeable sprite disappears.
+        if (Count<SpriteFadeComponent>() == 0)
+            return;
+
         var player = _playerManager.LocalEntity;
         // ExcludeBoundingBox is set if we don't want to fade this sprite within the collision bounding boxes for the given POI
         _points.Clear();
@@ -81,13 +86,17 @@ public sealed partial class SpriteFadeSystem : EntitySystem
             foreach (var (mapPos, excludeBB) in _points)
             {
 
-                var clickable = state.GetClickableEntities(mapPos, excludeFaded: false).ToList();
+                // CMU14: var clickable = state.GetClickableEntities(mapPos, excludeFaded: false).ToList();
+                var bottom = state.CMUCollectFadeTargets(mapPos, _fadeQuery, _fadeTargets,
+                    ignoreTransparency: false, findBottom: excludeBB);
 
+                // CMU14: only the bottom hit matters, the other sprites can fade in any order.
                 // Also want to handle large entities even if they may not be clickable.
                 // We need to know if we're at the end of the list or not.
-                for (var i = 0; i < clickable.Count; i++)
+                // for (var i = 0; i < clickable.Count; i++)
+                foreach (var ent in _fadeTargets)
                 {
-                    var ent = clickable[i];
+                    // CMU14: var ent = clickable[i];
 
                     if (ent == player ||
                         !_fadeQuery.TryGetComponent(ent, out var fadeComp) ||
@@ -122,8 +131,10 @@ public sealed partial class SpriteFadeSystem : EntitySystem
                         }
 
                         // If this sprite doesn't always fade, and it's at the bottom of the stack, then don't fade!
-                        if (!fadeComp.AlwaysFade && i + 1 == clickable.Count)
-                            break;
+                        // CMU14: if (!fadeComp.AlwaysFade && i + 1 == clickable.Count)
+                        //     break;
+                        if (!fadeComp.AlwaysFade && ent == bottom)
+                            continue;
                     }
 
                     if (!_fadingQuery.TryComp(ent, out var fading))

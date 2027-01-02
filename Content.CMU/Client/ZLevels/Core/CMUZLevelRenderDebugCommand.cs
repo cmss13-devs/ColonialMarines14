@@ -76,7 +76,7 @@ public sealed partial class CMUZLevelRenderDebugCommand : IConsoleCommand
         shell.WriteLine(
             $"  openings: ran={stats.OpeningQueryRan}, found={stats.OpeningQueryFoundOpening}, " +
             $"beforeLos={stats.OpeningsBeforeLos}, losChecks={stats.OpeningLosChecks}, " +
-            $"afterLos={stats.OpeningsAfterLos}, removedByLos={stats.OpeningsRemovedByLos}");
+            $"afterLos={stats.OpeningsAfterLos}, offscreen={stats.OpeningsOffscreen}, removedByLos={stats.OpeningsRemovedByLos}");
         shell.WriteLine(
             $"  opening fallback: mode={stats.OpeningLosMode}, noBounds={stats.OpeningQueryConservativeNoBounds}, " +
             $"truncated={stats.OpeningBoundsTruncated}, " +
