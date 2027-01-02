@@ -22,6 +22,7 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
     public override void Initialize()
     {
         base.Initialize();
+        CMUInitializeWeedContacts(); // CMU14
 
         _airlockQuery = GetEntityQuery<AirlockComponent>();
         _allowWeedSpreadQuery = GetEntityQuery<AllowWeedSpreadComponent>();

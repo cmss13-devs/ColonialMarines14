@@ -147,6 +147,10 @@ namespace Content.Shared.Movement.Systems
             if (_timing.ApplyingState)
                 return;
 
+            // CMU14: remote observers have no local weed sensors to recalculate this multiplier from.
+            if (CMUKeepServerWeedSpeed(ent.Owner))
+                return;
+
             var ev = new RefreshMovementSpeedModifiersEvent();
             RaiseLocalEvent(ent, ev);
 

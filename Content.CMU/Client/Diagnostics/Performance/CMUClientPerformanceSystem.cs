@@ -309,6 +309,7 @@ public sealed partial class CMUClientPerformanceSystem : EntitySystem
         text.AppendLine($"churn-window: entitiesCreated={_created} entitiesDeleted={_deleted} componentsAdded={_addedComponents} componentsRemoved={_removedComponents}");
         AppendContext(text, "report-time");
         AppendSceneCounts(text);
+        AppendCombatContacts(text);
         AppendProfile(text, _reader, _wallMaxFrame);
         text.Append(_worstContext);
         if (inventory)

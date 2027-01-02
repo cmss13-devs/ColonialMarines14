@@ -79,6 +79,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
     private List<Entity<MapGridComponent>> _openingGrids = new();
     private readonly List<ProjectedLightKey> _toRemove = new();
     private readonly List<CMUZOpeningPortal> _tempOpenings = new();
+    private readonly CMUZOpeningPortal[] _nearestOpenings = new CMUZOpeningPortal[5];
     private readonly List<Box2> _currentViewOpeningBounds = new();
     private readonly HashSet<Entity<SharedPointLightComponent, TransformComponent>> _lightTreeResults = new();
     private readonly HashSet<EntityUid> _sourceLightSeen = new();
@@ -1401,13 +1402,20 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             return;
         }
 
-        for (var i = _tempOpenings.Count - 1; i >= 0; i--)
+        // Keep discovery order for distance ties. Shifting the tail for every
+        // off-screen tile is quadratic around the edges of large openings.
+        var written = 0;
+        for (var i = 0; i < _tempOpenings.Count; i++)
         {
-            if (CurrentViewContainsOpening(_tempOpenings[i].Center))
+            var portal = _tempOpenings[i];
+            if (!CurrentViewContainsOpening(portal.Center))
                 continue;
 
-            _tempOpenings.RemoveAt(i);
+            if (written != i)
+                _tempOpenings[written] = portal;
+            written++;
         }
+        _tempOpenings.RemoveRange(written, _tempOpenings.Count - written);
     }
 
     private void CapTempOpeningsPerSource(int maxOpeningsPerSource)
@@ -1418,11 +1426,61 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             return;
         }
 
-        _tempOpenings.Sort(CompareOpeningDistance);
         var rejected = _tempOpenings.Count - maxOpeningsPerSource;
-        _tempOpenings.RemoveRange(maxOpeningsPerSource, rejected);
+        KeepNearestOpenings(_tempOpenings, maxOpeningsPerSource, _nearestOpenings);
         if (_diagnosticsEnabled)
             LastProjectedLightingDebugStats.OpeningsRejectedBySourceCap += rejected;
+    }
+
+    internal static void KeepNearestOpenings(List<CMUZOpeningPortal> openings, int limit, CMUZOpeningPortal[] nearest)
+    {
+        if (limit <= 0 || openings.Count <= limit)
+            return;
+
+        // At the default cap of four, a fifth result detects a tie at the
+        // cutoff. Keep the input untouched until we know the exact ordering.
+        if (limit < nearest.Length && openings.Count > 32)
+        {
+            var used = 0;
+            foreach (var portal in openings)
+            {
+                if (used > limit && portal.Distance.CompareTo(nearest[limit].Distance) >= 0)
+                    continue;
+
+                var i = Math.Min(used, limit);
+                while (i > 0 && portal.Distance.CompareTo(nearest[i - 1].Distance) < 0)
+                {
+                    nearest[i] = nearest[i - 1];
+                    i--;
+                }
+                nearest[i] = portal;
+                if (used <= limit)
+                    used++;
+            }
+
+            var unique = true;
+            for (var i = 0; i < limit; i++)
+            {
+                if (nearest[i].Distance.CompareTo(nearest[i + 1].Distance) == 0)
+                {
+                    unique = false;
+                    break;
+                }
+            }
+
+            if (unique)
+            {
+                openings.Clear();
+                for (var i = 0; i < limit; i++)
+                    openings.Add(nearest[i]);
+                return;
+            }
+        }
+
+        // List.Sort is unstable. Use its original input for symmetric light
+        // positions so equal-distance apertures still select the same tiles.
+        openings.Sort(CompareOpeningDistance);
+        openings.RemoveRange(limit, openings.Count - limit);
     }
 
     private static int CompareOpeningDistance(

@@ -99,6 +99,11 @@ rendering console text is real UI work, and the report also goes to the `cmu.cli
 - Engine counters with their full parent path: draw calls, batches, lights, occluders, GC collections,
   state application, PVS transitions, prediction and other counters the engine actually emitted.
 - Network traffic/packet deltas, ping, state-buffer sizes, tick backlog and entity/component churn.
+- Every five seconds, `combat-contacts` reports non-detached, unpaused entities with movement speed and physics components,
+  their awake and predicted counts, and contact links across maps. A pair between two movers counts
+  twice. Links include nearby fixtures before they touch. The report stops at 2,048 actors or 16,384
+  links. When `viewKnown=True`, humanoid and xeno counts use actor centers in the latest base viewport
+  bounds before visibility checks. They can include actors behind walls.
 - Multi-Z opening/LOS work, pass timings, culling, stair previews, projected-light candidates,
   raycasts, portal queries, cleanup, grace and relevant rendering settings.
 - Loaded entity/component/prototype/map inventories and changes, at startup, every 15 seconds,
