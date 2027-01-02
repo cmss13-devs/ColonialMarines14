@@ -1,0 +1,62 @@
+using System.Numerics;
+using Content.Shared.CMU14.ZLevels.Core.Components;
+using Robust.Client.Graphics;
+using Robust.Shared.Audio.Components;
+
+namespace Content.Goobstation.Client.Audio;
+
+public sealed partial class AreaEchoSystem
+{
+    [Dependency] private IEyeManager _echoEye = default!;
+
+    // Networked one-shots can finish well before the next area scan. Process
+    // only opening projections, after state application, without room raycasts.
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+        if (_unconsciousHearing.Active)
+            return;
+
+        var listener = _echoEye.CurrentEye.Position;
+        var query = EntityQueryEnumerator<CMUZAudioProjectionComponent, AudioComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var route, out var audio, out var transform))
+        {
+            var band = -1;
+            if (listener.MapId == transform.MapID && CanAudioEcho(audio) && audio.Playing)
+            {
+                var distance = Vector2.Distance(listener.Position, _transformSystem.GetWorldPosition(transform));
+                band = OpeningEchoBand(route.SourceRange, audio.Params.MaxDistance, distance);
+            }
+
+            if (band == route.EchoBand && audio.Auxiliary == route.EchoAuxiliary)
+                continue;
+
+            if (band < 0)
+            {
+                if (route.EchoAuxiliary != null && route.EchoAuxiliary == audio.Auxiliary)
+                    _audioEffectSystem.TryRemoveEffect((uid, audio));
+            }
+            else
+            {
+                _audioEffectSystem.TryAddEffect((uid, audio), DistancePresets[band].Item2);
+            }
+
+            route.EchoBand = band;
+            route.EchoAuxiliary = audio.Auxiliary;
+        }
+    }
+
+    internal static int OpeningEchoBand(float sourceRange, float remaining, float listenerDistance)
+    {
+        if (remaining <= 0 || listenerDistance > remaining)
+            return -1;
+
+        // Use the existing Hallway through Hangar presets. The first band
+        // covers short routes and long routes saturate at the largest preset.
+        var travelled = sourceRange - remaining + listenerDistance;
+        var band = 0;
+        while (band + 1 < DistancePresets.Count && travelled > DistancePresets[band].Item1)
+            band++;
+        return band;
+    }
+}

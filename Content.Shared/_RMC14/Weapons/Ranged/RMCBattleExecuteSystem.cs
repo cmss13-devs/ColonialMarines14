@@ -182,7 +182,9 @@ public sealed partial class RMCBattleExecuteSystem : EntitySystem
         _mobState.ChangeMobState(target, MobState.Dead);
         _unrevivable.MakeUnrevivable(target);
 
-        if (!_zLevels.PlayPredictedDirectlyAcrossZ(gun.SoundGunshotModified, args.Used.Value, user))
+        // CMU14: Gunfire needs an opening even on the adjacent floor.
+        // if (!_zLevels.PlayPredictedDirectlyAcrossZ(gun.SoundGunshotModified, args.Used.Value, user))
+        if (!_zLevels.PlayPredictedThroughOpenings(gun.SoundGunshotModified, args.Used.Value, user, maxDepth: 1))
             _audio.PlayPredicted(gun.SoundGunshotModified, args.Used.Value, user);
 
         var popupMessage = $"{Name(target)} WAS EXECUTED BY {Name(user)}!";

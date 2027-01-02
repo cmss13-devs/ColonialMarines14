@@ -1,8 +1,10 @@
 using System.Text;
+using Content.Client.CMU14.Audio;
 using Content.Client.CMU14.Particles;
 using Content.Client.CMU14.Weapons.Ranged;
 using Content.Client.CMU14.ZLevels.Core;
 using Content.Client.Light;
+using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Content.Client.Viewport;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Body;
@@ -21,9 +23,13 @@ public sealed partial class CMUClientPerformanceSystem
 {
     private (long Reused, long Rebuilt, long Replaced, long Tiles, long Rects) _ambient;
     private (long Reused, long Rebuilt) _occlusion;
+    private (long Reused, long Built) _chatBodies;
+    private (long Traced, long Reused) _audioRays;
 
     private void ResetAmbientCounters()
     {
+        _audioRays = EntityManager.System<CMUAudioOcclusionSystem>().Counts;
+        _chatBodies = CMUChatMessageLabel.Counts;
         _ambient = _overlays.TryGetOverlay<BeforeLightTargetOverlay>(out var light)
             ? (light.Reused, light.Rebuilt, light.Replaced, light.TilesSubmitted, light.RectanglesDrawn)
             : default;
@@ -36,7 +42,11 @@ public sealed partial class CMUClientPerformanceSystem
     {
         var last = _ambient;
         var previousAo = _occlusion;
+        var previousRays = _audioRays;
+        var previousChat = _chatBodies;
         ResetAmbientCounters();
+        text.AppendLine($"chat-text-window: reused={_chatBodies.Reused - previousChat.Reused} built={_chatBodies.Built - previousChat.Built}");
+        text.AppendLine($"audio-occlusion-window: traced={_audioRays.Traced - previousRays.Traced} reused={_audioRays.Reused - previousRays.Reused}");
         text.AppendLine($"occlusion-window: reused={_occlusion.Reused - previousAo.Reused} rebuilt={_occlusion.Rebuilt - previousAo.Rebuilt}");
         text.AppendLine($"ambient-window: reused={_ambient.Reused - last.Reused} rebuilt={_ambient.Rebuilt - last.Rebuilt} replaced={_ambient.Replaced - last.Replaced} roofTiles={_ambient.Tiles - last.Tiles} drawnRects={_ambient.Rects - last.Rects}");
         text.AppendLine($"actor-interpolation-latest: combinedMoves={EntityManager.System<CMUClientZLevelsSystem>().CombinedActorMoves}");

@@ -353,7 +353,7 @@ public sealed partial class MohawkSystem : EntitySystem
             moving.Step = 0;
             moving.NextStep = _timing.CurTime + mechanisms.RampStepDelay;
             ApplyRampGeometry(ship, 2);
-            _zLevels.PlayPvsDirectlyAcrossZ(RampSound, ship);
+            _zLevels.PlayPvsThroughOpenings(RampSound, ship);
             return true;
         }
 

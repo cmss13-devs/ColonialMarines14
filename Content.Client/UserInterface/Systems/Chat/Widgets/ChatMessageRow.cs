@@ -141,7 +141,9 @@ public sealed partial class ChatMessageRow : PanelContainer
             row.AddChild(watchButton);
         }
 
-        _messageLabel = new RichTextLabel
+        // CMU14: only immutable text bodies can reuse their glyph drawing.
+        // _messageLabel = new RichTextLabel
+        _messageLabel = new CMUChatMessageLabel(formatted)
         {
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Top,

@@ -205,107 +205,10 @@ public sealed partial class CMUZLevelsSystem
         state.Projections.Clear();
     }
 
-    public override bool PlayPredictedDirectlyAcrossZ(
-        SoundSpecifier? sound,
-        EntityUid source,
-        EntityUid? user,
-        int maxDepth = 1)
+    public void PlayPvsThroughOpenings(SoundSpecifier sound, EntityUid source, int maxDepth = 1)
     {
-        if (sound == null)
-            return false;
-
-        if (!_zLevelsEnabled || Transform(source).MapUid is not { } map || !TryGetZNetwork(map, out _))
-            return false;
-
-        _creatingZLevelAudioProjection = true;
-
-        try
-        {
-            var resolved = _audioSystem.ResolveSound(sound);
-            PlayDirectAudioOriginal(resolved, sound.Params, source, user);
-            ProjectPredictedDirectlyAcrossZ(resolved, sound.Params, source, user, maxDepth);
-            return true;
-        }
-        finally
-        {
-            _creatingZLevelAudioProjection = false;
-        }
-    }
-
-    private void ProjectPredictedDirectlyAcrossZ(
-        ResolvedSoundSpecifier sound,
-        AudioParams audioParams,
-        EntityUid source,
-        EntityUid? excludedEntity,
-        int maxDepth,
-        bool requireCrossZAudio = true)
-    {
-        if (!_zLevelsEnabled ||
-            requireCrossZAudio && !_crossZAudioEnabled ||
-            maxDepth <= 0 ||
-            audioParams.MaxDistance <= 0f)
-        {
-            return;
-        }
-
-        var xform = Transform(source);
-        if (xform.MapUid is not { } sourceMap ||
-            !TryComp<CMUZLevelMapComponent>(sourceMap, out var sourceZMap))
-        {
-            return;
-        }
-
-        var sourcePosition = _transform.GetWorldPosition(xform);
-        Entity<CMUZLevelMapComponent?> currentMap = (sourceMap, sourceZMap);
-
-        ProjectPredictedDirectlyAcrossZDirection(sound, audioParams, excludedEntity, currentMap, sourcePosition, -1, maxDepth);
-        ProjectPredictedDirectlyAcrossZDirection(sound, audioParams, excludedEntity, currentMap, sourcePosition, 1, maxDepth);
-    }
-
-    private void ProjectPredictedDirectlyAcrossZDirection(
-        ResolvedSoundSpecifier sound,
-        AudioParams audioParams,
-        EntityUid? excludedEntity,
-        Entity<CMUZLevelMapComponent?> sourceMap,
-        Vector2 sourcePosition,
-        int step,
-        int maxDepth)
-    {
-        var currentMap = sourceMap;
-
-        for (var depth = step; Math.Abs(depth) <= maxDepth; depth += step)
-        {
-            if (!TryMapOffset(currentMap, step, out var targetMap))
-                return;
-
-            var filter = BuildCrossZAudioFilter(audioParams, excludedEntity, targetMap.Value.Owner, sourcePosition);
-            if (filter.Count > 0)
-                CreateZLevelAudioProjection(audioParams, AudioFlags.None, sound, filter, targetMap.Value.Owner, sourcePosition);
-
-            currentMap = (targetMap.Value.Owner, targetMap.Value.Comp);
-        }
-    }
-
-    public void PlayPvsDirectlyAcrossZ(SoundSpecifier sound, EntityUid source, int maxDepth = 1)
-    {
-        if (!_zLevelsEnabled || Transform(source).MapUid is not { } map || !TryGetZNetwork(map, out _))
-        {
+        if (!PlayPredictedThroughOpenings(sound, source, null, maxDepth: maxDepth))
             _audioSystem.PlayPvs(sound, source);
-            return;
-        }
-
-        _creatingZLevelAudioProjection = true;
-
-        try
-        {
-            var resolved = _audioSystem.ResolveSound(sound);
-            PlayDirectAudioOriginal(resolved, sound.Params, source, null);
-            ProjectPredictedDirectlyAcrossZ(resolved, sound.Params, source, null, maxDepth, requireCrossZAudio: false);
-        }
-        finally
-        {
-            _creatingZLevelAudioProjection = false;
-        }
     }
 
     public override void ProjectOrdnanceAudioAcrossZ((EntityUid Entity, AudioComponent Component)? played)
@@ -377,6 +280,7 @@ public sealed partial class CMUZLevelsSystem
     {
         Entity<CMUZLevelMapComponent?> currentMap = sourceMap;
         var projectedPosition = sourcePosition;
+        var parameters = source.Comp.Params;
 
         for (var depth = step; Math.Abs(depth) <= maxDepth; depth += step)
         {
@@ -386,10 +290,10 @@ public sealed partial class CMUZLevelsSystem
             // The separating surface belongs to the upper map. A solid floor in
             // the destination room must not suppress sound entering from above.
             var surfaceMap = step > 0 ? targetMap.Value.Owner : currentMap.Owner;
-            if (!TryFindOpeningNear(surfaceMap, projectedPosition, CrossZAudioOpeningRadius, out projectedPosition))
+            if (!TryAdvanceAudioPath(surfaceMap, ref projectedPosition, ref parameters))
                 return;
 
-            var filter = BuildCrossZAudioFilter(source.Comp, targetMap.Value, projectedPosition);
+            var filter = BuildCrossZAudioFilter(parameters, source.Comp.ExcludedEntity, targetMap.Value.Owner, projectedPosition);
             if (filter.Count == 0)
             {
                 currentMap = (targetMap.Value.Owner, targetMap.Value.Comp);
@@ -397,7 +301,7 @@ public sealed partial class CMUZLevelsSystem
             }
 
             _zAudioWantedMaps.Add(targetMap.Value.Owner);
-            SynchronizeZLevelAudioProjection(source, state, playbackState, pauseTime, filter, targetMap.Value.Owner, projectedPosition);
+            SynchronizeZLevelAudioProjection(source, state, playbackState, pauseTime, filter, targetMap.Value.Owner, projectedPosition, parameters);
             currentMap = (targetMap.Value.Owner, targetMap.Value.Comp);
         }
     }
@@ -409,18 +313,19 @@ public sealed partial class CMUZLevelsSystem
         TimeSpan? pauseTime,
         Filter filter,
         EntityUid map,
-        Vector2 position)
+        Vector2 position,
+        AudioParams parameters)
     {
         // SetupAudio already sampled pitch variation on the source. Sampling again
         // would desynchronize the same sound between floors.
-        var parameters = source.Comp.Params;
         parameters.Variation = null;
         AudioComponent? projection = null;
         var existing = state.Projections.TryGetValue(map, out var uid) &&
                        !TerminatingOrDeleted(uid) && TryComp(uid, out projection);
-        var existingParameters = projection?.Params;
+        var previousParams = projection?.Params ?? default;
         if (existing && (projection!.FileName != source.Comp.FileName ||
-                         !existingParameters.Equals(parameters) || !HasSameAudioAudience(projection, filter)))
+                         !previousParams.WithMaxDistance(parameters.MaxDistance).Equals(parameters) ||
+                         !HasSameAudioAudience(projection, filter)))
         {
             QueueDel(uid);
             existing = false;
@@ -429,12 +334,30 @@ public sealed partial class CMUZLevelsSystem
         if (!existing)
         {
             var result = CreateZLevelAudioProjection(parameters, source.Comp.Flags,
-                new ResolvedPathSpecifier(source.Comp.FileName), filter, map, position);
+                new ResolvedPathSpecifier(source.Comp.FileName), filter, map, position, source.Comp.Params.MaxDistance);
             if (result is not { } created)
                 return;
             uid = created.Entity;
             projection = created.Component;
             state.Projections[map] = uid;
+        }
+        else if (projection!.Params.MaxDistance != parameters.MaxDistance)
+        {
+            // Movement can change the distance to the aperture. Retain the
+            // playback cursor and update the stock stream's range in place.
+            // The stock server has no range setter. Only this system's private
+            // projection is updated and its replicated params are dirtied below.
+#pragma warning disable RA0002
+            projection.Params = parameters;
+#pragma warning restore RA0002
+            Dirty(uid, projection);
+        }
+
+        if (existing && TryComp<CMUZAudioProjectionComponent>(uid, out var route) &&
+            route.SourceRange != source.Comp.Params.MaxDistance)
+        {
+            route.SourceRange = source.Comp.Params.MaxDistance;
+            Dirty(uid, route);
         }
 
         _transform.SetCoordinates(uid, new EntityCoordinates(map, position));
@@ -470,14 +393,6 @@ public sealed partial class CMUZLevelsSystem
                 return false;
 
         return true;
-    }
-
-    private Filter BuildCrossZAudioFilter(
-        AudioComponent source,
-        Entity<CMUZLevelMapComponent> targetMap,
-        Vector2 sourcePosition)
-    {
-        return BuildCrossZAudioFilter(source.Params, source.ExcludedEntity, targetMap.Owner, sourcePosition);
     }
 
     private Filter BuildCrossZAudioFilter(
@@ -517,12 +432,14 @@ public sealed partial class CMUZLevelsSystem
         ResolvedSoundSpecifier specifier,
         Filter filter,
         EntityUid targetMap,
-        Vector2 sourcePosition)
+        Vector2 sourcePosition,
+        float? sourceRange = null)
     {
         filter = _audioBudget.LimitAudience(specifier, filter, audioParams);
         if (filter.Count == 0)
             return null;
 
+        var wasCreating = _creatingZLevelAudioProjection;
         _creatingZLevelAudioProjection = true;
 
         try
@@ -538,6 +455,12 @@ public sealed partial class CMUZLevelsSystem
                 return null;
 
             _zLevelAudioProjections.Add(projected.Entity);
+            if (sourceRange is { } range)
+            {
+                var route = AddComp<CMUZAudioProjectionComponent>(projected.Entity);
+                route.SourceRange = range;
+                Dirty(projected.Entity, route);
+            }
             _audioBudget.Track(projected.Component, filter);
             projected.Component.Flags = flags & ~AudioFlags.GridAudio;
 
@@ -546,7 +469,7 @@ public sealed partial class CMUZLevelsSystem
         }
         finally
         {
-            _creatingZLevelAudioProjection = false;
+            _creatingZLevelAudioProjection = wasCreating;
         }
     }
 }

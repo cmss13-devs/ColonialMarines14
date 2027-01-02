@@ -455,7 +455,9 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         // CMU14: the chain records the tank's primary fuel (read before this shot's fuel is drawn).
         _fuelProfile.TryCompute(solution.Value.Comp.Solution, out var primaryProfile);
 
-        if (!_zLevels.PlayPredictedDirectlyAcrossZ(gun.Comp.SoundGunshotModified, gun, user))
+        // CMU14: Gunfire needs an opening even on the adjacent floor.
+        // if (!_zLevels.PlayPredictedDirectlyAcrossZ(gun.Comp.SoundGunshotModified, gun, user))
+        if (!_zLevels.PlayPredictedThroughOpenings(gun.Comp.SoundGunshotModified, gun, user, maxDepth: 1))
             _audio.PlayPredicted(gun.Comp.SoundGunshotModified, gun, user);
 
         // CMU14: charge once per reachable centre tile, including when all tiles ignite at the same time.

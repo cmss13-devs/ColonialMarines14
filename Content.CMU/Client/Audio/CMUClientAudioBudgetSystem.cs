@@ -13,6 +13,19 @@ public sealed partial class CMUClientAudioBudgetSystem : CMUSharedAudioBudgetSys
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private CMUAudioOcclusionSystem _occlusion = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        UpdatesAfter.Add(typeof(Robust.Client.Audio.AudioSystem));
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        // AudioSystem has joined all of its worker jobs at this point.
+        _occlusion.FinishStreams();
+    }
 
     public override (EntityUid Entity, AudioComponent Component)? PlayPredicted(
         SoundSpecifier? sound, EntityUid source, EntityUid? user, AudioParams? parameters = null)

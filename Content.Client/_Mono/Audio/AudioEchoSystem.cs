@@ -463,6 +463,10 @@ public sealed partial class AreaEchoSystem : EntitySystem
 
     private void ProcessAudioEntity(Entity<AudioComponent> entity, TransformComponent transformComponent, float minimumMagnitude, float maximumMagnitude)
     {
+        // CMU14: the opening path owns these echoes, including their periodic refresh.
+        if (HasComp<Content.Shared.CMU14.ZLevels.Core.Components.CMUZAudioProjectionComponent>(entity))
+            return;
+
         // cmu edit start
         if (_unconsciousHearing.Active)
             return;

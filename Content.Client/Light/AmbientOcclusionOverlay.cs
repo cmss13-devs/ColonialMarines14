@@ -34,7 +34,9 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowEntities;
 
-    private readonly OverlayResourceCache<CachedResources> _resources = new ();
+    // CMU14: separate finished textures for maps sharing a lower viewport.
+    // private readonly OverlayResourceCache<CachedResources> _resources = new ();
+    private readonly OverlayResourceCache<CMUOcclusionTargets> _resources = new();
     private readonly OccluderSystem _occluders;
     private readonly GridStencilSystem _gridStencil;
     private readonly SharedTransformSystem _xformSystem;
@@ -85,7 +87,10 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
         var expandedBounds = worldBounds.Enlarged(GetBlurMargin(viewport, distance));
         var polygonExpansion = distance / EyeManager.PixelsPerMeter;
 
-        var res = _resources.GetForViewport(args.Viewport, static _ => new CachedResources());
+        // CMU14: Keep the blur scratch buffer per viewport and the output per map.
+        // var res = _resources.GetForViewport(args.Viewport, static _ => new CachedResources());
+        var cache = _resources.GetForViewport(args.Viewport, static _ => new CMUOcclusionTargets());
+        var res = cache.Select(mapId, aoSize);
 
         // CMU14: A new texture has no reusable occlusion data.
         // if (res.AOTarget?.Texture.Size != aoSize)
@@ -96,10 +101,14 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
             res.AOTarget = _clyde.CreateRenderTarget(aoSize, new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb), name: "ambient-occlusion-target");
         }
 
-        if (res.AOBlurBuffer?.Texture.Size != aoSize)
+        // CMU14: if (res.AOBlurBuffer?.Texture.Size != aoSize)
+        if (cache.AOBlurBuffer?.Texture.Size != aoSize)
         {
-            res.AOBlurBuffer?.Dispose();
-            res.AOBlurBuffer = _clyde.CreateRenderTarget(aoSize, new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb), name: "ambient-occlusion-blur-target");
+            // CMU14
+            // res.AOBlurBuffer?.Dispose();
+            // res.AOBlurBuffer = _clyde.CreateRenderTarget(aoSize, new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb), name: "ambient-occlusion-blur-target");
+            cache.AOBlurBuffer?.Dispose();
+            cache.AOBlurBuffer = _clyde.CreateRenderTarget(aoSize, new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb), name: "ambient-occlusion-blur-target");
         }
 
         // CMU14: Re-query every visible occluder before deciding whether the texture needs a redraw.
@@ -150,7 +159,8 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
                 }
                 FlushAmbientOcclusionPolygons(worldHandle);
             }, Color.Transparent);
-            _clyde.BlurRenderTarget(viewport, res.AOTarget, res.AOBlurBuffer, viewport.Eye!, BlurMultiplier);
+            // CMU14: _clyde.BlurRenderTarget(viewport, res.AOTarget, res.AOBlurBuffer, viewport.Eye!, BlurMultiplier);
+            _clyde.BlurRenderTarget(viewport, res.AOTarget, cache.AOBlurBuffer, viewport.Eye!, BlurMultiplier);
             frame.Commit();
             CMURebuilt++;
         }
@@ -321,6 +331,7 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
         }
     }
 
+    /* CMU14: replaced with CMUOcclusionTargets.
     private sealed class CachedResources : IDisposable
     {
         public readonly CMUOcclusionFrame Frame = new(); // CMU14
@@ -333,4 +344,5 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
             AOBlurBuffer?.Dispose();
         }
     }
+    */
 }

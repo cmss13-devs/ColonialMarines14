@@ -1,7 +1,9 @@
 using System.Numerics;
 using Content.Client.Light;
 using Content.Client.Light.EntitySystems;
+using Moq;
 using NUnit.Framework;
+using Robust.Client.Graphics;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 
@@ -12,6 +14,59 @@ public sealed class CMUOcclusionFrameTest
 {
     private static readonly CMUOcclusionFrame.Input Input = new(
         new MapId(1), new Vector2i(2688, 1920), new Vector2(4), Vector2.One, 1f, 0.01f, Matrix3x2.Identity);
+
+    [Test]
+    public void TwoDecksKeepTheirOwnFinishedTexturesAndShareScratch()
+    {
+        using var cache = new CMUOcclusionTargets();
+        var a = new MapId(2);
+        var b = new MapId(3);
+        var size = Input.ViewSize;
+        var first = new Mock<IRenderTexture>();
+        var second = new Mock<IRenderTexture>();
+        var scratch = new Mock<IRenderTexture>();
+        cache.Select(a, size).AOTarget = first.Object;
+        cache.Select(b, size).AOTarget = second.Object;
+        cache.AOBlurBuffer = scratch.Object;
+        var builds = 0;
+        Vector2[] polygon = [Vector2.Zero, Vector2.UnitX, Vector2.One, Vector2.UnitY];
+        bool Draw(MapId map, float shift = 0f)
+        {
+            var frame = cache.Select(map, size).Frame;
+            frame.Begin(Input with { Map = map }, false);
+            frame.Add(polygon, Matrix3x2.CreateTranslation(shift, 0));
+            if (frame.CanReuse())
+                return true;
+            builds++;
+            frame.Commit();
+            return false;
+        }
+
+        for (var frame = 0; frame < 744; frame++)
+        {
+            Draw(a);
+            Draw(b);
+        }
+        Assert.That(builds, Is.EqualTo(2));
+        Assert.That(cache.Select(a, size).AOTarget, Is.SameAs(first.Object));
+        Assert.That(cache.Select(b, size).AOTarget, Is.SameAs(second.Object));
+        Assert.That(Draw(a, 0.25f), Is.False);
+        Assert.That(Draw(b), Is.True);
+        Assert.That(Draw(a, 0.25f), Is.True);
+
+        var third = new MapId(4);
+        Assert.That(Draw(third), Is.False);
+        Assert.That(cache.Select(third, size).AOTarget, Is.SameAs(second.Object));
+        Assert.That(Draw(a, 0.25f), Is.True);
+        Assert.That(Draw(b), Is.False);
+        Assert.That(cache.AOBlurBuffer, Is.SameAs(scratch.Object));
+        Assert.That(cache.Select(a, size / 2).AOTarget, Is.Null);
+        Assert.That(cache.AOBlurBuffer, Is.Null);
+        cache.Dispose();
+        first.Verify(t => t.Dispose(), Times.Once);
+        second.Verify(t => t.Dispose(), Times.Once);
+        scratch.Verify(t => t.Dispose(), Times.Once);
+    }
 
     [Test]
     public void UnchangedGeometryCanReuseButMotionAndInPlaceEditsInvalidate()
