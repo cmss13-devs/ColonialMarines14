@@ -219,7 +219,11 @@ public sealed partial class BiomorphAssimilateSystem : EntitySystem
             profile.AdditionalJobPrefix = jobPrefix.AdditionalPrefix;
         }
 
-        if (TryComp(target, out NpcFactionMemberComponent? npcFaction))
+        if (isHumanoid)
+        {
+            profile.Factions.Add("Biomorph");
+        }
+        else if (TryComp(target, out NpcFactionMemberComponent? npcFaction))
         {
             foreach (ProtoId<NpcFactionPrototype> faction in npcFaction.Factions)
             {
