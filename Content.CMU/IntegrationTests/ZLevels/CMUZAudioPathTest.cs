@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CMU14.ZLevels.Core;
@@ -7,6 +8,7 @@ using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.CMU14.ZLevels;
 
@@ -47,6 +49,42 @@ public sealed class CMUZAudioPathTest : GameTest
             levels.CollectAudioPaths(map, position, 3f, null, paths);
             Assert.That(paths.Count, Is.EqualTo(1));
             SEntMan.DeleteEntity(map);
+        });
+    }
+
+    [Test]
+    public async Task NearbySourcesShareGeometryButNeverDistancesOrCoveredHoles()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var levels = Server.System<CMUZLevelsSystem>();
+            var maps = Server.System<SharedMapSystem>();
+            var deck = MakeDeck();
+            var paths = new CMUAudioPaths();
+            var origin = new Vector2(0.5f);
+            var hole = new Vector2(7.5f, 0.5f);
+            SetTile(deck, 7, Tile.Empty);
+            levels.CollectAudioPaths(deck, origin, 7f, null, paths);
+            Assert.That(paths.TryBest(hole, 7f, out _, out var distance), Is.True);
+            Assert.That(distance, Is.EqualTo(7f));
+
+            levels.CollectAudioPaths(deck, origin, 6.99f, null, paths);
+            Assert.That(paths.Count, Is.Zero, "A padded cache window must not extend hearing");
+            levels.CollectAudioPaths(deck, origin + Vector2.UnitX, 6.99f, null, paths);
+            Assert.That(paths.TryBest(hole, 6.99f, out _, out distance), Is.True);
+            Assert.That(distance, Is.EqualTo(6f));
+
+            var cover = maps.CreateGridEntity(SEntMan.GetComponent<MapComponent>(deck).MapId);
+            maps.SetTile(cover, new Vector2i(7, 0), TileFor("CMFloorSteel"));
+            levels.CollectAudioPaths(deck, origin, 7f, null, paths);
+            Assert.That(paths.Count, Is.Zero, "A second grid can cover a cached opening");
+            Server.System<SharedTransformSystem>().SetLocalPosition(cover, new Vector2(40, 0));
+            levels.CollectAudioPaths(deck, origin, 7f, null, paths);
+            Assert.That(paths.Count, Is.EqualTo(1));
+            SetTile(deck, 7, TileFor("CMURoofOuterHull8Destroyable"));
+            levels.CollectAudioPaths(deck, origin, 7f, null, paths);
+            Assert.That(paths.Count, Is.Zero, "Even a transparent roof must close the opening in this tick");
+            SEntMan.DeleteEntity(deck);
         });
     }
 
@@ -106,6 +144,82 @@ public sealed class CMUZAudioPathTest : GameTest
             SEntMan.DeleteEntity(top);
             SEntMan.DeleteEntity(middle);
             SEntMan.DeleteEntity(bottom);
+            SEntMan.DeleteEntity(network);
+        });
+    }
+
+    [Test]
+    public async Task ASharedShotDeliversOnlyTheListenersOwnExitAndCleansUp()
+    {
+        const string file = "/Audio/CMU14/Weapons/m41/gun_m41a_1f.ogg";
+        var others = await Server.AddDummySessions(2);
+        EntityUid lower = default;
+        EntityUid upper = default;
+        EntityUid network = default;
+        EntityUid burst = default;
+        EntityUid stream = default;
+        CMUZAudioBurstState received = default!;
+        await Server.WaitAssertion(() =>
+        {
+            var levels = Server.System<CMUZLevelsSystem>();
+            var linked = levels.CreateZNetwork();
+            network = linked.Owner;
+            lower = MakeDeck();
+            upper = MakeDeck();
+            Assert.That(levels.TryAddMapsIntoZNetwork(linked, new() { [lower] = 0, [upper] = 1 }), Is.True);
+            SetTile(upper, -3, TileFor("Lattice"));
+            SetTile(upper, 5, TileFor("Lattice"));
+            var left = SSpawnAtPosition("CMMobHuman", new EntityCoordinates(upper, new Vector2(-7.5f, 0.5f)));
+            var right = SSpawnAtPosition("CMMobHuman", new EntityCoordinates(upper, new Vector2(7.5f, 0.5f)));
+            var outside = SSpawnAtPosition("CMMobHuman", new EntityCoordinates(upper, new Vector2(22.5f, 0.5f)));
+            Server.PlayerMan.SetAttachedEntity(others[0], left);
+            Server.PlayerMan.SetAttachedEntity(others[1], outside);
+            Server.PlayerMan.SetAttachedEntity(ServerSession!, right);
+
+            var source = SSpawnAtPosition(null, new EntityCoordinates(lower, new Vector2(0.5f)));
+            var parameters = AudioParams.Default.WithMaxDistance(18f).WithVariation(0.03f).WithVolume(-3f);
+            Assert.That(levels.PlayPredictedThroughOpenings(new SoundPathSpecifier(file), source, null, parameters), Is.True);
+
+            var query = SEntMan.EntityQueryEnumerator<CMUZAudioBurstComponent>();
+            Assert.That(query.MoveNext(out burst, out var group), Is.True);
+            Assert.That(query.MoveNext(out _, out _), Is.False);
+            Assert.That(CountProjections(upper), Is.Zero, "No duplicate per-exit sound entities");
+            Assert.That(SEntMan.CanGetComponentState(SEntMan.EventBus, group!, others[1]), Is.False);
+            Assert.That(SEntMan.CanGetComponentState(SEntMan.EventBus, group!, ServerSession!), Is.True);
+            var replay = (CMUZAudioBurstState) SEntMan.GetComponentState(SEntMan.EventBus, group!, null, GameTick.Zero)!;
+            Assert.That(replay.Exits, Has.Length.EqualTo(2));
+            var other = (CMUZAudioBurstState) SEntMan.GetComponentState(SEntMan.EventBus, group!, others[0], GameTick.Zero)!;
+            Assert.That(other.Exits.Single().Position, Is.EqualTo(new Vector2(-2.5f, 0.5f)));
+            Assert.That(other.Exits.Single().Parameters.MaxDistance, Is.EqualTo(12f));
+            received = (CMUZAudioBurstState) SEntMan.GetComponentState(SEntMan.EventBus, group!, ServerSession!, GameTick.Zero)!;
+            Assert.That(received.Exits.Single().Position, Is.EqualTo(new Vector2(5.5f, 0.5f)));
+            Assert.That(received.Exits.Single().Parameters.MaxDistance, Is.EqualTo(10f));
+        });
+
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() =>
+        {
+            var query = CEntMan.EntityQueryEnumerator<CMUZAudioProjectionComponent, AudioComponent, TransformComponent>();
+            Assert.That(query.MoveNext(out stream, out var route, out var audio, out var transform), Is.True);
+            Assert.That(query.MoveNext(out _, out _, out _, out _), Is.False);
+            Assert.That(route!.SourceRange, Is.EqualTo(18f));
+            Assert.That(transform!.LocalPosition, Is.EqualTo(new Vector2(5.5f, 0.5f)));
+            Assert.That(audio!.FileName, Is.EqualTo(file));
+            Assert.That(audio.Loaded, Is.True, "The engine should initialize the listener's stream");
+            Assert.That(audio.AudioStart, Is.EqualTo(received.Start));
+            Assert.That(audio.Params.MaxDistance, Is.EqualTo(10f));
+            Assert.That(audio.Params.Volume, Is.EqualTo(-3f));
+            Assert.That(audio.Params.Pitch, Is.EqualTo(received.Exits.Single().Parameters.Pitch));
+        });
+        await Server.WaitAssertion(() => SEntMan.DeleteEntity(burst));
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() => Assert.That(CEntMan.EntityExists(stream), Is.False));
+        await Server.WaitAssertion(() =>
+        {
+            foreach (var session in others)
+                Server.PlayerMan.SetAttachedEntity(session, null);
+            SEntMan.DeleteEntity(upper);
+            SEntMan.DeleteEntity(lower);
             SEntMan.DeleteEntity(network);
         });
     }

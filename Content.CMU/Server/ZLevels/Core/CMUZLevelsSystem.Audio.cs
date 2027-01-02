@@ -6,6 +6,7 @@ using Content.Shared.CMU14.ZLevels.Core.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Spawners;
@@ -27,6 +28,7 @@ public sealed partial class CMUZLevelsSystem
     private readonly List<EntityUid> _zAudioSourceBuffer = new();
     private readonly List<AudioExit> _zAudioExitBuffer = new();
     private EntityQuery<TransformComponent> _zAudioXformQuery;
+    private EntityQuery<EyeComponent> _audioEyeQuery;
     private bool _crossZAudioEnabled = true;
     private bool _creatingZLevelAudioProjection;
     private bool _zAudioWasEnabled;
@@ -43,6 +45,9 @@ public sealed partial class CMUZLevelsSystem
     private void InitAudio()
     {
         _zAudioXformQuery = GetEntityQuery<TransformComponent>();
+        _audioEyeQuery = GetEntityQuery<EyeComponent>();
+        SubscribeLocalEvent<CMUZAudioBurstComponent, ComponentGetStateAttemptEvent>(OnBurstAttempt);
+        SubscribeLocalEvent<CMUZAudioBurstComponent, ComponentGetState>(OnBurstGetState);
 
         Subs.CVar(_config, CMUZLevelsCVars.CrossZAudio, OnCrossZAudioChanged, true);
 
@@ -193,6 +198,7 @@ public sealed partial class CMUZLevelsSystem
             }
         }
         _zAudioSourceBuffer.Clear();
+        ReleaseAudioAudiences();
     }
 
     private void ClearZLevelAudioProjections(ZLevelAudioSource state)
@@ -235,7 +241,7 @@ public sealed partial class CMUZLevelsSystem
             if (map == sourceMap)
                 continue;
 
-            var filter = BuildCrossZAudioFilter(parameters, audio.Component.ExcludedEntity, map, position);
+            var filter = BuildCrossZAudioFilter(parameters.MaxDistance, audio.Component.ExcludedEntity, map, position);
             if (filter.Count > 0)
                 CreateZLevelAudioProjection(parameters, audio.Component.Flags, specifier, filter, map, position);
         }
@@ -245,16 +251,8 @@ public sealed partial class CMUZLevelsSystem
         ResolvedSoundSpecifier sound,
         AudioParams audioParams,
         EntityUid source,
-        EntityUid? excludedEntity)
+        Filter filter)
     {
-        var xform = Transform(source);
-        if (xform.MapUid is not { } map)
-            return;
-        if (!audioParams.Loop)
-            _vehicleAudio.RelayCMUTransientSound(sound, audioParams, source, excludedEntity);
-        // Cross-floor PVS can include the original as well as a projection. Muting the
-        // original on the client still allocates an audio source, so restrict it before replication.
-        var filter = BuildCrossZAudioFilter(audioParams, excludedEntity, map, _transform.GetWorldPosition(xform));
         filter = _audioBudget.LimitAudience(sound, filter, audioParams);
         if (filter.Count == 0)
             return;
@@ -354,12 +352,11 @@ public sealed partial class CMUZLevelsSystem
     }
 
     private Filter BuildCrossZAudioFilter(
-        AudioParams audioParams,
+        float maxDistance,
         EntityUid? excludedEntity,
         EntityUid targetMap,
         Vector2 sourcePosition)
     {
-        var maxDistance = audioParams.MaxDistance;
         var maxDistanceSquared = maxDistance * maxDistance;
         var filter = Filter.Empty();
 

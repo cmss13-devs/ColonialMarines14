@@ -1271,6 +1271,7 @@ public sealed partial class CMUZLevelsSystem
         if (!enabled)
         {
             _zOpeningCache.Clear();
+            ClearAudioCells();
             _probeCells.Clear();
             _probeWindows.Clear();
             _pendingProbeViewers.Clear();
@@ -1286,6 +1287,7 @@ public sealed partial class CMUZLevelsSystem
     {
         InvalidateSharedOpeningCache(args.EntityUid);
         _zOpeningCache.RemoveGrid(args.EntityUid);
+        ClearAudioCells();
         _probeCells.Clear();
         _probeWindows.Clear();
     }

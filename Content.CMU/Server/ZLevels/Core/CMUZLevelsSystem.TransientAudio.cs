@@ -1,5 +1,3 @@
-using System.Numerics;
-using Content.Shared.CMU14.ZLevels.Core.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Components;
 
@@ -22,12 +20,15 @@ public sealed partial class CMUZLevelsSystem
         _creatingZLevelAudioProjection = true;
         try
         {
-            PlayDirectAudioOriginal(resolved, parameters, source, user);
-            if (!_zLevelsEnabled || !_crossZAudioEnabled || !TryGetZNetwork(map, out _))
-                return true;
-
+            _vehicleAudio.RelayCMUTransientSound(resolved, parameters, source, user);
             var position = _transform.GetWorldPosition(transform);
-            ProjectTransientAudioThroughOpenings(resolved, parameters, user, map, position);
+            var crossDeck = _zLevelsEnabled && _crossZAudioEnabled && TryGetZNetwork(map, out _);
+            var direct = crossDeck
+                ? FindAudioRoutes(map, position, parameters.MaxDistance, user, includeSource: true)!
+                : BuildCrossZAudioFilter(parameters.MaxDistance, user, map, position);
+            PlayDirectAudioOriginal(resolved, parameters, source, direct);
+            if (crossDeck)
+                PlayAudioExits(resolved, parameters);
             return true;
         }
         finally
@@ -47,17 +48,7 @@ public sealed partial class CMUZLevelsSystem
         parameters.Variation = null;
         var sound = new ResolvedPathSpecifier(audio.Component.FileName);
         var position = _transform.GetWorldPosition(audio.Entity);
-        ProjectTransientAudioThroughOpenings(sound, parameters, null, map, position);
-    }
-
-    private void ProjectTransientAudioThroughOpenings(ResolvedSoundSpecifier sound, AudioParams parameters,
-        EntityUid? excluded, EntityUid sourceMap, Vector2 position)
-    {
-        FindAudioRoutes(sourceMap, position, parameters.MaxDistance, excluded);
-        foreach (var (exit, group) in _audioExits)
-        {
-            CreateZLevelAudioProjection(parameters.WithMaxDistance(group.Remaining), AudioFlags.None,
-                sound, group.Audience, exit.Map, exit.Position, parameters.MaxDistance);
-        }
+        FindAudioRoutes(map, position, parameters.MaxDistance, null);
+        PlayAudioExits(sound, parameters);
     }
 }

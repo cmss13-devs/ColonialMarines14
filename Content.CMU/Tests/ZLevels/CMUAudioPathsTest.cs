@@ -24,8 +24,9 @@ public sealed class CMUAudioPathsTest
         Assert.That(paths.TryBest(new Vector2(7, 0), 6.99f, out _, out _), Is.False);
     }
 
-    [Test]
-    public void MultiDeckSearchMatchesEveryRouteForOneHundredMovingListeners()
+    [TestCase(false)]
+    [TestCase(true)]
+    public void MultiDeckSearchMatchesEveryRouteForOneHundredMovingListeners(bool deferExits)
     {
         // Deliberately include repeated, offset, and diagonal openings.
         var origin = new Vector2(-1.3f, 2.7f);
@@ -42,10 +43,17 @@ public sealed class CMUAudioPathsTest
             first.Add(p, Vector2.Distance(origin, p));
         }
 
+        if (deferExits)
+            second.PrepareExits(first, 30f);
         foreach (var q in b)
         {
-            Assert.That(first.TryTravelTo(q, 30f, out var travel), Is.True);
-            second.Add(q, travel);
+            if (deferExits)
+                second.AddExit(q, Vector2.Distance(origin, q));
+            else
+            {
+                Assert.That(first.TryTravelTo(q, 30f, out var travel), Is.True);
+                second.Add(q, travel);
+            }
         }
 
         for (var i = 0; i < 100; i++)
@@ -67,5 +75,18 @@ public sealed class CMUAudioPathsTest
 
         second.Clear();
         Assert.That(second.TryBest(origin, 30f, out _, out _), Is.False);
+    }
+
+    [Test]
+    public void AFailedLastLegCannotRuleOutAnExitForACloserListener()
+    {
+        var previous = new CMUAudioPaths();
+        previous.Add(new Vector2(0, 3), 3);
+        var final = new CMUAudioPaths();
+        final.PrepareExits(previous, 10f);
+        final.AddExit(new Vector2(4, 0), 4);
+        Assert.That(final.TryBest(new Vector2(7, 0), 10f, out _, out _), Is.False);
+        Assert.That(final.TryBest(new Vector2(6, 0), 10f, out _, out var distance), Is.True);
+        Assert.That(distance, Is.EqualTo(10f));
     }
 }

@@ -22,7 +22,7 @@ public sealed partial class AreaEchoSystem
         while (query.MoveNext(out var uid, out var route, out var audio, out var transform))
         {
             var band = -1;
-            if (listener.MapId == transform.MapID && CanAudioEcho(audio) && audio.Playing)
+            if (listener.MapId == transform.MapID && CanAudioEcho(audio) && audio.State == AudioState.Playing)
             {
                 var distance = Vector2.Distance(listener.Position, _transformSystem.GetWorldPosition(transform));
                 band = OpeningEchoBand(route.SourceRange, audio.Params.MaxDistance, distance);
@@ -38,6 +38,12 @@ public sealed partial class AreaEchoSystem
             }
             else
             {
+                // Playing queries the native OpenAL source. Only ask when we
+                // actually need to attach a preset. Retry new streams next
+                // frame if the engine has not started them yet.
+                if (!audio.Playing)
+                    continue;
+
                 _audioEffectSystem.TryAddEffect((uid, audio), DistancePresets[band].Item2);
             }
 
