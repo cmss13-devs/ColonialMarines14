@@ -6,6 +6,7 @@ using Content.Server.CMU14.Ops.ThirdParty;
 using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Shared.CMU14.CorporateRelations;
 using Content.Shared.GameTicking;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Tag;
 using Content.Shared.UserInterface;
 using Robust.Shared.GameObjects;
@@ -74,6 +75,8 @@ public sealed class CMUCorporateRelationsTest
             corporateConsole = entities.SpawnEntity("AU14CorporateConsole", map.GridCoords);
             ambassadorConsole = entities.SpawnEntity("AU14AmbassadorConsoleUPP", map.GridCoords);
             user = entities.SpawnEntity("CMMobHuman", map.GridCoords);
+            // Rank-locked actions go by the rank on the ID card they carry.
+            server.System<SharedHandsSystem>().TryPickupAnyHand(user, entities.SpawnEntity("CMUIDCardCorporateExecutive", map.GridCoords));
             corporate.AddToCorporateBudget(10000 - corporate.GetCorporateBudget());
             colony.SetBudget(5000);
         });
@@ -226,6 +229,8 @@ public sealed class CMUCorporateRelationsTest
             entities.SpawnEntity("AU14AdminConsole", map.GridCoords);
             corporateConsole = entities.SpawnEntity("AU14CorporateConsole", map.GridCoords);
             user = entities.SpawnEntity("CMMobHuman", map.GridCoords);
+            // Rank-locked actions go by the rank on the ID card they carry.
+            server.System<SharedHandsSystem>().TryPickupAnyHand(user, entities.SpawnEntity("CMUIDCardCorporateExecutive", map.GridCoords));
             colony.SetBudget(500);
         });
         await server.WaitRunTicks(2);

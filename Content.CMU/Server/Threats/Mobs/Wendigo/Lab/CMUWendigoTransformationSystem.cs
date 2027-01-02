@@ -510,6 +510,9 @@ public sealed partial class CMUWendigoTransformationSystem : EntitySystem
         var wendigo = SpawnAtPosition(variant, Transform(ent).Coordinates);
 
         EnsureComp<CMUWendigoLabMadeComponent>(wendigo);
+        // WY research just made a monster; Lasalle may hear of it.
+        var made = new Content.Server.CMU14.CorporateRelations.CMUResearchMonsterMadeEvent(wendigo, "Wendigo");
+        RaiseLocalEvent(ref made);
         // The Wendigo keeps the base human languages (LabMadeLanguages), not just the ones the
         // subject knew, so it understands what's going on around it. The marker is added after spawn,
         // so the languages are recomputed here; English is the prototype's default.

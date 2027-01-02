@@ -93,3 +93,20 @@ cmu-markets-setback-withdrawal = is pulling out of the colony.
 cmu-markets-setback-casualties = has suffered mass casualties at its colony site.
 cmu-markets-news-casualty = [color=#ffb454]● {$symbol}[/color] {$company} confirms the first casualties among its staff on the colony.
 cmu-markets-news-earnings = [color=#46ff8e]▲ {$symbol}[/color] {$company} posts strong earnings from its colony operations.
+cmu-markets-news-internal-affairs = [color=#ff4e5e]▼ WY[/color] Weyland-Yutani sends Internal Affairs to audit its colony site after its share price falls {$percent}% from the high.
+
+## Stock pager
+
+cmu-stock-pager-alert = [color=#9fd36b]PAGER:[/color] {$moves}
+cmu-stock-pager-rising = [color=#46ff8e]▲ {$symbol} rising {$change}[/color] to ${$price}
+cmu-stock-pager-falling = [color=#ffb454]▼ {$symbol} falling {$change}[/color] to ${$price}
+cmu-stock-pager-crashing = [color=#ff4e5e]▼ {$symbol} CRASHING {$change}[/color] to ${$price}
+cmu-stock-pager-live = [color=#9fd36b]PAGER - LIVE:[/color] {$headline}
+cmu-stock-pager-newswire = [color=#9fd36b]PAGER - NEWSWIRE:[/color] {$headline}
+cmu-stock-pager-opportunity = [color=#9fd36b]PAGER - OPPORTUNITY:[/color] {$headline}
+cmu-stock-pager-examine-last = Last page: {$page}
+cmu-stock-pager-examine-offline = The screen reads [color=#ffb454]NO SIGNAL[/color].
+cmu-stock-pager-examine-corporate = The screen shows [color=#9fd36b]{$symbol}[/color] at ${$price} ({$change} this minute).
+cmu-stock-pager-examine-holding = [color=#9fd36b]{$symbol}[/color]: WY holds {$held} at ${$price}, {$gain} on what was paid.
+cmu-stock-pager-examine-dividends = Dividends: WY is collecting [color=#46ff8e]${$perMinute}[/color] a minute, ${$collected} so far this round.
+cmu-stock-pager-examine-no-holdings = WY holds nothing on the market. Dividends collected this round: ${$collected}.

@@ -184,6 +184,8 @@ namespace Content.Client.IconSmoothing
                 DirtyEntities(_mapSystem.GetAnchoredEntities(entityUid, grid, pos + Vector2i.UpLeft));
                 DirtyEntities(_mapSystem.GetAnchoredEntities(entityUid, grid, pos + Vector2i.DownRight));
             }
+
+            CMUDirtyWideNeighbours(uid, entityUid, grid, pos, transform); // CMU14: one-piece double doors
         }
 
         private void DirtyEntities(AnchoredEntitiesEnumerator entities)
@@ -427,14 +429,14 @@ namespace Content.Client.IconSmoothing
             var grid = gridEntity.Comp;
 
             var pos = _mapSystem.TileIndicesFor(gridUid, grid, xform.Coordinates);
-            var n = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.North)));
-            var ne = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.NorthEast)));
-            var e = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.East)));
-            var se = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.SouthEast)));
-            var s = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.South)));
-            var sw = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.SouthWest)));
-            var w = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.West)));
-            var nw = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.NorthWest)));
+            var n = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.North))) || CMUWideMatches(uid, smooth, gridUid, grid, pos.Offset(Direction.North)); // CMU14: one-piece double doors
+            var ne = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.NorthEast))) || CMUWideMatches(uid, smooth, gridUid, grid, pos.Offset(Direction.NorthEast)); // CMU14: one-piece double doors
+            var e = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.East))) || CMUWideMatches(uid, smooth, gridUid, grid, pos.Offset(Direction.East)); // CMU14: one-piece double doors
+            var se = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.SouthEast))) || CMUWideMatches(uid, smooth, gridUid, grid, pos.Offset(Direction.SouthEast)); // CMU14: one-piece double doors
+            var s = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.South))) || CMUWideMatches(uid, smooth, gridUid, grid, pos.Offset(Direction.South)); // CMU14: one-piece double doors
+            var sw = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.SouthWest))) || CMUWideMatches(uid, smooth, gridUid, grid, pos.Offset(Direction.SouthWest)); // CMU14: one-piece double doors
+            var w = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.West))) || CMUWideMatches(uid, smooth, gridUid, grid, pos.Offset(Direction.West)); // CMU14: one-piece double doors
+            var nw = MatchingEntity(uid, smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.NorthWest))) || CMUWideMatches(uid, smooth, gridUid, grid, pos.Offset(Direction.NorthWest)); // CMU14: one-piece double doors
 
             // ReSharper disable InconsistentNaming
             var cornerNE = CornerFill.None;

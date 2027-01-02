@@ -53,6 +53,7 @@
   - AU14AccessColonyAdministrator
   - AU14AccessColonyHeadOfService
   - AU14AccessCorporateWEYULiaison
+  - AU14AccessCorporateWEYU # CMU14: general WY locks no longer accept the Liaison access alone.
   - AU14AccessColonyAmbassador
   - AU14AccessOrbitalManagement
   - AU14AccessOrbitalLaw

@@ -49,6 +49,7 @@ cmu-job-description-personal-protection-coordinator = Lead the Chief Executive's
 cmu-job-prefix-personal-protection-coordinator = PPC.
 
 ## WY access tiers
+cmu-access-wy-corporate = Corporate
 cmu-access-wy-security = WY Security
 cmu-access-wy-research = WY Research
 cmu-access-wy-armory = WY Armory

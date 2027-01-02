@@ -2,7 +2,7 @@
 #   General   AU14AccessCorporateWEYU          all WY staff: offices, work terminals
 #   Executive AU14AccessCorporateWEYULiaison   the Liaison, management, legal: exec offices, the corporate console
 #   Security  CMUAccessWYSecurity              guards, protection details, PMCs: the security office, holding
-#   Research  CMUAccessWYResearch              scientists: labs and research storage
+#   Research  CMUAccessWYResearch              scientists, and security to guard them: labs and research storage
 #   Armory    CMUAccessWYArmory                security leadership and site command only
 # A job takes one group below (by its line of work) and, for leaders, Armory on top.
 
@@ -20,12 +20,14 @@
 
 # auwy (General) is defined with the other colony groups in auother_access_groups.yml.
 
+# Security also guards the labs, so it opens research doors too.
 - type: accessGroup
   id: CMUWYSecurity
   tags:
   - CMAccessColonyPublic
   - AU14AccessCorporateWEYU
   - CMUAccessWYSecurity
+  - CMUAccessWYResearch
 
 - type: accessGroup
   id: CMUWYResearch

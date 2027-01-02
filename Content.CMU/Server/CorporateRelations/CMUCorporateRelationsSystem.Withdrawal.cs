@@ -1,5 +1,5 @@
 using Content.Server.CMU14.Ops.ThirdParty;
-using Content.Shared._RMC14.Marines.Roles.Ranks;
+using Content.Shared.CMU14.Roles.Ranks;
 using Content.Shared.CMU14.Threats;
 using Content.Shared.CMU14.CorporateRelations;
 
@@ -23,6 +23,7 @@ public sealed partial class CMUCorporateRelationsSystem
     public const string WithdrawalTeam = "CMUWYWithdrawal";
 
     [Dependency] private ThirdPartySystem _thirdParty = default!;
+    [Dependency] private CMUIdCardRankSystem _idRank = default!;
 
     private TimeSpan? _withdrawalAt;
     private bool _withdrawn;
@@ -59,9 +60,9 @@ public sealed partial class CMUCorporateRelationsSystem
         if (ent.Comp.Side != CMUContractsSide.Corporate || _withdrawn)
             return;
 
-        if (!TryComp<RankComponent>(args.Actor, out var rank) ||
-            rank.Rank is not { } rankId ||
-            !ent.Comp.WithdrawalRanks.Contains(rankId))
+        // The rank on the ID card they carry, like the corporate console itself.
+        if (!_idRank.TryGetIdRank(args.Actor, out var rankId) ||
+            !ent.Comp.WithdrawalRanks.Contains(rankId.Value))
         {
             Refuse(ent, args.Actor, "cmu-contracts-refuse-withdrawal-rank");
             return;
@@ -106,6 +107,7 @@ public sealed partial class CMUCorporateRelationsSystem
     /// <summary>
     ///     WY pulls out: every loan is collected on the spot, work orders and rent end, WY stops
     ///     taking the tariff, and the colony pays more and earns less for the rest of the round.
+    ///     WY's machines on the colony lock, its job slots close and its research history is wiped.
     /// </summary>
     public void Withdraw()
     {
@@ -121,6 +123,10 @@ public sealed partial class CMUCorporateRelationsSystem
         _markets.ReportSetback(CompanyForce, WithdrawalShock, "Colonization", "cmu-markets-setback-withdrawal");
 
         Announce("cmu-contracts-announce-withdrawal-done", ("percent", (int) (WithdrawalPenalty * 100)));
+
+        // Its machines shut down, its job slots close and its research goes with it.
+        var ev = new CMUCorporateWithdrawnEvent();
+        RaiseLocalEvent(ref ev);
         UpdateAllUi();
     }
 }

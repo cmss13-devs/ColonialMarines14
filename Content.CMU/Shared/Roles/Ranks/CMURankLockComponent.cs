@@ -5,8 +5,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared.CMU14.Roles.Ranks;
 
 /// <summary>
-///     Restricts this entity's user interfaces to users holding one of <see cref="AllowedRanks"/>.
-///     Checks the user's own rank, not their ID card, so a stolen ID does not grant access.
+///     Restricts this entity's user interfaces to users carrying an ID card issued with one of
+///     <see cref="AllowedRanks"/>. The rank goes with the card, so whoever carries it gets its access.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 [Access(typeof(CMURankLockSystem))]

@@ -1,7 +1,8 @@
 # Weyland-Yutani access variants for placeable human-operated door appearances.
 # Inherit the original prototype to retain its sprite and door behavior.
 # CM/RMC doors only: vanilla station doors are a different art style, and shutters, pod doors and
-# firelocks are worked by buttons, not ID access, so none of those get presets.
+# firelocks are worked by buttons, not ID access, so none of those get presets. Nor do doors with a
+# job of their own: shuttle docking airlocks, and escape pod and lifeboat airlocks.
 
 # RMC airlocks
 - type: entity
@@ -10,15 +11,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-
-- type: entity
-  parent: CMAirlockShuttle
-  id: CMUWYCMAirlockShuttle
-  suffix: Weyland-Yutani, Locked
-  components:
-  - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockCommand
@@ -26,7 +19,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockEngineer
@@ -34,7 +27,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockMedical
@@ -42,7 +35,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockSecurity
@@ -50,7 +43,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockMaint
@@ -58,7 +51,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockSecure
@@ -66,7 +59,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockCell
@@ -74,7 +67,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockPrison
@@ -82,7 +75,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCAirlockHybrisa
@@ -90,7 +83,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCAirlockHybrisaPersonal
@@ -98,7 +91,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCAirlockRusted
@@ -106,7 +99,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCAirlockRustedWhite
@@ -114,7 +107,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockGlass
@@ -122,7 +115,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockGlassEngineer
@@ -130,7 +123,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockGlassMedical
@@ -138,7 +131,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockGlassSecurity
@@ -146,7 +139,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockGlassHybrisa
@@ -154,7 +147,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockGlassHybrisaPersonal
@@ -162,7 +155,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockPrep
@@ -170,7 +163,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockPrepAlpha
@@ -178,7 +171,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockPrepBravo
@@ -186,7 +179,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockPrepCharlie
@@ -194,7 +187,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockPrepDelta
@@ -202,7 +195,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCAirlockStrata
@@ -210,7 +203,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMUAirlockUPPMaints
@@ -218,7 +211,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMUAirlockUPPGrey
@@ -226,7 +219,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMUAirlockUPPGreen
@@ -234,7 +227,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMUAirlockGlassGreenUPP
@@ -242,7 +235,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMUAirlockGlassGreyUPP
@@ -250,39 +243,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-
-- type: entity
-  parent: RMCAirlockEvacuation
-  id: CMUWYRMCAirlockEvacuation
-  suffix: Weyland-Yutani, Locked
-  components:
-  - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-
-- type: entity
-  parent: RMCAirlockEvacuationBlack
-  id: CMUWYRMCAirlockEvacuationBlack
-  suffix: Weyland-Yutani, Locked
-  components:
-  - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-
-- type: entity
-  parent: RMCAirlockEvacuationWhite
-  id: CMUWYRMCAirlockEvacuationWhite
-  suffix: Weyland-Yutani, Locked
-  components:
-  - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-
-- type: entity
-  parent: RMCAirlockLifeboat
-  id: CMUWYRMCAirlockLifeboat
-  suffix: Weyland-Yutani, Locked
-  components:
-  - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 # RMC double doors
 
@@ -292,7 +253,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorAlmayerSolid
@@ -300,7 +261,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorCommandGlass
@@ -308,7 +269,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorCommandSolid
@@ -316,7 +277,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorEngineerGlass
@@ -324,7 +285,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorEngineerSolid
@@ -332,7 +293,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorGenericGlass
@@ -340,7 +301,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorGlassHybrisa
@@ -348,7 +309,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorSolidHybrisa
@@ -356,7 +317,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorHybrisaMecical
@@ -364,7 +325,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorHybrisaGlassMecical
@@ -372,7 +333,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorGenericSolid
@@ -380,7 +341,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorMedicalGlass
@@ -388,7 +349,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorMedicalSolid
@@ -396,7 +357,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorPersonalGlass
@@ -404,7 +365,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorPersonalSolid
@@ -412,7 +373,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorPreparations
@@ -420,7 +381,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorPreparationsAlpha
@@ -428,7 +389,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorPreparationsBravo
@@ -436,7 +397,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorPreparationsCharlie
@@ -444,7 +405,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorPreparationsDelta
@@ -452,7 +413,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorSecurityGlass
@@ -460,7 +421,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorSecuritySolid
@@ -468,7 +429,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorAlmayerGlass
@@ -476,7 +437,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorAlmayerSolid
@@ -484,7 +445,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorCommandGlass
@@ -492,7 +453,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorCommandSolid
@@ -500,7 +461,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorEngineerGlass
@@ -508,7 +469,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorEngineerSolid
@@ -516,7 +477,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorGenericGlass
@@ -524,7 +485,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorGenericSolid
@@ -532,7 +493,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorMedicalGlass
@@ -540,7 +501,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorMedicalSolid
@@ -548,7 +509,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorPersonalGlass
@@ -556,7 +517,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorPersonalSolid
@@ -564,7 +525,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorPreparations
@@ -572,7 +533,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorPreparationsAlpha
@@ -580,7 +541,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorPreparationsBravo
@@ -588,7 +549,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorPreparationsCharlie
@@ -596,7 +557,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorPreparationsDelta
@@ -604,7 +565,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorSecurityGlass
@@ -612,7 +573,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCDoubleDoorSecuritySolid
@@ -620,7 +581,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 # Windoors: directional, one per glass style
 
@@ -630,7 +591,7 @@
   suffix: Weyland-Yutani, Glass, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: RMCWindoorSoro
@@ -638,7 +599,7 @@
   suffix: Weyland-Yutani, Blue, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMWindoorSecure
@@ -646,7 +607,7 @@
   suffix: Weyland-Yutani, Reinforced, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 # CMU faction doors
 - type: entity
@@ -655,7 +616,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockGovforGlass
@@ -663,7 +624,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorGovfor
@@ -671,7 +632,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorGovforGlass
@@ -679,7 +640,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockCommandGovfor
@@ -687,7 +648,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockCommandGovforGlass
@@ -695,7 +656,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorCommandGovfor
@@ -703,7 +664,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorCommandGovforGlass
@@ -711,7 +672,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockSecurityGovfor
@@ -719,7 +680,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockSecurityGovforGlass
@@ -727,7 +688,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorSecurityGovfor
@@ -735,7 +696,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorSecurityGovforGlass
@@ -743,7 +704,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockMedicalGovfor
@@ -751,7 +712,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockMedicalGovforGlass
@@ -759,7 +720,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorMedicalGovfor
@@ -767,7 +728,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorMedicalGovforGlass
@@ -775,7 +736,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockEngineerGovfor
@@ -783,7 +744,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMAirlockEngineerGovforGlass
@@ -791,7 +752,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorEngineerGovfor
@@ -799,7 +760,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 - type: entity
   parent: CMDoubleDoorEngineerGovforGlass
@@ -807,7 +768,7 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
 # Material and secret doors
 
@@ -817,5 +778,110 @@
   suffix: Weyland-Yutani, Locked
   components:
   - type: AccessReader
-    access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
+    access: [["AU14AccessCorporateWEYU"]]
 
+# More door styles, so every WY access level has the same ones to pick from
+
+- type: entity
+  parent: CMUAirlockPrisonAlt
+  id: CMUWYCMUAirlockPrisonAlt
+  suffix: Weyland-Yutani, Locked, Prison, Alt
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockEvacuationStyleBlack
+  id: CMUWYCMUAirlockEvacuationStyleBlack
+  suffix: Weyland-Yutani, Locked
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockCycling
+  id: CMUWYCMUAirlockCycling
+  suffix: Weyland-Yutani, Locked, CM14, Cycling
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockCharonsCrucibleGlassOrange
+  id: CMUWYCMUAirlockCharonsCrucibleGlassOrange
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Orange
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockCharonsCrucibleGlassPurple
+  id: CMUWYCMUAirlockCharonsCrucibleGlassPurple
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Purple
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockCharonsCrucibleGlassRed
+  id: CMUWYCMUAirlockCharonsCrucibleGlassRed
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Red
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockCharonsCrucibleGlassTeal
+  id: CMUWYCMUAirlockCharonsCrucibleGlassTeal
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Teal
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUAirlockCharonsCrucibleSolid
+  id: CMUWYCMUAirlockCharonsCrucibleSolid
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Solid
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUDoubleDoorCharonsCrucibleGlassOrange
+  id: CMUWYCMUDoubleDoorCharonsCrucibleGlassOrange
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Orange
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUDoubleDoorCharonsCrucibleGlassPurple
+  id: CMUWYCMUDoubleDoorCharonsCrucibleGlassPurple
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Purple
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUDoubleDoorCharonsCrucibleGlassRed
+  id: CMUWYCMUDoubleDoorCharonsCrucibleGlassRed
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Red
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUDoubleDoorCharonsCrucibleGlassTeal
+  id: CMUWYCMUDoubleDoorCharonsCrucibleGlassTeal
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Glass, Teal
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]
+
+- type: entity
+  parent: CMUDoubleDoorCharonsCrucibleSolid
+  id: CMUWYCMUDoubleDoorCharonsCrucibleSolid
+  suffix: Weyland-Yutani, Locked, Charon's Crucible, Solid
+  components:
+  - type: AccessReader
+    access: [["AU14AccessCorporateWEYU"]]

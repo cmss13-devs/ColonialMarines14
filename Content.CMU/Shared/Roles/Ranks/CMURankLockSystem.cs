@@ -1,4 +1,3 @@
-using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Popups;
 using Content.Shared.UserInterface;
@@ -7,6 +6,7 @@ namespace Content.Shared.CMU14.Roles.Ranks;
 
 public sealed class CMURankLockSystem : EntitySystem
 {
+    [Dependency] private CMUIdCardRankSystem _idRank = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
     public override void Initialize()
@@ -24,9 +24,9 @@ public sealed class CMURankLockSystem : EntitySystem
         if (HasComp<GhostComponent>(user))
             return true;
 
-        return TryComp<RankComponent>(user, out var rank) &&
-               rank.Rank is { } rankId &&
-               ent.Comp.AllowedRanks.Contains(rankId);
+        // The rank goes with the ID card: whoever carries it has its rank here.
+        return _idRank.TryGetIdRank(user, out var rankId) &&
+               ent.Comp.AllowedRanks.Contains(rankId.Value);
     }
 
     private void OnOpenAttempt(Entity<CMURankLockComponent> ent, ref ActivatableUIOpenAttemptEvent args)

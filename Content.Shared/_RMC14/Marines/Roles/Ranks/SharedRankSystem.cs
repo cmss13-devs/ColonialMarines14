@@ -54,6 +54,10 @@ public abstract partial class SharedRankSystem : EntitySystem
         var comp = EnsureComp<RankComponent>(uid);
         comp.Rank = from;
         Dirty(uid, comp);
+
+        // CMU14: the rank also goes on the ID card they carry, which rank-locked consoles check
+        var ev = new Content.Shared.CMU14.Roles.Ranks.CMURankSetEvent(from);
+        RaiseLocalEvent(uid, ref ev);
     }
 
     /// <summary>
@@ -223,5 +227,9 @@ public abstract partial class SharedRankSystem : EntitySystem
         var comp = EnsureComp<RankComponent>(uid);
         comp.Rank = null;
         Dirty(uid, comp);
+
+        // CMU14: the ID card they carry loses it too
+        var ev = new Content.Shared.CMU14.Roles.Ranks.CMURankSetEvent(null);
+        RaiseLocalEvent(uid, ref ev);
     }
 }
