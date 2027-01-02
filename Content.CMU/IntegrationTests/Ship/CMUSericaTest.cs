@@ -2,6 +2,9 @@ using System;
 using System.Linq;
 using System.Numerics;
 using Content.Client.Paper;
+using Content.Client.UserInterface.Systems.Chat;
+using Content.Shared.Chat;
+using Robust.Client.UserInterface;
 using Content.Client.Storage.Visualizers;
 using SpriteComponent = Robust.Client.GameObjects.SpriteComponent;
 using SpriteSystem = Robust.Client.GameObjects.SpriteSystem;
@@ -817,6 +820,9 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             Assert.That(ship.Comp.EngineSounds, Is.Empty);
             Assert.That(ship.Comp.CabinBlackouts, Is.Empty);
             Assert.That(ship.Comp.NextMachinery, Is.EqualTo(TimeSpan.Zero));
+            Assert.That(ship.Comp.HornEndsAt, Is.Null);
+            Assert.That(SEntMan.QueryEntities<AudioComponent>().Any(sound =>
+                sound.Comp.FileName == "/Audio/CMU14/Serica/serica_landed_horn.ogg"), Is.False);
             Assert.That(SEntMan.IsQueuedForDeletion(field), Is.True);
             Assert.That(SEntMan.GetComponent<CMUSericaLandingFieldComponent>(field).Touchdown, Is.False);
             Assert.That(SEntMan.EntityExists(wall), Is.True);
@@ -1682,8 +1688,10 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             Assert.That(Flight.Order(ship, Designate, Target, start), Is.Null);
             Assert.That(Flight.Order(ship, Descend, Target, start), Is.Null);
             var sounds = data.EngineSounds.Count;
-            Assert.That(data.NextMachinery - start, Is.InRange(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(12)));
-            Flight.UpdateLighting(data, start + TimeSpan.FromSeconds(9));
+            Assert.That(data.HornEndsAt, Is.Not.Null);
+            var hornEnd = data.HornEndsAt!.Value;
+            Assert.That(data.NextMachinery - hornEnd, Is.InRange(TimeSpan.FromSeconds(1.5), TimeSpan.FromSeconds(3)));
+            Flight.UpdateLighting(data, hornEnd);
             Assert.That(data.EngineSounds, Has.Count.EqualTo(sounds));
 
             var machine = data.NextMachinery;
@@ -2830,6 +2838,88 @@ public sealed class CMUSericaTest : CMUSericaMapTest
 public sealed class CMUSericaCameraSessionTest : CMUSericaMapTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
+
+    [Test]
+    public async Task SericaChatWaitsForBothCarrierHorns()
+    {
+        var controller = Client.ResolveDependency<IUserInterfaceManager>().GetUIController<ChatUIController>();
+        var messages = new List<string>();
+        void Heard(ChatMessage message)
+        {
+            if (message.Channel == ChatChannel.Radio && message.WrappedMessage.Contains("APOLLO"))
+                messages.Add(message.Message);
+        }
+
+        Entity<CMUSericaFlightComponent> ship = default;
+        var start = TimeSpan.FromMinutes(22);
+        var touchdown = start + TimeSpan.FromSeconds(CMUSericaState.ApproachSeconds);
+        TimeSpan hornEnd = default;
+        var original = ServerSession!.AttachedEntity;
+        await Client.WaitPost(() => controller.MessageAdded += Heard);
+        try
+        {
+            await Server.WaitAssertion(() =>
+            {
+                ship = Load();
+                var viewer = SEntMan.SpawnAttachedTo("CMMobHuman",
+                    new EntityCoordinates(ship.Comp.Surface, Target + new Vector2(33.5f, 0.5f)));
+                SEntMan.EnsureComponent<Content.Shared._RMC14.Marines.MarineComponent>(viewer).Faction = "govfor";
+                Server.System<Content.Server._RMC14.Language.Systems.LanguageSystem>().SetExclusiveLanguage(viewer, "English");
+                Server.PlayerMan.SetAttachedEntity(ServerSession, viewer);
+                SEntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ship.Comp.Surface, Target + new Vector2(0.5f)));
+            });
+            await Pair.RunTicksSync(10);
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(Flight.Order(ship, Designate, Target, start), Is.Null);
+                Assert.That(Flight.Order(ship, Descend, Target, start), Is.Null);
+                Assert.That(Phase(ship), Is.EqualTo(Descending));
+                Assert.That(ship.Comp.Deadline, Is.EqualTo(touchdown));
+                hornEnd = ship.Comp.HornEndsAt!.Value;
+                Assert.That(hornEnd - start, Is.InRange(TimeSpan.FromSeconds(12), TimeSpan.FromSeconds(14)));
+                Flight.Advance(ship, hornEnd - TimeSpan.FromMilliseconds(1));
+            });
+            await Pair.RunTicksSync(10);
+            Assert.That(messages, Is.Empty);
+            await Server.WaitAssertion(() =>
+            {
+                Flight.Advance(ship, hornEnd);
+                Flight.Advance(ship, hornEnd + TimeSpan.FromMilliseconds(100));
+                Assert.That(ship.Comp.HornEndsAt, Is.Null);
+            });
+            await Pair.RunTicksSync(10);
+            Assert.That(messages, Has.Count.EqualTo(1));
+            Assert.That(messages[0], Does.Contain("USS Serica inbound").And.Contain("2:48").And.Contain("clearance munitions"));
+
+            await Server.WaitAssertion(() =>
+            {
+                Flight.Advance(ship, touchdown);
+                Assert.That(Phase(ship), Is.EqualTo(Landed));
+                var horns = SEntMan.QueryEntities<AudioComponent>()
+                    .Where(s => s.Comp.FileName == "/Audio/CMU14/Serica/serica_landed_horn.ogg");
+                Assert.That(horns.Select(s => Map(s.Owner)), Is.EquivalentTo(ship.Comp.Decks.Select(Map)));
+                hornEnd = ship.Comp.HornEndsAt!.Value;
+                Assert.That(hornEnd - touchdown, Is.InRange(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(12)));
+                Flight.Advance(ship, hornEnd - TimeSpan.FromMilliseconds(1));
+            });
+            await Pair.RunTicksSync(10);
+            Assert.That(messages, Has.Count.EqualTo(1));
+            await Server.WaitAssertion(() =>
+            {
+                Flight.Advance(ship, hornEnd);
+                Flight.Advance(ship, hornEnd + TimeSpan.FromSeconds(1));
+                Assert.That(ship.Comp.HornEndsAt, Is.Null);
+            });
+            await Pair.RunTicksSync(10);
+            Assert.That(messages, Has.Count.EqualTo(2));
+            Assert.That(messages[1], Does.Contain("Boarding ramps open"));
+        }
+        finally
+        {
+            await Client.WaitPost(() => controller.MessageAdded -= Heard);
+            await Server.WaitPost(() => Server.PlayerMan.SetAttachedEntity(ServerSession!, original));
+        }
+    }
 
     [Test]
     public async Task LandingFieldReachesObserversOutsideTheCenterAndTracksContact()

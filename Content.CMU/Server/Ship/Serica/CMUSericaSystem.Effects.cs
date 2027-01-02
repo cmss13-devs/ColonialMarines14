@@ -364,11 +364,15 @@ public sealed partial class CMUSericaSystem
             args.Cancel();
     }
 
-    private void ImpactEffects(Entity<CMUSericaFlightComponent> ship, Vector2i site)
+    private void ImpactEffects(Entity<CMUSericaFlightComponent> ship, Vector2i site, TimeSpan now)
     {
         var data = ship.Comp;
         var center = new EntityCoordinates(data.Surface, site);
+        // The arrival cue includes the gear settling interval before the horn.
+        // Start it only after the survey, grid transfer and ramp release succeeded.
+        data.HornEndsAt = now + _audio.GetAudioLength(_audio.ResolveSound(LandedHorn));
         PlayContact(SurfaceContact, center, SurfaceAudio(0));
+        PlayContact(LandedHorn, center, SurfaceAudio(0));
         VentPressure(data, site);
         ShakeApproach(data, site, 10, 3);
         foreach (var nozzle in Nozzles)
@@ -377,7 +381,11 @@ public sealed partial class CMUSericaSystem
         {
             // The well deck can already hear the surface impact after transfer.
             if (deck != ship.Owner)
-                PlayContact(TouchdownSound, new EntityCoordinates(deck, Vector2.Zero), DeckAudio(0));
+            {
+                var source = new EntityCoordinates(deck, Vector2.Zero);
+                PlayContact(TouchdownSound, source, DeckAudio(0));
+                PlayContact(LandedHorn, source, DeckAudio(0));
+            }
             foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(new EntityCoordinates(deck, Vector2.Zero), 42))
             {
                 if (Transform(mob).GridUid == deck && !_buckle.IsBuckled(mob))

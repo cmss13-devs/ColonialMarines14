@@ -63,6 +63,7 @@ public sealed partial class CMUSericaFlightComponent : Component
     public TimeSpan NextLighting;
     public readonly Queue<TimeSpan> CabinBlackouts = new();
     public TimeSpan BlackoutUntil;
+    public TimeSpan? HornEndsAt;
     public TimeSpan NextMachinery;
     public int LastMachinery = -1;
     public float TargetPower = 1f;

@@ -221,7 +221,8 @@ public sealed partial class CMUSericaSystem : EntitySystem
             UpdateLighting(data, elapsed);
             if (data.ImpactAt != null)
                 ResolveVolley((uid, data), elapsed);
-            if (!data.ForceLanding && !data.ForceRelaunch && _timing.CurTime < data.NextUpdate)
+            var hornFinished = data.HornEndsAt is { } end && elapsed >= end;
+            if (!data.ForceLanding && !data.ForceRelaunch && !hornFinished && _timing.CurTime < data.NextUpdate)
                 continue;
             data.NextUpdate = _timing.CurTime + TimeSpan.FromSeconds(1);
             Entity<CMUSericaFlightComponent> ship = (uid, data);
@@ -378,6 +379,22 @@ public sealed partial class CMUSericaSystem : EntitySystem
             CheckEmergency(data, now);
         }
 
+        if (data.HornEndsAt is { } end && now >= end)
+        {
+            data.HornEndsAt = null;
+            if (deck.Phase == Landed)
+                Announce("cmu-serica-touchdown");
+            else if (deck.Phase == Descending && now < data.Deadline)
+            {
+                // Keep the warning in the same ARES chat message so its chime plays once.
+                var eta = TimeSpan.FromSeconds(Math.Ceiling((data.Deadline - now).TotalSeconds));
+                var message = Loc.GetString("cmu-serica-approach", ("eta", eta.ToString(@"m\:ss")));
+                if (data.Armed)
+                    message += " " + Loc.GetString("cmu-serica-salvo");
+                _announce.AnnounceARESStaging(null, message);
+            }
+        }
+
         switch (deck.Phase)
         {
             case Selecting:
@@ -510,8 +527,10 @@ public sealed partial class CMUSericaSystem : EntitySystem
         }
     }
 
-    private void SetPhase(CMUSericaFlightComponent data, CMUSericaPhase phase, TimeSpan deadline, string message)
+    private void SetPhase(CMUSericaFlightComponent data, CMUSericaPhase phase, TimeSpan deadline, string? message = null)
     {
+        // Never announce an old flight after a wave-off or an emergency launch.
+        data.HornEndsAt = null;
         data.Deadline = deadline;
         data.SearchingForForcedLanding = false;
         if (phase == Liftoff)
@@ -530,7 +549,8 @@ public sealed partial class CMUSericaSystem : EntitySystem
             }
             Dirty(grid, deck);
         }
-        Announce(message);
+        if (message != null)
+            Announce(message);
     }
 
     private void Announce(string key) => _announce.AnnounceARESStaging(null, Loc.GetString(key));

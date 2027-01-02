@@ -329,9 +329,7 @@ public sealed partial class CMUSericaSystem
         ship.Comp.Armed = count > 0;
         ship.Comp.LastWarning = ApproachSeconds + 1;
         ship.Comp.NextUpdate = _timing.CurTime;
-        SetPhase(ship.Comp, Descending, now + Approach, "cmu-serica-approach");
-        if (ship.Comp.Armed)
-            Announce("cmu-serica-salvo");
+        SetPhase(ship.Comp, Descending, now + Approach);
         StartEffects(ship.Comp, target);
         return null;
     }
@@ -358,13 +356,13 @@ public sealed partial class CMUSericaSystem
         CoverLandingFixtures(ship, site);
         EnsureComp<CMUSericaGroundAssaultComponent>(data.Surface);
         data.EvacuationUnlock = now + GroundTime;
-        SetPhase(data, Landed, data.EvacuationUnlock, "cmu-serica-touchdown");
+        SetPhase(data, Landed, data.EvacuationUnlock);
         var landed = new CMUPlanetfallEvent(ship.Owner);
         RaiseLocalEvent(ref landed);
         SetRamps(ship, true);
         DeploySentries(data, site);
         data.SentryDeadline = now + TimeSpan.FromMinutes(10);
-        ImpactEffects(ship, site);
+        ImpactEffects(ship, site, now);
     }
 
     private void WaveOff(CMUSericaFlightComponent data, TimeSpan now)

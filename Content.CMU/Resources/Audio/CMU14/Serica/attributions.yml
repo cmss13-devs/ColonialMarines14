@@ -140,6 +140,7 @@
 
 - files:
   - serica_carrier_horn.ogg
+  - serica_landed_horn.ogg
   - serica_breaker.ogg
   - serica_interlock.ogg
   - serica_panel.ogg
@@ -148,5 +149,6 @@
   license: CC0-1.0
   copyright: >-
     Original USS Serica carrier horn and machinery effects created with OpenAI Sound.
-    Edited, filtered and layered for CM14 by HellFire.
+    Edited, filtered and layered for CM14 by HellFire. The two horn cues also reuse a
+    pressure swell from serica_descent_cabin.ogg, credited above.
   source: https://github.com/cmss13-devs/ColonialMarines14/pull/2932

@@ -19,6 +19,7 @@ public sealed partial class CMUSericaSystem
     private static readonly SoundPathSpecifier SiteLock = new("/Audio/CMU14/Serica/serica_site_lock.ogg");
     private static readonly SoundPathSpecifier CabinEngines = new("/Audio/CMU14/Serica/serica_descent_cabin.ogg");
     private static readonly SoundPathSpecifier CarrierHorn = new("/Audio/CMU14/Serica/serica_carrier_horn.ogg");
+    private static readonly SoundPathSpecifier LandedHorn = new("/Audio/CMU14/Serica/serica_landed_horn.ogg");
     private static readonly SoundPathSpecifier Breaker = new("/Audio/CMU14/Serica/serica_breaker.ogg");
     private static readonly SoundPathSpecifier[] Machinery =
     [
@@ -55,8 +56,10 @@ public sealed partial class CMUSericaSystem
         // Keep the horn clear. Pick fresh times each flight, away from the salvos
         // and timed pressure fronts. All decks lose lighting at the same instant.
         var start = data.Deadline - Approach;
-        data.NextMachinery = start + TimeSpan.FromSeconds(_random.NextFloat(10, 12));
-        data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(15, 24)));
+        var hornEnd = start + _audio.GetAudioLength(_audio.ResolveSound(CarrierHorn));
+        data.HornEndsAt = hornEnd;
+        data.NextMachinery = hornEnd + TimeSpan.FromSeconds(_random.NextFloat(1.5f, 3f));
+        data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(18, 25)));
         data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(70, 77)));
         data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(92, 99)));
         data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(129, 135)));
