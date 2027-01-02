@@ -48,7 +48,7 @@ public sealed partial class AreaEchoSystem
 
     internal static int OpeningEchoBand(float sourceRange, float remaining, float listenerDistance)
     {
-        if (remaining <= 0 || listenerDistance > remaining)
+        if (remaining < 0 || listenerDistance > remaining)
             return -1;
 
         // Use the existing Hallway through Hangar presets. The first band

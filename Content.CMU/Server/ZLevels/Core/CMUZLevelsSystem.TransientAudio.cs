@@ -8,7 +8,7 @@ namespace Content.Server.CMU14.ZLevels.Core;
 public sealed partial class CMUZLevelsSystem
 {
     public override bool PlayPredictedThroughOpenings(SoundSpecifier? sound, EntityUid source,
-        EntityUid? user, AudioParams? audioParams = null, int maxDepth = int.MaxValue)
+        EntityUid? user, AudioParams? audioParams = null)
     {
         if (sound == null)
             return true;
@@ -27,9 +27,7 @@ public sealed partial class CMUZLevelsSystem
                 return true;
 
             var position = _transform.GetWorldPosition(transform);
-            var depth = Math.Min(maxDepth, Math.Min(_maxRenderDepth, MaxZLevelsBelowRendering));
-            ProjectTransientAudioThroughOpenings(resolved, parameters, user, map, position, -1, depth);
-            ProjectTransientAudioThroughOpenings(resolved, parameters, user, map, position, 1, depth);
+            ProjectTransientAudioThroughOpenings(resolved, parameters, user, map, position);
             return true;
         }
         finally
@@ -49,27 +47,17 @@ public sealed partial class CMUZLevelsSystem
         parameters.Variation = null;
         var sound = new ResolvedPathSpecifier(audio.Component.FileName);
         var position = _transform.GetWorldPosition(audio.Entity);
-        var depth = Math.Min(_maxRenderDepth, MaxZLevelsBelowRendering);
-        ProjectTransientAudioThroughOpenings(sound, parameters, null, map, position, -1, depth);
-        ProjectTransientAudioThroughOpenings(sound, parameters, null, map, position, 1, depth);
+        ProjectTransientAudioThroughOpenings(sound, parameters, null, map, position);
     }
 
     private void ProjectTransientAudioThroughOpenings(ResolvedSoundSpecifier sound, AudioParams parameters,
-        EntityUid? excluded, EntityUid sourceMap, Vector2 position, int step, int maxDepth)
+        EntityUid? excluded, EntityUid sourceMap, Vector2 position)
     {
-        Entity<CMUZLevelMapComponent?> currentMap = sourceMap;
-        var sourceRange = parameters.MaxDistance;
-        for (var depth = 1; depth <= maxDepth; depth++)
+        FindAudioRoutes(sourceMap, position, parameters.MaxDistance, excluded);
+        foreach (var (exit, group) in _audioExits)
         {
-            if (!TryMapOffset(currentMap, step, out var target))
-                return;
-            var surface = step > 0 ? target.Value.Owner : currentMap.Owner;
-            if (!TryAdvanceAudioPath(surface, ref position, ref parameters))
-                return;
-            var filter = BuildCrossZAudioFilter(parameters, excluded, target.Value.Owner, position);
-            if (filter.Count > 0)
-                CreateZLevelAudioProjection(parameters, AudioFlags.None, sound, filter, target.Value.Owner, position, sourceRange);
-            currentMap = (target.Value.Owner, target.Value.Comp);
+            CreateZLevelAudioProjection(parameters.WithMaxDistance(group.Remaining), AudioFlags.None,
+                sound, group.Audience, exit.Map, exit.Position, parameters.MaxDistance);
         }
     }
 }

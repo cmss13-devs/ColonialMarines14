@@ -6,7 +6,7 @@ namespace Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 public abstract partial class CMUSharedZLevelsSystem
 {
     public virtual bool PlayPredictedThroughOpenings(SoundSpecifier? sound, EntityUid source,
-        EntityUid? user, AudioParams? audioParams = null, int maxDepth = int.MaxValue)
+        EntityUid? user, AudioParams? audioParams = null)
     {
         return false;
     }

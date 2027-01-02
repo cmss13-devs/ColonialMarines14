@@ -182,9 +182,9 @@ public sealed partial class RMCBattleExecuteSystem : EntitySystem
         _mobState.ChangeMobState(target, MobState.Dead);
         _unrevivable.MakeUnrevivable(target);
 
-        // CMU14: Gunfire needs an opening even on the adjacent floor.
+        // CMU14: let the complete path through openings determine gunshot range.
         // if (!_zLevels.PlayPredictedDirectlyAcrossZ(gun.SoundGunshotModified, args.Used.Value, user))
-        if (!_zLevels.PlayPredictedThroughOpenings(gun.SoundGunshotModified, args.Used.Value, user, maxDepth: 1))
+        if (!_zLevels.PlayPredictedThroughOpenings(gun.SoundGunshotModified, args.Used.Value, user))
             _audio.PlayPredicted(gun.SoundGunshotModified, args.Used.Value, user);
 
         var popupMessage = $"{Name(target)} WAS EXECUTED BY {Name(user)}!";

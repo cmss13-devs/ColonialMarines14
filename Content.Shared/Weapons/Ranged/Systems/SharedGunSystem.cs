@@ -650,10 +650,10 @@ public abstract partial class SharedGunSystem : EntitySystem
     // CMU14: apply content admission to local prediction and ordinary maps too.
     protected void PlayGunshotSound(SoundSpecifier? sound, EntityUid gun, EntityUid? user)
     {
-        // CMU14: Gunfire needs an opening even on the adjacent floor.
+        // CMU14: let the complete path through openings determine gunshot range.
         // if (!_zLevels.PlayPredictedDirectlyAcrossZ(sound, gun, user) &&
         // !_zLevels.PlayPredictedThroughOpenings(sound, gun, user))
-        if (!_zLevels.PlayPredictedThroughOpenings(sound, gun, user, maxDepth: 1))
+        if (!_zLevels.PlayPredictedThroughOpenings(sound, gun, user))
             _cmuAudioBudget.PlayPredicted(sound, gun, user);
     }
 

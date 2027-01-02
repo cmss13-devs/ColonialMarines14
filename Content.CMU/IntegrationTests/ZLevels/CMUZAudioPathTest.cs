@@ -23,8 +23,9 @@ public sealed class CMUZAudioPathTest : GameTest
             var maps = Server.System<SharedMapSystem>();
             var map = maps.CreateMap(out var id, runMapInit: true);
             var position = new Vector2(0.5f);
-            var range = AudioParams.Default.WithMaxDistance(10f);
-            Assert.That(levels.TryAdvanceAudioPath(map, ref position, ref range), Is.False);
+            var paths = new CMUAudioPaths();
+            levels.CollectAudioPaths(map, position, 3f, null, paths);
+            Assert.That(paths.Count, Is.Zero);
 
             var grid = maps.CreateGridEntity(id);
             var steel = TileFor("CMFloorSteel");
@@ -32,17 +33,19 @@ public sealed class CMUZAudioPathTest : GameTest
             for (var y = -3; y <= 3; y++)
                 maps.SetTile(grid, new Vector2i(x, y), steel);
             maps.SetTile(grid, new Vector2i(2, 0), Tile.Empty);
-            Assert.That(levels.TryAdvanceAudioPath(map, ref position, ref range), Is.False,
-                "A distant opening is outside the normal transfer radius");
+            levels.CollectAudioPaths(map, position, 1.99f, null, paths);
+            Assert.That(paths.Count, Is.Zero);
+            levels.CollectAudioPaths(map, position, 2f, null, paths);
+            Assert.That(paths.Count, Is.EqualTo(1), "An opening two metres away is usable with two metres left");
+            maps.SetTile(grid, new Vector2i(2, 0), steel);
             maps.SetTile(grid, Vector2i.Zero, TileFor("Lattice"));
             var cover = maps.CreateGridEntity(id);
             maps.SetTile(cover, Vector2i.Zero, steel);
-            Assert.That(levels.TryAdvanceAudioPath(map, ref position, ref range), Is.False,
-                "An overlapping solid tile closes the grate");
+            levels.CollectAudioPaths(map, position, 3f, null, paths);
+            Assert.That(paths.Count, Is.Zero, "An overlapping solid tile closes the grate");
             SEntMan.DeleteEntity(cover);
-            Assert.That(range.MaxDistance, Is.EqualTo(10f));
-            Assert.That(levels.TryAdvanceAudioPath(map, ref position, ref range), Is.True);
-            Assert.That(range.MaxDistance, Is.EqualTo(7f));
+            levels.CollectAudioPaths(map, position, 3f, null, paths);
+            Assert.That(paths.Count, Is.EqualTo(1));
             SEntMan.DeleteEntity(map);
         });
     }
@@ -61,42 +64,45 @@ public sealed class CMUZAudioPathTest : GameTest
             Assert.That(levels.TryAddMapsIntoZNetwork(network, new()
                 { [bottom] = 0, [middle] = 1, [top] = 2 }), Is.True);
             var source = SSpawnAtPosition(null, new EntityCoordinates(bottom, new Vector2(0.5f, 0.5f)));
-            var listener = SSpawnAtPosition("CMMobHuman", new EntityCoordinates(top, new Vector2(5.5f, 0.5f)));
+            var listener = SSpawnAtPosition("CMMobHuman", new EntityCoordinates(top, new Vector2(11.5f, 0.5f)));
             Server.PlayerMan.SetAttachedEntity(ServerSession!, listener);
             var sound = new SoundPathSpecifier("/Audio/Announcements/announce.ogg");
 
-            void Play(float range, int depth = 2)
+            void Play(float range)
                 => Assert.That(levels.PlayPredictedThroughOpenings(sound, source, null,
-                    AudioParams.Default.WithMaxDistance(range), depth), Is.True);
+                    AudioParams.Default.WithMaxDistance(range)), Is.True);
 
             Play(30f);
             Assert.That(CountProjections(top), Is.Zero, "Solid deck");
-            SetTile(middle, 1, Tile.Empty);
-            SetTile(top, 2, TileFor("CMURoofOuterHull8Destroyable"));
+            SetTile(middle, 4, Tile.Empty);
+            SetTile(top, 8, TileFor("CMURoofOuterHull8Destroyable"));
             Play(30f);
             Assert.That(CountProjections(top), Is.Zero, "Transparent but sealed second roof");
-            SetTile(top, 2, Tile.Empty);
-            Play(30f, 1);
-            Assert.That(CountProjections(top), Is.Zero, "Preserve the one-deck gun limit");
-            // Two steps of one horizontal metre plus three vertical, then three to the listener.
-            Play(10.99f);
+            SetTile(top, 8, Tile.Empty);
+            // The nearest hole on each deck leads away from this listener. Only
+            // the two farther openings allow 4 + 3 + 4 + 3 + 3 = 17 metres.
+            SetTile(middle, -1, Tile.Empty);
+            SetTile(top, -2, Tile.Empty);
+            Play(16.99f);
             Assert.That(CountProjections(top), Is.Zero, "Do not reset the range at either opening");
-            Play(11f);
+            Play(17f);
             Assert.That(CountProjections(top), Is.EqualTo(1));
             var query = SEntMan.EntityQueryEnumerator<CMUZAudioProjectionComponent, AudioComponent, TransformComponent>();
             while (query.MoveNext(out _, out var route, out var audio, out var transform))
             {
                 if (transform.MapUid != top)
                     continue;
-                Assert.That(route.SourceRange, Is.EqualTo(11f));
+                Assert.That(route.SourceRange, Is.EqualTo(17f));
                 Assert.That(audio.Params.MaxDistance, Is.EqualTo(3f));
-                Assert.That(transform.LocalPosition, Is.EqualTo(new Vector2(2.5f, 0.5f)));
+                Assert.That(transform.LocalPosition, Is.EqualTo(new Vector2(8.5f, 0.5f)));
                 Assert.That(audio.IncludedEntities, Does.Contain(listener));
             }
 
-            SetTile(middle, 1, TileFor("CMFloorSteel"));
-            Play(30f);
+            SetTile(middle, 4, TileFor("CMFloorSteel"));
+            Play(17f);
             Assert.That(CountProjections(top), Is.EqualTo(1), "Closing the first hole blocks new shots immediately");
+            Play(19f);
+            Assert.That(CountProjections(top), Is.EqualTo(2), "A longer-ranged sound can still take the detour");
             SEntMan.DeleteEntity(top);
             SEntMan.DeleteEntity(middle);
             SEntMan.DeleteEntity(bottom);
@@ -122,7 +128,7 @@ public sealed class CMUZAudioPathTest : GameTest
             Assert.That(levels.TryAddMapsIntoZNetwork(levelsNetwork, new() { [lower] = 0, [upper] = 1 }), Is.True);
             var listener = SSpawnAtPosition("CMMobHuman", new EntityCoordinates(lower, new Vector2(0.5f)));
             Server.PlayerMan.SetAttachedEntity(ServerSession!, listener);
-            SetTile(upper, 1, Tile.Empty);
+            SetTile(upper, 4, Tile.Empty);
             source = SSpawnAtPosition(null, new EntityCoordinates(upper, new Vector2(0.5f)));
             audio.PlayPvs(new SoundPathSpecifier("/Audio/Announcements/announce.ogg"), source,
                 AudioParams.Default.WithLoop(true).WithMaxDistance(12f));
@@ -134,8 +140,8 @@ public sealed class CMUZAudioPathTest : GameTest
             Assert.That(CountProjections(lower), Is.EqualTo(1));
             var query = SEntMan.EntityQueryEnumerator<CMUZAudioProjectionComponent, AudioComponent>();
             Assert.That(query.MoveNext(out first, out _, out var sound), Is.True);
-            Assert.That(sound!.Params.MaxDistance, Is.EqualTo(8f));
-            Server.System<SharedTransformSystem>().SetCoordinates(source, new EntityCoordinates(upper, new Vector2(1.5f, 0.5f)));
+            Assert.That(sound!.Params.MaxDistance, Is.EqualTo(5f));
+            Server.System<SharedTransformSystem>().SetCoordinates(source, new EntityCoordinates(upper, new Vector2(4.5f, 0.5f)));
         });
         await Pair.RunTicksSync(10);
         await Server.WaitAssertion(() =>
@@ -143,7 +149,7 @@ public sealed class CMUZAudioPathTest : GameTest
             Assert.That(CountProjections(lower), Is.EqualTo(1));
             Assert.That(SEntMan.GetComponent<AudioComponent>(first).Params.MaxDistance, Is.EqualTo(9f),
                 "Motion should update the existing stream");
-            SetTile(upper, 1, TileFor("CMFloorSteel"));
+            SetTile(upper, 4, TileFor("CMFloorSteel"));
         });
         await Pair.RunTicksSync(10);
         await Server.WaitAssertion(() =>
@@ -171,9 +177,11 @@ public sealed class CMUZAudioPathTest : GameTest
         var map = maps.CreateMap(runMapInit: true);
         var grid = SEntMan.EnsureComponent<MapGridComponent>(map);
         var floor = TileFor("CMFloorSteel");
-        for (var x = -4; x <= 7; x++)
-        for (var y = -4; y <= 4; y++)
-            maps.SetTile(map, grid, new Vector2i(x, y), floor);
+        var tiles = new List<(Vector2i, Tile)>();
+        for (var x = -30; x <= 30; x++)
+        for (var y = -30; y <= 30; y++)
+            tiles.Add((new Vector2i(x, y), floor));
+        maps.SetTiles(map, grid, tiles);
         return map;
     }
 

@@ -99,9 +99,9 @@ public sealed partial class RMCAirShotSystem : EntitySystem
             }
         }
 
-        // CMU14: Gunfire needs an opening even on the adjacent floor.
+        // CMU14: let the complete path through openings determine gunshot range.
         // if (!_zLevels.PlayPredictedDirectlyAcrossZ(gun.SoundGunshotModified, ent, args.User))
-        if (!_zLevels.PlayPredictedThroughOpenings(gun.SoundGunshotModified, ent, args.User, maxDepth: 1))
+        if (!_zLevels.PlayPredictedThroughOpenings(gun.SoundGunshotModified, ent, args.User))
             _audio.PlayPredicted(gun.SoundGunshotModified, ent, args.User);
 
         if (ent.Comp.ShakeAmount > 0)
