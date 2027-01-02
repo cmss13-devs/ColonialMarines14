@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Xenonids.Leap;
+using Content.Shared._RMC14.Xenonids.Lunge;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared._RMC14.Xenonids.ScissorCut;
@@ -16,7 +17,13 @@ public sealed partial class CMUCasteCoordinationComponent
 {
     public EntityUid? ContactTarget;
     public bool PressingContact;
+}
+
+public sealed partial class CMURunnerCombatComponent
+{
     public TimeSpan NextSwipe;
+    public int ExitCounters;
+    public NetEntity? TraceCounter;
 }
 
 public sealed partial class CMURunnerCombatSystem
@@ -41,38 +48,85 @@ public sealed partial class CMURunnerCombatSystem
     // Do not let an escort order or a distant focus suppress an available
     // swing at a marine who steps directly into the lane.
     private void SwipeInPassing(EntityUid uid, CMURunnerCombatComponent brain,
-        CMUCasteCoordinationComponent member, TimeSpan now)
+        CMUCasteCoordinationComponent? member, TimeSpan now, bool retreat = false)
     {
-        if (member.Nest == null || member.Withdrawing || member.Finish != null || member.StagingGas ||
-            member.Bombarding || member.BracedForBattery || now < member.NextSwipe ||
-            member.PassContacts > 0 && member.ContactTarget == null ||
+        if (now < brain.NextSwipe || member is { Bombarding: true } or { BracedForBattery: true } ||
+            !retreat && (member?.Nest == null || member.Withdrawing || member.Finish != null || member.StagingGas ||
+                         member.PassContacts > 0 && member.ContactTarget == null) ||
             HasComp<StunnedComponent>(uid) || HasComp<ActiveDoAfterComponent>(uid) ||
             HasComp<XenoRestingComponent>(uid) || HasComp<XenoLeapingComponent>(uid) ||
-            !_melee.TryGetWeapon(uid, out var id, out var weapon) || weapon.NextAttack > now) return;
+            HasComp<XenoActiveLungeComponent>(uid) || !_melee.TryGetWeapon(uid, out var id, out var weapon))
+            return;
 
-        member.NextSwipe = now + TimeSpan.FromSeconds(0.065);
+        // Keep moving even when the way out is blocked. Never turn an exit
+        // into a new chase, a channel or a leap towards a pursuer.
+        var clawReady = weapon.NextAttack <= now;
+        var kit = retreat ? CompOrNull<CMUCasteCombatComponent>(uid) : null;
+        var canCounter = retreat && (kit != null ? now >= kit.NextAbility : IsRunner(uid));
+        if (!clawReady && !canCounter) return;
+        brain.NextSwipe = now + TimeSpan.FromSeconds(retreat ? .12 : .065);
         var here = _xform.GetMapCoordinates(uid);
         EntityUid? chosen = null;
         var best = float.MaxValue;
+        var inReach = false;
         foreach (var marine in _lookup.GetEntitiesInRange<MarineComponent>(here, 2.5f))
         {
             var victim = marine.Owner;
             if (!_mob.IsAlive(victim)) continue;
             var reach = _range.GetUserLightAttackRange(uid, victim, weapon);
-            var gap = Vector2.Distance(here.Position, _xform.GetWorldPosition(victim));
-            if (gap > reach || !_interaction.InRangeUnobstructed(uid, victim, reach)) continue;
-            var score = gap - (victim == brain.Target ? 3 : 0) - (victim == member.ContactTarget ? 2 : 0);
+            var separation = here.Position - _xform.GetWorldPosition(victim);
+            var gap = separation.Length();
+            // A clean solo pass already hit this marine. Preserve the
+            // evasive turn unless they follow, pin us or block our exit.
+            if (retreat && member?.Withdrawing != true && now >= brain.BreakStallUntil &&
+                (brain.LastClaw?.Target == victim || brain.Target == victim) && brain.UnansweredHits < 2 &&
+                Vector2.Dot(_physics.GetMapLinearVelocity(victim), separation) <= .2f) continue;
+            if (gap > reach && !canCounter || !_interaction.InRangeUnobstructed(uid, victim, canCounter ? 2.5f : reach))
+                continue;
+            var score = gap - (victim == brain.Target ? 3 : 0) - (victim == member?.ContactTarget ? 2 : 0)
+                - (gap <= reach ? 8 : 0);
             if (score >= best) continue;
             chosen = victim;
+            inReach = gap <= reach;
             best = score;
         }
         if (chosen is not {} target) return;
         var previous = brain.Target;
-        brain.Target = target;
         var before = brain.LandedSlashes;
-        Slash(uid, brain, target, id, weapon);
-        if (brain.LandedSlashes == before || member.Guarding != null || member.BatteryDuty || member.Builder)
-            brain.Target = previous;
+        if (clawReady && inReach)
+        {
+            brain.Target = target;
+            Slash(uid, brain, target, id, weapon);
+            if (retreat || brain.LandedSlashes == before || member is { Guarding: not null } or { BatteryDuty: true } or { Builder: true })
+                brain.Target = previous;
+        }
+        if (!retreat) return;
+        var countered = brain.LandedSlashes > before;
+        if (canCounter && !TerminatingOrDeleted(target) && _mob.IsAlive(target))
+        {
+            if (kit != null)
+            {
+                foreach (var (action, range) in kit.Attacks)
+                {
+                    if (action.Id is not ("ActionXenoPunch" or "ActionXenoFling" or "ActionXenoTailSweep" or
+                        "ActionXenoScissorCut" or "ActionXenoTailStab" or "ActionXenoTailStabCorrosive" or
+                        "ActionXenoTailStabBoiler") && !ExitProjectile(action.Id) ||
+                        action.Id.StartsWith("ActionXenoTailStab", StringComparison.Ordinal) && (inReach || !clawReady) ||
+                        action.Id is "ActionXenoFling" or "ActionXenoTailSweep" && HasComp<StunnedComponent>(target) ||
+                        !_interaction.InRangeUnobstructed(uid, target, range) ||
+                        !TryCasteAction(uid, brain, target, action.Id)) continue;
+                    kit.NextAbility = now + TimeSpan.FromSeconds(.2);
+                    countered = true;
+                    break;
+                }
+            }
+            else if (IsRunner(uid))
+                countered |= TryCasteAction(uid, brain, target, "ActionXenoBoneChips");
+        }
+        if (!countered) return;
+        brain.TraceCounter = GetNetEntity(target);
+        brain.ExitCounters++;
+        brain.PlanReason = "Strike the pursuer without abandoning the exit";
     }
 
     // Compare the next reachable attack and the time to leave against the
@@ -138,7 +192,10 @@ public sealed partial class CMURunnerCombatSystem
         var guns = EstimateOpposition(uid, brain, now);
         var incoming = IncomingRate(brain.IncomingHits, now);
         var partner = MeleeAtLanding(uid, target, member);
-        var advantage = brawler && landed && incoming < health * 0.28f &&
+        // A partner's disable or an immediately reachable finish is an
+        // opening even when this fighter hasn't landed its first hit yet.
+        var opening = finishing || partner || HasComp<StunnedComponent>(target);
+        var advantage = brawler && (landed || opening && eta <= .45f) && incoming < health * 0.28f &&
             (guns <= 1 || screened || partner && guns <= 4 || guns <= 3 &&
                 (supported || finishing || HasComp<StunnedComponent>(target)));
         if (switching && !advantage && step > 0) return false;
@@ -203,7 +260,7 @@ public sealed partial class CMURunnerCombatSystem
                 break;
             }
         }
-        if (!claw && follow == null && (!brawler || !landed && step <= 0 || eta > (advantage ? 1.7f : 1.1f))) return false;
+        if (!claw && follow == null && (!brawler || !landed && !advantage && step <= 0 || eta > (advantage ? 1.7f : 1.1f))) return false;
 
         StopAmbush(uid, brain);
         ClearManeuver(brain);

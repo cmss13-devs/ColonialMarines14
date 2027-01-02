@@ -108,6 +108,8 @@ public sealed partial class CMURunnerCombatSystem
             // widest free angle, with faster castes favouring the cut-off.
             var score = Vector2.Distance(from, offset + lead) - 2.3f * clearance;
             score += Math.Max(0, (size == RMCSizes.Big ? 1.05f : .8f) - clearance) * 6;
+            if (now < brain.BreakStallUntil && Vector2.Dot(direction, brain.FailedSide) > .45f)
+                score += 5;
             if (keep) score += 1.4f * Vector2.Distance(offset, brain.SurroundOffset);
             if (count > 0 && velocity.LengthSquared() > .5f)
                 score -= Math.Clamp(speed * .15f, .4f, 1.3f) * Vector2.Dot(facing, direction);

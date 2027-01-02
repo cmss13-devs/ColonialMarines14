@@ -21,6 +21,12 @@ namespace Content.Server.CMU14.Xenomorphs.Runner;
 public sealed partial class CMURunnerCombatComponent
 {
     public TimeSpan NextFireCheck;
+    public TimeSpan? BurnDeadline;
+    public bool MovingFromFire;
+    public MapCoordinates? LastShooter;
+    public TimeSpan LastShotAt, RollUntil;
+    public float LastShotDamage;
+    public string? FireResponse;
 }
 
 public sealed partial class CMURunnerCombatSystem
@@ -37,38 +43,89 @@ public sealed partial class CMURunnerCombatSystem
     private void OnBurnEnded(Entity<OnFireComponent> ent, ref ComponentShutdown args)
     {
         _incomingSprays.Remove(ent.Owner);
+        if (!TryComp<CMURunnerCombatComponent>(ent.Owner, out var brain)) return;
+        brain.BurnDeadline = null;
+        brain.MovingFromFire = false;
+        brain.NextFireCheck = default;
     }
 
-    private bool SevereFire(EntityUid uid)
+    private bool SevereFire(EntityUid uid) => DangerousBurn(uid, out _, out _);
+
+    private bool DangerousBurn(EntityUid uid, out double tick, out float remaining)
     {
+        tick = 0;
+        remaining = float.MaxValue;
         if (!TryComp<FlammableComponent>(uid, out var burning) || !burning.OnFire ||
             !TryComp<OnFireComponent>(uid, out var fire) || HasComp<XenoHeatshieldComponent>(uid)) return false;
 
-        // Compare the next two ticks to remaining health. Small burns can
-        // wait until recovery without spending a stun in the firing lane.
-        var tick = FlammableSystem.XenoBurnTickScale(fire.Intensity, burning.FireStacks, fire.Duration) *
-                   burning.Damage.GetTotal().Float() / 2;
-        return tick >= 6 || _thresholds.TryGetIncapThreshold(uid, out var hp) &&
-            tick * 2 >= (hp.Value.Float() - _damage.GetTotalDamage(uid).Float()) * .1;
+        // Mirror the two paths in FlammableSystem before damage mitigation.
+        var baseDamage = burning.Damage.GetTotal().Float();
+        if (fire.Intensity <= 0 || fire.Duration <= 0)
+            tick = baseDamage * burning.FireStacks;
+        else
+        {
+            tick = FlammableSystem.XenoBurnTickScale(fire.Intensity, burning.FireStacks, fire.Duration) * baseDamage / 2;
+            if (TryComp<SteppingOnFireComponent>(uid, out var standing))
+                tick *= 2 * standing.StandingDamageScale;
+        }
+        if (_thresholds.TryGetIncapThreshold(uid, out var hp))
+            remaining = hp.Value.Float() - _damage.GetTotalDamage(uid).Float();
+        return tick >= 6 || tick * 2 >= remaining * .1;
     }
 
     private bool RespondToFire(EntityUid uid, CMURunnerCombatComponent brain, TimeSpan now)
     {
-        if (now < brain.NextFireCheck || HasComp<XenoLeapingComponent>(uid) ||
-            HasComp<XenoActiveLungeComponent>(uid)) return false;
+        if (HasComp<XenoLeapingComponent>(uid) || HasComp<XenoActiveLungeComponent>(uid)) return false;
+        if (now < brain.RollUntil && HasComp<StunnedComponent>(uid)) return true;
+        if (now < brain.NextFireCheck) return brain.MovingFromFire;
         brain.NextFireCheck = now + TimeSpan.FromSeconds(.2);
-        if (SevereFire(uid))
+        brain.MovingFromFire = false;
+        var onFlames = HasComp<SteppingOnFireComponent>(uid);
+        var dangerous = DangerousBurn(uid, out var tick, out var remaining);
+        if (dangerous || onFlames && tick > 0)
         {
             if (HasComp<StunnedComponent>(uid)) return true;
             if (brain.RestingInCover) LeaveRest(uid, brain);
-            if (HasComp<SteppingOnFireComponent>(uid) && LeaveFlames(uid, brain)) return true;
+            var position = _xform.GetMapCoordinates(uid);
+            var gun = brain.LastShooter;
+            if (gun is not {} shot || now - brain.LastShotAt > TimeSpan.FromSeconds(1.5) ||
+                shot.MapId != position.MapId || HasBallisticCover(shot, position))
+                gun = null;
+
+            // The native roll pins us in place. Spend at most a short,
+            // non-renewing window reaching safety, even if the enemy moves.
+            var incoming = gun == null ? 0 : Math.Max(brain.LastShotDamage, IncomingRate(brain.IncomingHits, now));
+            var pin = Comp<FlammableComponent>(uid).ResistTime.TotalSeconds;
+            var exposed = incoming * pin > tick;
+            brain.BurnDeadline ??= now + TimeSpan.FromSeconds(1.2);
+            var canWait = now < brain.BurnDeadline && tick * 2 + incoming * .35 < remaining * .45;
+            if (gun != null && canWait)
+                SwipeInPassing(uid, brain, CompOrNull<CMUCasteCoordinationComponent>(uid), now, retreat: true);
+            if ((onFlames && (!dangerous || now < brain.BurnDeadline) || canWait && exposed) &&
+                SeekRollSite(uid, brain, gun, onFlames))
+                return true;
+
+            if (!dangerous) return false;
+            // An accepted spray is only a temporary reservation.
+            if (canWait && _incomingSprays.GetValueOrDefault(uid) > now)
+            {
+                brain.FireResponse = "Incoming ally spray";
+                return false;
+            }
+            var deadlineReached = now >= brain.BurnDeadline;
             if (!_nativeFire.Resist(uid)) return false;
+            brain.RollUntil = Comp<FlammableComponent>(uid).ResistCompleteTime ?? now;
             _flames.DoStopDropRollAnimation(uid);
             _steering.Unregister(uid);
             CountAbility(brain, "StopDropRoll");
-            brain.PlanReason = "Roll to extinguish a dangerous burn";
+            brain.FireResponse = gun == null ? "Roll in safety" :
+                deadlineReached ? "Roll after reaching the escape deadline" :
+                canWait ? "Roll without a safe step" : "Emergency roll";
+            brain.PlanReason = brain.FireResponse;
+            if (gun != null) brain.PendingIncidents |= XenoIncident.RollUnderFire;
             return true;
         }
+        brain.BurnDeadline = null;
 
         if (HasComp<ActiveDoAfterComponent>(uid) || HasComp<StunnedComponent>(uid) ||
             HasComp<XenoRestingComponent>(uid) || brain.Disengaging || brain.EscapePoint != null ||
@@ -146,7 +203,7 @@ public sealed partial class CMURunnerCombatSystem
         }
     }
 
-    private bool LeaveFlames(EntityUid uid, CMURunnerCombatComponent brain)
+    private bool SeekRollSite(EntityUid uid, CMURunnerCombatComponent brain, MapCoordinates? gun, bool onFlames)
     {
         var here = _xform.GetMoverCoordinates(uid);
         if (!TryComp<MapGridComponent>(here.EntityId, out var map)) return false;
@@ -154,24 +211,44 @@ public sealed partial class CMURunnerCombatSystem
         var posts = NearbyPosts(uid, here);
         EntityCoordinates? best = null;
         var score = float.MaxValue;
-        for (var i = 0; i < 8; i++)
+        var origin = _xform.ToMapCoordinates(here);
+        var radius = onFlames ? 1 : 2;
+        for (var x = -radius; x <= radius; x++)
+        for (var y = -radius; y <= radius; y++)
         {
-            var angle = MathF.Tau * i / 8;
-            var tile = (here.Position.Floored() + new Vector2(.5f) +
-                        new Vector2(MathF.Cos(angle), MathF.Sin(angle))).Floored();
+            if (x == 0 && y == 0) continue;
+            var tile = here.Position.Floored() + new Vector2i(x, y);
             var floor = new EntityCoordinates(here.EntityId, tile.X + .5f, tile.Y + .5f);
-            var hot = false;
-            foreach (var id in _exitMaps.GetAnchoredEntities(here.EntityId, map, tile))
-                if (HasComp<TileFireComponent>(id)) hot = true;
-            if (hot || !ClearReturnStep(uid, here, floor, layer, mask)) continue;
             var cost = Vector2.Distance(here.Position, floor.Position) + Crowding(posts, floor.Position);
-            if (cost >= score) continue;
+            var end = _xform.ToMapCoordinates(floor);
+            if (gun is {} rifle && !HasBallisticCover(rifle, end))
+            {
+                // On burning ground any cold tile is useful. In a gun
+                // lane only buy time for cover or a step away from it.
+                var gain = Vector2.Distance(end.Position, rifle.Position) - Vector2.Distance(origin.Position, rifle.Position);
+                if (!onFlames && gain < .8f) continue;
+                cost += 8 - gain * .7f;
+            }
+            if (cost >= score || !ClearReturnStep(uid, here, floor, layer, mask)) continue;
+            var hot = false;
+            var delta = floor.Position - here.Position;
+            var steps = (int) MathF.Ceiling(delta.Length() * 4);
+            for (var n = 1; n <= steps && !hot; n++)
+            {
+                var cell = (here.Position + delta * (n / (float) steps)).Floored();
+                if (cell == here.Position.Floored()) continue;
+                foreach (var id in _exitMaps.GetAnchoredEntities(here.EntityId, map, cell))
+                    if (HasComp<TileFireComponent>(id)) hot = true;
+            }
+            if (hot) continue;
             score = cost;
             best = floor;
         }
         if (best is not {} exit) return false;
         Move(uid, exit, .12f, immediate: true);
-        brain.PlanReason = "Leave burning floor before rolling";
+        brain.MovingFromFire = true;
+        brain.FireResponse = onFlames ? "Leave burning floor" : "Get out of the rifle lane before rolling";
+        brain.PlanReason = brain.FireResponse;
         return true;
     }
 }
