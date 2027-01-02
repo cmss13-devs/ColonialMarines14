@@ -38,5 +38,5 @@ public sealed partial class CMUXenoZJumpComponent : Component
     public TimeSpan Windup = TimeSpan.FromSeconds(0.35);
 
     [DataField, AutoNetworkedField]
-    public float ZVelocity = 7.5f;
+    public float ZVelocity = 5.7f;
 }

@@ -194,11 +194,16 @@ public sealed partial class HiveBoonSystem : EntitySystem
         var pylonQuery = EntityQueryEnumerator<HivePylonComponent>();
         while (pylonQuery.MoveNext(out var uid, out _))
         {
+            if (!_hive.IsMember(uid, ev.Hive)) // CMU14
+                continue;
+
             _area.TrySetCanOrbitalBombardRoofing(uid, false);
         }
 
         var cocoon = SpawnAtPosition(KingCocoonId, core.ToCoordinates());
         _hive.SetHive(cocoon, ev.Hive);
+        if (TryComp(cocoon, out HiveKingCocoonComponent? cocoonComp)) // CMU14: avoid spurious resumed announcement on tick 1
+            cocoonComp.LastPylons = CountActiveHivePylons(cocoon);
 
         var areaName = _area.GetAreaName(core);
         _marineAnnounce.AnnounceToMarines(Loc.GetString("rmc-boon-king-announcement-marine", ("area", areaName)));
@@ -293,7 +298,7 @@ public sealed partial class HiveBoonSystem : EntitySystem
         _marineAnnounce.AnnounceToMarines(Loc.GetString("rmc-boon-pylon-destroyed-announcement-marine", ("area", area)));
         _xenoAnnounce.AnnounceSameHiveDefaultSound(ent.Owner, $"We have lost our control of the tall's communication relay at {area}.");
 
-        if (ent.Comp.Tower is { } tower)
+        if (ent.Comp.Tower is { } tower && !HasOtherActivePylonForTower(ent.Owner, tower)) // CMU14
         {
             _appearance.SetData(tower, WeededEntityLayers.Layer, false);
             if (TryComp(tower, out CommunicationsTowerComponent? towerComp))
@@ -316,6 +321,7 @@ public sealed partial class HiveBoonSystem : EntitySystem
     private void OnClusterAfterWeeding(Entity<HiveClusterComponent> ent, ref AfterEntityWeedingEvent args)
     {
         if (TerminatingOrDeleted(ent) ||
+            EntityManager.IsQueuedForDeletion(ent) || // CMU14: avoid double-converting one cluster in the same tick
             !TryComp(args.CoveredEntity, out CommunicationsTowerComponent? tower))
         {
             return;
@@ -493,10 +499,16 @@ public sealed partial class HiveBoonSystem : EntitySystem
 
     private void ReplaceCluster(Entity<HiveClusterComponent> cluster, Entity<CommunicationsTowerComponent> tower)
     {
-        if (tower.Comp.XenoControlled || tower.Comp.State != CommunicationsTowerState.Broken)
+        if (TerminatingOrDeleted(cluster) ||
+            EntityManager.IsQueuedForDeletion(cluster) || // CMU14
+            tower.Comp.XenoControlled ||
+            tower.Comp.State != CommunicationsTowerState.Broken)
             return;
 
         if (_gameTicker.RoundDuration() < CommunicationTowerXenoTakeoverTime)
+            return;
+
+        if (!CanHiveTakeAnotherPylon(cluster.Owner, cluster.Comp.TowerReplaceWith)) // CMU14: enforce pylon slot cap
             return;
 
         var newWeedSource = SpawnAtPosition(cluster.Comp.TowerReplaceWith, cluster.Owner.ToCoordinates());
@@ -576,13 +588,7 @@ public sealed partial class HiveBoonSystem : EntitySystem
             return;
         }
 
-        var pylons = 0;
-        var pylonQuery = EntityQueryEnumerator<HivePylonComponent>();
-        while (pylonQuery.MoveNext(out var uid, out _))
-        {
-            if (_hive.FromSameHive(uid, manage.Owner))
-                pylons++;
-        }
+        var pylons = CountActiveHivePylons(manage.Owner); // CMU14: validate live, tower-backed pylons
 
         if (pylons < boonComp.Pylons)
         {
@@ -766,15 +772,7 @@ public sealed partial class HiveBoonSystem : EntitySystem
         var cocoonQuery = EntityQueryEnumerator<HiveKingCocoonComponent>();
         while (cocoonQuery.MoveNext(out var cocoonId, out var cocoonComp))
         {
-            var pylons = 0;
-            var pylonQuery = EntityQueryEnumerator<HivePylonComponent>();
-            while (pylonQuery.MoveNext(out var pylonId, out _))
-            {
-                if (!_hive.FromSameHive(cocoonId, pylonId))
-                    continue;
-
-                pylons++;
-            }
+            var pylons = CountActiveHivePylons(cocoonId); // CMU14: validate live, tower-backed pylons
 
             if (pylons >= cocoonComp.RequiredPylons)
             {
@@ -787,7 +785,7 @@ public sealed partial class HiveBoonSystem : EntitySystem
                 }
 
                 cocoonComp.LastPylons = pylons;
-                pylonQuery = EntityQueryEnumerator<HivePylonComponent>();
+                var pylonQuery = EntityQueryEnumerator<HivePylonComponent>();
                 while (pylonQuery.MoveNext(out var pylonId, out _))
                 {
                     if (!_hive.FromSameHive(cocoonId, pylonId))
@@ -807,7 +805,7 @@ public sealed partial class HiveBoonSystem : EntitySystem
                 }
 
                 cocoonComp.LastPylons = pylons;
-                return;
+                continue; // CMU14: do not abort updating other hives' cocoons
             }
 
             cocoonComp.TimeLeft -= TimeSpan.FromSeconds(frameTime);
@@ -873,6 +871,7 @@ public sealed partial class HiveBoonSystem : EntitySystem
             // CMU14 - the king must share the language and faction of the hive that hatched it.
             var prototype = _hive.GetHive(cocoonId)?.Comp.KingPrototype ?? cocoonComp.Spawn;
             var king = SpawnAtPosition(prototype, cocoonId.ToCoordinates());
+            EnsureComp<HiveBoonKingComponent>(king); // CMU14: enforce NoLivingKing while hatched King lives
             _hive.SetSameHive(cocoonId, king);
             EnsureComp<HiveConstructionSuppressAnnouncementsComponent>(cocoonId);
             QueueDel(cocoonId);

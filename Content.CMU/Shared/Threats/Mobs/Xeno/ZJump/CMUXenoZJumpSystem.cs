@@ -10,7 +10,6 @@ using Content.Shared.Doors.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
 using Content.Shared.Popups;
-using Content.Shared.Throwing;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
@@ -24,7 +23,6 @@ public sealed partial class CMUXenoZJumpSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private Robust.Shared.Network.INetManager _net = default!;
     [Dependency] private CMUSharedZLevelsSystem _zLevels = default!;
@@ -129,16 +127,17 @@ public sealed partial class CMUXenoZJumpSystem : EntitySystem
 
         Vector2 takeoffDash = CMUXenoZJumpSystem.GetTakeoffDashVector(direction, xeno.Comp.TakeoffDashDistance);
 
-        _throwing.TryThrow(xeno,
-            takeoffDash,
-            xeno.Comp.TakeoffDashSpeed,
-            xeno,
-            animated: false,
-            compensateFriction: true);
-
-        if (CMUXenoZJumpSystem.ShouldSetInAirForUpwardMomentum(xeno.Comp.ZVelocity))
+        // Apply a direct horizontal impulse while keeping BodyStatus.OnGround so the player retains full WASD
+        // movement control during the multi-Z jump (TryThrow + BodyStatus.InAir blocks SharedMoverController
+        // input, triggers self-throw popups/lunge/spin, and disables Z-gravity once vertical velocity <= 0).
+        if (takeoffDash != Vector2.Zero && xeno.Comp.TakeoffDashSpeed > 0f)
         {
-            _physics.SetBodyStatus(xeno, physics, BodyStatus.InAir);
+            var impulse = takeoffDash.Normalized() * xeno.Comp.TakeoffDashSpeed * physics.Mass;
+            _physics.ApplyLinearImpulse(xeno, impulse, body: physics);
+        }
+
+        if (xeno.Comp.ZVelocity > 0f)
+        {
             if (CMUXenoZJumpSystem.ShouldRaiseZJumpTakeoffLocalPosition(xeno.Comp.ZVelocity, zPhysics.LocalPosition))
                 _zLevels.SetZLocalPosition((xeno.Owner, zPhysics), ZJumpTakeoffLocalPosition);
 

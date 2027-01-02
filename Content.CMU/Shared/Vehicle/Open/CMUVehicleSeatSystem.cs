@@ -5,11 +5,14 @@ using Content.Shared._RMC14.Vehicle;
 using Content.Shared.Buckle;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.Buckle.Components;
+using Content.Shared.Destructible;
 using Content.Shared.DoAfter;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
 using Content.Shared.Pulling.Events;
 using Content.Shared.Popups;
@@ -48,6 +51,7 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
     private static readonly EntProtoId<SkillDefinitionComponent> FirearmsSkill = "RMCSkillFirearms";
 
     private readonly List<(EntityUid Rider, EntityUid Seat)> _exiting = new();
+    private readonly List<EntityUid> _stragglers = new();
 
     // A rider let through a seat's door for this buckle: after the climb, or moving between seats.
     private (EntityUid Rider, EntityUid Vehicle)? _doorPass;
@@ -56,6 +60,7 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<CMUVehicleSeatsComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<CMUVehicleSeatsComponent, DestructionEventArgs>(OnDestruction);
         SubscribeLocalEvent<CMUVehicleSeatsComponent, EntityTerminatingEvent>(OnTerminating);
         SubscribeLocalEvent<CMUVehicleSeatsComponent, InteractHandEvent>(OnInteractHand, before: [typeof(HardpointSlotSystem)]);
         SubscribeLocalEvent<CMUVehicleSeatsComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
@@ -264,7 +269,19 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
         Dirty(ent);
     }
 
+    private void OnDestruction(Entity<CMUVehicleSeatsComponent> ent, ref DestructionEventArgs args)
+    {
+        DetachOccupants(ent);
+    }
+
     private void OnTerminating(Entity<CMUVehicleSeatsComponent> ent, ref EntityTerminatingEvent args)
+    {
+        DetachOccupants(ent);
+    }
+
+    // BUG-1887: force-unbuckle seated riders and rescue any already-unbuckled riders still parented
+    // to the vehicle or its seats (waiting in _exiting) before recursive deletion evaporates them.
+    private void DetachOccupants(Entity<CMUVehicleSeatsComponent> ent)
     {
         if (_net.IsClient)
             return;
@@ -274,15 +291,42 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
         var parentGone = TerminatingOrDeleted(xform.MapUid) || xform.GridUid is { } grid && TerminatingOrDeleted(grid);
         foreach (var seat in ent.Comp.SeatEntities)
         {
-            if (!TryComp(seat, out StrapComponent? strap))
+            if (TryComp(seat, out StrapComponent? strap))
+            {
+                foreach (var rider in strap.BuckledEntities.ToArray())
+                {
+                    _buckle.Unbuckle((rider, null), null);
+                    CancelExit(rider);
+                    if (!parentGone)
+                        _transform.AttachToGridOrMap(rider);
+                }
+            }
+
+            if (!parentGone && Exists(seat))
+                RescueChildMobs(seat);
+        }
+
+        if (!parentGone)
+            RescueChildMobs(ent.Owner);
+    }
+
+    private void RescueChildMobs(EntityUid parent)
+    {
+        _stragglers.Clear();
+        var children = Transform(parent).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (TerminatingOrDeleted(child))
                 continue;
 
-            foreach (var rider in strap.BuckledEntities.ToArray())
-            {
-                _buckle.TryUnbuckle(rider, null, popup: false);
-                if (!parentGone)
-                    _transform.AttachToGridOrMap(rider);
-            }
+            if (HasComp<MobStateComponent>(child) && !HasComp<GhostComponent>(child))
+                _stragglers.Add(child);
+        }
+
+        foreach (var mob in _stragglers)
+        {
+            CancelExit(mob);
+            _transform.AttachToGridOrMap(mob);
         }
     }
 
@@ -403,8 +447,17 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
             _vehicles.TryRemoveOperator((vehicle, vehicleComp));
         }
 
-        if (!Terminating(vehicle))
+        if (!TerminatingOrDeleted(vehicle) && !EntityManager.IsQueuedForDeletion(vehicle))
+        {
             _exiting.Add((rider, ent.Owner));
+        }
+        else
+        {
+            var vxform = Transform(vehicle);
+            var parentGone = TerminatingOrDeleted(vxform.MapUid) || vxform.GridUid is { } vgrid && TerminatingOrDeleted(vgrid);
+            if (!parentGone)
+                _transform.AttachToGridOrMap(rider);
+        }
     }
 
     private void OnRiderEquip(Entity<CMUVehicleRiderComponent> ent, ref DidEquipHandEvent args)
