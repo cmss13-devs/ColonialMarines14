@@ -1,6 +1,4 @@
 using System.Numerics;
-using Content.Client.CMU14.Fighter;
-using Content.Shared.CMU14.Atmos;
 using Content.Shared.CMU14.Ship.Serica;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
@@ -25,18 +23,10 @@ internal sealed class CMUSericaLandingOverlay(
     private readonly Dictionary<EntityUid, OwnedTexture> _masks = new();
     private ShaderInstance? _shader;
 
-    private FighterParticleBatch? _mist;
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowEntities | OverlaySpace.WorldSpaceBelowFOV;
+    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowEntities;
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        var foreground = args.Space == OverlaySpace.WorldSpaceBelowFOV;
-        if (foreground)
-        {
-            _mist?.Clear();
-            DrawCondensation(args);
-        }
-
         var query = entities.EntityQueryEnumerator<CMUSericaLandingFieldComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var field, out var xform))
         {
@@ -53,13 +43,6 @@ internal sealed class CMUSericaLandingOverlay(
                 continue;
 
             var seconds = field.Touchdown ? age : Math.Min(0, age - CMUSericaState.ApproachSeconds);
-            if (foreground)
-            {
-                if (seconds > -8)
-                    DrawDownwash(args, center, seconds);
-                continue;
-            }
-
             if (!_masks.TryGetValue(uid, out var mask))
             {
                 using var image = BuildMask(field.Hull);
@@ -78,88 +61,6 @@ internal sealed class CMUSericaLandingOverlay(
             args.WorldHandle.UseShader(_shader);
             args.WorldHandle.DrawTextureRect(mask, bounds);
             args.WorldHandle.UseShader(null);
-        }
-
-        if (foreground)
-            _mist?.Draw(args.WorldHandle, (float)time.CurTime.TotalSeconds);
-    }
-
-    // Time-based particles keep the same phase on late join, without networking
-    // each puff. Reverse thrust blows steam and grit away from the centerline.
-    private void DrawDownwash(in OverlayDrawArgs args, Vector2 center, float seconds)
-    {
-        var view = args.WorldAABB.Enlarged(14);
-        var thrust = Math.Clamp((seconds + 8) / 6, 0, 1);
-        var fade = 1 - Math.Clamp(seconds / DissipationSeconds, 0, 1);
-        for (var n = 0; n < Nozzles.Length; n++)
-        {
-            var origin = center + Nozzles[n] + new Vector2(0.5f);
-            if (!view.Contains(origin))
-                continue;
-            _mist ??= new FighterParticleBatch();
-            var facing = MathF.Atan2(Nozzles[n].Y, Nozzles[n].X);
-            for (var i = 0; i < 18; i++)
-            {
-                var seed = i * 0.618034f + n * 0.171f;
-                var age = seed + Math.Min(seconds, 0) * (0.54f + i % 4 * 0.07f);
-                age -= MathF.Floor(age);
-                var angle = facing + MathF.Sin(seed * 23) * 1.34f;
-                var dir = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
-                var radius = (0.7f + age * (6 + i % 4)) * thrust + (1 - fade * fade) * 7;
-                var pos = origin + dir * radius;
-                var alpha = age * (1 - age) * thrust * fade;
-                var size = 0.28f + age * 1.27f + (1 - fade);
-                _mist.Mote(pos, new Vector2(size, size * 0.68f),
-                    new Color(0.91f, 0.81f, 0.68f, alpha * 0.84f), angle, true, seed);
-                if (i % 2 == 0)
-                    _mist.Trail(pos, pos + dir * (0.19f + age * 0.39f), 0.043f,
-                        new Color(1f, 0.76f, 0.4f, alpha * 1.86f));
-            }
-        }
-    }
-
-    // Follow the three entry fronts and final braking load, using
-    // real vent positions on the visible deck. No gas is added to the room.
-    private void DrawCondensation(in OverlayDrawArgs args)
-    {
-        var decks = entities.EntityQueryEnumerator<CMUSericaDeckComponent, TransformComponent>();
-        while (decks.MoveNext(out var grid, out var deck, out var xform))
-        {
-            if (xform.MapID != args.MapId || deck.Phase != CMUSericaPhase.Descending)
-                continue;
-            var elapsed = (float)(time.CurTime - deck.ApproachStarted).TotalSeconds;
-            var pulse = CMUSericaCabinOverlay.PressureAge(elapsed, Vector2.Zero);
-            if (pulse is < -2 or > 4)
-                continue;
-
-            var view = args.WorldAABB.Enlarged(2);
-            var vents = entities.EntityQueryEnumerator<CMULifeSupportVentComponent, TransformComponent>();
-            while (vents.MoveNext(out _, out var vent))
-            {
-                if (vent.GridUid != grid)
-                    continue;
-                var p = vent.LocalPosition;
-                var age = CMUSericaCabinOverlay.PressureAge(elapsed, p) / 1.8f;
-                if (age is <= 0 or >= 1)
-                    continue;
-                var origin = _transform.GetWorldPosition(vent);
-                if (!view.Contains(origin))
-                    continue;
-                _mist ??= new FighterParticleBatch();
-                var braking = elapsed > 170;
-                for (var i = 0; i < (braking ? 10 : 6); i++)
-                {
-                    var angle = p.X + i * 2.4f;
-                    var drift = new Vector2(MathF.Cos(angle), MathF.Sin(angle) - 0.65f);
-                    var size = (0.26f + age) * (0.56f + i * 0.09f);
-                    var alpha = age * (1 - age);
-                    var tint = braking
-                        ? new Color(1f, 0.79f, 0.51f, alpha * 0.93f)
-                        : new Color(0.76f, 0.89f, 1f, alpha * 0.84f);
-                    _mist.Mote(origin + drift * (age * 0.95f), new Vector2(size, size * 0.68f),
-                        tint, angle, true, p.Y + i);
-                }
-            }
         }
     }
 
@@ -233,7 +134,6 @@ internal sealed class CMUSericaLandingOverlay(
         foreach (var mask in _masks.Values)
             mask.Dispose();
         _masks.Clear();
-        _mist?.Dispose();
         _shader?.Dispose();
         base.DisposeBehavior();
     }

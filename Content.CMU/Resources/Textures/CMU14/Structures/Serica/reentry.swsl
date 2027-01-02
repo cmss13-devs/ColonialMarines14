@@ -1,8 +1,6 @@
-// CM14 orbital descent. The exterior and the glass share the same atmosphere.
-// Cabin pass 0 draws the sky, 1 draws windows and 2 projects the actual lamps.
+// Sky only. The ship, glazing, crew and fixtures are drawn later.
 light_mode unshaded;
 uniform highp float elapsed;
-uniform highp float cabin;
 uniform highp vec2 launch;
 uniform highp vec2 origin;
 uniform highp vec2 span;
@@ -67,14 +65,14 @@ highp vec3 sericaCorona(highp vec2 p, highp float t, highp float mist) {
         vec3(0.17, 0.38, 0.92) * (0.78 * glow + 0.65 * sheet)) * pulse * reach;
 }
 
-highp vec4 sericaSky(highp vec2 p, highp float t, highp float detail) {
+highp vec4 sericaSky(highp vec2 p, highp float t) {
     // Short ice trails against the existing starfield as the drive builds.
     highp float drift = smoothstep(0.0, 19.0, t) * (1.0 - smoothstep(41.0, 59.0, t));
     highp vec2 dust = (p + vec2(0.0, t * (1.0 + 0.13 * min(t, 60.0)))) / vec2(2.8, 5.4);
     highp float salt = sericaHash(floor(dust));
     highp vec2 fleck = fract(dust) - vec2(0.08 + 0.84 * salt, 0.5);
     highp float line = 1.0 - smoothstep(0.0, 0.018, abs(fleck.x));
-    highp float ice = detail * drift * line * step(0.61, fract(57.0 * salt))
+    highp float ice = drift * line * step(0.61, fract(57.0 * salt))
         * (1.0 - smoothstep(0.0, 0.06 + 0.33 * salt * drift, abs(fleck.y)));
 
     // The launch tube lights only the firing side. It is driven by real
@@ -143,7 +141,7 @@ highp vec4 sericaSky(highp vec2 p, highp float t, highp float detail) {
     highp float core = (1.0 - smoothstep(0.002, 0.022, abs(spark.x))) * trail * trail;
     highp float halo = (1.0 - smoothstep(0.0, 0.11, abs(spark.x))) * trail;
     sky += (vec3(1.47, 1.08, 0.56) * core + vec3(0.47, 0.15, 0.024) * halo)
-        * detail * step(0.59, fract(seed * 121.0)) * (0.55 + jitter) * flame;
+        * step(0.59, fract(seed * 121.0)) * (0.55 + jitter) * flame;
 
     // A pair of turbulent compression bands curls down the flanks. Hot
     // filaments turn white where the flow catches the forward shoulders.
@@ -201,7 +199,7 @@ highp vec4 sericaSky(highp vec2 p, highp float t, highp float detail) {
 
     // Cold condensate streams past the glass after the last pressure front.
     // Slip slows as the braking jets take over.
-    if (detail > 0.5 && t > 130.0 && t < 177.0) {
+    if (t > 130.0 && t < 177.0) {
         highp float speed = smoothstep(130.0, 145.0, t) * (1.0 - smoothstep(161.0, 177.0, t));
         highp vec2 streak = vec2(p.x - p.y * 0.093, p.y + t * 26.0) / vec2(1.43, 8.4);
         highp float drop = sericaHash(floor(streak));
@@ -216,89 +214,9 @@ highp vec4 sericaSky(highp vec2 p, highp float t, highp float detail) {
     return vec4(mix(sky, vec3(0.58, 0.81, 1.0), glint), alpha + glint * (1.0 - alpha));
 }
 
-// UV2 is measured in tiles from the center of each exterior pane. Reflect
-// the moving sky on glass and let a broken shaft of light fall through the
-// mullions onto the floor. A broadside illuminates the firing bank first.
-highp vec4 sericaWindow(highp vec2 p, highp vec2 pane, highp float t) {
-    highp float depth = max(0.0, pane.y - 0.5);
-    // The floor catches the broad light, without projecting individual
-    // ice, rain or sparks through the walls.
-    highp vec4 outside = sericaSky(p, t, pane.y < 0.5 ? 1.0 : 0.0);
-    highp float shot = 0.0;
-    if (launch.x >= 0.0 && launch.x < 2.0) {
-        highp float since = launch.x - abs(p.x - (launch.y < 0.0 ? -20.5 : 18.5)) * 0.017;
-        shot = smoothstep(0.0, 0.12, since) * (1.0 - smoothstep(0.12, 0.96, since));
-    }
-    highp float skyLight = smoothstep(1.0, 14.0, t);
-    highp vec3 tone = mix(vec3(0.055, 0.19, 0.31), outside.rgb, outside.a);
-    tone = mix(tone, vec3(0.58, 0.83, 1.0), shot);
-    if (pane.y < 0.5) {
-        highp float frame = (1.0 - smoothstep(0.39, 0.48, abs(pane.x)))
-            * (1.0 - smoothstep(0.26, 0.39, abs(pane.y)));
-        highp float glint = 1.0 - smoothstep(0.0, 0.052, abs(pane.y + 0.275));
-        highp float sweep = fract(p.x * 0.069 + p.y * 0.18 + t * 0.31);
-        highp float shine = 1.0 - smoothstep(0.0, 0.052, abs(sweep - 0.5));
-        tone += (vec3(0.23, 0.36, 0.49) + tone) * (0.54 * glint + 0.26 * shine);
-        // A fine film of condensation beads on the cold face of the pane
-        // and streams off again as the reverse burn starts.
-        if (t > 133.0 && t < 174.0) {
-            highp float wet = smoothstep(133.0, 145.0, t) * (1.0 - smoothstep(165.0, 174.0, t));
-            highp vec2 film = pane * vec2(6.0, 1.3);
-            highp float bead = sericaHash(floor(p) + vec2(floor(film.x), 4.0));
-            highp float drop = fract(film.y - bead - t * (0.14 + 0.44 * bead));
-            highp float rivulet = 1.0 - smoothstep(0.02, 0.15, abs(fract(film.x) - 0.55));
-            tone += vec3(0.42, 0.61, 0.78) * wet * rivulet * (1.0 - smoothstep(0.0, 0.25, abs(drop - 0.35)));
-        }
-        return vec4(tone, frame * (0.20 * skyLight + 0.34 * outside.a + 0.27 * shot));
-    }
-
-    highp float slant = 0.09 * sin(t * 0.73 + p.y * 0.08);
-    highp float gap = abs(pane.x + depth * slant);
-    highp float bars = 1.0 - smoothstep(0.28, 0.46, gap);
-    highp float edge = 1.0 - smoothstep(0.34, 0.50, abs(pane.x));
-    highp float falloff = 1.0 - smoothstep(0.0, 3.45 + 0.55 * bars, depth);
-    highp float ripple = 0.78 + 0.22 * sin(p.y * 3.4 + p.x + t * 7.0);
-    highp float light = 0.043 * skyLight + 0.16 * outside.a * ripple + 0.23 * shot;
-    return vec4(tone, light * falloff * edge * (0.21 + 0.79 * bars));
-}
-
-// Local light under the crew. The fixture supplies the tint and actual
-// voltage in its vertex color, so switching it off also kills its beam.
-highp vec4 sericaFixture(highp vec2 uv, highp vec2 lamp, highp float t) {
-    highp float z = uv.y;
-    highp float x = abs(uv.x);
-    highp float falloff = (1.0 - smoothstep(0.6, 3.86, z)) * (1.0 - smoothstep(1.1, 1.5, x));
-    highp float width = 0.35 + 0.34 * z;
-    highp float pool = 1.0 - smoothstep(0.0, width + 0.45, x);
-    highp float lip = (1.0 - smoothstep(0.04, 0.34, z)) * (1.0 - smoothstep(0.18, 0.53, x));
-    highp float swing = sin(t * 4.1 + lamp.x);
-    highp float axis = uv.x - swing * z * 0.48;
-    highp float fan = 1.0 - smoothstep(0.04, 0.17 + z * 0.23, abs(axis));
-    highp float edge = 1.0 - smoothstep(0.0, 0.06, abs(axis + 0.1 + 0.13 * z));
-    highp float dust = sericaNoise(uv * vec2(2.1, 1.2) + vec2(lamp.x + 0.27 * t, -0.6 * t));
-    highp float band = 1.0 - smoothstep(0.0, 0.12, abs(fract(z * 0.39 - t * 0.63 + lamp.x) - 0.5));
-    highp float beam = lamp.y * ((0.14 + 0.16 * dust) * fan + 0.07 * edge + 0.068 * band * pool);
-    // Sparse motes caught in the moving shaft. Their phases follow the
-    // fixture, so a marine walking past cannot drag them along with the eye.
-    highp vec2 drift = uv * vec2(4.6, 3.8) + vec2(0.26 * t + lamp.x, t * 0.71);
-    highp float grain = sericaHash(floor(drift));
-    highp vec2 fleck = fract(drift) - (0.2 + 0.6 * vec2(grain, fract(grain * 21.0)));
-    highp float mote = (1.0 - smoothstep(0.0, 0.14, length(fleck))) * step(0.69, grain);
-    highp float strength = 0.34 * lip + (0.061 + 0.045 * dust) * pool + beam
-        + 0.64 * mote * pool * (0.19 + fan);
-    return vec4(vec3(1.0), strength * falloff * smoothstep(0.0, 1.7, t));
-}
-
 void fragment() {
-    // UV on a world quad starts at the bottom left. The cabin batch passes
-    // the corresponding ship coordinates directly, independent of eye zoom.
-    highp vec2 p = cabin > 0.5 ? UV : origin + UV * span;
-    p = floor(p * 32.0) / 32.0;
-    if (cabin > 1.5) {
-        COLOR = sericaFixture(UV, UV2, elapsed);
-    } else if (cabin > 0.5) {
-        COLOR = sericaWindow(p, UV2, elapsed);
-    } else {
-        COLOR = sericaSky(p, elapsed, 1.0);
-    }
+    // World quads have UV (0, 0) at the bottom left. Keep the same sky in
+    // every window when walking, rotating the camera or changing decks.
+    highp vec2 p = floor((origin + UV * span) * 32.0) / 32.0;
+    COLOR = sericaSky(p, elapsed);
 }

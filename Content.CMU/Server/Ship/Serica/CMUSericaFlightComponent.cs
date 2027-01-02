@@ -9,6 +9,13 @@ public sealed partial class CMUSericaRampComponent : Component;
 public sealed partial class CMUSericaReactorComponent : Component;
 
 [RegisterComponent]
+public sealed partial class CMUSericaLightComponent : Component
+{
+    // Only the individually marked housings carry an emergency yellow lamp.
+    [DataField] public bool LandingBeacon;
+}
+
+[RegisterComponent]
 public sealed partial class CMUSericaSensorComponent : Component
 {
     [DataField]
@@ -60,7 +67,7 @@ public sealed partial class CMUSericaFlightComponent : Component
     public readonly List<EntityUid> Warnings = new();
     public IEnumerator<Vector2i>? Candidates;
     public readonly Dictionary<string, TimeSpan> SensorCooldowns = new();
-    public readonly Dictionary<EntityUid, (Color Color, float Energy, int Circuit, int Row, int Column)> CabinLights = new();
+    public readonly Dictionary<EntityUid, (Color Color, float Energy, float Radius, int Circuit, int Row, int Column)> CabinLights = new();
     public bool DescentLighting;
     public float CabinPower = 1f;
     public EntityUid Surface;

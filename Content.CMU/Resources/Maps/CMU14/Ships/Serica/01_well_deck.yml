@@ -2521,6 +2521,8 @@ entities:
   entities:
   - uid: 227
     components:
+    - type: CMUSericaLight
+      landingBeacon: true
     - type: Transform
       parent: 2
       pos: -2.5,-21.5
@@ -2533,6 +2535,8 @@ entities:
   entities:
   - uid: 229
     components:
+    - type: CMUSericaLight
+      landingBeacon: true
     - type: Transform
       parent: 2
       pos: -7.5,3.5
@@ -2610,6 +2614,8 @@ entities:
       pos: 8.5,-0.5
   - uid: 244
     components:
+    - type: CMUSericaLight
+      landingBeacon: true
     - type: Transform
       parent: 2
       pos: 8.5,-4.5

@@ -26,53 +26,59 @@ public sealed partial class CMUSericaSystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private PointLightSystem _lights = default!;
 
-    private static readonly Color EmergencyRed = Color.FromHex("#FF3820");
-    private static readonly Color WarningAmber = Color.FromHex("#FFCC33");
+    private const float EmergencyPower = 0.26f;
+    private const float BeaconRadius = 5f;
+    private static readonly Color EmergencyRed = Color.FromHex("#D1342E");
+    private static readonly Color BeaconYellow = Color.FromHex("#FFDE24");
     private static readonly Color LaunchWhite = Color.FromHex("#B2DBFF");
     private static readonly Color BrakeGlow = Color.FromHex("#FF9041");
 
     private void CacheCabinLights(CMUSericaFlightComponent data)
     {
         var fixtures = EntityQueryEnumerator<CMUSericaLightComponent, PointLightComponent, TransformComponent>();
-        while (fixtures.MoveNext(out var uid, out _, out var light, out var xform))
+        while (fixtures.MoveNext(out var uid, out var housing, out var light, out var xform))
         {
             if (!light.Enabled || xform.GridUid is not { } grid || !data.Decks.Contains(grid) ||
                 data.CabinLights.ContainsKey(uid))
                 continue;
 
             var pos = xform.LocalPosition.Floored();
-            var circuit = (pos.X * 7 + pos.Y * 13 + data.Decks.IndexOf(grid)) & 3;
-            data.CabinLights[uid] = (light.Color, light.Energy, circuit, Math.Clamp((pos.Y + 34) / 5, 0, 13), pos.X);
+            // Reserve circuit zero for the actual emergency fixtures marked on the map.
+            var circuit = housing.LandingBeacon ? 0 : 1 + ((pos.X * 7 + pos.Y * 13 + data.Decks.IndexOf(grid)) & 3);
+            data.CabinLights[uid] = (light.Color, light.Energy, light.Radius, circuit,
+                Math.Clamp((pos.Y + 34) / 5, 0, 13), pos.X);
         }
     }
 
-    // Drive real fixtures, grouped by wiring run. Step the warning lights at a slower
-    // rate than the voltage transients so whole decks never strobe together.
+    private static Color CabinColor(Color original, float power)
+        => Color.InterpolateBetween(original, EmergencyRed, Math.Clamp((1f - power) / (1f - EmergencyPower), 0f, 1f));
+
+    // The yellow safety circuit stays live through pressure cuts and launches.
+    // Only its cadence changes during the last thirty seconds.
     internal static (Color Color, float Power) CabinCue(float t, int circuit, int row, float power, Color original,
         float sinceLaunch = float.PositiveInfinity, int column = 0, bool port = false)
     {
-        var color = Color.InterpolateBetween(original, EmergencyRed, Math.Clamp((1f - power) / 0.6f, 0f, 1f));
-        var beacon = circuit == 0;
+        if (circuit == 0)
+        {
+            var cycles = Math.Min(t, 150f) / 3.75f + Math.Max(0, t - 150f) / 2.5f;
+            var phase = (cycles + row * 0.205f + Math.Abs(column) * 0.037f) % 1f;
+            var pulse = Math.Clamp(1f - Math.Abs(phase - 0.18f) / 0.18f, 0f, 1f);
+            return (BeaconYellow, 0.14f + 1.56f * pulse * pulse * (3f - 2f * pulse));
+        }
+
+        var color = CabinColor(original, power);
         var bank = (row + circuit) & 3;
 
         // A launch kicks the nearest lighting bus first. The blue-white surge
         // crosses the beam, leaving a short warm afterglow on the far side.
         var pulseAge = sinceLaunch - Math.Abs(column - (port ? -21 : 18)) * 0.017f;
-        if (!beacon && pulseAge is >= 0 and < 1.05f)
+        if (pulseAge is >= 0 and < 1.05f)
         {
             var rise = Math.Clamp(pulseAge / 0.14f, 0, 1);
             var decay = 1 - Math.Clamp((pulseAge - 0.14f) / 0.91f, 0, 1);
             var surge = rise * decay * decay;
             var tone = Color.InterpolateBetween(BrakeGlow, LaunchWhite, decay * decay);
-            return (Color.InterpolateBetween(color, tone, surge), power + surge * (1.08f - power));
-        }
-
-        // Paired yellow warning banks and a directional chase as the ramps approach ground.
-        if (beacon && (t < 12 || t is >= 51 and < 72 or >= 97 and < 111 or >= 132))
-        {
-            var phase = t < 150 ? (t + row % 2 * 1.2f) % 2.4f : (t - 150 + row * 0.2f) % 1.8f;
-            var flash = Math.Clamp(1 - Math.Abs(phase - 0.4f) / 0.4f, 0, 1);
-            return (WarningAmber, 0.17f + 0.95f * flash * flash * (3 - 2 * flash));
+            return (Color.InterpolateBetween(color, tone, surge), power + surge * (0.72f - power));
         }
 
         // Successive circuits drop under thrust, flicker once and recover. During the
@@ -91,7 +97,7 @@ public sealed partial class CMUSericaSystem
             if (since < 0.28f || since is >= 0.56f and < 1.45f)
                 return (color, 0f);
             if (since < 0.56f)
-                return (original, 0.44f);
+                return (Color.InterpolateBetween(color, original, 0.35f), 0.29f);
             return (color, power * (since - 1.45f) / 1.35f);
         }
 
@@ -100,7 +106,7 @@ public sealed partial class CMUSericaSystem
         {
             var sweep = t - (t < 90 ? 78 : 116) - (13 - row) * 0.59f;
             if (sweep is >= 0 and < 2.4f)
-                return beacon ? (WarningAmber, 0.77f) : (color, power * Math.Min(1, Math.Abs(sweep - 1.2f)));
+                return (color, power * Math.Min(1, Math.Abs(sweep - 1.2f)));
         }
 
         // Reverse thrust builds from the stern. The emergency bank keeps
@@ -109,44 +115,12 @@ public sealed partial class CMUSericaSystem
         {
             var front = t - 168 - row * 0.2f;
             var brake = Math.Clamp(1 - Math.Abs(front - 1) / 1.25f, 0, 1);
-            return (Color.InterpolateBetween(color, BrakeGlow, brake), power + 0.41f * brake);
+            return (Color.InterpolateBetween(color, BrakeGlow, 0.45f * brake), power + 0.13f * brake);
         }
-        // The emergency bus stays on as the tubes dip. Normal circuits
-        // recover one circuit at a time after braking, with a short cool strike.
         if (t >= 175)
         {
             var restore = Math.Clamp((t - 179.16f + 0.135f * row) / 0.65f, 0, 1);
-            var strike = 4 * restore * (1 - restore);
-            var baseColor = Color.InterpolateBetween(EmergencyRed, color, restore);
-            return (Color.InterpolateBetween(baseColor, LaunchWhite, strike * 0.74f),
-                0.09f + (power - 0.09f) * restore + 0.42f * strike);
-        }
-
-        // Small compartments can have no dedicated beacon. Relay its amber
-        // sweep through each ordinary lighting circuit in turn. Only the
-        // currently passing bank changes energy on the network.
-        (int Start, int End) run = t switch
-        {
-            >= 12 and < 63 => (12, 63),
-            >= 70 and < 102 => (70, 102),
-            >= 109 and < 136 => (109, 136),
-            >= 143 and < 168 => (143, 168),
-            _ => (0, 0),
-        };
-        if (run.End != 0)
-        {
-            var local = t - run.Start - (13 - row) * 0.21f - circuit * 1.95f;
-            if (local >= 0)
-            {
-                var phase = local % 7.8f;
-                if (phase < 1.85f)
-                {
-                    var glow = Math.Clamp(Math.Min(phase / 0.68f, (1.85f - phase) / 1.17f), 0, 1);
-                    glow *= Math.Min(1, run.End - t);
-                    glow = glow * glow * (3 - 2 * glow);
-                    return (Color.InterpolateBetween(color, WarningAmber, glow), power + (0.96f - power) * glow);
-                }
-            }
+            return (color, 0.07f + (power - 0.07f) * restore);
         }
         return (color, power);
     }
@@ -164,7 +138,10 @@ public sealed partial class CMUSericaSystem
                 continue;
             var (color, strength) = data.DescentLighting
                 ? CabinCue(elapsed, saved.Circuit, saved.Row, power, saved.Color, sinceLaunch, saved.Column, deck!.PortLaunch)
-                : (Color.InterpolateBetween(saved.Color, EmergencyRed, Math.Clamp((1f - power) / 0.6f, 0f, 1f)), power);
+                : (CabinColor(saved.Color, power), power);
+            if (saved.Circuit == 0)
+                _lights.SetRadius(uid, data.DescentLighting ? Math.Min(saved.Radius, BeaconRadius) : saved.Radius, light);
+
             // Follow the actual voltage dip with the CM13 dark housing frame.
             // Disabled or shot-out tubes keep the state supplied by the light system.
             var energy = saved.Energy * strength;
@@ -188,7 +165,7 @@ public sealed partial class CMUSericaSystem
     private void StartEffects(CMUSericaFlightComponent data, Vector2i site)
     {
         data.DescentLighting = true;
-        data.TargetPower = 0.4f;
+        data.TargetPower = EmergencyPower;
         var center = new EntityCoordinates(data.Surface, site + new Vector2(0.5f));
         // Only the actual well deck casts a shadow. The ramp access tiles
         // added to the clearance survey are outside the hull.
@@ -235,7 +212,7 @@ public sealed partial class CMUSericaSystem
                 return;
             }
             Announce("cmu-serica-entry");
-            data.TargetPower = 0.32f;
+            data.TargetPower = 0.21f;
             ShakeApproach(data, site, 7, 2);
         }
         if (seconds <= 30 && data.LastWarning > 30)
@@ -248,7 +225,7 @@ public sealed partial class CMUSericaSystem
                 return;
             }
             data.Armed = data.Obstacles > 0;
-            data.TargetPower = 0.25f;
+            data.TargetPower = 0.18f;
             Announce(data.Armed ? "cmu-serica-final-salvo" : "cmu-serica-final");
         }
         if (data.Armed && data.ImpactAt == null && data.FinalSalvos < FinalVolleyCountdown.Length &&
@@ -272,7 +249,7 @@ public sealed partial class CMUSericaSystem
         if (seconds <= 3 && data.LastWarning > 3)
         {
             Announce("cmu-serica-brace");
-            data.TargetPower = 0.45f;
+            data.TargetPower = 0.29f;
         }
         if (seconds is 160 or 124 or 111 or 92 or 76 or 53 or 42 or 30 or 16 or 12 or 8 or 5 or 3 or 1)
             VentPressure(data, site);

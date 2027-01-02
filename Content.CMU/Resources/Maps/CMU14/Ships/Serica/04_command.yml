@@ -5425,6 +5425,8 @@ entities:
       pos: -3.5,26.5
   - uid: 409
     components:
+    - type: CMUSericaLight
+      landingBeacon: true
     - type: Transform
       parent: 2
       pos: 4.5,26.5
@@ -5447,6 +5449,8 @@ entities:
   entities:
   - uid: 413
     components:
+    - type: CMUSericaLight
+      landingBeacon: true
     - type: Transform
       parent: 2
       pos: -5.5,-22.5
@@ -5487,6 +5491,8 @@ entities:
       pos: 10.5,-25.5
   - uid: 421
     components:
+    - type: CMUSericaLight
+      landingBeacon: true
     - type: Transform
       parent: 2
       pos: 14.5,-2.5
@@ -5519,6 +5525,8 @@ entities:
       pos: -6.5,13.5
   - uid: 427
     components:
+    - type: CMUSericaLight
+      landingBeacon: true
     - type: Transform
       parent: 2
       pos: -6.5,9.5
