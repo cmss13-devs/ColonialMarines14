@@ -9,8 +9,9 @@ namespace Content.Client.Viewport;
 
 public sealed partial class ScalingViewport
 {
-    private readonly LowerSlice[] _lowerSlices = [new(), new()];
-    private readonly List<Box2> _projectedOpenings = new();
+    private readonly LowerSlice[] _lowerSlices = [new(), new(), new(), new()];
+    private readonly CMUZRegionPlanner _lowerPlanner = new();
+    private int _lowerRegionCount;
     private CMUZRenderRegion _previewRegion;
     private Texture? _copySource;
     private UIBox2 _copyDestination;
@@ -38,28 +39,29 @@ public sealed partial class ScalingViewport
         var openings = _zRenderPlan.BaseOpenings.Bounds;
         var padding = 32 + (int) MathF.Ceiling(-lowestDepth * 4 / _secondaryScale);
         var previous = _lowerSlices[0].Region;
-        var region = _crop
-            ? CMUZRenderRegion.Fit(source.Size, _secondaryScale, matrix, openings, padding, previous.Extent)
-            : CMUZRenderRegion.Full(source.Size, _secondaryScale);
 
         // During a brief edge crossing keep the last small targets instead of allocating
         // and clearing a full viewport for one frame. A sealed tile window bypasses grace.
         if (_crop && openings.Count == 0 && previous.Pixels != 0 && LowerRenderGracePending())
-            return _lowerSlices[1].Region.Pixels > 0 ? 2 : 1;
+            return _lowerRegionCount;
 
-        if (_crop && _cfg.GetCVar(CMUZRenderSettings.SplitRegions) &&
-            CMUZRenderRegion.TrySplit(source.Size, _secondaryScale, matrix, openings, padding, region,
-                out var first, out var second, _projectedOpenings))
+        var count = 1;
+        if (_crop && _cfg.GetCVar(CMUZRenderSettings.SplitRegions))
         {
-            _lowerSlices[0].Region = first;
-            _lowerSlices[1].Region = second;
-            return 2;
+            count = _lowerPlanner.Plan(source.Size, _secondaryScale, matrix, openings, padding, previous.Extent);
+            for (var i = 0; i < count; i++)
+                _lowerSlices[i].Region = _lowerPlanner[i];
         }
-
-        _lowerSlices[0].Region = region;
-        if (_lowerSlices[1].Region.Pixels > 0)
-            _lowerSlices[1].Dispose();
-        return 1;
+        else
+        {
+            _lowerSlices[0].Region = _crop
+                ? CMUZRenderRegion.Fit(source.Size, _secondaryScale, matrix, openings, padding, previous.Extent)
+                : CMUZRenderRegion.Full(source.Size, _secondaryScale);
+        }
+        for (var i = count; i < _lowerRegionCount; i++)
+            _lowerSlices[i].Dispose();
+        _lowerRegionCount = count;
+        return count;
     }
 
     private IClydeViewport PrepareTarget(IClydeViewport source, ref IClydeViewport? target,

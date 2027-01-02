@@ -13,6 +13,20 @@ public sealed partial class CMUClientAudioBudgetSystem : CMUSharedAudioBudgetSys
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private CMUAudioOcclusionSystem _occlusion = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        UpdatesAfter.Add(typeof(Robust.Client.Audio.AudioSystem));
+        UpdatesBefore.Add(typeof(Content.Goobstation.Client.Audio.AreaEchoSystem));
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        // AudioSystem has joined all of its worker jobs at this point.
+        _occlusion.FinishStreams();
+    }
 
     public override (EntityUid Entity, AudioComponent Component)? PlayPredicted(
         SoundSpecifier? sound, EntityUid source, EntityUid? user, AudioParams? parameters = null)
@@ -34,14 +48,8 @@ public sealed partial class CMUClientAudioBudgetSystem : CMUSharedAudioBudgetSys
         var file = Audio.GetAudioPath(resolved);
         var limit = Math.Max(0, Math.Min(Configuration.GetCVar(CCVars.CMUTransientAudioPerFile),
             Configuration.GetCVar(Robust.Shared.CVars.AudioDefaultConcurrent)));
-        var count = 0;
-        // Include paused/detached and engine-rejected entities conservatively. Their
-        // lifetime, not the engine's private counter, controls admission here.
-        var query = AllEntityQuery<AudioComponent>();
-        while (query.MoveNext(out _, out var audio))
-            if (!audio.Deleted && audio.FileName == file)
-                count++;
-        if (count >= limit)
+        // Include paused, detached and engine-rejected streams until removal.
+        if (_occlusion.FileCount(file) >= limit)
             return null;
 
         return Audio.PlayEntity(resolved, Filter.Local(), source, false, audioParams);

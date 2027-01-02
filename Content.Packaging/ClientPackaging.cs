@@ -87,7 +87,16 @@ public static class ClientPackaging
         models.AddDependency(graph.Input).AddBefore(graph.PresetPasses);
         graph.PresetPasses.AddDependency(models);
         // CMU14: AssetGraph.CalculateGraph([pass, dropSvgPass, ..graph.AllPasses], logger);
-        AssetGraph.CalculateGraph([pass, dropSvgPass, models, ..graph.AllPasses], logger);
+        // CMU14: insert lossless wall states before the stock RSI pass.
+        var walls = new CMUWallSpritePass { Name = "CMUWallSpritePass" };
+        walls.AddDependency(graph.Input).AddBefore(graph.PresetPasses);
+        graph.PresetPasses.AddDependency(walls);
+        // CMU14: retain all original body states alongside the optional crowd states.
+        // AssetGraph.CalculateGraph([pass, dropSvgPass, models, walls, ..graph.AllPasses], logger);
+        var actors = new CMUActorSpritePass { Name = "CMUActorSpritePass" };
+        actors.AddDependency(graph.Input).AddBefore(graph.PresetPasses);
+        graph.PresetPasses.AddDependency(actors);
+        AssetGraph.CalculateGraph([pass, dropSvgPass, models, walls, actors, ..graph.AllPasses], logger);
 
         var inputPass = graph.Input;
 

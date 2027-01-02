@@ -51,7 +51,8 @@ public sealed partial class CMUClientZLevelsSystem : CMUSharedZLevelsSystem
         _visibleEntityOverlay = new CMUZLevelVisibleEntityOverlay();
         _overlay.AddOverlay(_visibleEntityOverlay);
 
-        SubscribeLocalEvent<CMUZPhysicsComponent, MoveEvent>(OnZPhysicsMoveGroundSnap);
+        UpdatesBefore.Add(typeof(TransformSystem));
+        SubscribeLocalEvent<CMUZPhysicsComponent, MoveEvent>(OnClientGroundMove);
         SubscribeLocalEvent<CMUZPhysicsComponent, GetEyeOffsetEvent>(OnEyeOffset);
         SubscribeLocalEvent<GridRemovalEvent>(OnGridShutdown);
         SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);

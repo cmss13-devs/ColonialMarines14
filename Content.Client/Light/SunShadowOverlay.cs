@@ -47,6 +47,11 @@ public sealed partial class SunShadowOverlay : Overlay
         if (eye == null)
             return;
 
+        // CMU14: no shadow can survive the daytime replacement, or exist without a caster.
+        if (OverlayManager.GetOverlay<BeforeLightTargetOverlay>().GetCachedForViewport(viewport).SkipAmbient ||
+            _entManager.Count<SunShadowComponent>() == 0 || _entManager.Count<SunShadowCastComponent>() == 0)
+            return;
+
         _grids.Clear();
         _mapSys.FindGridsIntersecting(args.MapId,
             args.WorldBounds.Enlarged(SunShadowComponent.MaxLength),

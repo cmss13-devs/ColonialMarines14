@@ -65,6 +65,7 @@ public sealed partial class HideableHumanoidLayersSystem : SharedHideableHumanoi
 
     private void UpdateSprite(Entity<HideableHumanoidLayersComponent> ent)
     {
+        EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().RestoreBody(ent.Owner); // CMU14
         var occludedLayers = new HashSet<HumanoidVisualLayers>(ent.Comp.HiddenLayers.Keys);
         occludedLayers.UnionWith(ent.Comp.PermanentlyHiddenLayers);
 

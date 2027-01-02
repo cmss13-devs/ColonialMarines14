@@ -79,7 +79,8 @@ public sealed partial class NightVisionOverlay : Overlay
                 handle,
                 eyeRot,
                 entry.NightVisionSeeThroughContainers,
-                entry.Transparency);
+                // CMU14: entry.Transparency);
+                entry.Transparency, args.WorldAABB);
         }
 
         if (_players.LocalEntity is { } player)
@@ -87,15 +88,17 @@ public sealed partial class NightVisionOverlay : Overlay
             var inViewQuery = _entity.EntityQueryEnumerator<RMCNightVisionVisibleInViewComponent, SpriteComponent, TransformComponent>();
             while (inViewQuery.MoveNext(out var uid, out _, out var sprite, out var xform))
             {
-                if (!_examine.InRangeUnOccluded(uid, player))
-                    continue;
+                // CMU14: defer this raycast until after the conservative viewport check.
+                // if (!_examine.InRangeUnOccluded(uid, player))
+                //     continue;
 
                 Render((uid, sprite, xform),
                     eye?.Position.MapId,
                     handle,
                     eyeRot,
                     false,
-                    null);
+                    // CMU14: null);
+                    null, args.WorldAABB, player);
             }
         }
 
@@ -127,15 +130,25 @@ public sealed partial class NightVisionOverlay : Overlay
         return x.Priority.CompareTo(y.Priority);
     }
 
-    private void Render(Entity<SpriteComponent, TransformComponent> ent,
+    // CMU14. Keep the thermal regression test bound to the render signature at compile time.
+    // private void Render(Entity<SpriteComponent, TransformComponent> ent,
+    internal void Render(Entity<SpriteComponent, TransformComponent> ent,
         MapId? map,
         DrawingHandleWorld handle,
         Angle eyeRot,
         bool seeThroughContainers,
-        float? transparency)
+        // CMU14: float? transparency)
+        float? transparency, Box2 view, EntityUid? inViewOf = null)
     {
         var (uid, sprite, xform) = ent;
         if (xform.MapID != map)
+            return;
+
+        // CMU14: preserve the priority sort, including ties. Only reject sprites
+        // whose full art cannot reach the viewport, even when drawn through a container.
+        var (position, rotation) = _transform.GetWorldPositionRotation(xform);
+        if (!CanReachViewport(_sprite, (uid, sprite), view, position) ||
+            inViewOf is { } viewer && !_examine.InRangeUnOccluded(uid, viewer))
             return;
 
         // CMU14: these effects already render the composed body; a raw thermal redraw erases them.
@@ -146,11 +159,14 @@ public sealed partial class NightVisionOverlay : Overlay
         if (!seeThrough && _container.IsEntityOrParentInContainer(uid, xform: xform))
             return;
 
-        var (position, rotation) = _transform.GetWorldPositionRotation(xform);
+        // CMU14: var (position, rotation) = _transform.GetWorldPositionRotation(xform);
 
         var colorCache = sprite.Color;
         if (transparency != null)
         {
+            // CMU14: a translucent redraw must blend the original wound and skin separately.
+            if (transparency != 1f)
+                _entity.System<CMU14.Sprite.CMUActorSpriteSystem>().RestoreForCopy(uid);
             var color = sprite.Color * Color.White.WithAlpha(transparency.Value);
             _sprite.SetColor((uid, sprite), color);
         }

@@ -26,6 +26,6 @@ public sealed partial class BlackfootWeaponSoundSystem : EntitySystem
             return;
         }
 
-        _zLevels.PlayPvsDirectlyAcrossZ(sound, vehicle);
+        _zLevels.PlayPvsThroughOpenings(sound, vehicle);
     }
 }

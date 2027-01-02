@@ -13,6 +13,7 @@ public sealed partial class RMCAlertLevelDisplayVisualizerSystem : EntitySystem
     [Dependency] private SharedGameTicker _ticker = default!;
     [Dependency] private RMCAlertLevelSystem _alertLevel = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private Robust.Shared.Timing.IGameTiming _cmuTiming = default!; // CMU14
 
     private static readonly string[] CMUDigits = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]; // CMU14
 
@@ -20,6 +21,10 @@ public sealed partial class RMCAlertLevelDisplayVisualizerSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        // CMU14: the final tick sets the displayed time before rendering.
+        if (!_cmuTiming.IsFirstTimePredicted && _cmuTiming.InPrediction)
+            return;
+
         TimeSpan? worldTime = null;
 
         var query = EntityQueryEnumerator<RMCAlertLevelDisplayComponent, SpriteComponent>();

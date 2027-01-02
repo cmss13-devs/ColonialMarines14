@@ -12,6 +12,21 @@ Commands:
 - `cmu_client_perf stop`: finish early and flush the report.
 - `cmu_client_perf open`: open the client user-data `/client-performance` folder.
 
+## Audio stalls
+
+Use `audio-peak` to find the most expensive combined audio update in each five-second window.
+`engineMs` covers the stock audio system, including listener setup, stream enumeration and its wait for workers.
+When a matching callback sample is available, `firstToLastMs` spans the first callback start through the
+last callback return. It includes gaps between jobs. `maxCallbackMs` measures the longest individual callback.
+`outsideCallbacksMs` includes other engine work and any waiting outside that span. It cannot isolate scheduling.
+`finishMs` includes CM14's source submissions and counters after the workers join.
+`combinedMs` adds that time to `engineMs`. The callback times are already part of `engineMs`.
+
+`visits`, `projected`, `inactive` and `submitted` describe this same update. Submitted streams came from
+workers. Immediate predicted sounds and small serial batches can update the device directly.
+The separate `audio-inventory` is a snapshot at report time. The maxima in `audio-workers-window`
+can come from different sound updates.
+
 ## Multi-Z graphics
 
 Open **Game Options → Graphics → Multi-Z graphics**. Choose a preset or adjust individual
@@ -99,8 +114,16 @@ rendering console text is real UI work, and the report also goes to the `cmu.cli
 - Engine counters with their full parent path: draw calls, batches, lights, occluders, GC collections,
   state application, PVS transitions, prediction and other counters the engine actually emitted.
 - Network traffic/packet deltas, ping, state-buffer sizes, tick backlog and entity/component churn.
+- Every five seconds, `combat-contacts` reports non-detached, unpaused entities with movement speed and physics components,
+  their awake and predicted counts, and contact links across maps. A pair between two movers counts
+  twice. Links include nearby fixtures before they touch. The report stops at 2,048 actors or 16,384
+  links. When `viewKnown=True`, humanoid and xeno counts use actor centers in the latest base viewport
+  bounds before visibility checks. They can include actors behind walls.
 - Multi-Z opening/LOS work, pass timings, culling, stair previews, projected-light candidates,
   raycasts, portal queries, cleanup, grace and relevant rendering settings.
+  In `projected-lighting-latest`, `openingSearches` counts fresh tile searches and `searchesReused`
+  counts matching light and grid geometry. `checks` counts floor transmission tests and
+  `checksReused` counts repeated points on the same path during a single lighting pass.
 - Loaded entity/component/prototype/map inventories and changes, at startup, every 15 seconds,
   on manual reports and at the end. Inventories include paused entities. They are not visible draw counts.
 - Profiler data loss, truncation, capture-reader cost and report-generation cost.

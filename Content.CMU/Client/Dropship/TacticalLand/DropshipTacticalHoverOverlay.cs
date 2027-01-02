@@ -14,7 +14,11 @@ namespace Content.Client.CMU14.Dropship.TacticalLand;
 /// <summary>One cached alpha silhouette per ship, plus continuous ground-projected lift exhaust.</summary>
 public sealed class DropshipTacticalHoverOverlay : Overlay
 {
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
+    public override OverlaySpace Space =>
+        _entities.Count<DropshipTacticalHoverShadowComponent>() != 0 ||
+        _entities.Count<DropshipTacticalHoverDownwashComponent>() != 0
+            ? OverlaySpace.WorldSpaceEntities
+            : OverlaySpace.None;
     private readonly IEntityManager _entities;
     private const float PixelsPerMeter = 32f;
     private readonly IClyde _clyde = IoCManager.Resolve<IClyde>();

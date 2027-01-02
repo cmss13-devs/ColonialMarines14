@@ -655,8 +655,10 @@ public abstract partial class SharedGunSystem : EntitySystem
     // CMU14: apply content admission to local prediction and ordinary maps too.
     protected void PlayGunshotSound(SoundSpecifier? sound, EntityUid gun, EntityUid? user)
     {
-        if (!_zLevels.PlayPredictedDirectlyAcrossZ(sound, gun, user) &&
-            !_zLevels.PlayPredictedThroughOpenings(sound, gun, user))
+        // CMU14: let the complete path through openings determine gunshot range.
+        // if (!_zLevels.PlayPredictedDirectlyAcrossZ(sound, gun, user) &&
+        // !_zLevels.PlayPredictedThroughOpenings(sound, gun, user))
+        if (!_zLevels.PlayPredictedThroughOpenings(sound, gun, user))
             _cmuAudioBudget.PlayPredicted(sound, gun, user);
     }
 
@@ -733,8 +735,14 @@ public abstract partial class SharedGunSystem : EntitySystem
         EntityUid entity,
         Angle? angle = null,
         bool playSound = true,
-        EntityCoordinates? ejectCoordinates = null) // CMU14
+        // CMU14: EntityCoordinates? ejectCoordinates = null)
+        EntityCoordinates? ejectCoordinates = null,
+        EntityUid? user = null)
     {
+        // CMU14: skip throw physics, replicated floor items and both casing sounds in Gun Game.
+        if (TryDiscardGunGameCasing(entity, user, fired: angle != null))
+            return;
+
         // TODO: Sound limit version.
         var offsetPos = Random.NextVector2(EjectOffset);
         var xform = Transform(entity);
@@ -746,26 +754,37 @@ public abstract partial class SharedGunSystem : EntitySystem
         TransformSystem.SetCoordinates(entity, xform, coordinates, rotation: Random.NextAngle());
         TransformSystem.AttachToGridOrMap(entity, xform);
 
+        // CMU14: a fired case already gets a budgeted sound. The generic landing
+        // emitter would create another audio entity without a per-listener limit.
+        var cartridge = CompOrNull<CartridgeAmmoComponent>(entity);
+        var ejectSound = cartridge?.EjectSound;
         // decides direction the casing ejects and only when not cycling
         if (angle != null)
         {
             var ejectAngle = angle.Value;
             ejectAngle += 3.7f; // 212 degrees; casings should eject slightly to the right and behind of a gun
-            ThrowingSystem.TryThrow(entity, ejectAngle.ToVec().Normalized() / 100, 5f, rotate: false);
+            // CMU14: ThrowingSystem.TryThrow(entity, ejectAngle.ToVec().Normalized() / 100, 5f, rotate: false);
+            ThrowingSystem.TryThrow(entity, ejectAngle.ToVec().Normalized() / 100, 5f,
+                playSound: playSound && ejectSound == null, rotate: false);
         }
-        if (playSound && TryComp<CartridgeAmmoComponent>(entity, out var cartridge))
+        // CMU14: the server includes the shooter in the ejection sound audience.
+        // if (playSound && TryComp<CartridgeAmmoComponent>(entity, out var cartridge))
+        if (_netManager.IsServer && playSound && ejectSound != null)
         {
-            var audioParams = cartridge.EjectSound?.Params ?? AudioParams.Default;
+            // CMU14: var audioParams = cartridge.EjectSound?.Params ?? AudioParams.Default;
+            var audioParams = ejectSound.Params;
             audioParams = audioParams.AddVolume(-1f).WithVariation(SharedContentAudioSystem.DefaultVariation);
             // CMU14
             // Audio.PlayPvs(cartridge.EjectSound, entity, audioParams);
-            PlayCMUTransientSound(cartridge.EjectSound, entity, audioParams);
+            // PlayCMUTransientSound(cartridge.EjectSound, entity, audioParams);
+            PlayCMUTransientSound(ejectSound, entity, audioParams);
         }
 
         // CMU14: Only the server may strip a spent casing's stack. Prediction rollback
         // re-adds a blank StackComponent before its state, which lacks the prototype's stack type.
         // if (TryComp<CartridgeAmmoComponent>(entity, out var spent) && spent.Spent)
-        if (_netManager.IsServer && TryComp<CartridgeAmmoComponent>(entity, out var spent) && spent.Spent)
+        // if (_netManager.IsServer && TryComp<CartridgeAmmoComponent>(entity, out var spent) && spent.Spent)
+        if (_netManager.IsServer && cartridge is { Spent: true })
         {
             EnsureComp<CMUSpentCasingComponent>(entity).EjectedAt = Timing.CurTime;
             // CMU14: spent casings must not stack with or split into live cartridges (infinite ammo laundering)

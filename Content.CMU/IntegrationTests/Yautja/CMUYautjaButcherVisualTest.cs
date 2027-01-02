@@ -1,6 +1,5 @@
 using System.Numerics;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using Content.Client._RMC14.NightVision;
 using Content.Client.CMU14.Yautja;
 using Content.IntegrationTests.Tests.Interaction;
@@ -11,7 +10,6 @@ using Content.Shared.Mobs.Systems;
 using Moq;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
-using Robust.Shared.Map;
 
 namespace Content.IntegrationTests.CMU14.Yautja;
 
@@ -122,15 +120,15 @@ public sealed class CMUYautjaButcherVisualTest : InteractionTest
             var sprite = CEntMan.GetComponent<SpriteComponent>(CTarget.Value);
             Assert.That(CEntMan.System<SpriteSystem>().TryGetPostShader(sprite, "cmu-yautja-butcher", out _), Is.True);
             var transform = CEntMan.GetComponent<TransformComponent>(CTarget.Value);
+            var position = CEntMan.System<SharedTransformSystem>().GetWorldPosition(transform);
+            var view = new Box2(position - Vector2.One * 5f, position + Vector2.One * 5f);
+            Assert.That(NightVisionOverlay.CanReachViewport(CEntMan.System<SpriteSystem>(),
+                (CTarget.Value, sprite), view, position), Is.True, "The victim must be inside the thermal view.");
             var handle = new Mock<DrawingHandleWorld>(MockBehavior.Loose, Texture.White);
-            RenderThermal(new NightVisionOverlay(), (CTarget.Value, sprite, transform), transform.MapID,
-                handle.Object, Angle.Zero, false, null);
+            new NightVisionOverlay().Render((CTarget.Value, sprite, transform), transform.MapID,
+                handle.Object, Angle.Zero, false, null, view);
             Assert.That(handle.Invocations.Count(call => call.Method.Name is "DrawTextureRect" or "DrawTextureRectRegion"),
                 Is.Zero, "An observer's thermal pass must not cover the cuts or completed wounds with the intact corpse.");
         });
     }
-
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "Render")]
-    private static extern void RenderThermal(NightVisionOverlay overlay, Entity<SpriteComponent, TransformComponent> entity,
-        MapId? map, DrawingHandleWorld handle, Angle rotation, bool seeThroughContainers, float? transparency);
 }

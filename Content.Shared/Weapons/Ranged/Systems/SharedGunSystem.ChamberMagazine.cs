@@ -104,7 +104,9 @@ public abstract partial class SharedGunSystem
         {
             if (_netManager.IsServer)
             {
-                EjectCartridge(chamberEnt.Value);
+                // CMU14: keep live rounds when clearing an arena weapon.
+                // EjectCartridge(chamberEnt.Value);
+                EjectCartridge(chamberEnt.Value, user: user);
             }
             else
             {
@@ -174,7 +176,9 @@ public abstract partial class SharedGunSystem
             {
                 if (_netManager.IsServer)
                 {
-                    EjectCartridge(chambered.Value);
+                    // CMU14: apply the same policy when opening the bolt.
+                    // EjectCartridge(chambered.Value);
+                    EjectCartridge(chambered.Value, user: user);
                 }
                 else
                 {

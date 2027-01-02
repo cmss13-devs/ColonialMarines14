@@ -79,6 +79,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
     private List<Entity<MapGridComponent>> _openingGrids = new();
     private readonly List<ProjectedLightKey> _toRemove = new();
     private readonly List<CMUZOpeningPortal> _tempOpenings = new();
+    private readonly CMUZOpeningPortal[] _nearestOpenings = new CMUZOpeningPortal[5];
     private readonly List<Box2> _currentViewOpeningBounds = new();
     private readonly HashSet<Entity<SharedPointLightComponent, TransformComponent>> _lightTreeResults = new();
     private readonly HashSet<EntityUid> _sourceLightSeen = new();
@@ -120,6 +121,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         _mapQuery = GetEntityQuery<MapComponent>();
         _xformQuery = GetEntityQuery<TransformComponent>();
         _zMapQuery = GetEntityQuery<CMUZLevelMapComponent>();
+        SubscribeLocalEvent<GridRemovalEvent>(OnProjectionGridRemoved);
         Subs.CVar(_config, CMUZLevelsCVars.ClientDiagnosticsEnabled, OnDiagnosticsChanged, true);
     }
 
@@ -233,7 +235,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         if (_diagnosticsEnabled)
             stats.VisibilityGraceSeconds = visibilityGraceSeconds;
         _activeThisFrame.Clear();
-        _candidates.Clear();
+        BeginCandidateCollection();
 
         // A ghost/eye switch can precede the viewport's eye update. Use its actual
         // four projected corners instead of unrotating with a different CurrentEye.
@@ -936,6 +938,8 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         }
     }
 
+    internal void BeginCandidateCollection() => _candidates.Clear();
+
     internal void CollectCandidates(
         List<SourceLight> sourceLights,
         Entity<CMUZLevelMapComponent> adjacentMap,
@@ -962,6 +966,12 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         var openingMapIsCurrentView =
             openingMap == currentViewOpeningMapUid &&
             openingMapComp.MapId == currentViewOpeningMapId;
+        // One floor path for the whole set of lights. World geometry can change
+        // before the next pass, even when the render frame is still the same.
+        if (!PrepareTransmissionPath(playerMapUid, adjacentMap.Owner, depthOffset))
+            return;
+        _openColumns.Clear();
+        var view = OpeningViewVersion(openingMapIsCurrentView);
         foreach (var sourceLight in sourceLights)
         {
             if (openingMapIsCurrentView &&
@@ -972,33 +982,12 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
                 continue;
             }
 
-            _tempOpenings.Clear();
-            // Bounds (including merged broad-phase bounds) are never transmission geometry.
-            if (_diagnosticsEnabled)
-                LastProjectedLightingDebugStats.OpeningSearches++;
-            FindOpeningsNearPosition(
-                openingMapComp.MapId,
-                sourceLight.WorldPosition,
-                sourceLight.Radius,
-                _tempOpenings);
-            if (_diagnosticsEnabled)
-                LastProjectedLightingDebugStats.OpeningsFound += _tempOpenings.Count;
-
-            if (openingMapIsCurrentView)
-            {
-                var beforeFilter = _tempOpenings.Count;
-                FilterTempOpeningsToCurrentView();
-                if (_diagnosticsEnabled)
-                    LastProjectedLightingDebugStats.OpeningsRejectedByCurrentView += beforeFilter - _tempOpenings.Count;
-            }
-
-            CapTempOpeningsPerSource(maxOpeningsPerSource);
-
-            if (_tempOpenings.Count == 0)
+            var openings = SelectLightOpenings(openingMapComp.MapId, sourceLight, view, maxOpeningsPerSource);
+            if (openings.Count == 0)
                 continue;
 
             _sourceCandidates.Clear();
-            foreach (var portal in _tempOpenings)
+            foreach (var portal in openings)
             {
                 var openingCenter = portal.Center;
                 var sourceToOpeningDistance = portal.Distance;
@@ -1026,7 +1015,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
                     continue;
 
                 // Reject contributions with no usable energy or radius before querying world geometry.
-                if (!CanTransmitThroughMaps(playerMapUid, adjacentMap.Owner, depthOffset, openingCenter))
+                if (!CanTransmitInPass(openingCenter))
                     continue;
 
                 if (IsSourceRayBlocked(sourceLight, adjacentMapId, openingCenter))
@@ -1401,13 +1390,20 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             return;
         }
 
-        for (var i = _tempOpenings.Count - 1; i >= 0; i--)
+        // Keep discovery order for distance ties. Shifting the tail for every
+        // off-screen tile is quadratic around the edges of large openings.
+        var written = 0;
+        for (var i = 0; i < _tempOpenings.Count; i++)
         {
-            if (CurrentViewContainsOpening(_tempOpenings[i].Center))
+            var portal = _tempOpenings[i];
+            if (!CurrentViewContainsOpening(portal.Center))
                 continue;
 
-            _tempOpenings.RemoveAt(i);
+            if (written != i)
+                _tempOpenings[written] = portal;
+            written++;
         }
+        _tempOpenings.RemoveRange(written, _tempOpenings.Count - written);
     }
 
     private void CapTempOpeningsPerSource(int maxOpeningsPerSource)
@@ -1418,11 +1414,57 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             return;
         }
 
-        _tempOpenings.Sort(CompareOpeningDistance);
         var rejected = _tempOpenings.Count - maxOpeningsPerSource;
-        _tempOpenings.RemoveRange(maxOpeningsPerSource, rejected);
+        KeepNearestOpenings(_tempOpenings, maxOpeningsPerSource, _nearestOpenings);
         if (_diagnosticsEnabled)
             LastProjectedLightingDebugStats.OpeningsRejectedBySourceCap += rejected;
+    }
+
+    internal static void KeepNearestOpenings(List<CMUZOpeningPortal> openings, int limit, CMUZOpeningPortal[] nearest)
+    {
+        if (limit <= 0 || openings.Count <= limit)
+            return;
+
+        if (limit < nearest.Length && openings.Count > 32 && TryKeepUniqueNearest(openings, limit, nearest))
+            return;
+
+        // List.Sort is unstable. Use its original input for symmetric light
+        // positions so equal-distance apertures still select the same tiles.
+        openings.Sort(CompareOpeningDistance);
+        openings.RemoveRange(limit, openings.Count - limit);
+    }
+
+    // At the default cap of four, a fifth result detects a tie at the
+    // cutoff. Keep the input untouched until we know the exact ordering.
+    private static bool TryKeepUniqueNearest(List<CMUZOpeningPortal> openings, int limit, CMUZOpeningPortal[] nearest)
+    {
+        var used = 0;
+        foreach (var portal in openings)
+        {
+            if (used > limit && portal.Distance.CompareTo(nearest[limit].Distance) >= 0)
+                continue;
+
+            var i = Math.Min(used, limit);
+            while (i > 0 && portal.Distance.CompareTo(nearest[i - 1].Distance) < 0)
+            {
+                nearest[i] = nearest[i - 1];
+                i--;
+            }
+            nearest[i] = portal;
+            if (used <= limit)
+                used++;
+        }
+
+        for (var i = 0; i < limit; i++)
+        {
+            if (nearest[i].Distance.CompareTo(nearest[i + 1].Distance) == 0)
+                return false;
+        }
+
+        openings.Clear();
+        for (var i = 0; i < limit; i++)
+            openings.Add(nearest[i]);
+        return true;
     }
 
     private static int CompareOpeningDistance(
@@ -1437,9 +1479,10 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         if (!_combinedCurrentViewOpeningBounds.Contains(openingCenter))
             return false;
 
-        foreach (var openingBounds in _currentViewOpeningBounds)
+        var candidates = _viewOpeningIndex.Query(new Box2(openingCenter, openingCenter));
+        while (candidates.MoveNext(out var i))
         {
-            if (openingBounds.Contains(openingCenter))
+            if (_currentViewOpeningBounds[i].Contains(openingCenter))
                 return true;
         }
 
@@ -1450,7 +1493,8 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         MapId openingMapId,
         Vector2 sourcePosition,
         float searchRadius,
-        List<CMUZOpeningPortal> openings)
+        List<CMUZOpeningPortal> openings,
+        int maxOpenings = int.MaxValue)
     {
         _zLevels.OpeningCache.FindOpeningPortalsNear(
             openingMapId,
@@ -1461,7 +1505,8 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             _map,
             _transform,
             _tile,
-            edgeOnly: false);
+            edgeOnly: false,
+            maxOpenings: maxOpenings);
     }
 
     private static double GetElapsedMilliseconds(long start)
@@ -1548,6 +1593,9 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         public int LightsRejectedBySourceCap;
         public int LightsRejectedByOpeningBounds;
         public int OpeningSearches;
+        public int OpeningSearchesReused;
+        public int OpeningWindowHits;
+        public int NearbySelections;
         public int OpeningSearchesSkippedByPortal;
         public int OpeningsFound;
         public int PortalOpeningCandidates;
@@ -1555,6 +1603,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         public int OpeningsRejectedBySourceCap;
         public int Raycasts;
         public int TransmissionChecks;
+        public int TransmissionChecksReused;
         public int Candidates;
         public int LowerSourcePassesSkippedByRenderVisibility;
         public int LowerReceiverPassesSkippedByRenderVisibility;
@@ -1602,6 +1651,9 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             LightsRejectedBySourceCap = 0;
             LightsRejectedByOpeningBounds = 0;
             OpeningSearches = 0;
+            OpeningSearchesReused = 0;
+            OpeningWindowHits = 0;
+            NearbySelections = 0;
             OpeningSearchesSkippedByPortal = 0;
             OpeningsFound = 0;
             PortalOpeningCandidates = 0;
@@ -1609,6 +1661,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             OpeningsRejectedBySourceCap = 0;
             Raycasts = 0;
             TransmissionChecks = 0;
+            TransmissionChecksReused = 0;
             Candidates = 0;
             LowerSourcePassesSkippedByRenderVisibility = 0;
             LowerReceiverPassesSkippedByRenderVisibility = 0;

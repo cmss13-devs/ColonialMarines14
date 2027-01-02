@@ -31,6 +31,8 @@ public sealed partial class AfterLightTargetOverlay : Overlay
 
         var lightOverlay = _overlay.GetOverlay<BeforeLightTargetOverlay>();
         var lightRes = lightOverlay.GetCachedForViewport(args.Viewport);
+        if (lightRes.SkipAmbient) // CMU14: a later overlay fills the entire target.
+            return;
         var bounds = args.WorldBounds;
 
         // at 1-1 render scale it's mostly fine but at 4x4 it's way too fkn big

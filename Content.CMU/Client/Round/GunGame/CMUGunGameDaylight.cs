@@ -21,8 +21,10 @@ public sealed class CMUGunGameDaylight : Overlay
         ZIndex = AfterLightTargetOverlay.ContentZIndex + 2;
     }
 
-    protected override bool BeforeDraw(in OverlayDrawArgs args) =>
-        args.Viewport.Eye != null && _players.LocalEntity is { } uid && _entities.HasComponent<CMUGunGameComponent>(uid);
+    internal bool ReplacesAmbient(IClydeViewport viewport) =>
+        viewport.Eye != null && _players.LocalEntity is { } uid && _entities.HasComponent<CMUGunGameComponent>(uid);
+
+    protected override bool BeforeDraw(in OverlayDrawArgs args) => ReplacesAmbient(args.Viewport);
 
     protected override void Draw(in OverlayDrawArgs args)
     {

@@ -23,6 +23,7 @@ public sealed class CMUZVisibilityMask
 {
     private List<Box2> _bounds = new();
     private List<Box2> _intersectionScratch = new();
+    private readonly CMUZOpeningIndex _intersectionIndex = new();
 
     public MapId MapId { get; private set; } = MapId.Nullspace;
     public Box2 WorldBounds { get; private set; }
@@ -127,9 +128,11 @@ public sealed class CMUZVisibilityMask
         }
 
         _intersectionScratch.Clear();
+        _intersectionIndex.Build(openings, WorldBounds, (long)_bounds.Count * openings.Count >= 4096);
         foreach (var bounds in _bounds)
         {
-            for (var i = 0; i < openings.Count; i++)
+            var candidates = _intersectionIndex.Query(bounds);
+            while (candidates.MoveNext(out var i))
             {
                 var opening = openings[i];
                 if (!bounds.Intersects(opening))

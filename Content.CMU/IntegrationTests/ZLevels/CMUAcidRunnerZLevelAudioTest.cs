@@ -100,7 +100,7 @@ public sealed class CMUAcidRunnerZLevelAudioTest : GameTest
         bool HasProjectedAudio(EntityUid targetMap, EntityUid expectedListener, string soundFragment)
         {
             var query = SEntMan.EntityQueryEnumerator<AudioComponent, TransformComponent>();
-            while (query.MoveNext(out _, out var audio, out var xform))
+            while (query.MoveNext(out var uid, out var audio, out var xform))
             {
                 if (xform.MapUid != targetMap)
                     continue;
@@ -111,6 +111,8 @@ public sealed class CMUAcidRunnerZLevelAudioTest : GameTest
                     included != null &&
                     included.Contains(expectedListener))
                 {
+                    Assert.That(SEntMan.HasComponent<CMUZAudioProjectionComponent>(uid), Is.False,
+                        "Warning audio must bypass the aperture echo and its range deductions");
                     return true;
                 }
             }

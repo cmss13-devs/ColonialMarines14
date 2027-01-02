@@ -462,11 +462,14 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         }
         // CMU14
 
+        // CMU14: general blasts require openings. Dedicated ordnance warnings retain their own path.
         // cmu edit start: the blast is heard on every level of the z-network.
         // _audio.PlayStatic(sound, filter, mapEntityCoords, true, sound.Params);
         var cmuPlayed = _audio.PlayStatic(sound, filter, mapEntityCoords, true, sound.Params);
-        EntityManager.System<Content.Shared.CMU14.ZLevels.Core.EntitySystems.CMUSharedZLevelsSystem>()
-            .ProjectOrdnanceAudioAcrossZ(cmuPlayed);
+        // EntityManager.System<Content.Shared.CMU14.ZLevels.Core.EntitySystems.CMUSharedZLevelsSystem>()
+        //     .ProjectOrdnanceAudioAcrossZ(cmuPlayed);
+        EntityManager.System<Content.Server.CMU14.ZLevels.Core.CMUZLevelsSystem>()
+            .ProjectExplosionThroughOpenings(cmuPlayed);
         // cmu edit end
 
         // cmu edit start

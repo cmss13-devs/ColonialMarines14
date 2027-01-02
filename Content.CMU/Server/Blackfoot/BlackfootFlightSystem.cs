@@ -1304,7 +1304,7 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
 
     private void PlayBlackfootSound(EntityUid uid, SoundSpecifier sound)
     {
-        _zLevels.PlayPvsDirectlyAcrossZ(sound, uid);
+        _zLevels.PlayPvsThroughOpenings(sound, uid);
 
         var interiorFilter = GetInteriorSoundFilter(uid);
         if (interiorFilter.Count > 0)

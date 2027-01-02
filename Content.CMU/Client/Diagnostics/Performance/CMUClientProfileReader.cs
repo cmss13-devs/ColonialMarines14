@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client.CMU14.Audio;
 using Robust.Shared.Profiling;
 
 namespace Content.Client.CMU14.Diagnostics.Performance;
@@ -33,9 +34,16 @@ internal sealed class CMUClientProfileReader
     public Frame? WorstWall;
     public IEnumerable<Scope> Scopes => _scopes;
 
-    public CMUClientProfileReader(long cursor)
+    private readonly CMUAudioOcclusionSystem _audio;
+    private int _audioScope = -1;
+    public long PeakAudioFrame = -1;
+    public double PeakAudioMs;
+    public CMUAudioOcclusionSystem.AudioPass PeakPass;
+
+    public CMUClientProfileReader(long cursor, CMUAudioOcclusionSystem audio)
     {
         Cursor = cursor;
+        _audio = audio;
     }
 
     public void Read(ProfManager profiler, long excludeThroughFrame, long worstWallFrame = -1)
@@ -102,6 +110,17 @@ internal sealed class CMUClientProfileReader
             {
                 InvalidFrames++;
                 detailed = false;
+            }
+
+            if (detailed && _audioScope >= 0 && _scopes[_audioScope].Current is { Count: 1 } sample)
+            {
+                var pass = _audio.GetPass(frame);
+                if (sample.TotalMs + pass.FinishMs > PeakAudioMs + PeakPass.FinishMs)
+                {
+                    PeakAudioFrame = frame;
+                    PeakAudioMs = sample.TotalMs;
+                    PeakPass = pass;
+                }
             }
 
             var workMs = timing.Time * 1000d;
@@ -184,6 +203,8 @@ internal sealed class CMUClientProfileReader
         var text = profiler.GetString(name);
         var path = parent < 0 ? text : $"{_scopes[parent].Path} / {text}";
         id = _scopes.Count;
+        if (path == "Frame / Update / Entity / AudioSystem")
+            _audioScope = id;
         _keys.Add(key, id);
         _scopes.Add(new Scope(path));
         return id;
@@ -209,6 +230,9 @@ internal sealed class CMUClientProfileReader
         WorstWork = null;
         WorstAllocation = null;
         WorstWall = null;
+        PeakAudioFrame = -1;
+        PeakAudioMs = 0;
+        PeakPass = default;
     }
 
     internal sealed class Scope(string path)

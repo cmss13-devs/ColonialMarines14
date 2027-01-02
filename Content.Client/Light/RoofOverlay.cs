@@ -58,9 +58,11 @@ public sealed partial class RoofOverlay : Overlay
         var viewport = args.Viewport;
         var eye = args.Viewport.Eye;
 
-        var worldHandle = args.WorldHandle;
+        // CMU14: var worldHandle = args.WorldHandle;
         var lightoverlay = _overlay.GetOverlay<BeforeLightTargetOverlay>();
         var lightRes = lightoverlay.GetCachedForViewport(args.Viewport);
+        if (lightRes.SkipAmbient) // CMU14
+            return;
         var bounds = lightoverlay.EnlargedBounds;
         var target = lightRes.EnlargedLightTarget;
 
@@ -69,8 +71,9 @@ public sealed partial class RoofOverlay : Overlay
         var lightScale = viewport.LightRenderTarget.Size / (Vector2) viewport.Size;
         var scale = viewport.RenderScale / (Vector2.One / lightScale);
 
-        worldHandle.RenderInRenderTarget(target,
-            () =>
+        // CMU14: record the geometry before deciding whether to redraw it.
+        // worldHandle.RenderInRenderTarget(target,
+        //     () =>
             {
                 var invMatrix = target.GetWorldToLocalMatrix(eye, scale);
 
@@ -84,7 +87,7 @@ public sealed partial class RoofOverlay : Overlay
                     var gridMatrix = _xformSystem.GetWorldMatrix(grid.Owner);
                     var matty = Matrix3x2.Multiply(gridMatrix, invMatrix);
 
-                    worldHandle.SetTransform(matty);
+                    // CMU14: worldHandle.SetTransform(matty);
 
                     var tileEnumerator = _mapSystem.GetTilesIntersecting(grid.Owner, grid, bounds);
                     var color = roof.Color;
@@ -95,17 +98,18 @@ public sealed partial class RoofOverlay : Overlay
                             continue;
 
                         var local = _lookup.GetLocalBounds(tileRef, grid.Comp.TileSize);
-                        worldHandle.DrawRect(local, color);
+                        // CMU14: worldHandle.DrawRect(local, color);
+                        lightRes.Frame.Roof(matty, local, color);
                     }
 
                     // Don't need it for the next stage.
                     _grids.RemoveAt(i);
                     i--;
                 }
-            }, null);
+            } // CMU14: }, null);
 
-        worldHandle.RenderInRenderTarget(target,
-            () =>
+        // CMU14: worldHandle.RenderInRenderTarget(target,
+        //     () =>
             {
                 var invMatrix = target.GetWorldToLocalMatrix(eye, scale);
 
@@ -117,7 +121,7 @@ public sealed partial class RoofOverlay : Overlay
                     var gridMatrix = _xformSystem.GetWorldMatrix(grid.Owner);
                     var matty = Matrix3x2.Multiply(gridMatrix, invMatrix);
 
-                    worldHandle.SetTransform(matty);
+                    // CMU14: worldHandle.SetTransform(matty);
 
                     var tileEnumerator = _mapSystem.GetTilesIntersecting(grid.Owner, grid, bounds);
                     var roofEnt = (grid.Owner, grid.Comp, roof);
@@ -142,12 +146,13 @@ public sealed partial class RoofOverlay : Overlay
                         }
 
                         var local = _lookup.GetLocalBounds(tileRef, grid.Comp.TileSize);
-                        worldHandle.DrawRect(local, color.Value);
+                        // CMU14: worldHandle.DrawRect(local, color.Value);
+                        lightRes.Frame.Roof(matty, local, color.Value);
                     }
                 }
-            }, null);
+            } // CMU14: }, null);
 
-        worldHandle.SetTransform(Matrix3x2.Identity);
+        // CMU14: worldHandle.SetTransform(Matrix3x2.Identity);
     }
 
     private bool IsPeekingThroughRemoteTarget(MapId drawnMap)

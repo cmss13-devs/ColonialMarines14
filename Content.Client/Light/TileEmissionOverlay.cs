@@ -19,6 +19,7 @@ public sealed partial class TileEmissionOverlay : Overlay
     private SharedTransformSystem _xformSystem;
 
     private readonly EntityLookupSystem _lookup;
+    private readonly IEntityManager _entityManager; // CMU14
 
     private readonly EntityQuery<TransformComponent> _xformQuery;
     private readonly HashSet<Entity<TileEmissionComponent>> _entities = new();
@@ -32,6 +33,7 @@ public sealed partial class TileEmissionOverlay : Overlay
         IoCManager.InjectDependencies(this);
 
         _lookup = entManager.System<EntityLookupSystem>();
+        _entityManager = entManager; // CMU14
         _mapSystem = entManager.System<SharedMapSystem>();
         _xformSystem = entManager.System<SharedTransformSystem>();
 
@@ -45,10 +47,14 @@ public sealed partial class TileEmissionOverlay : Overlay
             return;
 
         var mapId = args.MapId;
-        var worldHandle = args.WorldHandle;
+        // CMU14: var worldHandle = args.WorldHandle;
         var lightoverlay = _overlay.GetOverlay<BeforeLightTargetOverlay>();
         var bounds = lightoverlay.EnlargedBounds;
-        var target = lightoverlay.GetCachedForViewport(args.Viewport).EnlargedLightTarget;
+        // CMU14: var target = lightoverlay.GetCachedForViewport(args.Viewport).EnlargedLightTarget;
+        var lightRes = lightoverlay.GetCachedForViewport(args.Viewport);
+        if (lightRes.SkipAmbient)
+            return;
+        var target = lightRes.EnlargedLightTarget;
         var viewport = args.Viewport;
         _grids.Clear();
         _mapSystem.FindGridsIntersecting(mapId, bounds, ref _grids, approx: true);
@@ -59,10 +65,12 @@ public sealed partial class TileEmissionOverlay : Overlay
         var lightScale = viewport.LightRenderTarget.Size / (Vector2) viewport.Size;
         var scale = viewport.RenderScale / (Vector2.One / lightScale);
 
-        args.WorldHandle.RenderInRenderTarget(target,
-        () =>
+        // CMU14: args.WorldHandle.RenderInRenderTarget(target,
+        // () =>
         {
             var invMatrix = target.GetWorldToLocalMatrix(viewport.Eye, scale);
+            var checkEntities = _entityManager.Count<TileEmissionComponent>() != 0; // CMU14
+            var revision = _entityManager.System<EntitySystems.PlanetLightSystem>().CMUTileRevision; // CMU14
 
             foreach (var grid in _grids)
             {
@@ -71,25 +79,9 @@ public sealed partial class TileEmissionOverlay : Overlay
 
                 // CMU14 start: tiles with cmuEmission (Charon's Crucible lava) glow like TileEmission entities.
                 var tileMatrix = Matrix3x2.Multiply(_xformSystem.GetWorldMatrix(grid.Owner), invMatrix);
-                var tiles = _mapSystem.GetLocalTilesIntersecting(grid.Owner, grid.Comp, localBounds);
-                var setTileMatrix = false;
-                while (tiles.MoveNext(out var tileRef))
-                {
-                    if (!_tileDefs.TryGetDefinition(tileRef.Tile.TypeId, out var tileDef) ||
-                        tileDef is not ContentTileDefinition { CMUEmission: { } emission })
-                    {
-                        continue;
-                    }
-
-                    if (!setTileMatrix)
-                    {
-                        worldHandle.SetTransform(tileMatrix);
-                        setTileMatrix = true;
-                    }
-
-                    var tileBounds = _lookup.GetLocalBounds(tileRef.GridIndices, grid.Comp.TileSize).Enlarged(emission.Range);
-                    worldHandle.DrawRect(tileBounds, emission.Color);
-                }
+                lightRes.Glow.Collect(grid, localBounds, tileMatrix, lightRes.Frame, _tileDefs, _mapSystem, _lookup, revision);
+                if (!checkEntities)
+                    continue;
                 // CMU14 end
 
                 _entities.Clear();
@@ -107,15 +99,16 @@ public sealed partial class TileEmissionOverlay : Overlay
                     var tile = _mapSystem.LocalToTile(grid.Owner, grid, xform.Coordinates);
                     var matty = Matrix3x2.Multiply(gridMatrix, invMatrix);
 
-                    worldHandle.SetTransform(matty);
+                    // CMU14: worldHandle.SetTransform(matty);
 
                     // Yes I am fully aware this leads to overlap. If you really want to have alpha then you'll need
                     // to turn the squares into polys.
                     // Additionally no shadows so if you make it too big it's going to go through a 1x wall.
                     var local = _lookup.GetLocalBounds(tile, grid.Comp.TileSize).Enlarged(ent.Comp.Range);
-                    worldHandle.DrawRect(local, ent.Comp.Color);
+                    // CMU14: worldHandle.DrawRect(local, ent.Comp.Color);
+                    lightRes.Frame.Emission(matty, local, ent.Comp.Color);
                 }
             }
-        }, null);
+        } // CMU14: }, null);
     }
 }

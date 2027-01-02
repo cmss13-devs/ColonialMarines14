@@ -128,11 +128,9 @@ public sealed partial class CMUZLevelsSystem
         {
             if (TerminatingOrDeleted(uid) || !TryComp(uid, out CMUZLevelViewerComponent? viewer)) continue;
             ClearViewerProbes((uid, viewer));
-            QueueProbeRefresh(uid);
+            QueueProbeRefresh(uid, viewer);
         }
         _invalidatedProbeViewers.Clear();
-        UpdateMovedViewerProbeEyes();
-
         if (_gameTiming.CurTime >= _nextZLevelViewerUpdate)
         {
             _nextZLevelViewerUpdate = _gameTiming.CurTime + _zLevelViewerUpdateRate;
@@ -142,12 +140,16 @@ public sealed partial class CMUZLevelsSystem
             foreach (var moved in _movedProbeViewers)
                 QueueProbeRefresh(moved);
             _movedProbeViewers.Clear();
-            var query = EntityQueryEnumerator<CMUZLevelViewerComponent, TransformComponent>();
-            while (query.MoveNext(out var uid, out _, out _))
-                QueueProbeRefresh(uid);
+            var query = EntityQueryEnumerator<CMUZLevelViewerComponent>();
+            while (query.MoveNext(out var uid, out var viewer))
+                QueueProbeRefresh(uid, viewer);
         }
 
-        if (_pendingProbeViewers.Count == 0) return;
+        if (_pendingProbeViewers.Count == 0)
+        {
+            UpdateMovedViewerProbeEyes();
+            return;
+        }
         using var profile = Prof.Group("CMU Z PVS Probes");
         var profiling = Prof.IsEnabled;
         if (profiling) ResetPvsProfileCounters();
@@ -165,10 +167,13 @@ public sealed partial class CMUZLevelsSystem
                 !TryComp(uid, out TransformComponent? xform) ||
                 MetaData(uid).EntityPaused && !HasViewerProbeSubscribers(uid)) continue;
             viewers++;
-            SyncViewerProbes((uid, viewer), xform);
-            probeEyes += UpdateProbeEyes(uid, viewer, _transform.GetWorldPosition(xform), GetViewerProbeOffset(uid));
+            // Discovery already computes the world position and eye offset. Move
+            // these probes once here, then service movers still waiting in the queue.
+            _movedViewerProbeEyes.Remove(uid);
+            probeEyes += SyncViewerProbes((uid, viewer), xform, moveProbes: true);
         }
 
+        UpdateMovedViewerProbeEyes();
         if (!profiling)
             return;
 
@@ -178,8 +183,15 @@ public sealed partial class CMUZLevelsSystem
         WritePvsProfileCounters();
     }
 
-    private void QueueProbeRefresh(EntityUid uid)
+    private void QueueProbeRefresh(EntityUid uid, CMUZLevelViewerComponent? viewer = null)
     {
+        // Unoccupied native cameras and mobs need no discovery. Keep entries
+        // with old views so losing the last subscriber still tears them down.
+        if (!Resolve(uid, ref viewer, false) ||
+            viewer.Eyes.Count == 0 && !viewer.StairPreviewUp &&
+            !HasViewerProbeSubscribers(uid) && !_viewerProbeEyes.ContainsKey(uid))
+            return;
+
         if (_queuedProbeViewers.Add(uid))
             _pendingProbeViewers.Enqueue(uid);
     }
@@ -326,7 +338,7 @@ public sealed partial class CMUZLevelsSystem
         if (_zLevelsEnabled)
             _movedProbeViewers.Add(ent.Owner);
 
-        if (_viewerProbeEyes.ContainsKey(ent))
+        if (ent.Comp.Eyes.Count != 0)
             _movedViewerProbeEyes.Add(ent);
     }
 
@@ -369,7 +381,7 @@ public sealed partial class CMUZLevelsSystem
         {
             // Reparenting on the same map does not invalidate existing probe maps.
             // Keep their subscriptions while budgeted discovery refreshes visibility.
-            QueueProbeRefresh(ent.Owner);
+            QueueProbeRefresh(ent.Owner, ent.Comp);
             return;
         }
 
@@ -424,19 +436,18 @@ public sealed partial class CMUZLevelsSystem
             subscribers.Count > 0;
     }
 
-    private void SyncViewerProbes(Entity<CMUZLevelViewerComponent> ent, TransformComponent? xform = null)
+    private int SyncViewerProbes(Entity<CMUZLevelViewerComponent> ent, TransformComponent? xform = null,
+        bool moveProbes = false)
     {
         if (!Prof.IsEnabled)
-        {
-            SyncViewerProbesCore(ent, xform);
-            return;
-        }
+            return SyncViewerProbesCore(ent, xform, moveProbes);
 
         using var profile = Prof.Group("CMU Z PVS SyncViewerProbes");
-        SyncViewerProbesCore(ent, xform);
+        return SyncViewerProbesCore(ent, xform, moveProbes);
     }
 
-    private void SyncViewerProbesCore(Entity<CMUZLevelViewerComponent> ent, TransformComponent? xform = null)
+    private int SyncViewerProbesCore(Entity<CMUZLevelViewerComponent> ent, TransformComponent? xform,
+        bool moveProbes)
     {
         if (!_zLevelsEnabled ||
             _maxViewProbesPerPlayer <= 0 ||
@@ -446,19 +457,19 @@ public sealed partial class CMUZLevelsSystem
                 _profilePvsSkippedViewers++;
 
             ClearViewerProbes(ent);
-            return;
+            return 0;
         }
 
         xform ??= Transform(ent);
         var map = xform.MapUid;
 
-        if (map is null)
+        if (map is null || !HasComp<CMUZLevelMapComponent>(map))
         {
             if (Prof.IsEnabled)
                 _profilePvsSkippedViewers++;
 
             ClearViewerProbes(ent);
-            return;
+            return 0;
         }
 
         var globalPos = _transform.GetWorldPosition(xform);
@@ -470,7 +481,7 @@ public sealed partial class CMUZLevelsSystem
                 _profilePvsSkippedViewers++;
 
             ClearViewerProbes(ent);
-            return;
+            return 0;
         }
 
         var stairPreviewUp = CanPreviewUpperZFromStair((ent.Owner, ent.Comp), xform, map.Value, globalPos,
@@ -480,6 +491,9 @@ public sealed partial class CMUZLevelsSystem
 
         if (!_viewerProbeEyes.TryGetValue(ent.Owner, out var probes))
         {
+            if (_wantedProbeDepths.Count == 0)
+                return 0;
+
             probes = new Dictionary<int, EntityUid>();
             _viewerProbeEyes[ent.Owner] = probes;
         }
@@ -543,6 +557,13 @@ public sealed partial class CMUZLevelsSystem
 
         _wantedProbeDepths.Clear();
         _probeDepthsToRemove.Clear();
+        if (probes.Count == 0)
+        {
+            _viewerProbeEyes.Remove(ent.Owner);
+            return 0;
+        }
+
+        return moveProbes ? UpdateProbeEyes(ent.Owner, ent.Comp, globalPos, eyeOffset) : 0;
     }
 
     private void AddViewerProbeSubscribers(EntityUid viewer, EntityUid zEye)
@@ -1250,6 +1271,7 @@ public sealed partial class CMUZLevelsSystem
         if (!enabled)
         {
             _zOpeningCache.Clear();
+            ClearAudioCells();
             _probeCells.Clear();
             _probeWindows.Clear();
             _pendingProbeViewers.Clear();
@@ -1265,6 +1287,7 @@ public sealed partial class CMUZLevelsSystem
     {
         InvalidateSharedOpeningCache(args.EntityUid);
         _zOpeningCache.RemoveGrid(args.EntityUid);
+        ClearAudioCells();
         _probeCells.Clear();
         _probeWindows.Clear();
     }

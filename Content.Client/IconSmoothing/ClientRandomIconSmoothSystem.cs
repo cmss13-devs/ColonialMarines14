@@ -23,7 +23,8 @@ public sealed partial class ClientRandomIconSmoothSystem : SharedRandomIconSmoot
         if (!_appearance.TryGetData<string>(ent, RandomIconSmoothState.State, out var state, args.Component))
             return;
 
-        smooth.StateBase = state;
+        // CMU14: SetStateBase needs the previous state to skip unrelated appearance changes.
+        // smooth.StateBase = state;
         _iconSmooth.SetStateBase(ent, smooth, state);
     }
 }

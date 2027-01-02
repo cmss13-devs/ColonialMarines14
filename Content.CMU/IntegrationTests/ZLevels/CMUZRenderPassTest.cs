@@ -11,6 +11,7 @@ using Robust.Client.Graphics;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Graphics;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.CMU14.ZLevels;
@@ -168,6 +169,54 @@ public sealed class CMUZRenderPassTest : GameTest
                 Assert.That(events, Is.EqualTo(new[] { "map 0 clear=True" }));
                 Assert.That(stats.LowerRenderGraceActive, Is.False);
 
+                // An opening behind a solid wall cannot contribute either lower pass.
+                // Test through the actual occluder tree and viewport, including same-frame invalidation.
+                var lighting = Client.ResolveDependency<ILightManager>();
+                var baseMap = CEntMan.GetComponent<MapComponent>(upper);
+                var saved = (lighting.Enabled, lighting.DrawHardFov, eye.DrawFov, eye.DrawLight);
+                var shaft = new Vector2i(6, 1);
+                var wall = CEntMan.SpawnAtPosition(null, new EntityCoordinates(grid.Owner, new Vector2(1.5f, 0.5f)));
+                try
+                {
+                    lighting.Enabled = lighting.DrawHardFov = eye.DrawFov = eye.DrawLight = true;
+                    maps.SetTile(grid, shaft, new Tile(tiles["Lattice"].TileId));
+                    Assert.That(Client.System<SharedTransformSystem>().AnchorEntity(wall), Is.True);
+                    CEntMan.AddComponent<OccluderComponent>(wall);
+                    var occluders = Client.System<OccluderSystem>();
+                    occluders.UpdateTreePositions();
+                    events.Clear();
+                    control.RenderZLevelPasses(source.Object, handle.Object);
+                    Assert.That(stats.OpeningsRemovedByLos, Is.EqualTo(1));
+                    Assert.That(stats.LowerPassesRendered, Is.Zero);
+                    Assert.That(stats.SecondaryPixels, Is.Zero);
+                    Assert.That(events, Is.EqualTo(new[] { "map 0 clear=True" }));
+
+                    eye.DrawFov = false;
+                    control.RenderZLevelPasses(source.Object, handle.Object);
+                    Assert.That(stats.LowerPassesRendered, Is.EqualTo(2));
+                    eye.DrawFov = true;
+                    baseMap.LightingEnabled = false;
+                    control.RenderZLevelPasses(source.Object, handle.Object);
+                    Assert.That(stats.LowerPassesRendered, Is.EqualTo(2), "Unlit maps have no hard FOV mask.");
+                    Assert.That(stats.OpeningLosChecks, Is.Zero);
+                    baseMap.LightingEnabled = true;
+                    control.RenderZLevelPasses(source.Object, handle.Object);
+                    Assert.That(stats.LowerPassesRendered, Is.Zero, "Grace cannot keep a fully hidden shaft alive.");
+                    occluders.SetEnabled(wall, false);
+                    occluders.UpdateTreePositions();
+                    control.RenderZLevelPasses(source.Object, handle.Object);
+                    Assert.That(stats.LowerPassesRendered, Is.EqualTo(2), "Opening the door restores the view immediately.");
+                    Assert.That(stats.SecondaryPixels, Is.GreaterThan(0));
+                    TestContext.Out.WriteLine($"Two lower floors, secondary pixels with open view {stats.SecondaryPixels}, blocked 0");
+                }
+                finally
+                {
+                    baseMap.LightingEnabled = true;
+                    (lighting.Enabled, lighting.DrawHardFov, eye.DrawFov, eye.DrawLight) = saved;
+                    CEntMan.DeleteEntity(wall);
+                    maps.SetTile(grid, shaft, floor);
+                }
+
                 config.SetCVar(CMUZRenderSettings.SecondaryScale, 0.75f);
                 config.SetCVar(CMUZRenderSettings.Crop, true);
                 var lattice = new Tile(tiles["Lattice"].TileId);
@@ -212,6 +261,34 @@ public sealed class CMUZRenderPassTest : GameTest
                 control.RenderZLevelPasses(source.Object, handle.Object);
                 Assert.That(stats.LowerRegions, Is.Zero);
                 Assert.That(stats.ReusedLowerPasses, Is.Zero);
+
+                // Four separated shafts should retain two complete depth passes
+                // each, then release the unused targets as the deck closes.
+                size = new Vector2i(1280, 960);
+                control.ViewportSize = size;
+                source.SetupGet(v => v.Size).Returns(size);
+                config.SetCVar(CMUZRenderSettings.SecondaryScale, 1f);
+                for (var x = -24; x <= 24; x++)
+                for (var y = -19; y <= 19; y++)
+                    maps.SetTile(grid, new Vector2i(x, y), floor);
+                Vector2i[] shafts = [new(-17, -12), new(16, 11), new(16, -12), new(-17, 11)];
+                foreach (var tile in shafts)
+                    maps.SetTile(grid, tile, lattice);
+                events.Clear();
+                control.RenderZLevelPasses(source.Object, handle.Object);
+                Assert.That(stats.LowerRegions, Is.EqualTo(4));
+                Assert.That(stats.LowerPassesRendered, Is.EqualTo(8));
+                Assert.That(stats.SecondaryPixels, Is.LessThan(stats.FullSizePixels / 6));
+                Assert.That(events, Is.EqualTo(new[] { "copy", "copy", "copy", "copy", "map 0 clear=False" }));
+                for (var n = 3; n >= 0; n--)
+                {
+                    maps.SetTile(grid, shafts[n], floor);
+                    events.Clear();
+                    control.RenderZLevelPasses(source.Object, handle.Object);
+                    Assert.That(stats.LowerRegions, Is.EqualTo(n));
+                    Assert.That(stats.LowerPassesRendered, Is.EqualTo(2 * n));
+                    Assert.That(events.Count, Is.EqualTo(n + 1));
+                }
             }
             finally
             {

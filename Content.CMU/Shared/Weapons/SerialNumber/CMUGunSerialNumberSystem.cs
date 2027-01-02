@@ -84,12 +84,14 @@ public sealed partial class CMUGunSerialNumberSystem : EntitySystem
         if (_net.IsClient || ent.Comp.Signature.Length == 0)
             return;
 
-        var marks = Loc.GetString("cmu-forensic-casing-marks", ("signature", ent.Comp.Signature));
+        string? marks = null;
         foreach (var (uid, _) in args.Ammo)
         {
-            if (uid is not { } casing || !HasComp<CartridgeAmmoComponent>(casing))
+            if (uid is not { } casing || !HasComp<CartridgeAmmoComponent>(casing) ||
+                EntityManager.IsQueuedForDeletion(casing))
                 continue;
 
+            marks ??= Loc.GetString("cmu-forensic-casing-marks", ("signature", ent.Comp.Signature));
             AddResidue(casing, marks);
             EnsureComp<CMUBallisticMarksComponent>(casing).Signature = ent.Comp.Signature;
         }

@@ -18,9 +18,15 @@ public abstract partial class CMUSharedAudioBudgetSystem : EntitySystem
     [Dependency] protected IConfigurationManager Configuration = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-    private readonly Dictionary<(ICommonSession Listener, string File), List<AudioComponent>> _active = new();
+    private readonly Dictionary<(ICommonSession Listener, string File), List<Component>> _active = new();
     private readonly List<(ICommonSession Listener, string File)> _empty = new();
+    private readonly List<ICommonSession> _overLimit = new();
     private TimeSpan _nextCleanup;
+
+    // Random variants of a casing clink compete for the same listener slots.
+    private const string Casings = "/Audio/Weapons/Guns/Casings/";
+    private static string BudgetKey(string file) =>
+        file.StartsWith(Casings, StringComparison.Ordinal) ? Casings : file;
 
     public virtual (EntityUid Entity, AudioComponent Component)? PlayPredicted(
         SoundSpecifier? sound, EntityUid source, EntityUid? user, AudioParams? parameters = null)
@@ -28,25 +34,33 @@ public abstract partial class CMUSharedAudioBudgetSystem : EntitySystem
         return Audio.PlayPredicted(sound, source, user, parameters);
     }
 
+    /// <summary>Restrict a caller-owned playback filter in place. Never retain it after playback.</summary>
     public Filter LimitAudience(ResolvedSoundSpecifier sound, Filter audience, AudioParams parameters)
     {
         if (parameters.Loop || Audio.GetAudioPath(sound) is not { } file)
             return audience;
 
         var limit = Math.Max(0, Configuration.GetCVar(CCVars.CMUTransientAudioPerFile));
-        var admitted = Filter.Empty();
+        var key = BudgetKey(file);
+        _overLimit.Clear();
         foreach (var listener in audience.Recipients)
         {
             var count = 0;
-            if (_active.TryGetValue((listener, file), out var playing))
+            if (_active.TryGetValue((listener, key), out var playing))
             {
                 playing.RemoveAll(static audio => audio.Deleted);
                 count = playing.Count;
             }
-            if (count < limit)
-                admitted.AddPlayer(listener);
+            if (count >= limit)
+                _overLimit.Add(listener);
         }
-        return admitted;
+
+        // Do not mutate the set during enumeration. A typical sound has
+        // no rejections and requires no second hash set of the entire audience.
+        foreach (var listener in _overLimit)
+            audience.RemovePlayer(listener);
+        _overLimit.Clear();
+        return audience;
     }
 
     public void Track(AudioComponent audio, Filter audience)
@@ -54,12 +68,20 @@ public abstract partial class CMUSharedAudioBudgetSystem : EntitySystem
         if (audio.Params.Loop)
             return;
 
+        Track(audio, audio.FileName, audience);
+    }
+
+    // A shared cross-deck one-shot expires with its server component just
+    // like a regular AudioComponent. Each listener still uses one slot.
+    public void Track(Component lifetime, string fileName, Filter audience)
+    {
+        var file = BudgetKey(fileName);
         foreach (var listener in audience.Recipients)
         {
-            var key = (listener, audio.FileName);
+            var key = (listener, file);
             if (!_active.TryGetValue(key, out var playing))
                 _active.Add(key, playing = new());
-            playing.Add(audio);
+            playing.Add(lifetime);
         }
     }
 

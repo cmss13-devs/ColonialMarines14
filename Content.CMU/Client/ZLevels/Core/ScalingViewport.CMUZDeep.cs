@@ -7,7 +7,7 @@ namespace Content.Client.Viewport;
 
 public sealed partial class ScalingViewport
 {
-    // Project each aperture once for both regions. Bounds include the support of all
+    // Project each aperture once for all regions. Bounds include the support of all
     // intervening blur filters. Unknown masks and grace keep the full lower target.
     private int? PlanDeepRegions(int count, int lowest, Matrix3x2 projection, Vector2 offset, bool adaptive)
     {

@@ -1,5 +1,3 @@
-using System.Numerics;
-using Content.Shared.CMU14.ZLevels.Core.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Components;
 
@@ -22,14 +20,15 @@ public sealed partial class CMUZLevelsSystem
         _creatingZLevelAudioProjection = true;
         try
         {
-            PlayDirectAudioOriginal(resolved, parameters, source, user);
-            if (!_zLevelsEnabled || !_crossZAudioEnabled || !TryGetZNetwork(map, out _))
-                return true;
-
+            _vehicleAudio.RelayCMUTransientSound(resolved, parameters, source, user);
             var position = _transform.GetWorldPosition(transform);
-            var depth = Math.Min(_maxRenderDepth, MaxZLevelsBelowRendering);
-            ProjectTransientAudioThroughOpenings(resolved, parameters, user, map, position, -1, depth);
-            ProjectTransientAudioThroughOpenings(resolved, parameters, user, map, position, 1, depth);
+            var crossDeck = _zLevelsEnabled && _crossZAudioEnabled && TryGetZNetwork(map, out _);
+            var direct = crossDeck
+                ? FindAudioRoutes(map, position, parameters.MaxDistance, user, includeSource: true)!
+                : BuildCrossZAudioFilter(parameters.MaxDistance, user, map, position);
+            PlayDirectAudioOriginal(resolved, parameters, source, direct);
+            if (crossDeck)
+                PlayAudioExits(resolved, parameters);
             return true;
         }
         finally
@@ -38,21 +37,18 @@ public sealed partial class CMUZLevelsSystem
         }
     }
 
-    private void ProjectTransientAudioThroughOpenings(ResolvedSoundSpecifier sound, AudioParams parameters,
-        EntityUid? excluded, EntityUid sourceMap, Vector2 position, int step, int maxDepth)
+    public void ProjectExplosionThroughOpenings((EntityUid Entity, AudioComponent Component)? played)
     {
-        Entity<CMUZLevelMapComponent?> currentMap = sourceMap;
-        for (var depth = 1; depth <= maxDepth; depth++)
-        {
-            if (!TryMapOffset(currentMap, step, out var target))
-                return;
-            var surface = step > 0 ? target.Value.Owner : currentMap.Owner;
-            if (!TryFindOpeningNear(surface, position, CrossZAudioOpeningRadius, out position))
-                return;
-            var filter = BuildCrossZAudioFilter(parameters, excluded, target.Value.Owner, position);
-            if (filter.Count > 0)
-                CreateZLevelAudioProjection(parameters, AudioFlags.None, sound, filter, target.Value.Owner, position);
-            currentMap = (target.Value.Owner, target.Value.Comp);
-        }
+        if (played is not { } audio || !_zLevelsEnabled || !_crossZAudioEnabled ||
+            Transform(audio.Entity).MapUid is not { } map || !TryGetZNetwork(map, out _))
+            return;
+
+        // PlayStatic is audience-filtered, so the ordinary loop tracker skips it.
+        var parameters = audio.Component.Params;
+        parameters.Variation = null;
+        var sound = new ResolvedPathSpecifier(audio.Component.FileName);
+        var position = _transform.GetWorldPosition(audio.Entity);
+        FindAudioRoutes(map, position, parameters.MaxDistance, null);
+        PlayAudioExits(sound, parameters);
     }
 }

@@ -138,7 +138,9 @@ public sealed partial class GunSystem : SharedGunSystem
                     if (!caseless && // cmu edit
                         !Containers.IsEntityInContainer(cartridgeUid))
                     {
-                        EjectCartridge(cartridgeUid, angle, ejectCoordinates: Transform(gun).Coordinates); // CMU14
+                        // CMU14: the arena shooter determines whether a spent case should enter the world.
+                        // EjectCartridge(cartridgeUid, angle, ejectCoordinates: Transform(gun).Coordinates);
+                        EjectCartridge(cartridgeUid, angle, ejectCoordinates: Transform(gun).Coordinates, user: user);
                     }
 
                     Dirty(cartridgeUid, cartridge);

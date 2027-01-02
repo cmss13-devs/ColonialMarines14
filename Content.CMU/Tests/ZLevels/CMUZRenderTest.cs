@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Client.CMU14.ZLevels.Core;
+using Content.Client.CMU14.ZLevels.Culling;
 using Content.Client.Viewport;
 using Content.Shared.CMU14.ZLevels.Core;
 using NUnit.Framework;
@@ -16,6 +17,47 @@ namespace Content.Tests.CMU.ZLevels;
 [TestFixture]
 public sealed class CMUZRenderTest
 {
+    [Test]
+    public void RotatedViewportDropsOnlyFullyOffscreenOpenings()
+    {
+        var size = new Vector2i(640, 480);
+        var matrix = Matrix3x2.CreateRotation(MathF.PI / 4) *
+                     Matrix3x2.CreateScale(32f) * Matrix3x2.CreateTranslation(size / 2f);
+        var corner = new Box2(9, 9, 10, 10);
+        var sliver = new Box2(5, 5, 6, 6);
+        var center = new Box2(-1, -1, 1, 1);
+        var openings = new List<Box2> { corner, sliver, center };
+        CMUZOpeningVisibility.RemoveOffscreen(openings, matrix, size);
+        Assert.That(openings, Is.EqualTo(new[] { sliver, center }));
+
+        // Keep the filter fringe and fail open if the viewport has no projection.
+        openings = [new Box2(-1.9f, 0, -1.5f, 1), new Box2(642.1f, 0, 644, 1)];
+        CMUZOpeningVisibility.RemoveOffscreen(openings, default, size);
+        Assert.That(openings, Has.Count.EqualTo(2));
+        CMUZOpeningVisibility.RemoveOffscreen(openings, Matrix3x2.Identity, size);
+        Assert.That(openings, Has.Count.EqualTo(1));
+    }
+
+    [TestCase(0)]
+    [TestCase(45)]
+    [TestCase(90)]
+    [TestCase(180)]
+    public void WholeOpeningMustBeBehindTheSameWallFace(int degrees)
+    {
+        var turn = Matrix3x2.CreateRotation(degrees * MathF.PI / 180f);
+        var eye = new Vector2(50f, -35f);
+        var a = Vector2.Transform(new Vector2(2f, 1f), turn);
+        var b = Vector2.Transform(new Vector2(2f, -1f), turn);
+        bool Hidden(float x, float y, float size) => CMUZOpeningVisibility.BehindEdge(
+            Box2.CenteredAround(eye + Vector2.Transform(new Vector2(x, y), turn), new Vector2(size)), eye, a, b);
+        Assert.That(Hidden(6, 0, 1), Is.True);
+        Assert.That(Hidden(6, 2.9f, 1), Is.False, "An edge peeks past the wall.");
+        Assert.That(Hidden(6, -3f, 1), Is.False);
+        Assert.That(Hidden(1, 0, 0.25f), Is.False, "The opening is in front of the wall.");
+        Assert.That(Hidden(2, 0, 1), Is.False, "The opening straddles the wall.");
+        Assert.That(Hidden(-6, 0, 1), Is.False);
+    }
+
     [Test]
     public void DefaultAndBalancedKeepMainViewportResolution()
     {
@@ -69,8 +111,10 @@ public sealed class CMUZRenderTest
         var size = new Vector2i(1920, 1080);
         var single = CMUZRenderRegion.Full(size, 0.75f);
         Box2[] holes = [new(48, 78, 80, 110), new(76, 130, 108, 162), new(1700, 810, 1732, 842)];
-        Assert.That(CMUZRenderRegion.TrySplit(size, 0.75f, Matrix3x2.Identity, holes, 40, single,
-            out var a, out var b), Is.True);
+        var planner = new CMUZRegionPlanner();
+        Assert.That(planner.Plan(size, 0.75f, Matrix3x2.Identity, holes, 40, default), Is.EqualTo(2));
+        var a = planner[0];
+        var b = planner[1];
         Assert.That(a.Pixels + b.Pixels, Is.LessThan(single.Pixels / 2));
         Assert.That(a.Origin.X + a.Extent.X <= b.Origin.X || a.Origin.Y + a.Extent.Y <= b.Origin.Y);
         foreach (var hole in holes)
@@ -80,11 +124,91 @@ public sealed class CMUZRenderTest
                 new Box2(b.Origin, b.Origin + b.Extent).Contains(padded));
         }
 
-        Assert.That(CMUZRenderRegion.TrySplit(size, 0.75f, Matrix3x2.Identity, holes[..2], 40, single,
-            out _, out _), Is.False);
-        Assert.That(CMUZRenderRegion.TrySplit(size, 0.75f, Matrix3x2.Identity,
-            [new Box2(25, 22, 1875, 510), new Box2(25, 670, 1875, 1050)], 40, single,
-            out _, out _), Is.False);
+        Assert.That(planner.Plan(size, 0.75f, Matrix3x2.Identity, holes[..2], 40, default), Is.EqualTo(1));
+        Assert.That(planner.Plan(size, 0.75f, Matrix3x2.Identity,
+            [new Box2(25, 22, 1875, 510), new Box2(25, 670, 1875, 1050)], 40, default), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void FourShaftsTrimBothStripsWithoutChangingResolution()
+    {
+        var size = new Vector2i(1920, 1080);
+        var matrix = Matrix3x2.Identity;
+        Box2[] holes = [new(64, 64, 96, 96), new(64, 984, 96, 1016),
+            new(1824, 64, 1856, 96), new(1824, 984, 1856, 1016)];
+        CMUZRenderRegion Fit(Box2[] subset) => CMUZRenderRegion.Fit(size, 0.75f, matrix, subset, 40, default);
+        var oldPair = Fit(holes[..2]).Pixels + Fit(holes[2..]).Pixels;
+        var planner = new CMUZRegionPlanner();
+        var count = planner.Plan(size, 0.75f, matrix, holes, 40, default);
+        Assert.That(count, Is.EqualTo(4));
+        long pixels = 0;
+        for (var i = 0; i < count; i++)
+        {
+            var region = planner[i];
+            pixels += region.Pixels;
+            Assert.That(region.Scale, Is.EqualTo(new Vector2(0.75f)));
+            Assert.That(holes.Count(h => new Box2(region.Origin, region.Origin + region.Extent)
+                .Contains(h.Enlarged(40))), Is.EqualTo(1));
+        }
+        Assert.That(pixels * 3, Is.LessThan(oldPair));
+        TestContext.Out.WriteLine($"Four shafts at 1920x1080. Two targets {oldPair}, four targets {pixels} pixels per floor.");
+    }
+
+    [Test]
+    public void StationaryPlanRechecksInputEvenWhenOpeningCountAndOuterBoundsMatch()
+    {
+        var planner = new CMUZRegionPlanner();
+        var size = new Vector2i(1920, 1080);
+        Box2[] holes = [new(64, 64, 96, 96), new(64, 984, 96, 1016),
+            new(1824, 64, 1856, 96), new(1824, 984, 1856, 1016)];
+        int Plan() => planner.Plan(size, 1f, Matrix3x2.Identity, holes, 40, default);
+        Assert.That(Plan(), Is.EqualTo(4));
+        var regions = Enumerable.Range(0, 4).Select(i => planner[i]).ToArray();
+        Assert.That(Plan(), Is.EqualTo(4));
+        Assert.That(Enumerable.Range(0, 4).Select(i => planner[i]), Is.EqualTo(regions));
+
+        holes[1] = new Box2(96, 64, 128, 96);
+        Assert.That(Plan(), Is.EqualTo(3));
+        Assert.That(planner.Plan(size, 1f, Matrix3x2.Identity, holes[..1], 40, default), Is.EqualTo(1));
+        Assert.That(Plan(), Is.EqualTo(3));
+        Assert.That(planner.Plan(size, 0.5f, Matrix3x2.Identity, holes, 40, default), Is.EqualTo(2));
+        Assert.That(planner[0].Scale, Is.EqualTo(new Vector2(0.5f)));
+        Assert.That(planner.Plan(size, 1f, Matrix3x2.Identity, holes, 512, default), Is.EqualTo(1));
+        Assert.That(Plan(), Is.EqualTo(3));
+    }
+
+    [Test]
+    public void PanningAndRotationKeepEveryPaddedOpeningInOneDisjointTarget()
+    {
+        var size = new Vector2i(2560, 1440);
+        var planner = new CMUZRegionPlanner();
+        var random = new Random(48219);
+        var openings = new List<Box2>();
+        var splitFrames = 0;
+        for (var frame = 0; frame < 128; frame++)
+        {
+            openings.Clear();
+            var projection = Matrix3x2.CreateRotation((frame - 64) * 0.003f) *
+                Matrix3x2.CreateTranslation(size / 2f + new Vector2(frame - 64, 5));
+            for (var i = 0; i < 100; i++)
+            {
+                var center = new Vector2(i % 2 == 0 ? -930 : 930, i % 4 < 2 ? -380 : 380);
+                center += new Vector2(random.Next(-56, 57), random.Next(-56, 57));
+                openings.Add(Box2.CenteredAround(center, new Vector2(18)));
+            }
+            var count = planner.Plan(size, 1f, projection, openings, 44, default);
+            if (count > 2)
+                splitFrames++;
+            var rects = Enumerable.Range(0, count).Select(i =>
+                new Box2(planner[i].Origin, planner[i].Origin + planner[i].Extent)).ToArray();
+            for (var i = 0; i < count; i++)
+            for (var j = i + 1; j < count; j++)
+                Assert.That(rects[i].Enlarged(-0.01f).Intersects(rects[j]), Is.False);
+
+            Assert.That(openings.All(hole =>
+                rects.Count(rect => rect.Contains(projection.TransformBox(hole).Enlarged(44))) == 1), Is.True);
+        }
+        Assert.That(splitFrames, Is.GreaterThan(64));
     }
 
     [TestCase(-1, 16, 17)]

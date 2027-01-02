@@ -49,6 +49,7 @@ public sealed partial class VisualBodySystem
 
     private void RefreshNeomorphSkin(EntityUid body, float amount)
     {
+        EntityManager.System<CMU14.Sprite.CMUActorSpriteSystem>().QueueBody(body);
         Color? overrideColor = null;
         if (TryComp<HiddenAppearanceComponent>(body, out var hidden) &&
             EntityManager.System<HiddenAppearanceSystem>().IsLocalAppearanceOverrideActive(body))

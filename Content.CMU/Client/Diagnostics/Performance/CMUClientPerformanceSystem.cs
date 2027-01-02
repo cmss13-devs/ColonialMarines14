@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Content.Client.CMU14.Audio;
 using Content.Shared.CMU14.ZLevels;
 using Robust.Client.Console;
 using Robust.Client.GameStates;
@@ -128,7 +129,8 @@ public sealed partial class CMUClientPerformanceSystem : EntitySystem
             _config.SetCVar(CVars.ProfEnabled, true);
             _config.SetCVar(CMUZLevelsCVars.ClientDiagnosticsEnabled, true);
             _changingSettings = false;
-            _reader = new CMUClientProfileReader(_profiler.Buffer.IndexWriteOffset);
+            _reader = new CMUClientProfileReader(_profiler.Buffer.IndexWriteOffset,
+                EntityManager.System<CMUAudioOcclusionSystem>());
             _started = _lastReport = _timing.RealTime;
             _ends = _started + TimeSpan.FromSeconds(seconds);
             _nextInventory = _started + TimeSpan.FromSeconds(InventorySeconds);
@@ -157,6 +159,10 @@ public sealed partial class CMUClientPerformanceSystem : EntitySystem
             text.AppendLine($"limits: eventsPerFrame={CMUClientProfileReader.MaxEventsPerFrame} scopePaths={CMUClientProfileReader.MaxScopes} wallSamples=4096 profileLogEntries={_profiler.Buffer.LogBuffer.Length}; data loss/truncation is reported explicitly.");
             AppendSettings(text);
             AppendContext(text, "start");
+            var streams = EntityManager.System<CMUAudioOcclusionSystem>();
+            streams.TakeStreamCounts();
+            streams.CaptureStreams = true;
+            ResetAmbientCounters();
             AppendInventory(text);
             Write(text.ToString());
             Write($"startDiagnosticMs={F(probe.Elapsed.TotalMilliseconds)} startDiagnosticBytes={probe.ElapsedAlloc}");
@@ -307,6 +313,8 @@ public sealed partial class CMUClientPerformanceSystem : EntitySystem
         text.AppendLine($"network-window: rxBytesPerSecond={F(Math.Max(0, net.ReceivedBytes - _lastNetwork.ReceivedBytes) / elapsed)} txBytesPerSecond={F(Math.Max(0, net.SentBytes - _lastNetwork.SentBytes) / elapsed)} rxPackets={Math.Max(0, net.ReceivedPackets - _lastNetwork.ReceivedPackets)} txPackets={Math.Max(0, net.SentPackets - _lastNetwork.SentPackets)} countersReset={net.ReceivedBytes < _lastNetwork.ReceivedBytes || net.SentBytes < _lastNetwork.SentBytes}");
         text.AppendLine($"churn-window: entitiesCreated={_created} entitiesDeleted={_deleted} componentsAdded={_addedComponents} componentsRemoved={_removedComponents}");
         AppendContext(text, "report-time");
+        AppendSceneCounts(text);
+        AppendCombatContacts(text);
         AppendProfile(text, _reader, _wallMaxFrame);
         text.Append(_worstContext);
         if (inventory)
@@ -359,6 +367,7 @@ public sealed partial class CMUClientPerformanceSystem : EntitySystem
 
     private void FinishCapture()
     {
+        EntityManager.System<CMUAudioOcclusionSystem>().CaptureStreams = false;
         EntityManager.EntityInitialized -= OnEntityCreated;
         EntityManager.EntityDeleted -= OnEntityDeleted;
         EntityManager.ComponentAdded -= OnComponentAdded;

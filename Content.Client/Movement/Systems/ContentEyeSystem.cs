@@ -8,6 +8,9 @@ namespace Content.Client.Movement.Systems;
 public sealed partial class ContentEyeSystem : SharedContentEyeSystem
 {
     [Dependency] private IPlayerManager _player = default!;
+    // CMU14: only the active camera supplies input during a replay of old commands.
+    [Dependency] private Robust.Shared.Timing.IGameTiming _cmuTiming = default!;
+    [Dependency] private Robust.Client.Graphics.IEyeManager _cmuEyes = default!;
 
     public void RequestZoom(EntityUid uid, Vector2 zoom, bool ignoreLimit, bool scalePvs, ContentEyeComponent? content = null)
     {
@@ -70,6 +73,11 @@ public sealed partial class ContentEyeSystem : SharedContentEyeSystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        // CMU14: keep normal ticks and the full render update, including alternate cameras.
+        if (!_cmuTiming.IsFirstTimePredicted && _cmuTiming.InPrediction &&
+            CMUTryReplayLocalEye(_player.LocalEntity, _cmuEyes.CurrentEye))
+            return;
+
         // TODO: Ideally we wouldn't want this to run in both FrameUpdate and Update, but we kind of have to since the visual update happens in FrameUpdate, but interaction update happens in Update. It's a workaround and a better solution should be found.
         var eyeEntities = AllEntityQuery<ContentEyeComponent, EyeComponent, MetaDataComponent>();
         while (eyeEntities.MoveNext(out var entity, out _, out var eyeComponent, out var metadata))

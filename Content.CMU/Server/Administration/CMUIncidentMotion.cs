@@ -46,6 +46,9 @@ public sealed partial class CMUIncidentSceneSystem
     private DateTime _nextPose;
     private readonly HashSet<EntityUid> _trackedActors = new();
     private readonly HashSet<EntityUid> _movedActors = new();
+    // History owns immutable arrays. Only the temporary builders are shared between samples.
+    private readonly List<MotionPose> _poseScratch = new();
+    private readonly List<MotionPoint> _peopleScratch = new();
 
     internal readonly record struct MotionPose(int Key, int Map, Vector2 Position, byte Facing, bool Prone);
     internal sealed record MotionFrame(DateTime At, MotionPoint[] People, ProjectilePoint[]? Projectiles = null,
@@ -161,16 +164,17 @@ public sealed partial class CMUIncidentSceneSystem
     // snapshots. Multiple movement events in one tick produce one world-space pose.
     internal MotionPose[] CaptureMovement()
     {
-        var poses = new List<MotionPose>(_movedActors.Count);
+        var poses = _poseScratch;
+        poses.Clear();
         foreach (var uid in _movedActors)
         {
             if (TerminatingOrDeleted(uid) || !TryComp(uid, out TransformComponent? transform) ||
                 transform.MapID == MapId.Nullspace || _containers.IsEntityInContainer(uid))
                 continue;
-            var pos = _transform.GetWorldPosition(uid);
+            var (pos, rotation) = _transform.GetWorldPositionRotation(transform);
             if (!float.IsFinite(pos.X) || !float.IsFinite(pos.Y))
                 continue;
-            var facing = unchecked((byte) (int) Math.Round(_transform.GetWorldRotation(uid).Theta * 256 / Math.Tau));
+            var facing = unchecked((byte) (int) Math.Round(rotation.Theta * 256 / Math.Tau));
             var prone = TryComp<StandingStateComponent>(uid, out var state) && !state.Standing;
             poses.Add(new(GetNetEntity(uid).Id, (int) transform.MapID, pos, facing, prone));
         }
@@ -182,7 +186,8 @@ public sealed partial class CMUIncidentSceneSystem
     {
         _trackedActors.Clear();
         _movedActors.Clear();
-        var people = new List<MotionPoint>();
+        var people = _peopleScratch;
+        people.Clear();
         var query = EntityQueryEnumerator<MobStateComponent, TransformComponent, MetaDataComponent>();
         while (query.MoveNext(out var uid, out _, out var transform, out var meta))
         {
@@ -190,11 +195,10 @@ public sealed partial class CMUIncidentSceneSystem
                 HasComp<GhostComponent>(uid) || IsVehicle(uid) ||
                 _containers.IsEntityInContainer(uid) || TerminatingOrDeleted(uid))
                 continue;
-            var pos = _transform.GetWorldPosition(uid);
+            var (pos, rotation) = _transform.GetWorldPositionRotation(transform);
             if (!float.IsFinite(pos.X) || !float.IsFinite(pos.Y))
                 continue;
-            var angle = _transform.GetWorldRotation(uid).Theta;
-            var facing = unchecked((byte) (int) Math.Round(angle * 256 / Math.Tau));
+            var facing = unchecked((byte) (int) Math.Round(rotation.Theta * 256 / Math.Tau));
             var prone = TryComp<StandingStateComponent>(uid, out var state) && !state.Standing;
             var doll = TryComp<HumanoidProfileComponent>(uid, out var human) &&
                        _prototypes.TryIndex<SpeciesPrototype>(human.Species, out var species)
@@ -211,7 +215,9 @@ public sealed partial class CMUIncidentSceneSystem
         CaptureVehicles<VehicleComponent>(people);
         CaptureVehicles<MechComponent>(people);
         CaptureVehicles<PowerLoaderComponent>(people);
-        return new MotionFrame(now, people.ToArray());
+        var frame = new MotionFrame(now, people.ToArray());
+        people.Clear();
+        return frame;
     }
 
     // A clickable exit inside a vehicle carries both components. A real exit door can
@@ -234,10 +240,10 @@ public sealed partial class CMUIncidentSceneSystem
                 typeof(T) != typeof(VehicleComponent) && HasComp<VehicleComponent>(uid) ||
                 typeof(T) == typeof(PowerLoaderComponent) && HasComp<MechComponent>(uid))
                 continue;
-            var pos = _transform.GetWorldPosition(uid);
+            var (pos, rotation) = _transform.GetWorldPositionRotation(transform);
             if (!float.IsFinite(pos.X) || !float.IsFinite(pos.Y))
                 continue;
-            var facing = unchecked((byte) (int) Math.Round(_transform.GetWorldRotation(uid).Theta * 256 / Math.Tau));
+            var facing = unchecked((byte) (int) Math.Round(rotation.Theta * 256 / Math.Tau));
             var name = meta.EntityName;
             _trackedActors.Add(uid);
             people.Add(new(GetNetEntity(uid).Id, (int) transform.MapID, pos, facing, false,
@@ -300,6 +306,8 @@ public sealed partial class CMUIncidentSceneSystem
         _flashes.Clear();
         _trackedActors.Clear();
         _movedActors.Clear();
+        _poseScratch.Clear();
+        _peopleScratch.Clear();
         _nextFrame = default;
         _projectiles.Clear();
         ClearTerrain();

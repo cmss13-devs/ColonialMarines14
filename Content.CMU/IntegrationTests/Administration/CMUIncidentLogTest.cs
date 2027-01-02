@@ -419,13 +419,16 @@ public sealed class CMUIncidentLogTest : GameTest
         {
             var system = Server.System<CMUIncidentSceneSystem>();
             var person = new CMUIncidentSceneSystem.MotionPoint(2, 7, new Vector2(20.5f), 0, false, "Sam", "CMMobHuman", null);
-            system.RecordMotion(5, new(now.AddMilliseconds(-200), [person, person with { Key = 3, Map = 8 }]));
-            system.RecordMotion(5, new(now, [person with { Position = new Vector2(21.5f, 20.5f) }]));
-            system.RecordMotion(5, new(now.AddMilliseconds(200), [person with { Position = new Vector2(28, 21) }]));
-            tail = system.ReplayFrames(5, now, CancellationToken.None);
-            otherRound = system.ReplayFrames(4, now, CancellationToken.None);
-            system.RecordMotion(6, new(now.AddMinutes(11), [person]));
-            previous = system.ReplayFrames(5, now, CancellationToken.None);
+            // The pooled server can already have archived rounds 4–6 from
+            // the real ticker. Keep these three synthetic rounds separate.
+            const int replayRound = 23001;
+            system.RecordMotion(replayRound, new(now.AddMilliseconds(-200), [person, person with { Key = 3, Map = 8 }]));
+            system.RecordMotion(replayRound, new(now, [person with { Position = new Vector2(21.5f, 20.5f) }]));
+            system.RecordMotion(replayRound, new(now.AddMilliseconds(200), [person with { Position = new Vector2(28, 21) }]));
+            tail = system.ReplayFrames(replayRound, now, CancellationToken.None);
+            otherRound = system.ReplayFrames(replayRound - 1, now, CancellationToken.None);
+            system.RecordMotion(replayRound + 1, new(now.AddMinutes(11), [person]));
+            previous = system.ReplayFrames(replayRound, now, CancellationToken.None);
         });
         Assert.That(await otherRound, Is.Empty);
         Assert.That((await previous).SelectMany(frame => frame.People), Is.EqualTo((await tail).SelectMany(frame => frame.People)),

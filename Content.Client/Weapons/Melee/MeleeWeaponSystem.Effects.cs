@@ -211,6 +211,7 @@ public sealed partial class MeleeWeaponSystem
     /// </summary>
     private Animation GetLungeAnimation(Vector2 direction)
     {
+        /* CMU14. Apply the same offsets without general property animation.
         const float length = 0.1f;
 
         return new Animation
@@ -232,6 +233,13 @@ public sealed partial class MeleeWeaponSystem
                 },
             },
         };
+        */
+        const float length = 0.1f;
+        return new Animation
+        {
+            Length = TimeSpan.FromSeconds(length),
+            AnimationTracks = { new CMU14.Animations.CMULungeTrack(_sprite, direction.Normalized() * 0.15f, length) },
+        };
     }
 
     /// <summary>
@@ -239,6 +247,7 @@ public sealed partial class MeleeWeaponSystem
     /// </summary>
     private void UpdateEffects()
     {
+        /* CMU14. Share the weapon transform between simultaneous flashes.
         var query = EntityQueryEnumerator<TrackUserComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var arcComponent, out var xform))
         {
@@ -261,5 +270,7 @@ public sealed partial class MeleeWeaponSystem
 
             TransformSystem.SetWorldPosition(uid, targetPos);
         }
+        */
+        FollowCombatEffects();
     }
 }

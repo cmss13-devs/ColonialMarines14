@@ -15,7 +15,12 @@ public sealed partial class DecalPlacementOverlay : Overlay
     private readonly SharedTransformSystem _transform;
     private readonly SpriteSystem _sprite;
 
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
+    // CMU14: Clyde flushes its sprite batch before invoking an entity overlay.
+    // public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
+    public override OverlaySpace Space =>
+        _placement.CMUHasActiveDecal
+            ? OverlaySpace.WorldSpaceEntities
+            : OverlaySpace.None;
 
     public DecalPlacementOverlay(DecalPlacementSystem placement, SharedMapSystem maps, SharedTransformSystem transform, SpriteSystem sprite)
     {

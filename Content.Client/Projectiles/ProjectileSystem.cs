@@ -1,6 +1,7 @@
 using Content.Shared.Projectiles;
-using Content.Shared.Weapons.Ranged.Systems;
-using Robust.Client.Animations;
+// CMU14: using Content.Shared.Weapons.Ranged.Systems;
+// CMU14: using Robust.Client.Animations;
+using Content.Client.CMU14.Weapons.Ranged;
 using Robust.Client.GameObjects;
 using TimedDespawnComponent = Robust.Shared.Spawners.TimedDespawnComponent;
 
@@ -8,8 +9,9 @@ namespace Content.Client.Projectiles;
 
 public sealed partial class ProjectileSystem : SharedProjectileSystem
 {
-    [Dependency] private AnimationPlayerSystem _player = default!;
-    [Dependency] private SpriteSystem _sprite = default!;
+    // CMU14: [Dependency] private AnimationPlayerSystem _player = default!;
+    // CMU14: [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private CMUCombatEffectSystem _combatEffects = default!;
 
     public override void Initialize()
     {
@@ -32,14 +34,16 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
 
         if (TryComp<SpriteComponent>(ent, out var sprite))
         {
-            sprite[EffectLayers.Unshaded].AutoAnimated = false;
-            _sprite.LayerMapTryGet((ent, sprite), EffectLayers.Unshaded, out var layer, false);
-            var state = _sprite.LayerGetRsiState((ent, sprite), layer);
+            // CMU14: sprite[EffectLayers.Unshaded].AutoAnimated = false;
+            // _sprite.LayerMapTryGet((ent, sprite), EffectLayers.Unshaded, out var layer, false);
+            // var state = _sprite.LayerGetRsiState((ent, sprite), layer);
             var lifetime = 0.5f;
 
             if (TryComp<TimedDespawnComponent>(ent, out var despawn))
                 lifetime = despawn.Lifetime;
 
+            _combatEffects.StartFlick((ent, sprite), lifetime); // CMU14
+            /* CMU14: timed despawn can run before the animation completes.
             var anim = new Animation()
             {
                 Length = TimeSpan.FromSeconds(lifetime),
@@ -57,6 +61,7 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
             };
 
             _player.Play(ent, anim, "impact-effect");
+            */
         }
     }
 }

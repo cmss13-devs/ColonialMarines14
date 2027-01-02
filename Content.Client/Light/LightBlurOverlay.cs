@@ -31,19 +31,26 @@ public sealed partial class LightBlurOverlay : Overlay
 
         var beforeOverlay = _overlay.GetOverlay<BeforeLightTargetOverlay>();
         var beforeLightRes = beforeOverlay.GetCachedForViewport(args.Viewport);
+        // CMU14: only the enlarged ambient texture survives. The copy, shadows,
+        // local lights and field of view still run on every normal frame.
+        if (beforeOverlay.SkipAmbientDraw(beforeLightRes))
+            return;
         var res = _resources.GetForViewport(args.Viewport, static _ => new CachedResources());
 
         var size = beforeLightRes.EnlargedLightTarget.Size;
 
         if (res.BlurTarget?.Size != size)
         {
+            res.BlurTarget?.Dispose(); // CMU14
             res.BlurTarget = _clyde
                 .CreateRenderTarget(size, new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb), name: "enlarged-light-blur");
         }
 
         var target = beforeLightRes.EnlargedLightTarget;
+        beforeLightRes.Frame.Render(args.WorldHandle, target); // CMU14
         // Yeah that's all this does keep walkin.
         _clyde.BlurRenderTarget(args.Viewport, target, res.BlurTarget, args.Viewport.Eye, 14f * 5f);
+        beforeLightRes.Frame.Commit(); // CMU14
     }
 
     protected override void DisposeBehavior()

@@ -26,7 +26,12 @@ public sealed partial class VentCrawlIconOverlay : Overlay
 
     private readonly ResPath _rsiPath = new("/Textures/_RMC14/Interface/vent_crawl.rsi");
 
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
+    // CMU14: Clyde flushes its sprite batch before invoking an entity overlay.
+    // public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
+    public override OverlaySpace Space =>
+        _entity.HasComponent<VentSightComponent>(_players.LocalEntity)
+            ? OverlaySpace.WorldSpaceEntities
+            : OverlaySpace.None;
 
     public VentCrawlIconOverlay()
     {

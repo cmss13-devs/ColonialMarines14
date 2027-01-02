@@ -1,9 +1,11 @@
 using System.Globalization;
+using Content.Shared.Administration;
 using Robust.Shared.Console;
 using Robust.Shared.ContentPack;
 
 namespace Content.Client.CMU14.Diagnostics.Performance;
 
+[AnyCommand]
 public sealed partial class CMUClientPerformanceCommand : IConsoleCommand
 {
     [Dependency] private IEntityManager _entities = default!;

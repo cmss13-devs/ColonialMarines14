@@ -21,7 +21,12 @@ public sealed partial class TallGrassOcclusionOverlay : Overlay
     // private readonly HashSet<EntityUid> _intersecting = new();
     private readonly HashSet<Entity<TallGrassOcclusionComponent>> _grass = new();
 
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
+    // CMU14: Clyde flushes its sprite batch before invoking an entity overlay.
+    // public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
+    public override OverlaySpace Space =>
+        _entity.Count<TallGrassOcclusionComponent>() != 0
+            ? OverlaySpace.WorldSpaceEntities
+            : OverlaySpace.None;
 
     public TallGrassOcclusionOverlay()
     {

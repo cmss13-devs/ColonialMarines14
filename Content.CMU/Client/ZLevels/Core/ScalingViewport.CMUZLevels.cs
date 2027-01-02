@@ -28,6 +28,7 @@ namespace Content.Client.Viewport;
 public sealed partial class ScalingViewport
 {
     [Dependency] private ITileDefinitionManager _tile = default!;
+    [Dependency] private ILightManager _zLightManager = default!;
     [Dependency] private ProfManager _prof = default!;
     [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!;
 
@@ -282,17 +283,43 @@ public sealed partial class ScalingViewport
 
             var completeOpenings = (maxOpeningRects == 0 || _zOpeningBounds.Count <= maxOpeningRects) &&
                 !(hasOpenings && _zOpeningBounds.Count == 0);
+            var visibilityStart = _zRenderDiagnostics ? Stopwatch.GetTimestamp() : 0;
+            var checks = 0;
+            var offscreen = 0;
+            // During Look Up the base image is itself a filtered intermediate.
+            // Keep its original support and the full indicator geometry.
+            if (completeOpenings && hasLowerMap && maxDepth > 0 && !lookingUp && _zOpeningBounds.Count > 0)
+            {
+                var before = _zOpeningBounds.Count;
+                CMUZOpeningVisibility.RemoveOffscreen(_zOpeningBounds, viewport.GetWorldToLocalMatrix(), viewport.Size);
+                offscreen = before - _zOpeningBounds.Count;
+                // Match Clyde's hard FOV pass, including the map's own lighting switch.
+                if (_zOpeningBounds.Count != 0 && fallbackEye.DrawFov && fallbackEye.DrawLight &&
+                    _zLightManager.Enabled && _zLightManager.DrawHardFov &&
+                    _entityManager.TryGetComponent(viewXform.MapUid.Value, out MapComponent? baseMap) &&
+                    baseMap.LightingEnabled)
+                {
+                    checks = CMUZOpeningVisibility.RemoveOccluded(_zOpeningBounds, viewportWorldAabb,
+                        viewXform.MapID, fallbackEye.Position.Position, viewport.Size,
+                        _entityManager.System<OccluderSystem>(), _transform);
+                }
+            }
+
             _zRenderPlan.BaseOpenings.SetOpenings(
                 viewXform.MapID, viewportWorldAabb, _zOpeningBounds, completeOpenings);
             hasOpenings = _zRenderPlan.BaseOpenings.Visibility != CMUZVisibility.Hidden;
 
-            // A finite set of failed point rays cannot prove an entire aperture hidden. Geometry
-            // admission therefore needs no LOS sampling; the current map's FOV still masks the result.
             if (_zRenderDiagnostics)
             {
+                LastZRenderDebugStats.OpeningLosMs = GetElapsedMilliseconds(visibilityStart);
+                LastZRenderDebugStats.OpeningLosChecks = checks;
+                LastZRenderDebugStats.OpeningsOffscreen = offscreen;
+                LastZRenderDebugStats.OpeningsRemovedByLos =
+                    LastZRenderDebugStats.OpeningsBeforeLos - offscreen - _zOpeningBounds.Count;
                 LastZRenderDebugStats.OpeningsAfterLos = _zOpeningBounds.Count;
-                LastZRenderDebugStats.OpeningLosConservativeFallback = hasOpenings;
-                LastZRenderDebugStats.OpeningLosMode = hasOpenings ? "geometry; LOS unknown" : "closed geometry";
+                LastZRenderDebugStats.OpeningLosConservativeFallback = !completeOpenings;
+                LastZRenderDebugStats.OpeningLosMode = !completeOpenings ? "incomplete"
+                    : checks > 0 ? "wall" : offscreen > 0 ? "viewport" : "geometry";
                 LastZRenderDebugStats.OpeningAreaAfterLos = GetAreaSum(_zOpeningBounds);
             }
 
@@ -1263,6 +1290,7 @@ public sealed partial class ScalingViewport
         public int OpeningLosChecks;
         public int OpeningsAfterLos;
         public int OpeningsRemovedByLos;
+        public int OpeningsOffscreen;
         public bool OpeningLosConservativeFallback;
         public string OpeningLosMode = "none";
         public float OpeningAreaBeforeLos;
@@ -1334,6 +1362,7 @@ public sealed partial class ScalingViewport
             OpeningLosChecks = 0;
             OpeningsAfterLos = 0;
             OpeningsRemovedByLos = 0;
+            OpeningsOffscreen = 0;
             OpeningLosConservativeFallback = false;
             OpeningLosMode = "none";
             OpeningAreaBeforeLos = 0f;
