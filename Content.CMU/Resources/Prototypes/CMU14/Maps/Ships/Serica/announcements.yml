@@ -1,0 +1,30 @@
+- type: entity
+  parent: CMUAnnouncementBase
+  id: CMUAnnouncementSerica
+  name: USS Serica flight control
+  components:
+  - type: CMUAnnouncementPreset
+    template: Banner
+    position: MiddleCenter
+    standalone: true
+    centerText: true
+    title: cmu-serica-panel
+    # The powered APOLLO core on the command deck.
+    decal:
+      sprite: _RMC14/Structures/Machines/AIStuff/aicore.rsi
+      state: hydra
+    decalScale: 1
+    accentColor: "#FFBC57"
+    textColor: "#E4F6EC"
+    backgroundColor: "#0A1319E6"
+    fontSize: 20
+    titleFontSize: 18
+    maxWidth: 340
+    maxLines: 1
+    cursor: false
+    titleDecrypt: 0
+    powerOn: 0.18
+    animation: !type:FadeAnimationConfig
+      duration: 0.13
+    totalTime: 2.9
+    fadeOut: 0.3

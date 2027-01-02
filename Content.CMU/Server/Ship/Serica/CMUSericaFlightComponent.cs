@@ -56,7 +56,8 @@ public sealed partial class CMUSericaFlightComponent : Component
     public readonly List<Vector2i> ImpactPoints = new();
     public readonly List<EntityUid> FallingRounds = new();
     public readonly Dictionary<EntityUid, Vector2i> PendingHits = new();
-    public bool ReportedBlocked;
+    // Flight-clock second of the first shot in the current battery charge.
+    public int? ChargingForVolley;
     public readonly List<EntityUid> EngineSounds = new();
     public readonly List<EntityUid> Plumes = new();
     public readonly Dictionary<EntityUid, List<Vector2i>> Vents = new();
@@ -80,7 +81,6 @@ public sealed partial class CMUSericaFlightComponent : Component
     public Vector2i? Site;
     public TimeSpan Deadline;
     public TimeSpan NextUpdate;
-    public TimeSpan NextAttempt;
     public TimeSpan LastTick;
     public TimeSpan SentryDeadline;
     public TimeSpan EvacuationUnlock;
@@ -88,10 +88,8 @@ public sealed partial class CMUSericaFlightComponent : Component
     public bool Resolved;
     public int Disabled;
     public int LastWarning;
-    public bool ClearanceWarning;
     public bool Cleared;
     public bool EvacuationReady;
-    public bool AutomaticWarning;
     public bool Emergency;
     public bool Sealed;
 }

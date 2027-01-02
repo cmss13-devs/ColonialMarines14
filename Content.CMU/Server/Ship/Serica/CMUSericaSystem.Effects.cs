@@ -53,8 +53,7 @@ public sealed partial class CMUSericaSystem
     private static Color CabinColor(Color original, float power)
         => Color.InterpolateBetween(original, EmergencyRed, Math.Clamp((1f - power) / (1f - EmergencyPower), 0f, 1f));
 
-    // The yellow safety circuit stays live through pressure cuts and launches.
-    // Only its cadence changes during the last thirty seconds.
+    // The safety circuit has its own cadence. Battery charging can starve even the beacons.
     internal static (Color Color, float Power) CabinCue(float t, int circuit, int row, float power, Color original,
         float sinceLaunch = float.PositiveInfinity, int column = 0, bool port = false)
     {
@@ -141,6 +140,42 @@ public sealed partial class CMUSericaSystem
         return (color, power);
     }
 
+    // The tubes sag in banks towards the firing side. The contactors try to
+    // reclose twice. The last yellow lamps die just before the launch flash.
+    internal static float BatteryVoltage(float left, int circuit, int row, int column, bool final)
+    {
+        if (left > ChargeSeconds || left <= 0)
+            return 1f;
+        if (left <= 0.55f)
+            return 0f;
+
+        var bank = (row + circuit) & 3;
+        var across = Math.Clamp((22f + (final ? -column : column)) / 44f, 0f, 1f);
+        if (circuit == 0)
+        {
+            var reserve = left - 0.55f - across * 0.45f;
+            return reserve switch
+            {
+                <= 0 => 0f,
+                < 0.2f => 0.42f,
+                < 0.6f => 0f,
+                _ => Math.Min(1f, reserve / 3f),
+            };
+        }
+
+        var load = ChargeSeconds - left - across * 1.5f - bank * 0.36f;
+        return load switch
+        {
+            < 0f => 1f,
+            < 2.2f => 1f - 0.3f * load,
+            < 2.55f => 0f,
+            < 3.15f => 0.62f,
+            < 3.8f => 0f,
+            < 4.15f => 0.25f,
+            _ => 0f,
+        };
+    }
+
     private void SetCabinLights(CMUSericaFlightComponent data, float power, float elapsed, bool blackout)
     {
         if (data.CabinPower == 1f)
@@ -155,6 +190,9 @@ public sealed partial class CMUSericaSystem
             var (color, strength) = data.DescentLighting
                 ? CabinCue(elapsed, saved.Circuit, saved.Row, power, saved.Color, sinceLaunch, saved.Column, deck!.PortLaunch)
                 : (CabinColor(saved.Color, power), power);
+            if (data.ChargingForVolley is { } shot)
+                strength *= BatteryVoltage(shot - elapsed, saved.Circuit, saved.Row, saved.Column,
+                    shot != CMUSericaState.FirstVolley);
             if (saved.Circuit == 0)
                 _lights.SetRadius(uid, data.DescentLighting ? Math.Min(saved.Radius, BeaconRadius) : saved.Radius, light);
 
@@ -210,6 +248,15 @@ public sealed partial class CMUSericaSystem
             return;
 
         var elapsed = CMUSericaState.ApproachSeconds - seconds;
+        const int chargeAt = CMUSericaState.FirstVolley - ChargeSeconds;
+        if (data.Armed && elapsed >= chargeAt && elapsed < CMUSericaState.FirstVolley &&
+            data.LastWarning > CMUSericaState.ApproachSeconds - chargeAt)
+        {
+            if (!PrepareVolley(ship, site, remaining, false))
+                return;
+            if (data.Armed)
+                Announce("cmu-serica-salvo", "cmu-serica-hud-salvo");
+        }
         if (data.Armed && data.ImpactAt == null && elapsed < CMUSericaState.AtmosphericEntry &&
             data.Salvos < OpeningVolleyCount && elapsed >= CMUSericaState.FirstVolley + CMUSericaState.VolleyInterval * data.Salvos)
         {
@@ -227,22 +274,22 @@ public sealed partial class CMUSericaSystem
                 WaveOff(data, data.Deadline - remaining);
                 return;
             }
-            Announce("cmu-serica-entry");
+            Announce("cmu-serica-entry", "cmu-serica-hud-entry");
             data.TargetPower = 0.21f;
             ShakeApproach(data, site, 7, 2);
         }
-        if (seconds <= 30 && data.LastWarning > 30)
+        var finalCharge = FinalVolleyCountdown[0] + ChargeSeconds;
+        if (seconds <= finalCharge && data.LastWarning > finalCharge)
         {
             // Reacquire the site after entry. Late construction and removed
             // obstacles must both be reflected in the warning and the actual fire.
-            if (Survey(ship, site, null, out data.Obstacles) != null)
-            {
-                WaveOff(data, data.Deadline - remaining);
+            if (!PrepareVolley(ship, site, remaining, true))
                 return;
-            }
-            data.Armed = data.Obstacles > 0;
             data.TargetPower = 0.18f;
-            Announce(data.Armed ? "cmu-serica-final-salvo" : "cmu-serica-final");
+            if (data.Armed)
+                Announce("cmu-serica-final-salvo", "cmu-serica-hud-final-salvo");
+            else
+                Announce("cmu-serica-final", "cmu-serica-hud-final");
         }
         if (data.Armed && data.ImpactAt == null && data.FinalSalvos < FinalVolleyCountdown.Length &&
             seconds <= FinalVolleyCountdown[data.FinalSalvos] && seconds > 12 &&
@@ -264,7 +311,7 @@ public sealed partial class CMUSericaSystem
         }
         if (seconds <= 3 && data.LastWarning > 3)
         {
-            Announce("cmu-serica-brace");
+            Announce("cmu-serica-brace", "cmu-serica-hud-brace");
             data.TargetPower = 0.29f;
         }
         if (seconds is 160 or 124 or 111 or 92 or 76 or 53 or 42 or 30 or 16 or 12 or 8 or 5 or 3 or 1)
@@ -320,6 +367,7 @@ public sealed partial class CMUSericaSystem
         }
         data.LandingField = null;
         data.DescentLighting = false;
+        data.ChargingForVolley = null;
         data.CabinBlackouts.Clear();
         data.BlackoutUntil = TimeSpan.Zero;
         data.NextMachinery = TimeSpan.Zero;

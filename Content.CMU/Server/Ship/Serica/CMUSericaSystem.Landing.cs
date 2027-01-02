@@ -86,7 +86,7 @@ public sealed partial class CMUSericaSystem
     internal string? ValidateSite(Entity<CMUSericaFlightComponent> ship, Vector2i target)
         => Survey(ship, target, null, out _)?.Reason;
 
-    // Primary pads guide the automatic search. An officer can designate any playable
+    // Primary pads guide the admin force-landing search. An officer can designate any playable
     // ground. Check the same tiles at designation, firing, impact and touchdown.
     private LandingIssue? Survey(Entity<CMUSericaFlightComponent> ship, Vector2i target,
         List<(EntityUid Entity, Vector2i Tile)>? obstacles, out int count)
@@ -256,16 +256,9 @@ public sealed partial class CMUSericaSystem
         }
     }
 
-    private void AutoLand(Entity<CMUSericaFlightComponent> ship, TimeSpan now)
+    private void SurveyForcedLanding(Entity<CMUSericaFlightComponent> ship, TimeSpan now)
     {
         var data = ship.Comp;
-        if (data.Site is { } selected)
-        {
-            if (BeginDescent(ship, selected, now) == null)
-                return;
-            data.Site = null;
-        }
-
         // Sample every pad before refining. Only a few full surveys run per update.
         // Clear ground wins immediately. Otherwise use the least destructive valid site.
         if (data.Candidates == null)
@@ -308,12 +301,7 @@ public sealed partial class CMUSericaSystem
             return;
         }
         data.SearchingForForcedLanding = false;
-        if (!data.ReportedBlocked)
-        {
-            Announce("cmu-serica-no-site");
-            data.ReportedBlocked = true;
-        }
-        data.NextAttempt = now + TimeSpan.FromSeconds(10);
+        Announce("cmu-serica-no-site");
     }
 
     private LandingIssue? BeginDescent(Entity<CMUSericaFlightComponent> ship, Vector2i target, TimeSpan now)
@@ -322,7 +310,6 @@ public sealed partial class CMUSericaSystem
             return error;
         ship.Comp.Site = target;
         ship.Comp.Candidates = null;
-        ship.Comp.ReportedBlocked = false;
         ship.Comp.Obstacles = count;
         ship.Comp.Salvos = 0;
         ship.Comp.FinalSalvos = 0;
@@ -371,7 +358,6 @@ public sealed partial class CMUSericaSystem
         data.Site = null;
         data.Obstacles = 0;
         data.Armed = false;
-        data.NextAttempt = now + TimeSpan.FromSeconds(10);
         SetPhase(data, Selecting, TimeSpan.Zero, "cmu-serica-waveoff");
     }
 

@@ -1,5 +1,7 @@
+using System.Linq;
 using System.Numerics;
 using Content.Server.CMU14.Flora;
+using Content.Server.Spawners.Components;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Water;
@@ -7,9 +9,11 @@ using Content.Shared.CMU14.Blackfoot;
 using Content.Shared.CMU14.Dropship.MultiDeck;
 using Content.Shared.CMU14.Ship.Serica;
 using Content.Shared.CMU14.Traits.Phobias;
+using Content.Shared.CMU14.Xenos;
 using Content.Shared.Damage;
 using Content.Shared.Decals;
 using Content.Shared.Ghost.Components;
+using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Tag;
@@ -25,6 +29,7 @@ namespace Content.Server.CMU14.Ship.Serica;
 public sealed partial class CMUSericaSystem
 {
     [Dependency] private SharedDecalSystem _decals = default!;
+    [Dependency] private SharedMindSystem _minds = default!;
 
     [Dependency] private SharedContainerSystem _containers = default!;
     private const string FixtureCover = "cmu-serica-covered-lights";
@@ -196,9 +201,13 @@ public sealed partial class CMUSericaSystem
                 _stun.TryKnockdown(mob.Owner, TimeSpan.FromSeconds(2));
         }
 
-        // Each upper level needs the ship's interior plus the actual occupied
-        // tiles of rotated craft, including their follower decks.
-        var footprints = new Dictionary<EntityUid, HashSet<Vector2i>>();
+        // The survey targets obstructions, not ground cover. Sweep soft fixtures,
+        // unanchored scenery and decals under the actual hull at contact too.
+        // Upper masks (including parked craft) must never widen the ground sweep.
+        var footprints = new Dictionary<EntityUid, HashSet<Vector2i>>
+        {
+            [data.Surface] = data.Footprint.Select(offset => site + offset).ToHashSet(),
+        };
         foreach (var (deck, destination) in destinations)
         {
             var rotation = HasComp<CMUSericaDeckComponent>(deck) ? Angle.Zero : Transform(deck).LocalRotation;
@@ -225,23 +234,41 @@ public sealed partial class CMUSericaSystem
                 max = Vector2.Max(max, tile);
             }
             var bounds = new Box2(min - Vector2.One, max + new Vector2(2));
-            foreach (var (tree, _) in OverlappingTrees(map, bounds, tiles, Vector2i.Zero))
-                QueueDel(tree);
+            var surface = map == data.Surface;
+            if (!surface) // Surface trees were handled by the final survey, including the ramp exits.
+            {
+                foreach (var (tree, _) in OverlappingTrees(map, bounds, tiles, Vector2i.Zero))
+                    QueueDel(tree);
+            }
 
             // Query the colony level only. Never clear child inventories, occupants
             // aboard the incoming ship, or entities attached to independent grids.
-            foreach (var uid in _lookup.GetEntitiesIntersecting(map, bounds, LookupFlags.Uncontained))
+            var occupants = new HashSet<EntityUid>();
+            _lookup.GetLocalEntitiesIntersecting(map, bounds, occupants, LookupFlags.Uncontained | LookupFlags.Approximate);
+            foreach (var uid in occupants)
             {
                 var pose = Transform(uid);
                 if (pose.ParentUid != map || !tiles.Contains(pose.LocalPosition.Floored()) ||
-                    TerminatingOrDeleted(uid) || HasComp<MapGridComponent>(uid) ||
+                    TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid) || HasComp<MapGridComponent>(uid) ||
                     HasComp<GhostComponent>(uid) || HasComp<FTLSmashImmuneComponent>(uid) && !IsClearanceObjective(uid) ||
-                    HasComp<DropshipDestinationComponent>(uid))
+                    HasComp<DropshipDestinationComponent>(uid) || HasComp<SpawnPointComponent>(uid))
                     continue;
 
                 if (HasComp<MobStateComponent>(uid))
-                    Crush(uid);
-                else if (!HasComp<ActorComponent>(uid) && (pose.Anchored || HasComp<PhysicsComponent>(uid)))
+                {
+                    if (!surface) // Already handled with the ground shock above.
+                        Crush(uid);
+                    continue;
+                }
+
+                // CoverLandingFixtures temporarily stows these and restores them on liftoff.
+                if (surface && (HasComp<LandingLightComponent>(uid) || HasComp<BlackfootLandingPadLightComponent>(uid) ||
+                                HasComp<DropshipTerminalComponent>(uid) || HasComp<RMCWaterComponent>(uid) ||
+                                HasComp<CMUTraitDeepWaterComponent>(uid)))
+                    continue;
+
+                if (!HasComp<ActorComponent>(uid) &&
+                    (pose.Anchored || HasComp<PhysicsComponent>(uid) || HasComp<ResinClearableComponent>(uid)))
                     QueueDel(uid);
             }
 
@@ -253,6 +280,8 @@ public sealed partial class CMUSericaSystem
                 if (tiles.Contains((decal.Coordinates + new Vector2(0.5f)).Floored()))
                     _decals.RemoveDecal(map, id);
             }
+            if (surface) // Leave a walkable colony floor when the ship takes off.
+                continue;
             var cleared = new List<(Vector2i, Tile)>();
             foreach (var tile in tiles)
             {
@@ -263,8 +292,21 @@ public sealed partial class CMUSericaSystem
                 _map.SetTiles(map, terrain, cleared);
         }
 
-        void Crush(EntityUid mob) =>
+        void Crush(EntityUid mob)
+        {
+            // Wild animals otherwise leave a second, inaccessible body under the deck.
+            // Player-controlled animals and recoverable bodies follow normal damage rules.
+            if (!HasComp<ActorComponent>(mob) && MetaData(mob).EntityPrototype is { } proto &&
+                _prototypes.EnumerateAllParents<EntityPrototype>(proto.ID)
+                    .Any(p => p.id is "BaseMobAnimal" or "RMCSimpleMob") &&
+                !_minds.TryGetMind(mob, out _, out _) && !_minds.TryGetLastMind(mob, out _))
+            {
+                QueueDel(mob);
+                return;
+            }
+
             _damage.TryChangeDamage(mob, new DamageSpecifier { DamageDict = { ["Blunt"] = 1000 } }, true, origin: ship);
+        }
 
         void AddDeck(EntityUid deck, EntityUid map, Vector2 position, Angle angle)
         {

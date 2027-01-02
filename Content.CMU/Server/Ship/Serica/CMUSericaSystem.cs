@@ -14,6 +14,7 @@ using Content.Shared.Interaction;
 using Content.Shared._RMC14.Power;
 using Content.Shared._RMC14.Rules;
 using Content.Shared.Access.Systems;
+using Content.Shared.CMU14.Announce.Overlay;
 using Content.Shared.CMU14.Ship.Serica;
 using Content.Shared.Doors.Systems;
 using Content.Shared.Popups;
@@ -49,8 +50,7 @@ public sealed partial class CMUSericaSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-    private static readonly TimeSpan Clearance = TimeSpan.FromMinutes(15);
-    private static readonly TimeSpan Automatic = TimeSpan.FromMinutes(25);
+    private static readonly TimeSpan Clearance = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan Approach = TimeSpan.FromSeconds(CMUSericaState.ApproachSeconds);
     private static readonly TimeSpan GroundTime = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan Charge = TimeSpan.FromMinutes(20);
@@ -162,7 +162,7 @@ public sealed partial class CMUSericaSystem : EntitySystem
     {
         var data = ship.Comp;
         var phase = Comp<CMUSericaDeckComponent>(ship).Phase;
-        var seconds = phase == Selecting ? Automatic - now : data.Deadline - now;
+        var seconds = data.Deadline - now;
         _ui.SetUiState(console, CMUSericaUiKey.Key, new CMUSericaState(
             phase, GetNetEntity(data.Surface), data.Zones, data.Site,
             Math.Max(0, (int) Math.Ceiling(seconds.TotalSeconds)),
@@ -186,6 +186,9 @@ public sealed partial class CMUSericaSystem : EntitySystem
             case CMUSericaOrder.Designate when phase == Selecting && target is { } site:
                 if (Survey(ship, site, null, out var count) is { } error)
                     return error;
+                // A fresh CIC plan supersedes any unfinished admin search for an unselected site.
+                data.SearchingForForcedLanding = false;
+                data.Candidates = null;
                 data.Obstacles = count;
                 data.Site = site;
                 return null;
@@ -343,9 +346,8 @@ public sealed partial class CMUSericaSystem : EntitySystem
         }
 
         Log.Info($"Serica force landing requested a site survey for {ToPrettyString(ship)}.");
-        data.NextAttempt = now;
         data.SearchingForForcedLanding = true;
-        AutoLand(ship, now);
+        SurveyForcedLanding(ship, now);
     }
 
     internal void Advance(Entity<CMUSericaFlightComponent> ship, TimeSpan now)
@@ -369,7 +371,7 @@ public sealed partial class CMUSericaSystem : EntitySystem
         }
         else if (data.SearchingForForcedLanding && deck.Phase is Selecting or Orbit)
         {
-            AutoLand(ship, now);
+            SurveyForcedLanding(ship, now);
             return;
         }
         if (deck.Grounded)
@@ -383,38 +385,20 @@ public sealed partial class CMUSericaSystem : EntitySystem
         {
             data.HornEndsAt = null;
             if (deck.Phase == Landed)
-                Announce("cmu-serica-touchdown");
+                Announce("cmu-serica-touchdown", "cmu-serica-hud-landed");
             else if (deck.Phase == Descending && now < data.Deadline)
-            {
-                // Keep the warning in the same ARES chat message so its chime plays once.
-                var eta = TimeSpan.FromSeconds(Math.Ceiling((data.Deadline - now).TotalSeconds));
-                var message = Loc.GetString("cmu-serica-approach", ("eta", eta.ToString(@"m\:ss")));
-                if (data.Armed)
-                    message += " " + Loc.GetString("cmu-serica-salvo");
-                _announce.AnnounceARESStaging(null, message);
-            }
+                Announce("cmu-serica-approach", "cmu-serica-hud-inbound");
         }
 
         switch (deck.Phase)
         {
             case Selecting:
-                if (!data.ClearanceWarning && now >= Clearance - TimeSpan.FromMinutes(1) && now < Clearance)
-                {
-                    data.ClearanceWarning = true;
-                    Announce("cmu-serica-clear-soon");
-                }
-                if (!data.Cleared && now >= Clearance && now < Automatic - TimeSpan.FromMinutes(1))
+                // Clearance only unlocks the CIC order. A scanned site is never an order to descend.
+                if (!data.Cleared && now >= Clearance)
                 {
                     data.Cleared = true;
-                    Announce("cmu-serica-clear");
+                    Announce("cmu-serica-clear", "cmu-serica-hud-cleared");
                 }
-                if (!data.AutomaticWarning && now >= Automatic - TimeSpan.FromMinutes(1) && now < Automatic)
-                {
-                    data.AutomaticWarning = true;
-                    Announce("cmu-serica-auto");
-                }
-                if (now >= Automatic && now >= data.NextAttempt)
-                    AutoLand(ship, now);
                 break;
             case Descending:
                 if (now >= data.Deadline)
@@ -550,8 +534,19 @@ public sealed partial class CMUSericaSystem : EntitySystem
             Dirty(grid, deck);
         }
         if (message != null)
-            Announce(message);
+            Announce(message, message switch
+            {
+                "cmu-serica-waveoff" => "cmu-serica-hud-waveoff",
+                "cmu-serica-liftoff" => "cmu-serica-hud-liftoff",
+                "cmu-serica-emergency" => "cmu-serica-hud-emergency",
+                _ => null,
+            });
     }
 
-    private void Announce(string key) => _announce.AnnounceARESStaging(null, Loc.GetString(key));
+    private void Announce(string key, string? alert = null)
+    {
+        // APOLLO delivers the card and chat through the same recipient filter with one chime.
+        _announce.AnnounceARESStaging(null, Loc.GetString(key),
+            overlay: alert == null ? null : new CMUAnnouncementOverlay("CMUAnnouncementSerica", Loc.GetString(alert)));
+    }
 }

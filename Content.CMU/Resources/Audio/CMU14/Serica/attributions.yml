@@ -139,8 +139,6 @@
   source: https://freesound.org/people/SamsterBirdies/sounds/881201/
 
 - files:
-  - serica_carrier_horn.ogg
-  - serica_landed_horn.ogg
   - serica_breaker.ogg
   - serica_interlock.ogg
   - serica_panel.ogg
@@ -148,7 +146,18 @@
   - serica_telemetry.ogg
   license: CC0-1.0
   copyright: >-
-    Original USS Serica carrier horn and machinery effects created with OpenAI Sound.
-    Edited, filtered and layered for CM14 by HellFire. The two horn cues also reuse a
-    pressure swell from serica_descent_cabin.ogg, credited above.
+    Original USS Serica machinery effects created with OpenAI Sound.
+    Edited, filtered and layered for CM14 by HellFire.
+  source: https://github.com/cmss13-devs/ColonialMarines14/pull/2932
+
+- files:
+  - serica_carrier_horn.ogg
+  - serica_landed_horn.ogg
+  - serica_clearance_charge.ogg
+  - serica_final_charge.ogg
+  license: CC0-1.0
+  copyright: >-
+    Original air horns, electronic signals and battery charging effects created
+    with OpenAI Sound. Edited and layered with the Serica breaker, interlock
+    and servo effects credited above for CM14 by HellFire.
   source: https://github.com/cmss13-devs/ColonialMarines14/pull/2932

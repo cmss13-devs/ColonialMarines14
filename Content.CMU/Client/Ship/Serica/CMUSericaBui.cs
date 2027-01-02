@@ -46,6 +46,7 @@ public sealed class CMUSericaWindow : DefaultWindow
     private readonly Label _status;
     private readonly Label _coordinates;
     private readonly Label _clock;
+    private readonly PanelContainer _clockPanel;
     private readonly Button _orbit;
     private readonly Button _descend;
     private readonly Button _evac;
@@ -69,7 +70,8 @@ public sealed class CMUSericaWindow : DefaultWindow
         kit.Root.AddChild(kit.Header(Loc.GetString("cmu-serica-heading"), out _status));
         var info = CrtConsoleKit.Row();
         info.AddChild(kit.Readout(Loc.GetString("cmu-serica-coordinates"), "—", out _coordinates));
-        info.AddChild(kit.Readout(Loc.GetString("cmu-serica-time"), "—", out _clock));
+        _clockPanel = kit.Readout(Loc.GetString("cmu-serica-time"), "—", out _clock);
+        info.AddChild(_clockPanel);
         kit.Root.AddChild(info);
 
         _map = new TacticalMapControl
@@ -224,6 +226,7 @@ public sealed class CMUSericaWindow : DefaultWindow
         var elapsed = CMUSericaState.ApproachSeconds - state.Remaining;
         _status.Text = Loc.GetString(state.Phase switch
         {
+            Selecting when state.Clearance > 0 => "cmu-serica-status-locked-out",
             Liftoff when state.Emergency => "cmu-serica-status-emergency",
             Descending when elapsed < CMUSericaState.FirstVolley => "cmu-serica-status-locked",
             Descending when elapsed < CMUSericaState.AtmosphericEntry && state.Obstacles > 0 => "cmu-serica-status-clearance",
@@ -232,7 +235,9 @@ public sealed class CMUSericaWindow : DefaultWindow
             _ => $"cmu-serica-status-{state.Phase.ToString().ToLowerInvariant()}",
         });
         _coordinates.Text = state.Site is { } p ? $"{p.X}, {p.Y}" : Loc.GetString("cmu-serica-unset");
-        _clock.Text = state.Phase is CMUSericaPhase.Orbit or Withdrawn ? "—" : Clock(state.Remaining);
+        _clockPanel.Visible = state.Phase is Landed or Charging or Liftoff;
+        if (_clockPanel.Visible)
+            _clock.Text = Clock(state.Remaining);
         _help.Text = state.Phase switch
         {
             Selecting when _rejection != null => _rejection.Message,
@@ -240,7 +245,7 @@ public sealed class CMUSericaWindow : DefaultWindow
             Selecting or Descending when state.Site != null && state.Obstacles > 0 =>
                 Loc.GetString("cmu-serica-scan-clutter", ("count", state.Obstacles)),
             Selecting when state.Site != null && state.Clearance == 0 => Loc.GetString("cmu-serica-scan-clear"),
-            Selecting when state.Clearance > 0 => Loc.GetString("cmu-serica-clearance", ("time", Clock(state.Clearance))),
+            Selecting when state.Clearance > 0 => Loc.GetString("cmu-serica-clearance"),
             Selecting => Loc.GetString("cmu-serica-guide"),
             Charging when state.Disabled >= CMUSericaState.ReactorLimit => Loc.GetString("cmu-serica-paused"),
             Charging => Loc.GetString("cmu-serica-reactors", ("count", state.Disabled)),

@@ -31,6 +31,8 @@ public sealed partial class CMUSericaSystem
     private static readonly SoundPathSpecifier ClearanceImpact = new("/Audio/CMU14/Serica/serica_clearance_impact.ogg");
     private static readonly SoundPathSpecifier Incoming = new("/Audio/CMU14/Serica/serica_incoming.ogg");
     private static readonly SoundPathSpecifier TubeLaunch = new("/Audio/CMU14/Serica/serica_clearance_launch.ogg");
+    private static readonly SoundPathSpecifier OrbitalCharge = new("/Audio/CMU14/Serica/serica_clearance_charge.ogg");
+    private static readonly SoundPathSpecifier FinalCharge = new("/Audio/CMU14/Serica/serica_final_charge.ogg");
     private static readonly SoundPathSpecifier FinalLaunch = new("/Audio/CMU14/Serica/serica_final_launch.ogg");
     private static readonly SoundPathSpecifier FinalIncoming = new("/Audio/CMU14/Serica/serica_final_incoming.ogg");
     private static readonly SoundPathSpecifier FinalImpact = new("/Audio/CMU14/Serica/serica_final_impact.ogg");
@@ -59,7 +61,7 @@ public sealed partial class CMUSericaSystem
         var hornEnd = start + _audio.GetAudioLength(_audio.ResolveSound(CarrierHorn));
         data.HornEndsAt = hornEnd;
         data.NextMachinery = hornEnd + TimeSpan.FromSeconds(_random.NextFloat(1.5f, 3f));
-        data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(18, 25)));
+        data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(18, 20)));
         data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(70, 77)));
         data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(92, 99)));
         data.CabinBlackouts.Enqueue(start + TimeSpan.FromSeconds(_random.NextFloat(129, 135)));
@@ -121,7 +123,7 @@ public sealed partial class CMUSericaSystem
             return;
 
         data.NextMachinery = now + TimeSpan.FromSeconds(_random.NextFloat(6, 12));
-        if (now < data.BlackoutUntil + TimeSpan.FromSeconds(1) || data.ImpactAt != null ||
+        if (now < data.BlackoutUntil + TimeSpan.FromSeconds(1) || data.ImpactAt != null || data.ChargingForVolley != null ||
             data.CabinBlackouts.TryPeek(out var next) && next - now < TimeSpan.FromSeconds(2))
             return;
 
@@ -195,10 +197,10 @@ public sealed partial class CMUSericaSystem
     }
 
     private void TrackCue(CMUSericaFlightComponent data, SoundPathSpecifier sound, EntityCoordinates point,
-        float volume, float pitch)
+        float volume, float pitch, float offset = 0)
     {
         var settings = point.EntityId == data.Surface ? SurfaceAudio(volume) : DeckAudio(volume);
-        if (_audio.PlayPvs(sound, point, settings.WithPitchScale(pitch)) is not { } cue)
+        if (_audio.PlayPvs(sound, point, settings.WithPitchScale(pitch).WithPlayOffset(offset)) is not { } cue)
             return;
 
         // The normal visibility radius is smaller than a deck. Keep the source
@@ -208,8 +210,35 @@ public sealed partial class CMUSericaSystem
     }
 
     private const int OpeningVolleyCount = 3;
+    private const int ChargeSeconds = 8;
     private const double FinalFlightSeconds = 1.25;
     private static readonly int[] FinalVolleyCountdown = [22, 20, 17];
+
+    // Charge once per pass. The same survey drives the warning, power drop and
+    // sound. The launch itself still checks every target again before firing.
+    private bool PrepareVolley(Entity<CMUSericaFlightComponent> ship, Vector2i site, TimeSpan remaining, bool final)
+    {
+        var data = ship.Comp;
+        if (Survey(ship, site, null, out data.Obstacles) != null)
+        {
+            WaveOff(data, data.Deadline - remaining);
+            return false;
+        }
+
+        data.Armed = data.Obstacles > 0;
+        var launch = final ? CMUSericaState.ApproachSeconds - FinalVolleyCountdown[0] : CMUSericaState.FirstVolley;
+        var untilLaunch = (float) remaining.TotalSeconds - (CMUSericaState.ApproachSeconds - launch);
+        if (!data.Armed || untilLaunch <= 0)
+            return true;
+
+        data.ChargingForVolley = launch;
+        var sound = final ? FinalCharge : OrbitalCharge;
+        // Seek past a missed part of the windup instead of covering the shot after a slow tick.
+        var offset = Math.Max(0, ChargeSeconds - untilLaunch);
+        foreach (var deck in data.Decks)
+            TrackCue(data, sound, new EntityCoordinates(deck, Vector2.Zero), 0, 1, offset);
+        return true;
+    }
 
     private static float VolleyPitch(CMUSericaFlightComponent data) => data.FinalSalvos switch
     {
@@ -222,6 +251,7 @@ public sealed partial class CMUSericaSystem
     private bool FireClearanceVolley(Entity<CMUSericaFlightComponent> ship, Vector2i site, TimeSpan now, bool final)
     {
         var data = ship.Comp;
+        data.ChargingForVolley = null;
         var targets = new List<(EntityUid Entity, Vector2i Tile)>();
         if (Survey(ship, site, targets, out data.Obstacles) != null)
             return false;

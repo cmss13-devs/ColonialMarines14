@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using Content.Client.CMU14.Announce.Overlay;
+using Content.Shared.CMU14.Announce.Overlay;
 using Content.Client.Paper;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared.Chat;
@@ -451,7 +453,11 @@ public sealed class CMUSericaTest : CMUSericaMapTest
         {
             var hangar = Load(faction).Comp.Decks[1];
             var prep = new EntityCoordinates(hangar, -14.5f, -23.5f);
-            Assert.That(Server.System<Content.Server.CMU14.Round.AuRoundSystem>().SetPlanet("AUPlanetShepherdsPride"), Is.True);
+            var round = Server.System<Content.Server.CMU14.Round.AuRoundSystem>();
+            Assert.That(round.SetPlanet("AUPlanetShepherdsPride"), Is.True);
+            // Pooled rounds can retain a previous ship vote for the opposite side.
+            round.SetGovforShip(faction == "govfor" ? "CMUSerica" : "USSBushRedux");
+            round.SetOpforShip(faction == "opfor" ? "CMUSerica" : "USSBushRedux");
             var platoons = Server.System<Content.Server.CMU14.Round.PlatoonSpawnRuleSystem>();
             var originalGovfor = platoons.SelectedGovforPlatoon;
             var originalOpfor = platoons.SelectedOpforPlatoon;
@@ -674,6 +680,75 @@ public sealed class CMUSericaTest : CMUSericaMapTest
                 Assert.That(SEntMan.IsQueuedForDeletion(trunk), Is.True);
             Assert.That(SEntMan.IsQueuedForDeletion(wall), Is.False);
             Assert.That(SEntMan.IsQueuedForDeletion(clearTree), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task EachArmedPassChargesOnceAndCutsEvenTheEmergencyLightsBeforeFiring()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var ship = Load();
+            var data = ship.Comp;
+            var start = TimeSpan.FromMinutes(10);
+            var location = new EntityCoordinates(data.Surface, Target + new Vector2(0.5f));
+            SEntMan.SpawnAttachedTo("WallSolid", location);
+            Assert.That(Flight.Order(ship, Designate, Target, start), Is.Null);
+            Assert.That(Flight.Order(ship, Descend, Target, start), Is.Null);
+            foreach (var (firing, name) in new[] { (30, "clearance"), (158, "final") })
+            {
+                var shot = start + TimeSpan.FromSeconds(firing);
+                var charge = shot - TimeSpan.FromSeconds(8);
+                if (firing == 158)
+                    SEntMan.SpawnAttachedTo("WallSolid", location);
+                Flight.Advance(ship, charge - TimeSpan.FromMilliseconds(1));
+                Assert.That(data.ChargingForVolley, Is.Null);
+                Flight.Advance(ship, charge);
+                Flight.Advance(ship, charge + TimeSpan.FromSeconds(1));
+                Assert.That(data.ChargingForVolley, Is.EqualTo(firing));
+                var sounds = data.EngineSounds.Where(id => SEntMan.GetComponent<AudioComponent>(id).FileName
+                    == $"/Audio/CMU14/Serica/serica_{name}_charge.ogg");
+                Assert.That(sounds.Select(Map), Is.EquivalentTo(data.Decks.Select(Map)));
+                Assert.That(data.PendingHits, Is.Empty);
+                bool Lit(EntityUid light) => SEntMan.GetComponent<PointLightComponent>(light).Energy > 0;
+                var lamps = data.CabinLights.Keys.ToArray();
+                Flight.UpdateLighting(data, shot - TimeSpan.FromSeconds(4));
+                Assert.That(lamps.Any(Lit), Is.True);
+                Assert.That(lamps.All(Lit), Is.False);
+                Flight.UpdateLighting(data, shot - TimeSpan.FromMilliseconds(300));
+                Assert.That(lamps.Any(Lit), Is.False);
+                Flight.Advance(ship, shot);
+                Assert.That(data.ChargingForVolley, Is.Null);
+                Assert.That(data.PendingHits, Has.Count.EqualTo(1));
+                Flight.UpdateLighting(data, shot + TimeSpan.FromMilliseconds(200));
+                Assert.That(lamps.All(Lit), Is.True);
+                Flight.ResolveVolley(ship, data.ImpactAt!.Value);
+            }
+        });
+    }
+
+    [Test]
+    public async Task ClearedSitesSkipBothBatteryCharges()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var ship = Load();
+            var start = TimeSpan.FromMinutes(12);
+            var wall = SEntMan.SpawnAttachedTo("WallSolid",
+                new EntityCoordinates(ship.Comp.Surface, Target + new Vector2(0.5f)));
+            Assert.That(Flight.Order(ship, Designate, Target, start), Is.Null);
+            Assert.That(Flight.Order(ship, Descend, Target, start), Is.Null);
+            Assert.That(ship.Comp.Armed, Is.True);
+            SEntMan.DeleteEntity(wall);
+            foreach (var second in new[] { 22, 30, 65, 150, 158 })
+            {
+                Flight.Advance(ship, start + TimeSpan.FromSeconds(second));
+                Assert.That(ship.Comp.ChargingForVolley, Is.Null);
+                Assert.That(ship.Comp.Armed, Is.False);
+                Assert.That(ship.Comp.Salvos, Is.Zero);
+            }
+            foreach (var id in ship.Comp.EngineSounds)
+                Assert.That(SEntMan.GetComponent<AudioComponent>(id).FileName, Does.Not.EndWith("_charge.ogg"));
         });
     }
 
@@ -1623,6 +1698,70 @@ public sealed class CMUSericaTest : CMUSericaMapTest
     }
 
     [Test]
+    public async Task TouchdownRemovesColonyGroundCoverAndWildlifeOnlyUnderTheWellDeck()
+    {
+        var crushed = new List<EntityUid>();
+        var spared = new List<EntityUid>();
+        EntityUid controlled = default;
+        await Server.WaitAssertion(() =>
+        {
+            var ship = Load();
+            var data = ship.Comp;
+            var start = TimeSpan.FromMinutes(10);
+            Assert.That(Flight.Order(ship, Designate, Target, start), Is.Null);
+            Assert.That(Flight.Order(ship, Descend, Target, start), Is.Null);
+            Flight.Advance(ship, data.Deadline - TimeSpan.FromSeconds(2));
+            // Introduce soft and loose props after the last volley, including an
+            // identical strip of scenery underneath the upper deck's overhang.
+            var types = new[]
+            {
+                "XenoWeeds", "XenoWeedsSource", "CMUMultiZStairs", "RMCStairsKutjevo",
+                "RMCGrassTallJungle", "RMCGrassDesert", "RMCBushJungle1", "RMCBoulderLarge",
+                "RMCMobBunny", "RMCMobGiantLizard", "Crowbar",
+            };
+            for (var i = 0; i < types.Length; i++)
+            {
+                var inside = new Vector2i(2, i - 6);
+                var outside = new Vector2i(20, i - 6);
+                Assert.That(data.Footprint.Contains(inside), Is.True);
+                Assert.That(data.ClearanceTiles.Contains(outside), Is.False);
+                EntityUid SpawnAt(Vector2i cell) => SEntMan.SpawnAttachedTo(types[i],
+                    new EntityCoordinates(data.Surface, Target + cell + new Vector2(0.5f)));
+                crushed.Add(SpawnAt(inside));
+                spared.Add(SpawnAt(outside));
+            }
+            // A player in the same kind of animal still takes the normal crush hit.
+            controlled = SEntMan.SpawnAttachedTo("RMCMobGiantLizard",
+                new EntityCoordinates(data.Surface, Target + new Vector2(0.5f)));
+            var minds = Server.System<Content.Shared.Mind.SharedMindSystem>();
+            minds.TransferTo(minds.CreateMind(null), controlled);
+            Assert.That(minds.GetMind(controlled), Is.Not.Null);
+            spared.Add(SEntMan.QueryEntities<DropshipDestinationComponent>()
+                .First(e => Map(e.Owner) == data.Surface).Owner);
+            spared.AddRange(SEntMan.QueryEntities<CMUZLevelHighGroundComponent>()
+                .Where(e => SEntMan.GetComponent<TransformComponent>(e.Owner).GridUid == ship.Owner)
+                .Select(e => e.Owner));
+            Assert.That(spared.Count, Is.GreaterThan(types.Length + 1));
+            Assert.That(crushed.All(uid => SEntMan.EntityExists(uid)), Is.True);
+            Flight.Advance(ship, data.Deadline);
+            Assert.That(Phase(ship), Is.EqualTo(Landed));
+            var ground = SEntMan.GetComponent<MapGridComponent>(data.Surface);
+            Assert.That(Maps.GetTileRef(data.Surface, ground, Target).Tile.IsEmpty, Is.False);
+        });
+        await Server.WaitRunTicks(2);
+        await Server.WaitAssertion(() =>
+        {
+            var remaining = crushed.Where(uid => SEntMan.EntityExists(uid))
+                .Select(uid => SEntMan.GetComponent<MetaDataComponent>(uid).EntityPrototype!.ID).ToArray();
+            Assert.That(remaining, Is.Empty, "Surviving objects under Serica");
+            Assert.That(SEntMan.EntityExists(controlled), Is.True);
+            Assert.That(Server.System<DamageableSystem>().GetTotalDamage(controlled).Float(), Is.Positive);
+            foreach (var uid in spared)
+                Assert.That(SEntMan.EntityExists(uid), Is.True, $"Object outside the landing mask removed: {uid}");
+        });
+    }
+
+    [Test]
     public async Task EmptyLandingPadGapsClearColonyClutterButLeaveExteriorCutoutsIntact()
     {
         var gaps = new List<(EntityUid Map, Vector2i Tile, EntityUid Wall, EntityUid Item)>();
@@ -2253,7 +2392,8 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             Assert.That(SEntMan.QueryEntities<CMUSericaRampComponent>().Count(), Is.EqualTo(18));
             Walk();
             var now = TimeSpan.FromMinutes(25);
-            Flight.Advance(ship, now);
+            Assert.That(Flight.Order(ship, Designate, Target, now), Is.Null);
+            Assert.That(Flight.Order(ship, Descend, Target, now), Is.Null);
             Flight.Advance(ship, now + TimeSpan.FromMinutes(3));
             Assert.That(Phase(ship), Is.EqualTo(Landed));
             Walk();
@@ -2418,16 +2558,34 @@ public sealed class CMUSericaTest : CMUSericaMapTest
     }
 
     [Test]
-    public async Task AutomaticSurveyCanReachBeyondTheOldLandingWindow()
+    public async Task DescentRequiresAnOrderAndUnlocksAtTenMinutes()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var ship = Load();
+            var unlock = TimeSpan.FromMinutes(10);
+            Assert.That(Flight.Order(ship, Designate, Target, TimeSpan.Zero), Is.Null);
+            Assert.That(Flight.Order(ship, Descend, Target, unlock - TimeSpan.FromMilliseconds(1)), Is.Not.Null);
+            Flight.Advance(ship, unlock);
+            Assert.That(Phase(ship), Is.EqualTo(Selecting));
+            Assert.That(ship.Comp.Cleared, Is.True);
+            Assert.That(Flight.Order(ship, Descend, Target, unlock), Is.Null);
+            Assert.That(Phase(ship), Is.EqualTo(Descending));
+        });
+    }
+
+    [Test]
+    public async Task AdminSurveyCanReachBeyondTheOldLandingWindow()
     {
         await Server.WaitAssertion(() =>
         {
             // Leave the only suitable ground far east of the landing marker.
             var ship = Load(zoneX: -72);
             Assert.That(Flight.ValidateSite(ship, Vector2i.Zero), Is.Null);
-            // A manual selection beyond the autopilot search area is still legal.
+            // A manual selection beyond the old search area is still legal.
             Assert.That(Flight.ValidateSite(ship, new Vector2i(9, 0)), Is.Null);
             var now = TimeSpan.FromMinutes(25);
+            ship.Comp.ForceLanding = true;
             for (var i = 0; i < 40 && Phase(ship) == Selecting; i++)
             {
                 Flight.Advance(ship, now);
@@ -2465,7 +2623,7 @@ public sealed class CMUSericaTest : CMUSericaMapTest
 
     [TestCase("CMUPlanetSolarisRidge", "DistressSignal")]
     [TestCase("AUPlanetShepherdsPride", "Insurgency")]
-    public async Task VotedCarrierAutomaticallyLandsOnTheSelectedPlanet(string planet, string mode)
+    public async Task VotedCarrierWaitsForAnOrderOnTheSelectedPlanet(string planet, string mode)
     {
         await Server.WaitAssertion(() =>
         {
@@ -2486,12 +2644,17 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             SEntMan.EnsureComponent<RMCPlanetComponent>(surface);
             var ship = LoadShip(surface);
             var now = TimeSpan.FromMinutes(25);
+            Flight.Advance(ship, now);
+            Assert.That(Phase(ship), Is.EqualTo(Selecting));
+            Assert.That(ship.Comp.Site, Is.Null);
+            Assert.That(ship.Comp.Candidates, Is.Null);
+            ship.Comp.ForceLanding = true;
             for (var tick = 0; tick < 200 && Phase(ship) == Selecting; tick++)
             {
                 Flight.Advance(ship, now);
                 now += TimeSpan.FromMilliseconds(100);
             }
-            Assert.That(Phase(ship), Is.EqualTo(Descending), "automatic landing without an admin order");
+            Assert.That(Phase(ship), Is.EqualTo(Descending), "explicit VV landing order");
             Assert.That(ship.Comp.Site, Is.Not.Null);
             var target = ship.Comp.Site!.Value;
             Assert.That(Flight.ValidateSite(ship, target), Is.Null);
@@ -2780,7 +2943,7 @@ public sealed class CMUSericaTest : CMUSericaMapTest
     }
 
     [Test]
-    public async Task OccupiedPadWavesOffAndOrbitCancelsAutomaticDescent()
+    public async Task ScannedSitesAndWaveOffsWaitForAnExplicitOrder()
     {
         await Server.WaitAssertion(() =>
         {
@@ -2791,15 +2954,23 @@ public sealed class CMUSericaTest : CMUSericaMapTest
             var destination = SEntMan.QueryEntities<DropshipDestinationComponent>().First(p => Map(p.Owner) == surface).Owner;
             var console = SEntMan.QueryEntities<CMUSericaConsoleComponent>().Single().Owner;
             Assert.That(Flight.BlocksFlight(console, destination, false), Is.True);
+            Assert.That(Flight.Order(ship, Designate, Vector2i.Zero, TimeSpan.Zero), Is.Null);
             Flight.Advance(ship, now);
+            Flight.Advance(ship, now += TimeSpan.FromHours(1));
+            Assert.That(Phase(ship), Is.EqualTo(Selecting));
+            Assert.That(ship.Comp.Site, Is.EqualTo(Vector2i.Zero));
+            Assert.That(ship.Comp.Warnings, Is.Empty);
+            Assert.That(Flight.Order(ship, Descend, Vector2i.Zero, now), Is.Null);
             Assert.That(Phase(ship), Is.EqualTo(Descending));
             var dropships = Server.System<SharedDropshipSystem>();
             dropships.SetDestinationShip(destination, ship.Owner);
             Flight.Advance(ship, now += TimeSpan.FromMinutes(3));
             Assert.That(Phase(ship), Is.EqualTo(Selecting));
             Assert.That(ship.Comp.Warnings, Is.Empty);
-            Assert.That(Flight.Order(ship, CMUSericaOrder.Orbit, null, now), Is.Null);
             dropships.SetDestinationShip(destination, null);
+            Flight.Advance(ship, now += TimeSpan.FromMinutes(5));
+            Assert.That(Phase(ship), Is.EqualTo(Selecting));
+            Assert.That(Flight.Order(ship, CMUSericaOrder.Orbit, null, now), Is.Null);
             Flight.Advance(ship, now + TimeSpan.FromMinutes(2));
             Assert.That(Phase(ship), Is.EqualTo(CMUSericaPhase.Orbit));
             Assert.That(Flight.BlocksFlight(console, destination, false), Is.False);
@@ -2814,7 +2985,8 @@ public sealed class CMUSericaTest : CMUSericaMapTest
         {
             var ship = Load();
             var now = TimeSpan.FromMinutes(25);
-            Flight.Advance(ship, now);
+            Assert.That(Flight.Order(ship, Designate, Target, now), Is.Null);
+            Assert.That(Flight.Order(ship, Descend, Target, now), Is.Null);
             Flight.Advance(ship, now += TimeSpan.FromMinutes(3));
             Assert.That(Phase(ship), Is.EqualTo(Landed));
             var bomb = SEntMan.SpawnAttachedTo("NuclearBomb", new EntityCoordinates(ship.Comp.Surface, new Vector2(35, 0)));
@@ -2844,6 +3016,12 @@ public sealed class CMUSericaCameraSessionTest : CMUSericaMapTest
     {
         var controller = Client.ResolveDependency<IUserInterfaceManager>().GetUIController<ChatUIController>();
         var messages = new List<string>();
+        var cards = new List<CMUAnnouncementOverlayMsg>();
+        void Card(CMUAnnouncementOverlayMsg msg)
+        {
+            if (msg.Preset.Id == "CMUAnnouncementSerica")
+                cards.Add(msg);
+        }
         void Heard(ChatMessage message)
         {
             if (message.Channel == ChatChannel.Radio && message.WrappedMessage.Contains("APOLLO"))
@@ -2855,7 +3033,11 @@ public sealed class CMUSericaCameraSessionTest : CMUSericaMapTest
         var touchdown = start + TimeSpan.FromSeconds(CMUSericaState.ApproachSeconds);
         TimeSpan hornEnd = default;
         var original = ServerSession!.AttachedEntity;
-        await Client.WaitPost(() => controller.MessageAdded += Heard);
+        await Client.WaitPost(() =>
+        {
+            controller.MessageAdded += Heard;
+            Client.System<CMUAnnouncementOverlayUISystem>().AnnouncementReceived += Card;
+        });
         try
         {
             await Server.WaitAssertion(() =>
@@ -2881,6 +3063,7 @@ public sealed class CMUSericaCameraSessionTest : CMUSericaMapTest
             });
             await Pair.RunTicksSync(10);
             Assert.That(messages, Is.Empty);
+            Assert.That(cards, Is.Empty);
             await Server.WaitAssertion(() =>
             {
                 Flight.Advance(ship, hornEnd);
@@ -2889,7 +3072,18 @@ public sealed class CMUSericaCameraSessionTest : CMUSericaMapTest
             });
             await Pair.RunTicksSync(10);
             Assert.That(messages, Has.Count.EqualTo(1));
-            Assert.That(messages[0], Does.Contain("USS Serica inbound").And.Contain("2:48").And.Contain("clearance munitions"));
+            Assert.That(messages[0], Does.Contain("USS Serica inbound").And.Not.Contain("2:48"));
+            Assert.That(cards.Single().Text, Is.EqualTo("Inbound · Clear the LZ"));
+            await Client.WaitAssertion(() =>
+            {
+                var overlays = Client.System<CMUAnnouncementOverlaySystem>();
+                Assert.That(overlays.TryGetPreset(cards[0].Preset, out var preset), Is.True);
+                Assert.That(preset!.Position, Is.EqualTo(CMUAnnouncementPosition.MiddleCenter));
+                Assert.That(preset.Decal, Is.TypeOf<Robust.Shared.Utility.SpriteSpecifier.Rsi>());
+                var apollo = (Robust.Shared.Utility.SpriteSpecifier.Rsi) preset.Decal!;
+                Assert.That(apollo.RsiState, Is.EqualTo("hydra"));
+                Assert.That(apollo.RsiPath.ToString(), Does.EndWith("/AIStuff/aicore.rsi"));
+            });
 
             await Server.WaitAssertion(() =>
             {
@@ -2904,6 +3098,7 @@ public sealed class CMUSericaCameraSessionTest : CMUSericaMapTest
             });
             await Pair.RunTicksSync(10);
             Assert.That(messages, Has.Count.EqualTo(1));
+            Assert.That(cards, Has.Count.EqualTo(1));
             await Server.WaitAssertion(() =>
             {
                 Flight.Advance(ship, hornEnd);
@@ -2913,10 +3108,16 @@ public sealed class CMUSericaCameraSessionTest : CMUSericaMapTest
             await Pair.RunTicksSync(10);
             Assert.That(messages, Has.Count.EqualTo(2));
             Assert.That(messages[1], Does.Contain("Boarding ramps open"));
+            Assert.That(cards, Has.Count.EqualTo(2));
+            Assert.That(cards[1].Text, Is.EqualTo("Touchdown · Ramps open"));
         }
         finally
         {
-            await Client.WaitPost(() => controller.MessageAdded -= Heard);
+            await Client.WaitPost(() =>
+            {
+                controller.MessageAdded -= Heard;
+                Client.System<CMUAnnouncementOverlayUISystem>().AnnouncementReceived -= Card;
+            });
             await Server.WaitPost(() => Server.PlayerMan.SetAttachedEntity(ServerSession!, original));
         }
     }
